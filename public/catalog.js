@@ -28,7 +28,21 @@
     if (count) count.textContent = visible + (visible === 1 ? " line" : " lines");
   }
 
+  var reset = document.getElementById("catalog-reset");
+  var applyButton = document.getElementById("catalog-apply");
   search.addEventListener("input", apply);
+  if (reset) {
+    reset.addEventListener("click", function () {
+      search.value = "";
+      category.value = "";
+      brand.value = "";
+      chips.forEach(function (chip) {
+        chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === "" ? "true" : "false");
+      });
+      apply();
+    });
+  }
+  if (applyButton) applyButton.addEventListener("click", apply);
   category.addEventListener("change", function () {
     chips.forEach(function (chip) {
       chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === category.value ? "true" : "false");

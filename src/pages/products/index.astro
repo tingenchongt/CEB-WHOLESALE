@@ -1,49 +1,55 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { brands, categories, products } from "../../data/site";
+const tones = ["orange", "green", "blue", "red", "ink"];
 ---
 <Base
   title="Products"
-  description="Wholesale product lines from CEB Wholesale Inc. Search by name or brand and request pricing. No shopping cart."
+  description="Wholesale product lines from CEB Wholesale Inc. Search by name or brand and request pricing."
 >
-  <header class="page-hero">
-    <div class="wrap">
-      <h1>Product catalog</h1>
-      <p class="intro">Brand-name lines you can include in a quote. Prices and quantities are not listed. Ask for wholesale pricing on the line you need.</p>
-    </div>
-  </header>
   <section class="section">
-    <div class="wrap">
-      <div class="catalog-tools">
-        <div class="chip-row" role="group" aria-label="Categories">
-          <button class="chip" type="button" data-chip="" aria-pressed="true">All products</button>
-          {categories.map((category) => (
-            <button class="chip" type="button" data-chip={category} aria-pressed="false">{category}</button>
-          ))}
+    <div class="wrap catalog-page">
+      <div class="hz-board">
+        <div class="hz-top">
+          <div class="chip-row" role="group" aria-label="Categories">
+            <button class="chip all" type="button" data-chip="" aria-pressed="true">All products</button>
+            {categories.map((category, index) => (
+              <button class={`chip ${tones[index % tones.length]}`} type="button" data-chip={category} aria-pressed="false">{category}</button>
+            ))}
+          </div>
+          <label class="hz-search">
+            <span class="visually-hidden">Search products</span>
+            <input id="catalog-search" type="search" placeholder="Search products by name or brand" />
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#8d1d2c" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+          </label>
         </div>
-        <div class="filter-row">
-          <label class="visually-hidden" for="catalog-search">Search products</label>
-          <input id="catalog-search" class="search" type="search" placeholder="Search products by name or brand" />
-          <select id="catalog-category" class="filter" aria-label="Category">
-            <option value="">All categories</option>
+        <div class="hz-filters">
+          <button class="hz-filter-btn" id="catalog-reset" type="button">Filter</button>
+          <select id="catalog-category" aria-label="Categories">
+            <option value="">Categories</option>
             {categories.map((category) => <option value={category}>{category}</option>)}
           </select>
-          <select id="catalog-brand" class="filter" aria-label="Brand">
-            <option value="">All brands</option>
+          <select id="catalog-brand" aria-label="Brands">
+            <option value="">Brands</option>
             {brands.map((brand) => <option value={brand}>{brand}</option>)}
           </select>
+          <button class="hz-apply" id="catalog-apply" type="button">Apply Filters</button>
         </div>
       </div>
-      <p class="catalog-meta" id="catalog-count">{products.length} lines</p>
       <div class="table-wrap">
         <table class="catalog">
+          <caption class="visually-hidden" id="catalog-count">Product lines. Prices and quantities are available by quote.</caption>
           <thead>
             <tr>
-              <th scope="col">Brand</th>
-              <th scope="col">Model</th>
+              <th scope="col">Brand name</th>
+              <th scope="col">Model number</th>
               <th scope="col">Description</th>
-              <th scope="col">Pricing</th>
-              <th scope="col">Action</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Unit price</th>
+              <th scope="col">View product</th>
             </tr>
           </thead>
           <tbody>
@@ -62,13 +68,9 @@ import { brands, categories, products } from "../../data/site";
                 </td>
                 <td class="model">{product.model}</td>
                 <td class="desc">{product.summary}</td>
-                <td class="price-note">Request wholesale pricing</td>
-                <td>
-                  <div class="row-actions">
-                    <a class="button dark" href={`/products/${product.slug}/`}>View product</a>
-                    <a class="button" href={`/quote/?interest=${product.slug}`}>Request a quote</a>
-                  </div>
-                </td>
+                <td class="ask">On request</td>
+                <td class="ask"><a href={`/quote/?interest=${product.slug}`}>Request wholesale pricing</a></td>
+                <td><a class="view-btn" href={`/products/${product.slug}/`}>View product</a></td>
               </tr>
             ))}
           </tbody>
@@ -81,13 +83,7 @@ import { brands, categories, products } from "../../data/site";
 <script is:inline src="/catalog.js"></script>
 <style>
   .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
   }
 </style>

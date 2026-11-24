@@ -5,5 +5,5 @@ import { brands } from "../data/site";
 <Base title="Brands We Carry" description="Brand names CEB Wholesale Inc buyers can ask about. Listing a name is not a partnership claim.">
   <header class="page-hero"><div class="wrap"><h1>Brands We Carry</h1>
   <p class="intro">These names identify products you can ask about. They are not a statement of authorization or partnership.</p></div></header>
-  <section class="section"><div class="wrap chip-row">{brands.map((brand) => <span class="chip">{brand}</span>)}</div></section>
+  <section class="section"><div class="wrap"><ul>{brands.map((brand) => <li>{brand}</li>)}</ul></div></section>
 </Base>
