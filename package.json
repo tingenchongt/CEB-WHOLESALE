@@ -1,0 +1,20 @@
+{
+  "name": "ceb-wholesale-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Public website for CEB Wholesale Inc.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/inter": "^5.2.8",
+    "astro": "^5.15.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

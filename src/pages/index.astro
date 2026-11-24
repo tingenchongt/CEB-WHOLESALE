@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import { company, products } from "../data/site";
+---
+<Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="kicker">United States · Business to business</p>
+        <h1>Premium electronics. Wholesale supply.</h1>
+        <p class="lead">CEB Wholesale Inc supplies retailers and resellers with brand-name laptops, gaming consoles, Amazon smart speakers, and printers. Pricing is sent when you request a quote.</p>
+        <div class="actions">
+          <a class="button" href="/products/">View product catalog</a>
+          <a class="button secondary" href="/quote/">Request a quote</a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="/images/hero-electronics.jpg" alt="Laptop, smart speaker, game console, and printer in a dark studio" />
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2>Product lines</h2>
+      <p class="intro">Open the catalog to search and filter, or start from a line below.</p>
+      <div class="product-grid">
+        {products.slice(0, 6).map((product) => (
+          <article class="product-card">
+            <a href={`/products/${product.slug}/`}><img src={product.image} alt={product.alt} /></a>
+            <div class="body">
+              <h3><a href={`/products/${product.slug}/`}>{product.name}</a></h3>
+              <p>{product.summary}</p>
+              <a class="button dark" href={`/quote/?interest=${product.slug}`}>Request wholesale pricing</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p><a href="/products/">See the full catalog</a></p>
+    </div>
+  </section>
+</Base>

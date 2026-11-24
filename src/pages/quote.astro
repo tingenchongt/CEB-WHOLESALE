@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import { products } from "../data/site";
+---
+<Base title="Request a quote" description="Send a wholesale quote request to CEB Wholesale Inc. No shopping cart.">
+  <header class="page-hero"><div class="wrap"><h1>Request a quote</h1>
+  <p class="intro">This form does not place an order or show a price. It asks CEB Wholesale Inc to reply.</p></div></header>
+  <section class="section"><div class="wrap panel">
+    <form class="form" name="wholesale-quote" method="POST" action="/quote/received/" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="wholesale-quote" />
+      <p hidden><label>Leave empty<input name="bot-field" /></label></p>
+      <div class="form-row">
+        <label>First name<input name="first-name" required /></label>
+        <label>Last name<input name="last-name" required /></label>
+      </div>
+      <label>Company<input name="company" required /></label>
+      <label>Email<input name="email" type="email" required /></label>
+      <label>Product line
+        <select id="product-interest" name="product-interest" required>
+          <option value="">Select a product line</option>
+          {products.map((product) => <option value={product.slug}>{product.name}</option>)}
+        </select>
+      </label>
+      <label>Message<textarea name="message" required></textarea></label>
+      <button class="button" type="submit">Submit quote request</button>
+    </form>
+  </div></section>
+</Base>
+<script is:inline src="/quote-interest.js"></script>

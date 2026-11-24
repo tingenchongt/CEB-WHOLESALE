@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import { company } from "../data/site";
+---
+<Base title="About" description="CEB Wholesale Inc is a U.S. wholesaler of consumer electronics for retailers and resellers.">
+  <header class="page-hero"><div class="wrap"><h1>About CEB Wholesale Inc</h1>
+  <p class="intro">CEB Wholesale Inc sells consumer electronics wholesale to businesses in the United States. This site lists product lines and collects quote requests. It does not take payment.</p></div></header>
+  <section class="section"><div class="wrap panel">
+    <p>{company.street}, {company.locality}, {company.region} {company.postalCode}</p>
+    <p><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></p>
+    <p>{company.hours}</p>
+    {company.emails.map((email) => <p><a href={`mailto:${email}`}>{email}</a></p>)}
+  </div></section>
+</Base>

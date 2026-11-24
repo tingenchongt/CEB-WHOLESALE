@@ -1,0 +1,30 @@
+---
+import { company, nav } from "../data/site";
+const path = Astro.url.pathname;
+function current(href: string) {
+  if (href === "/") return path === "/";
+  return path === href || path.startsWith(href);
+}
+---
+<div class="utility">
+  <div class="utility-inner">
+    <span>{company.hours}</span>
+    <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
+  </div>
+</div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href="/">
+      <strong>{company.name}</strong>
+      <span>Consumer electronics</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-list">
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="button" href="/quote/">Request a quote</a>
+  </div>
+</header>

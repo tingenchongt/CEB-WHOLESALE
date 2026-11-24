@@ -1,0 +1,25 @@
+---
+import { company } from "../data/site";
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h2>{company.name}</h2>
+      <p>Wholesale quotes for brand-name electronics. No shopping cart.</p>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <ul>
+        <li>{company.street}</li>
+        <li>{company.locality}, {company.region} {company.postalCode}</li>
+        <li><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></li>
+        {company.emails.map((email) => <li><a href={`mailto:${email}`}>{email}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2>Hours</h2>
+      <p>{company.hours}</p>
+    </div>
+  </div>
+  <div class="wrap legal"><p>2026 {company.name}. Wholesale inquiries only.</p></div>
+</footer>

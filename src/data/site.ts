@@ -1,0 +1,146 @@
+export const company = {
+  name: "CEB Wholesale Inc",
+  street: "574 Cherry Lane",
+  locality: "Floral Park",
+  region: "NY",
+  postalCode: "11001",
+  phoneDisplay: "718-666-6499",
+  phoneTel: "+17186666499",
+  emails: ["cebwholesaleinc@gmail.com", "yuanzhao@cebwholesale.com"] as const,
+  hours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
+};
+
+export const nav = [
+  { href: "/", label: "Home" },
+  { href: "/about/", label: "About" },
+  { href: "/products/", label: "Products" },
+  { href: "/brands/", label: "Brands" },
+  { href: "/contact/", label: "Contact" },
+] as const;
+
+export type Product = {
+  slug: string;
+  name: string;
+  model: string;
+  category: string;
+  tag: string;
+  image: string;
+  alt: string;
+  brands: string[];
+  summary: string;
+  details: string;
+};
+
+export const products: Product[] = [
+  {
+    slug: "laptops",
+    name: "Laptops",
+    model: "Multiple configurations",
+    category: "Laptops",
+    tag: "High volume",
+    image: "/images/laptop.jpg",
+    alt: "Silver laptop on a light studio background",
+    brands: ["HP", "ASUS", "Lenovo", "Dell"],
+    summary: "Brand-name laptops for retail and resale. HP, ASUS, Lenovo, and Dell.",
+    details: "Ask about HP, ASUS, Lenovo, and Dell configurations. Availability and price are confirmed in the quote reply.",
+  },
+  {
+    slug: "echo-dot",
+    name: "Amazon Echo Dot",
+    model: "Echo Dot",
+    category: "Smart speakers",
+    tag: "Smart speaker",
+    image: "/images/echo-dot.jpg",
+    alt: "Round smart speaker on a light studio background",
+    brands: ["Amazon"],
+    summary: "Compact voice-enabled Echo Dot smart speakers for a wholesale quote.",
+    details: "Amazon Echo Dot smart speakers. Ask for the quantity you need. Availability is confirmed in the reply.",
+  },
+  {
+    slug: "echo-pop",
+    name: "Amazon Echo Pop",
+    model: "Echo Pop",
+    category: "Smart speakers",
+    tag: "Smart speaker",
+    image: "/images/echo-pop.jpg",
+    alt: "Half-sphere smart speaker on a light studio background",
+    brands: ["Amazon"],
+    summary: "Compact half-sphere Echo Pop smart speaker.",
+    details: "Amazon Echo Pop. Include the quantity in your quote request.",
+  },
+  {
+    slug: "echo-show-5",
+    name: "Echo Show 5",
+    model: "Echo Show 5",
+    category: "Smart speakers",
+    tag: "Smart display",
+    image: "/images/echo-show.jpg",
+    alt: "Small smart display on a light studio background",
+    brands: ["Amazon"],
+    summary: "Echo Show 5 smart display with a 5.5-inch screen.",
+    details: "Amazon Echo Show 5. Ask about current availability when you request a quote.",
+  },
+  {
+    slug: "playstation",
+    name: "PlayStation 5",
+    model: "PS5",
+    category: "Gaming",
+    tag: "Console",
+    image: "/images/ps5.jpg",
+    alt: "Tall white game console on a light studio background",
+    brands: ["Sony"],
+    summary: "Sony PlayStation 5 console for a wholesale quote.",
+    details: "Sony PS5. Include the model and quantity in your quote. This listing is not a claim of a relationship with Sony.",
+  },
+  {
+    slug: "xbox",
+    name: "Xbox Series X/S",
+    model: "Series X/S",
+    category: "Gaming",
+    tag: "Console",
+    image: "/images/xbox.jpg",
+    alt: "Black tower game console on a light studio background",
+    brands: ["Microsoft"],
+    summary: "Microsoft Xbox Series X and Series S.",
+    details: "Microsoft Xbox Series X and Series S. Listing Xbox is not a claim of a relationship with Microsoft.",
+  },
+  {
+    slug: "nintendo-switch",
+    name: "Nintendo Switch",
+    model: "Switch",
+    category: "Gaming",
+    tag: "Console",
+    image: "/images/switch.jpg",
+    alt: "Handheld game console with blue and red controllers",
+    brands: ["Nintendo"],
+    summary: "Nintendo Switch systems, including Standard, OLED, and Lite.",
+    details: "Ask about Standard, OLED, and Lite. Availability of a specific model is confirmed in the reply.",
+  },
+  {
+    slug: "meta-quest",
+    name: "Meta Quest",
+    model: "Quest",
+    category: "Virtual reality",
+    tag: "Headset",
+    image: "/images/quest.jpg",
+    alt: "White virtual reality headset on a light studio background",
+    brands: ["Meta"],
+    summary: "Meta Quest standalone virtual reality headsets.",
+    details: "Ask about the Quest model you need. Availability is confirmed in the quote reply.",
+  },
+  {
+    slug: "printers",
+    name: "Printers",
+    model: "Inkjet, laser, all-in-one",
+    category: "Printers",
+    tag: "Office and home",
+    image: "/images/printer.jpg",
+    alt: "White all-in-one printer on a light studio background",
+    brands: ["HP", "Canon", "Epson", "Brother"],
+    summary: "Printers for home, office, and business from HP, Canon, Epson, and Brother.",
+    details: "Ask about inkjet, laser, and all-in-one models. Price and availability come back in the quote.",
+  },
+];
+
+export const categories = [...new Set(products.map((product) => product.category))];
+export const brands = [...new Set(products.flatMap((product) => product.brands))].sort();
