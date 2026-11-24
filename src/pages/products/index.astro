@@ -1,7 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { brands, categories, products } from "../../data/site";
+import { brandMarks, brands, categories, products } from "../../data/site";
 const tones = ["orange", "green", "blue", "red", "ink"];
+const brandCounts = Object.fromEntries(
+  brands.map((brand) => [brand, products.filter((product) => product.brands.includes(brand)).length]),
+);
 ---
 <Base
   title="Products"
@@ -32,9 +35,43 @@ const tones = ["orange", "green", "blue", "red", "ink"];
             <option value="">Categories</option>
             {categories.map((category) => <option value={category}>{category}</option>)}
           </select>
-          <select id="catalog-brand" aria-label="Brands">
-            <option value="">Brands</option>
-            {brands.map((brand) => <option value={brand}>{brand}</option>)}
+          <div class="menu" data-menu>
+            <button class="hz-filter-btn menu-toggle" id="catalog-brand-toggle" type="button" aria-expanded="false" aria-controls="catalog-brand-panel">
+              Brands <span aria-hidden="true">▾</span>
+            </button>
+            <div class="menu-panel" id="catalog-brand-panel" hidden>
+              <label class="menu-search">
+                <span class="visually-hidden">Search brands</span>
+                <input id="brand-search" type="search" placeholder="Search brands..." />
+              </label>
+              <ul class="menu-list">
+                {brands.map((brand) => {
+                  const mark = brandMarks[brand];
+                  return (
+                    <li data-brand-row={brand.toLowerCase()}>
+                      <label>
+                        <input type="checkbox" data-brand={brand} />
+                        <img class="logo-img" src={`/brands/${brand.toLowerCase()}.svg`} alt="" />
+                        <span class="logo-name">{brand}</span>
+                        <span class="logo-count">({brandCounts[brand]})</span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+          <select id="catalog-exw" aria-label="EXW">
+            <option value="">EXW</option>
+            <option value="on-request">On request</option>
+          </select>
+          <select id="catalog-condition" aria-label="Conditions">
+            <option value="">Conditions</option>
+            <option value="on-request">On request</option>
+          </select>
+          <select id="catalog-stock" aria-label="Stock">
+            <option value="">Stock</option>
+            <option value="on-request">On request</option>
           </select>
           <button class="hz-apply" id="catalog-apply" type="button">Apply Filters</button>
         </div>
@@ -67,7 +104,11 @@ const tones = ["orange", "green", "blue", "red", "ink"];
               >
                 <td>
                   <div class="brand-cell">
-                    <img class="thumb" src={product.image} alt="" />
+                    {product.brands.length === 1 ? (
+                      <img class="logo-img logo-lg" src={`/brands/${product.brands[0].toLowerCase()}.svg`} alt="" />
+                    ) : (
+                      <img class="thumb" src={product.image} alt="" />
+                    )}
                     <span>{product.brands.join(", ")}</span>
                   </div>
                 </td>

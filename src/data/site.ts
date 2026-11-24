@@ -144,3 +144,18 @@ export const products: Product[] = [
 
 export const categories = [...new Set(products.map((product) => product.category))];
 export const brands = [...new Set(products.flatMap((product) => product.brands))].sort();
+
+export const brandMarks: Record<string, { color: string; glyph: string }> = {
+  Amazon: { color: "#232f3e", glyph: "a" },
+  ASUS: { color: "#00539b", glyph: "A" },
+  Brother: { color: "#1f4e9b", glyph: "B" },
+  Canon: { color: "#cc0000", glyph: "C" },
+  Dell: { color: "#0076ce", glyph: "D" },
+  Epson: { color: "#003399", glyph: "E" },
+  HP: { color: "#0096d6", glyph: "hp" },
+  Lenovo: { color: "#e2231a", glyph: "L" },
+  Meta: { color: "#0668e1", glyph: "∞" },
+  Microsoft: { color: "#111111", glyph: "⊞" },
+  Nintendo: { color: "#e60012", glyph: "N" },
+  Sony: { color: "#000000", glyph: "S" },
+};

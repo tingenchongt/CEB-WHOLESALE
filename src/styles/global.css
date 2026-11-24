@@ -98,6 +98,19 @@ a:hover { text-decoration: underline; }
   padding: 10px 14px; font: 500 14px/1 Inter, sans-serif; color: #1d1d1f;
 }
 .hz-filters select { min-width: 150px; }
+.menu { position: relative; }
+.menu-panel {
+  position: absolute; z-index: 6; top: calc(100% + 8px); left: 0; width: 280px;
+  background: #fff; border: 1px solid #e4e4e7; border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.16); padding: 10px;
+}
+.menu-search input { width: 100%; border: 1px solid #e4e4e7; border-radius: 8px; padding: 8px 10px; font: 400 14px/1.2 Inter, sans-serif; }
+.menu-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 320px; overflow: auto; }
+.menu-list label { display: flex; align-items: center; gap: 10px; font-weight: 500; padding: 6px 4px; cursor: pointer; }
+.logo-img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+.logo-img.logo-lg { width: 44px; height: 44px; }
+.logo-name { flex: 1; }
+.logo-count { color: #6e6e73; font-weight: 500; }
 .hz-apply {
   margin-left: auto; background: #8d1d2c; color: #fff; border: 0; border-radius: 8px;
   padding: 10px 16px; font: 700 14px/1 Inter, sans-serif; cursor: pointer;
