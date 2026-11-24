@@ -45,10 +45,15 @@ const tones = ["orange", "green", "blue", "red", "ink"];
           <thead>
             <tr>
               <th scope="col">Brand name</th>
+              <th scope="col">Part number (SKU)</th>
               <th scope="col">Model number</th>
               <th scope="col">Description</th>
               <th scope="col">Qty</th>
               <th scope="col">Unit price</th>
+              <th scope="col">MOQ</th>
+              <th scope="col">Condition</th>
+              <th scope="col">ETA</th>
+              <th scope="col">EXW</th>
               <th scope="col">View product</th>
             </tr>
           </thead>
@@ -66,10 +71,15 @@ const tones = ["orange", "green", "blue", "red", "ink"];
                     <span>{product.brands.join(", ")}</span>
                   </div>
                 </td>
+                <td class="ask">On request</td>
                 <td class="model">{product.model}</td>
                 <td class="desc">{product.summary}</td>
                 <td class="ask">On request</td>
                 <td class="ask"><a href={`/quote/?interest=${product.slug}`}>Request wholesale pricing</a></td>
+                <td class="ask">On request</td>
+                <td class="ask">On request</td>
+                <td class="ask">On request</td>
+                <td class="ask">On request</td>
                 <td><a class="view-btn" href={`/products/${product.slug}/`}>View product</a></td>
               </tr>
             ))}
