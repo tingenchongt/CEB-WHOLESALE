@@ -15,9 +15,6 @@ const ringProjects = featuredProducts.map((product) => ({
 }));
 ---
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
-  <section class="home-ring">
-    <RingCarousel projects={ringProjects} label="Featured electronics" action="View product" />
-  </section>
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -33,6 +30,9 @@ const ringProjects = featuredProducts.map((product) => ({
         <img src="/images/hero-electronics.jpg" alt="Laptop, smart speaker, game console, and printer in a dark studio" />
       </div>
     </div>
+  </section>
+  <section class="home-ring">
+    <RingCarousel projects={ringProjects} label="Featured electronics" action="View product" />
   </section>
   <FeaturedGallery />
   <section class="section">
