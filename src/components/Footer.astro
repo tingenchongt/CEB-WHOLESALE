@@ -10,8 +10,6 @@ import { company } from "../data/site";
     <div>
       <h2>Contact</h2>
       <ul>
-        <li>{company.street}</li>
-        <li>{company.locality}, {company.region} {company.postalCode}</li>
         <li><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></li>
         {company.emails.map((email) => <li><a href={`mailto:${email}`}>{email}</a></li>)}
       </ul>

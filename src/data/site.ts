@@ -1,9 +1,5 @@
 export const company = {
   name: "CEB Wholesale Inc",
-  street: "574 Cherry Lane",
-  locality: "Floral Park",
-  region: "NY",
-  postalCode: "11001",
   phoneDisplay: "718-666-6499",
   phoneTel: "+17186666499",
   emails: ["cebwholesaleinc@gmail.com", "yuanzhao@cebwholesale.com"] as const,

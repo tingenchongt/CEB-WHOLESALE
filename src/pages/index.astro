@@ -1,9 +1,8 @@
 ---
-import FeaturedGallery from "../components/FeaturedGallery.astro";
 import RingCarousel from "../components/RingCarousel.astro";
 import Base from "../layouts/Base.astro";
 import { featuredProducts } from "../data/featured";
-import { company, products } from "../data/site";
+import { company } from "../data/site";
 
 const ringProjects = featuredProducts.map((product) => ({
   slug: product.slug,
@@ -33,26 +32,6 @@ const ringProjects = featuredProducts.map((product) => ({
   </section>
   <section class="home-ring">
     <RingCarousel projects={ringProjects} label="Featured electronics" action="View product" />
-  </section>
-  <FeaturedGallery />
-  <section class="section">
-    <div class="wrap">
-      <h2>Product lines</h2>
-      <p class="intro">Open the catalog to search and filter, or start from a line below.</p>
-      <div class="product-grid">
-        {products.slice(0, 6).map((product) => (
-          <article class="product-card">
-            <a href={`/products/${product.slug}/`}><img src={product.image} alt={product.alt} /></a>
-            <div class="body">
-              <h3><a href={`/products/${product.slug}/`}>{product.name}</a></h3>
-              <p>{product.summary}</p>
-              <a class="button dark" href={`/quote/?interest=${product.slug}`}>Request wholesale pricing</a>
-            </div>
-          </article>
-        ))}
-      </div>
-      <p><a href="/products/">See the full catalog</a></p>
-    </div>
   </section>
 </Base>
 

@@ -2,10 +2,9 @@
 import Base from "../layouts/Base.astro";
 import { company } from "../data/site";
 ---
-<Base title="Contact" description="Contact CEB Wholesale Inc in Floral Park, New York.">
+<Base title="Contact" description="Contact CEB Wholesale Inc for a wholesale quote.">
   <header class="page-hero"><div class="wrap"><h1>Contact</h1><p class="intro">{company.hours}</p></div></header>
   <section class="section"><div class="wrap panel">
-    <p>{company.street}<br />{company.locality}, {company.region} {company.postalCode}</p>
     <p><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></p>
     {company.emails.map((email) => <p><a href={`mailto:${email}`}>{email}</a></p>)}
     <p><a class="button dark" href="/quote/">Request a quote</a></p>
