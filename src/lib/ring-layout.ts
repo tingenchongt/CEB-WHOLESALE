@@ -1,18 +1,16 @@
 /** Desktop reference for the elliptical project ring. */
 export const RING = {
-  referenceWidth: 1152,
-  previewWidth: 400,
+  referenceWidth: 1440,
+  previewFraction: 0.36,
+  previewMax: 560,
   previewRatio: 0.86,
-  posterWidth: 126,
+  posterFraction: 0.48,
   posterRatio: 0.72,
-  radius: 480,
-  ellipseHeight: 110,
-  perspective: 700,
-  depth: 70,
-  tiltY: 26,
-  tiltX: 12,
-  titleHeight: 28,
-  opacityMin: 0.85,
+  ellipseHeight: 128,
+  perspective: 900,
+  depth: 80,
+  titleHeight: 30,
+  opacityMin: 0.88,
 } as const;
 
 export type RingLayout = {
@@ -33,21 +31,26 @@ export type RingLayout = {
   stageHeight: number;
 };
 
-export function layoutFor(viewportWidth: number): RingLayout {
+export function layoutFor(viewportWidth: number, count = 7): RingLayout {
   const width = Math.max(280, viewportWidth);
-  const scale = Math.min(1, width / RING.referenceWidth);
+  const scale = width / RING.referenceWidth;
   const phone = width <= 640;
   const compact = width <= 810;
-  const previewWidth = phone ? width * 0.9 : RING.previewWidth * scale;
+  const previewWidth = phone
+    ? width * 0.9
+    : Math.min(RING.previewMax, Math.max(300, width * RING.previewFraction));
   const previewHeight = previewWidth / RING.previewRatio;
-  const posterWidth = RING.posterWidth * scale;
-  const ellipseHeight = RING.ellipseHeight * scale;
-  const sideHalf = (posterWidth * 0.3) / 2;
-  const radius = Math.min(RING.radius * scale, Math.max(posterWidth, width / 2 - sideHalf - 8));
-  const padTop = 10;
+  const posterWidth = previewWidth * (phone ? 0.34 : RING.posterFraction);
+  const ellipseHeight = RING.ellipseHeight * Math.min(scale, 1.15);
+  const sideHalf = (posterWidth * 0.38) / 2;
+  const maxRadius = Math.max(posterWidth, width / 2 - sideHalf - 16);
+  const neighbor = (Math.PI * 2) / Math.max(count, 3);
+  const desiredX = previewWidth * (phone ? 0.62 : 0.78);
+  const radius = Math.min(maxRadius, desiredX / Math.sin(neighbor));
+  const padTop = 8;
   const titleHeight = RING.titleHeight;
   const ringY = padTop + titleHeight + previewHeight / 2;
-  const stageHeight = padTop + titleHeight + previewHeight + 10;
+  const stageHeight = padTop + titleHeight + previewHeight + 8;
   return {
     width,
     scale,
@@ -60,7 +63,7 @@ export function layoutFor(viewportWidth: number): RingLayout {
     ellipseHeight,
     radius,
     perspective: RING.perspective,
-    depth: RING.depth * scale,
+    depth: RING.depth * Math.min(scale, 1.15),
     padTop,
     ringY,
     stageHeight,
@@ -78,14 +81,14 @@ export function posterPose(index: number, count: number, rotation: number, layou
   const theta = (index / count) * Math.PI * 2 + rotation;
   const cos = Math.cos(theta);
   const sin = Math.sin(theta);
-  const scale = 0.3 + 0.7 * Math.max(0, cos);
+  const scale = 0.38 + 0.62 * Math.max(0, cos);
   const z = cos * layout.depth;
   const projection = layout.perspective / (layout.perspective - z);
   const x = (sin * layout.radius) / projection;
   const y = (-(1 - cos) * (layout.ellipseHeight / 2)) / projection;
   const drawScale = scale / projection;
   const opacity = RING.opacityMin + (1 - RING.opacityMin) * (cos * 0.5 + 0.5);
-  const rotateY = -sin * 46;
+  const rotateY = -sin * 18;
   return {
     transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) translate(-50%, -50%) rotateY(${rotateY.toFixed(2)}deg) scale(${drawScale.toFixed(4)})`,
     opacity: opacity.toFixed(3),

@@ -1,6 +1,11 @@
-import { layoutFor, posterPose, RING, type RingLayout } from "../lib/ring-layout";
+import { layoutFor, posterPose, type RingLayout } from "../lib/ring-layout";
 
 const TAU = Math.PI * 2;
+const DRAG_FOLLOW = 34;
+const COAST_FOLLOW = 48;
+const COAST_TAU = 580;
+const GLIDE_MS = 820;
+const MAX_VELOCITY = 0.0048;
 
 function nearestIndex(rotation: number, count: number) {
   const index = Math.round((-rotation / TAU) * count);
@@ -25,36 +30,43 @@ export function mountRingCarousel(root: HTMLElement) {
   const view = root.querySelector<HTMLAnchorElement>("[data-view]");
   const previewLink = root.querySelector<HTMLAnchorElement>("[data-preview-link]");
   const previewImg = root.querySelector<HTMLImageElement>("[data-preview]");
+  const spare = root.querySelector<HTMLImageElement>("[data-preview-spare]");
   const live = root.querySelector<HTMLElement>("[data-live]");
   const posters = [...root.querySelectorAll<HTMLButtonElement>("[data-poster]")];
-  if (!scene || !tilt || !lock || !fit || !title || !view || !previewLink || !previewImg || !live || posters.length === 0) {
+  if (!scene || !tilt || !lock || !fit || !title || !view || !previewLink || !previewImg || !spare || !live || posters.length === 0) {
     return () => {};
   }
+
+  previewImg.classList.add("is-shown");
+  let shown = previewImg;
+  let hidden = spare;
 
   const ac = new AbortController();
   const { signal } = ac;
   let raf = 0;
   let dead = false;
-  let layout: RingLayout = layoutFor(RING.referenceWidth);
+  let layout: RingLayout = layoutFor(fit.clientWidth || root.clientWidth || 1440, posters.length);
   let rotation = 0;
+  let target = 0;
   let velocity = 0;
+  let spin = 0;
+  let lastRotation = 0;
+  let mode: "idle" | "drag" | "coast" | "glide" = "idle";
   let dragging = false;
   let tracking = false;
   let suppressClick = false;
   let pointerId = -1;
   let startX = 0;
   let startY = 0;
-  let lastX = 0;
-  let lastTime = 0;
+  let grabX = 0;
+  let grabRotation = 0;
   let lastFrame = 0;
-  let shown = 0;
+  let shownIndex = 0;
   let announced = false;
   let pinned: number | null = 0;
-  let tiltX = 0;
-  let tiltY = 0;
-  let targetTiltX = 0;
-  let targetTiltY = 0;
+  let fadeToken = 0;
   let tween: { from: number; to: number; start: number; dur: number } | null = null;
+  const trail: { x: number; t: number }[] = [];
 
   const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   let reduce = reduceQuery.matches;
@@ -81,21 +93,47 @@ export function mountRingCarousel(root: HTMLElement) {
     }
   }
 
-  function applyTilt() {
-    if (layout.compact || reduce) {
-      tilt.style.transform = "none";
-      lock.style.transform = "none";
-      return;
+  function showPreview(image: string, alt: string) {
+    if (shown.getAttribute("src") === image) return;
+    const token = ++fadeToken;
+    const incoming = hidden;
+    const outgoing = shown;
+    const fast = reduce || Math.abs(spin) > 0.0022;
+    const reveal = () => {
+      if (token !== fadeToken || incoming.dataset.want !== image) return;
+      incoming.alt = alt;
+      incoming.removeAttribute("aria-hidden");
+      outgoing.alt = "";
+      outgoing.setAttribute("aria-hidden", "true");
+      if (fast) {
+        incoming.style.transition = "none";
+        outgoing.style.transition = "none";
+      }
+      incoming.classList.add("is-shown");
+      outgoing.classList.remove("is-shown");
+      shown = incoming;
+      hidden = outgoing;
+      if (fast) {
+        requestAnimationFrame(() => {
+          incoming.style.transition = "";
+          outgoing.style.transition = "";
+        });
+      }
+    };
+    incoming.dataset.want = image;
+    incoming.alt = "";
+    if (incoming.getAttribute("src") === image && incoming.complete && incoming.naturalWidth > 0) reveal();
+    else {
+      incoming.addEventListener("load", reveal, { once: true, signal });
+      incoming.src = image;
     }
-    tilt.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
-    lock.style.transform = `rotateY(${(-tiltY).toFixed(2)}deg) rotateX(${(-tiltX).toFixed(2)}deg)`;
   }
 
   function renderActive(moveFocus: boolean) {
     const index = pinned ?? nearestIndex(rotation, posters.length);
     const poster = posters[index];
-    const changed = index !== shown;
-    shown = index;
+    const changed = index !== shownIndex;
+    shownIndex = index;
     if (changed) {
       const label = poster.dataset.title ?? "";
       const href = poster.dataset.href ?? "#";
@@ -105,12 +143,8 @@ export function mountRingCarousel(root: HTMLElement) {
       view.href = href;
       previewLink.href = href;
       previewLink.dataset.label = label;
-      if (previewImg.getAttribute("src") !== image) {
-        previewLink.classList.remove("is-missing");
-        previewImg.hidden = false;
-        previewImg.alt = alt;
-        previewImg.src = image;
-      }
+      previewLink.classList.remove("is-missing");
+      showPreview(image, alt);
       if (announced) live.textContent = `${label} selected`;
       announced = true;
     }
@@ -133,35 +167,40 @@ export function mountRingCarousel(root: HTMLElement) {
     lastFrame = now;
     let moving = false;
 
-    if (tween && !reduce) {
+    if (reduce) {
+      if (tween) rotation = tween.to;
+      tween = null;
+      rotation = mode === "glide" ? rotation : target;
+      target = rotation;
+      velocity = 0;
+      mode = "idle";
+    } else if (tween && mode === "glide") {
       const progress = Math.min(1, (now - tween.start) / tween.dur);
-      const eased = 1 - (1 - progress) ** 3;
+      const eased = 1 - (1 - progress) ** 4;
       rotation = tween.from + (tween.to - tween.from) * eased;
       if (progress >= 1) {
         rotation = tween.to;
+        target = rotation;
         tween = null;
-      }
-      moving = true;
-    } else if (!dragging && !reduce && Math.abs(velocity) > 0.000002) {
-      rotation += velocity * dt;
-      velocity *= Math.exp(-dt / 320);
-      if (Math.abs(velocity) < 0.000002) velocity = 0;
-      moving = velocity !== 0;
-    }
-
-    const ease = 1 - Math.exp(-dt / 90);
-    if (Math.abs(targetTiltX - tiltX) + Math.abs(targetTiltY - tiltY) > 0.08) {
-      tiltX += (targetTiltX - tiltX) * ease;
-      tiltY += (targetTiltY - tiltY) * ease;
-      moving = true;
+        mode = "idle";
+      } else moving = true;
     } else {
-      tiltX = targetTiltX;
-      tiltY = targetTiltY;
+      if (mode === "coast") {
+        target += velocity * dt;
+        velocity *= Math.exp(-dt / COAST_TAU);
+        if (Math.abs(velocity) < 0.0000012) velocity = 0;
+      }
+      const tau = mode === "drag" ? DRAG_FOLLOW : COAST_FOLLOW;
+      const follow = 1 - Math.exp(-dt / tau);
+      rotation += (target - rotation) * follow;
+      const caught = Math.abs(target - rotation) < 0.00002 && velocity === 0;
+      moving = mode === "drag" ? Math.abs(target - rotation) > 0.00002 : !caught;
+      if (mode !== "drag" && caught) mode = "idle";
     }
-    if (dragging) moving = true;
 
+    spin = dt > 0 ? (rotation - lastRotation) / dt : 0;
+    lastRotation = rotation;
     applyPosters();
-    applyTilt();
     renderActive(false);
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
@@ -171,36 +210,24 @@ export function mountRingCarousel(root: HTMLElement) {
     const next = ((index % count) + count) % count;
     pinned = next;
     velocity = 0;
-    const target = rotationFor(next, count, rotation);
-    if (reduce || Math.abs(target - rotation) < 0.0001) {
-      rotation = target;
+    const dest = rotationFor(next, count, rotation);
+    target = dest;
+    if (reduce || Math.abs(dest - rotation) < 0.0001) {
+      rotation = dest;
       tween = null;
+      mode = "idle";
     } else {
-      tween = { from: rotation, to: target, start: performance.now(), dur: 560 };
+      tween = { from: rotation, to: dest, start: performance.now(), dur: GLIDE_MS };
+      mode = "glide";
     }
     renderActive(moveFocus);
-    ensureLoop();
-  }
-
-  function tiltFrom(event: PointerEvent) {
-    if (layout.compact || reduce || event.pointerType === "touch") {
-      targetTiltX = 0;
-      targetTiltY = 0;
-      return;
-    }
-    const rect = scene.getBoundingClientRect();
-    if (rect.width < 1 || rect.height < 1) return;
-    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
-    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5));
-    targetTiltY = px * 2 * RING.tiltY;
-    targetTiltX = -py * 2 * RING.tiltX;
     ensureLoop();
   }
 
   function measure() {
     const width = fit.clientWidth || root.clientWidth;
     if (width < 1) return;
-    layout = layoutFor(width);
+    layout = layoutFor(width, posters.length);
     applyVars();
     applyPosters();
   }
@@ -210,11 +237,16 @@ export function mountRingCarousel(root: HTMLElement) {
     suppressClick = false;
     tracking = true;
     pointerId = event.pointerId;
-    startX = lastX = event.clientX;
+    startX = event.clientX;
     startY = event.clientY;
-    lastTime = performance.now();
     dragging = false;
     velocity = 0;
+    if (mode === "coast") {
+      target = rotation;
+      mode = "idle";
+    }
+    trail.length = 0;
+    trail.push({ x: event.clientX, t: performance.now() });
   }
 
   function onPointerMove(event: PointerEvent) {
@@ -230,17 +262,29 @@ export function mountRingCarousel(root: HTMLElement) {
       dragging = true;
       tween = null;
       pinned = null;
+      grabX = event.clientX;
+      grabRotation = rotation;
+      target = rotation;
+      mode = "drag";
       scene.classList.add("is-dragging");
+      trail.length = 0;
     }
     const now = performance.now();
-    const dt = Math.max(1, now - lastTime);
-    const dx = event.clientX - lastX;
-    const instant = dx / layout.radius / dt;
-    rotation += dx / layout.radius;
-    velocity = velocity * 0.6 + instant * 0.4;
-    lastX = event.clientX;
-    lastTime = now;
+    target = grabRotation + (event.clientX - grabX) / layout.radius;
+    trail.push({ x: event.clientX, t: now });
+    while (trail.length > 1 && now - trail[0].t > 120) trail.shift();
     ensureLoop();
+  }
+
+  function releaseVelocity(now: number) {
+    const recent = trail.filter((sample) => now - sample.t <= 90);
+    if (recent.length < 2) return 0;
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const span = last.t - first.t;
+    if (span < 16) return 0;
+    const speed = (last.x - first.x) / layout.radius / span;
+    return Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, speed));
   }
 
   function onPointerUp(event: PointerEvent) {
@@ -249,8 +293,13 @@ export function mountRingCarousel(root: HTMLElement) {
     const wasDragging = dragging;
     dragging = false;
     scene.classList.remove("is-dragging");
-    if (wasDragging) suppressClick = true;
-    else velocity = 0;
+    if (wasDragging) {
+      suppressClick = true;
+      velocity = releaseVelocity(performance.now());
+      mode = Math.abs(velocity) > 0.00001 || Math.abs(target - rotation) > 0.00002 ? "coast" : "idle";
+    } else {
+      velocity = 0;
+    }
     renderActive(false);
     ensureLoop();
   }
@@ -263,7 +312,8 @@ export function mountRingCarousel(root: HTMLElement) {
     tween = null;
     pinned = null;
     velocity = 0;
-    rotation += (horizontal * unit) / layout.radius;
+    target += (horizontal * unit) / layout.radius;
+    mode = "coast";
     ensureLoop();
   }
 
@@ -278,26 +328,12 @@ export function mountRingCarousel(root: HTMLElement) {
   }
 
   measure();
+  tilt.style.transform = "none";
+  lock.style.transform = "none";
   const observer = new ResizeObserver(() => measure());
   observer.observe(fit);
 
   scene.addEventListener("pointerdown", onPointerDown, { signal });
-  scene.addEventListener(
-    "pointermove",
-    (event) => {
-      if (event.pointerType !== "touch") tiltFrom(event);
-    },
-    { signal },
-  );
-  scene.addEventListener(
-    "pointerleave",
-    () => {
-      targetTiltX = 0;
-      targetTiltY = 0;
-      ensureLoop();
-    },
-    { signal },
-  );
   window.addEventListener("pointermove", onPointerMove, { signal });
   window.addEventListener("pointerup", onPointerUp, { signal });
   window.addEventListener("pointercancel", onPointerUp, { signal });
@@ -325,14 +361,15 @@ export function mountRingCarousel(root: HTMLElement) {
     );
   });
   bindImage(previewImg, previewLink);
+  bindImage(spare, previewLink);
   root.addEventListener(
     "keydown",
     (event) => {
       if (!root.contains(document.activeElement)) return;
       const count = posters.length;
       let next: number | null = null;
-      if (event.key === "ArrowRight") next = (shown + 1) % count;
-      else if (event.key === "ArrowLeft") next = (shown - 1 + count) % count;
+      if (event.key === "ArrowRight") next = (shownIndex + 1) % count;
+      else if (event.key === "ArrowLeft") next = (shownIndex - 1 + count) % count;
       else if (event.key === "Home") next = 0;
       else if (event.key === "End") next = count - 1;
       if (next === null) return;
@@ -349,11 +386,8 @@ export function mountRingCarousel(root: HTMLElement) {
       if (reduce) {
         tween = null;
         velocity = 0;
-        targetTiltX = 0;
-        targetTiltY = 0;
-        tiltX = 0;
-        tiltY = 0;
-        applyTilt();
+        target = rotation;
+        mode = "idle";
       }
     },
     { signal },

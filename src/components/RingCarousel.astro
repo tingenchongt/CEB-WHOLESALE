@@ -10,7 +10,7 @@ interface Props {
 
 const { projects = ringProjects, label = "Selected projects", action = "View Case" } = Astro.props;
 const count = projects.length;
-const layout = layoutFor(RING.referenceWidth);
+const layout = layoutFor(RING.referenceWidth, count);
 const active = projects[0];
 const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
 ---
@@ -35,7 +35,8 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
                 <a class="ring-view" data-view href={active.href}>{action}</a>
               </div>
               <a class="ring-preview" data-preview-link href={active.href} data-label={active.title}>
-                <img data-preview src={active.image} alt={active.alt} width="400" height="465" draggable="false" />
+                <img class="is-shown" data-preview src={active.image} alt={active.alt} width="560" height="651" draggable="false" decoding="async" />
+                <img data-preview-spare src={active.image} alt="" aria-hidden="true" width="560" height="651" draggable="false" decoding="async" />
               </a>
             </article>
           </div>
@@ -90,7 +91,7 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
 
 <style>
   .ring-root {
-    width: min(1152px, 100%);
+    width: min(1520px, calc(100% - 8px));
     margin-inline: auto;
     position: relative;
     color: #161616;
@@ -111,8 +112,9 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
   .ring-scene {
     position: relative;
     height: var(--stage-h);
-    perspective: 700px;
+    perspective: 900px;
     touch-action: pan-y;
+    overscroll-behavior-x: contain;
     cursor: grab;
     user-select: none;
   }
@@ -177,15 +179,22 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     display: block;
     width: 100%;
     aspect-ratio: 0.86;
+    overflow: hidden;
     background: #e6e6e6;
     color: inherit;
   }
   .ring-preview img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 0.42s ease;
   }
+  .ring-preview img.is-shown { opacity: 1; }
+  .ring-root.is-reduced .ring-preview img { transition: none; }
   .ring-poster {
     position: absolute;
     left: 50%;
@@ -199,6 +208,7 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     cursor: pointer;
     transform-origin: center center;
     overflow: visible;
+    will-change: transform;
   }
   .ring-poster img {
     width: 100%;
@@ -206,7 +216,7 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     object-fit: contain;
     background: transparent;
     pointer-events: none;
-    filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.2));
+    filter: drop-shadow(0 12px 8px rgba(0, 0, 0, 0.18));
   }
   .ring-poster:focus-visible,
   .ring-view:focus-visible,
