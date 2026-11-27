@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 100" role="img" aria-label="Placeholder artwork for Meridian Cellars">
+  <rect width="72" height="100" fill="#f3e7e3"/>
+  <circle cx="36" cy="44" r="9" fill="#7a3048"/>
+  <rect x="0" y="92" width="72" height="8" fill="#11111114"/>
+  <text x="4" y="97.4" fill="#222" font-family="Inter, sans-serif" font-size="3.1" font-weight="500">Meridian Cellars</text>
+</svg>

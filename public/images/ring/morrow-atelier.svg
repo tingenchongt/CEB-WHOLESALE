@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 100" role="img" aria-label="Placeholder artwork for Morrow Atelier">
+  <rect width="72" height="100" fill="#2c2a28"/>
+  <path d="M16 64 V36 a20 20 0 0 1 40 0 V64" fill="none" stroke="#e4ddd2" stroke-width="3"/>
+  <rect x="0" y="92" width="72" height="8" fill="#111"/>
+  <text x="4" y="97.4" fill="#f3efe8" font-family="Inter, sans-serif" font-size="3.1" font-weight="500">Morrow Atelier</text>
+</svg>

@@ -1,0 +1,221 @@
+---
+import { ringProjects, type RingProject } from "../data/ring-projects";
+import { layoutFor, posterPose, RING } from "../lib/ring-layout";
+
+interface Props {
+  projects?: RingProject[];
+  label?: string;
+}
+
+const { projects = ringProjects, label = "Selected projects" } = Astro.props;
+const count = projects.length;
+const layout = layoutFor(RING.referenceWidth);
+const active = projects[0];
+const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
+---
+
+{count > 0 && active && (
+  <section
+    class="ring-root"
+    data-ring-carousel
+    style={`--preview-w:${layout.previewWidth}px;--title-h:${layout.titleHeight}px;--pad-top:${layout.padTop}px;--stage-h:${layout.stageHeight}px;--ring-y:${layout.ringY}px;--poster-w:${layout.posterWidth}px`}
+    aria-roledescription="carousel"
+    aria-label={label}
+    aria-describedby="ring-help"
+  >
+    <p id="ring-help" class="ring-sr">Drag horizontally to turn the ring. Arrow keys move between projects.</p>
+    <div class="ring-fit" data-fit>
+      <div class="ring-scene" data-scene>
+        <div class="ring-tilt" data-tilt>
+          <article class="ring-card">
+            <div class="ring-strip">
+              <p class="ring-name" data-title>{active.title}</p>
+              <a class="ring-view" data-view href={active.href}>View Case</a>
+            </div>
+            <a class="ring-preview" data-preview-link href={active.href} data-label={active.title}>
+              <img data-preview src={active.image} alt={active.alt} width="400" height="465" draggable="false" />
+            </a>
+          </article>
+          {projects.map((project, index) => {
+            const pose = poses[index];
+            return (
+              <button
+                class="ring-poster"
+                type="button"
+                data-poster
+                data-index={index}
+                data-title={project.title}
+                data-href={project.href}
+                data-image={project.image}
+                data-alt={project.alt}
+                data-label={project.title}
+                aria-label={`Show ${project.title}`}
+                aria-current={index === 0 ? "true" : undefined}
+                tabindex={index === 0 ? 0 : -1}
+                style={`transform:${pose.transform};opacity:${pose.opacity};z-index:${pose.zIndex}`}
+              >
+                <img src={project.image} alt="" width="126" height="175" draggable="false" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+    <p class="ring-sr" data-live aria-live="polite"></p>
+  </section>
+)}
+
+<script>
+  import { mountRingCarousel } from "../scripts/ring-carousel";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-ring-carousel]").forEach((root) => {
+      if (cleanups.has(root)) return;
+      cleanups.set(root, mountRingCarousel(root));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  .ring-root {
+    width: min(1152px, 100%);
+    margin-inline: auto;
+    position: relative;
+    color: #161616;
+    font-family: Switzer, Inter, "Segoe UI", sans-serif;
+  }
+  .ring-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .ring-fit { width: 100%; }
+  .ring-scene {
+    position: relative;
+    height: var(--stage-h);
+    perspective: 700px;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .ring-scene.is-dragging { cursor: grabbing; }
+  .ring-tilt {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  .ring-card {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: var(--pad-top);
+    width: var(--preview-w);
+    transform: translateX(-50%);
+    background: #fff;
+  }
+  .ring-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: var(--title-h);
+    padding: 0 5px 0 6px;
+    background: #eeeeee;
+  }
+  .ring-name {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .ring-view {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 7px;
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-decoration: none;
+    border-radius: 0;
+  }
+  .ring-view:hover { color: #fff; text-decoration: none; background: #000; }
+  .ring-preview {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 0.86;
+    background: #e6e6e6;
+    color: inherit;
+  }
+  .ring-preview img,
+  .ring-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .ring-poster {
+    position: absolute;
+    left: 50%;
+    top: var(--ring-y);
+    width: var(--poster-w);
+    aspect-ratio: 0.72;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #e6e6e6;
+    cursor: pointer;
+    transform-origin: center center;
+    overflow: hidden;
+  }
+  .ring-poster:focus-visible,
+  .ring-view:focus-visible,
+  .ring-preview:focus-visible {
+    outline: 3px solid #1d1d1f;
+    outline-offset: 3px;
+  }
+  .ring-poster.is-missing img,
+  .ring-preview.is-missing img { visibility: hidden; }
+  .ring-poster.is-missing::after,
+  .ring-preview.is-missing::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 8px;
+    background: linear-gradient(#f4f4f4, #d9d9d9);
+    color: #222;
+    font: 500 12px/1.3 Inter, sans-serif;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring-tilt { transform: none; }
+  }
+</style>

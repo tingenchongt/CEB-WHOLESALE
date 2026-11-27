@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 100" role="img" aria-label="Placeholder artwork for Kairo Editions">
+  <rect width="72" height="100" fill="#efe6d6"/>
+  <path d="M20 24h7v48h-7zM33 34h7v38h-7zM46 28h7v44h-7z" fill="#1c1c1c"/>
+  <rect x="0" y="92" width="72" height="8" fill="#11111114"/>
+  <text x="4" y="97.4" fill="#222" font-family="Inter, sans-serif" font-size="3.1" font-weight="500">Kairo Editions</text>
+</svg>
