@@ -2,9 +2,21 @@
 import FeaturedGallery from "../components/FeaturedGallery.astro";
 import RingCarousel from "../components/RingCarousel.astro";
 import Base from "../layouts/Base.astro";
+import { featuredProducts } from "../data/featured";
 import { company, products } from "../data/site";
+
+const ringProjects = featuredProducts.map((product) => ({
+  slug: product.slug,
+  title: product.title,
+  image: product.image,
+  alt: product.alt,
+  href: `/products/${product.slug}/`,
+}));
 ---
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
+  <section class="home-ring">
+    <RingCarousel projects={ringProjects} label="Featured electronics" action="View product" />
+  </section>
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -20,9 +32,6 @@ import { company, products } from "../data/site";
         <img src="/images/hero-electronics.jpg" alt="Laptop, smart speaker, game console, and printer in a dark studio" />
       </div>
     </div>
-  </section>
-  <section class="home-ring">
-    <RingCarousel />
   </section>
   <FeaturedGallery />
   <section class="section">
@@ -47,5 +56,5 @@ import { company, products } from "../data/site";
 </Base>
 
 <style>
-  .home-ring { background: #fff; padding: 56px 0 28px; }
+  .home-ring { background: #fff; padding: 28px 0 16px; }
 </style>
