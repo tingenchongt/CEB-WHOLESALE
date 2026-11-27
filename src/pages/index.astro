@@ -1,5 +1,6 @@
 ---
 import FeaturedGallery from "../components/FeaturedGallery.astro";
+import RingCarousel from "../components/RingCarousel.astro";
 import Base from "../layouts/Base.astro";
 import { company, products } from "../data/site";
 ---
@@ -19,6 +20,9 @@ import { company, products } from "../data/site";
         <img src="/images/hero-electronics.jpg" alt="Laptop, smart speaker, game console, and printer in a dark studio" />
       </div>
     </div>
+  </section>
+  <section class="home-ring">
+    <RingCarousel />
   </section>
   <FeaturedGallery />
   <section class="section">
@@ -41,3 +45,7 @@ import { company, products } from "../data/site";
     </div>
   </section>
 </Base>
+
+<style>
+  .home-ring { background: #fff; padding: 56px 0 28px; }
+</style>
