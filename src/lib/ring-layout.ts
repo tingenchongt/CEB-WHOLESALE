@@ -85,7 +85,7 @@ export function posterPose(index: number, count: number, rotation: number, layou
   const y = (-(1 - cos) * (layout.ellipseHeight / 2)) / projection;
   const drawScale = scale / projection;
   const opacity = RING.opacityMin + (1 - RING.opacityMin) * (cos * 0.5 + 0.5);
-  const rotateY = -sin * 22;
+  const rotateY = -sin * 46;
   return {
     transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) translate(-50%, -50%) rotateY(${rotateY.toFixed(2)}deg) scale(${drawScale.toFixed(4)})`,
     opacity: opacity.toFixed(3),

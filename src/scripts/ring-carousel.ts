@@ -18,6 +18,8 @@ export function mountRingCarousel(root: HTMLElement) {
   root.dataset.mounted = "true";
 
   const scene = root.querySelector<HTMLElement>("[data-scene]");
+  const tilt = root.querySelector<HTMLElement>("[data-tilt]");
+  const lock = root.querySelector<HTMLElement>("[data-lock]");
   const fit = root.querySelector<HTMLElement>("[data-fit]");
   const title = root.querySelector<HTMLElement>("[data-title]");
   const view = root.querySelector<HTMLAnchorElement>("[data-view]");
@@ -25,7 +27,7 @@ export function mountRingCarousel(root: HTMLElement) {
   const previewImg = root.querySelector<HTMLImageElement>("[data-preview]");
   const live = root.querySelector<HTMLElement>("[data-live]");
   const posters = [...root.querySelectorAll<HTMLButtonElement>("[data-poster]")];
-  if (!scene || !fit || !title || !view || !previewLink || !previewImg || !live || posters.length === 0) {
+  if (!scene || !tilt || !lock || !fit || !title || !view || !previewLink || !previewImg || !live || posters.length === 0) {
     return () => {};
   }
 
@@ -48,6 +50,10 @@ export function mountRingCarousel(root: HTMLElement) {
   let shown = 0;
   let announced = false;
   let pinned: number | null = 0;
+  let tiltX = 0;
+  let tiltY = 0;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
   let tween: { from: number; to: number; start: number; dur: number } | null = null;
 
   const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -73,6 +79,16 @@ export function mountRingCarousel(root: HTMLElement) {
       poster.style.opacity = pose.opacity;
       poster.style.zIndex = String(pose.zIndex);
     }
+  }
+
+  function applyTilt() {
+    if (layout.compact || reduce) {
+      tilt.style.transform = "none";
+      lock.style.transform = "none";
+      return;
+    }
+    tilt.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+    lock.style.transform = `rotateY(${(-tiltY).toFixed(2)}deg) rotateX(${(-tiltX).toFixed(2)}deg)`;
   }
 
   function renderActive(moveFocus: boolean) {
@@ -133,9 +149,19 @@ export function mountRingCarousel(root: HTMLElement) {
       moving = velocity !== 0;
     }
 
+    const ease = 1 - Math.exp(-dt / 90);
+    if (Math.abs(targetTiltX - tiltX) + Math.abs(targetTiltY - tiltY) > 0.08) {
+      tiltX += (targetTiltX - tiltX) * ease;
+      tiltY += (targetTiltY - tiltY) * ease;
+      moving = true;
+    } else {
+      tiltX = targetTiltX;
+      tiltY = targetTiltY;
+    }
     if (dragging) moving = true;
 
     applyPosters();
+    applyTilt();
     renderActive(false);
     raf = moving ? requestAnimationFrame(tick) : 0;
   }
@@ -153,6 +179,21 @@ export function mountRingCarousel(root: HTMLElement) {
       tween = { from: rotation, to: target, start: performance.now(), dur: 560 };
     }
     renderActive(moveFocus);
+    ensureLoop();
+  }
+
+  function tiltFrom(event: PointerEvent) {
+    if (layout.compact || reduce || event.pointerType === "touch") {
+      targetTiltX = 0;
+      targetTiltY = 0;
+      return;
+    }
+    const rect = scene.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return;
+    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
+    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5));
+    targetTiltY = px * 2 * RING.tiltY;
+    targetTiltX = -py * 2 * RING.tiltX;
     ensureLoop();
   }
 
@@ -241,6 +282,22 @@ export function mountRingCarousel(root: HTMLElement) {
   observer.observe(fit);
 
   scene.addEventListener("pointerdown", onPointerDown, { signal });
+  scene.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType !== "touch") tiltFrom(event);
+    },
+    { signal },
+  );
+  scene.addEventListener(
+    "pointerleave",
+    () => {
+      targetTiltX = 0;
+      targetTiltY = 0;
+      ensureLoop();
+    },
+    { signal },
+  );
   window.addEventListener("pointermove", onPointerMove, { signal });
   window.addEventListener("pointerup", onPointerUp, { signal });
   window.addEventListener("pointercancel", onPointerUp, { signal });
@@ -292,6 +349,11 @@ export function mountRingCarousel(root: HTMLElement) {
       if (reduce) {
         tween = null;
         velocity = 0;
+        targetTiltX = 0;
+        targetTiltY = 0;
+        tiltX = 0;
+        tiltY = 0;
+        applyTilt();
       }
     },
     { signal },

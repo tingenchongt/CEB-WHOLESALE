@@ -9,6 +9,7 @@ const ringProjects = featuredProducts.map((product) => ({
   slug: product.slug,
   title: product.title,
   image: product.image,
+  poster: `/images/featured/cutouts/${product.slug}.png`,
   alt: product.alt,
   href: `/products/${product.slug}/`,
 }));

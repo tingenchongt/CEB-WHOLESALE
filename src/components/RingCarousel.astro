@@ -28,15 +28,17 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     <div class="ring-fit" data-fit>
       <div class="ring-scene" data-scene>
         <div class="ring-tilt" data-tilt>
-          <article class="ring-card">
-            <div class="ring-strip">
-              <p class="ring-name" data-title>{active.title}</p>
-              <a class="ring-view" data-view href={active.href}>{action}</a>
-            </div>
-            <a class="ring-preview" data-preview-link href={active.href} data-label={active.title}>
-              <img data-preview src={active.image} alt={active.alt} width="400" height="465" draggable="false" />
-            </a>
-          </article>
+          <div class="ring-lock" data-lock>
+            <article class="ring-card">
+              <div class="ring-strip">
+                <p class="ring-name" data-title>{active.title}</p>
+                <a class="ring-view" data-view href={active.href}>{action}</a>
+              </div>
+              <a class="ring-preview" data-preview-link href={active.href} data-label={active.title}>
+                <img data-preview src={active.image} alt={active.alt} width="400" height="465" draggable="false" />
+              </a>
+            </article>
+          </div>
           {projects.map((project, index) => {
             const pose = poses[index];
             return (
@@ -55,7 +57,7 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
                 tabindex={index === 0 ? 0 : -1}
                 style={`transform:${pose.transform};opacity:${pose.opacity};z-index:${pose.zIndex}`}
               >
-                <img src={project.image} alt="" width="126" height="175" draggable="false" />
+                <img src={project.poster ?? project.image} alt="" width="126" height="175" draggable="false" />
               </button>
             );
           })}
@@ -118,12 +120,16 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
   .ring-tilt {
     position: absolute;
     inset: 0;
-    transform: none;
     transform-style: preserve-3d;
+  }
+  .ring-lock {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transform-style: flat;
   }
   .ring-card {
     position: absolute;
-    z-index: 1;
     left: 50%;
     top: var(--pad-top);
     width: var(--preview-w);
@@ -174,8 +180,7 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     background: #e6e6e6;
     color: inherit;
   }
-  .ring-preview img,
-  .ring-poster img {
+  .ring-preview img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -190,10 +195,18 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     margin: 0;
     padding: 0;
     border: 0;
-    background: #e6e6e6;
+    background: transparent;
     cursor: pointer;
     transform-origin: center center;
-    overflow: hidden;
+    overflow: visible;
+  }
+  .ring-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.2));
   }
   .ring-poster:focus-visible,
   .ring-view:focus-visible,
@@ -218,6 +231,6 @@ const poses = projects.map((_, index) => posterPose(index, count, 0, layout));
     text-align: left;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ring-tilt { transform: none; }
+    .ring-tilt, .ring-lock { transform: none; }
   }
 </style>

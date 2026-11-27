@@ -2,6 +2,8 @@ export type RingProject = {
   slug: string;
   title: string;
   image: string;
+  /** Transparent cutout used for the small 3D product. Falls back to `image`. */
+  poster?: string;
   alt: string;
   href: string;
 };
