@@ -78,7 +78,9 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
   function headerHeight() {
     if (!header) return 0;
-    return Math.ceil(header.getBoundingClientRect().height);
+    const box = header.getBoundingClientRect();
+    if (getComputedStyle(header).position === "fixed") return Math.ceil(box.bottom);
+    return Math.ceil(box.height);
   }
 
   function scrollTopFor(next: number) {

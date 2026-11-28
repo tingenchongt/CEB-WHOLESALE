@@ -1,0 +1,150 @@
+---
+import "../styles/home-hero.css";
+import { nav, products } from "../data/site";
+import { featuredProducts } from "../data/featured";
+import { featuredDeal, heroBrands } from "../data/hero";
+
+const aboutHref = nav.find((item) => item.label === "About")?.href ?? "/about/";
+const product = featuredDeal.slug ? products.find((item) => item.slug === featuredDeal.slug) : undefined;
+const featured = product ? featuredProducts.find((item) => item.slug === product.slug) : undefined;
+const price = featuredDeal.price.trim();
+const deal = !product
+  ? {
+      mode: "catalog" as const,
+      href: "/products/",
+      action: "View product catalog →",
+      name: "Product catalog",
+      detail: "Browse the lines we quote for retailers and resellers.",
+      price: "",
+      image: "",
+      alt: "",
+    }
+  : price
+    ? {
+        mode: "priced" as const,
+        href: `/products/${product.slug}/`,
+        action: "View deal →",
+        name: product.name,
+        detail: featuredDeal.detail,
+        price,
+        image: featured?.image ?? product.image,
+        alt: featured?.alt ?? product.alt,
+      }
+    : {
+        mode: "quote" as const,
+        href: `/quote/?interest=${encodeURIComponent(product.slug)}`,
+        action: "Request wholesale pricing →",
+        name: product.name,
+        detail: featuredDeal.detail,
+        price: "",
+        image: featured?.image ?? product.image,
+        alt: featured?.alt ?? product.alt,
+      };
+---
+<script is:inline>
+  (function () {
+    try {
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var entry = performance.getEntriesByType("navigation")[0];
+      if (!reduce && entry && entry.type !== "back_forward") document.documentElement.classList.add("hero-enter");
+    } catch (e) {}
+  })();
+</script>
+<section class="hero-stage" data-hero-stage>
+  <div class="hero-sticky">
+    <div class="hero-frame">
+      <img
+        class="hero-photo"
+        src="/images/hero-warehouse.webp"
+        alt="CEB Wholesale Inc warehouse at dusk, with the company sign on the brick building"
+        width="1942"
+        height="809"
+        fetchpriority="high"
+        decoding="sync"
+      />
+      <div class="hero-scrim"></div>
+      <div class="hero-shade" data-hero-shade></div>
+    </div>
+  </div>
+  <div class="hero-foreground">
+    <div class="hero-canvas">
+      <div class="hero-copy">
+        <h1 class="reveal reveal-1">Brand-name electronics, <span class="hero-line">supplied in bulk.</span></h1>
+        <p class="reveal reveal-2">Laptops, gaming consoles, smart speakers, and printers for retailers and resellers nationwide.</p>
+        <div class="hero-actions reveal reveal-3">
+          <a class="button" href="/products/">View product catalog</a>
+          <a class="hero-quote" href="/quote/">Request a quote <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="brand-block reveal reveal-5">
+        <div class="brand-head">
+          <p>Brands we carry</p>
+          <button class="brand-pause" type="button" data-brand-pause aria-pressed="false" aria-label="Pause brand movement">
+            <span class="pause-bars" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="brand-viewport">
+          <div class="brand-track" data-brand-track>
+            <ul class="brand-group">
+              {heroBrands.map((brand) => (
+                <li>
+                  <img class={brand.slot} src={brand.src} alt={brand.name} />
+                </li>
+              ))}
+            </ul>
+            <ul class="brand-group" aria-hidden="true">
+              {heroBrands.map((brand) => (
+                <li>
+                  <img class={brand.slot} src={brand.src} alt="" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <a class={`deal reveal reveal-4 deal-${deal.mode}`} href={deal.href}>
+        {deal.image ? (
+          <span class="deal-photo">
+            <img src={deal.image} alt={deal.alt} />
+          </span>
+        ) : null}
+        <span class="deal-body">
+          <span class="deal-kicker">Featured Deal</span>
+          <span class="deal-name">{deal.name}</span>
+          {deal.detail ? <span class="deal-detail">{deal.detail}</span> : null}
+          {deal.price ? <span class="deal-price">{deal.price}</span> : null}
+          <span class="deal-action">{deal.action.replace(" →", "")} <span class="arrow" aria-hidden="true">→</span></span>
+        </span>
+      </a>
+    </div>
+  </div>
+  <section class="about-intro" aria-labelledby="about-intro-title">
+    <div class="wrap about-grid">
+      <div>
+        <p class="kicker">About CEB Wholesale</p>
+        <h2 id="about-intro-title">Brand-name electronics for your business.</h2>
+        <p class="about-copy">CEB Wholesale Inc supplies retailers, resellers, and other businesses across the U.S. We support bulk orders and recurring purchases, with wholesale quotes based on product and quantity.</p>
+        <a class="about-link" href={aboutHref}>About CEB Wholesale →</a>
+      </div>
+      <ul class="about-points">
+        <li>
+          <h3>Authentic brand-name products</h3>
+          <p>Sourced through verified supply channels.</p>
+        </li>
+        <li>
+          <h3>Volume-based quotes</h3>
+          <p>Pricing and minimum order quantities vary by product and volume.</p>
+        </li>
+        <li>
+          <h3>Business documentation</h3>
+          <p>Available to qualified trade partners.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</section>
+<script>
+  import { mountHomeHero } from "../scripts/home-hero";
+  const root = document.querySelector<HTMLElement>("[data-hero-stage]");
+  if (root) mountHomeHero(root);
+</script>

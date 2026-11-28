@@ -1,30 +1,58 @@
 ---
 import { company, nav } from "../data/site";
 const path = Astro.url.pathname;
+const home = path === "/";
 function current(href: string) {
   if (href === "/") return path === "/";
   return path === href || path.startsWith(href);
 }
+const homeLinks = [
+  { href: "/products/", label: "Products" },
+  { href: "/brands/", label: "Brands" },
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
+];
 ---
-<div class="utility">
-  <div class="utility-inner">
-    <span>{company.hours}</span>
-    <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
-  </div>
-</div>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="wordmark" href="/">
-      <strong>{company.name}</strong>
-      <span>Consumer electronics</span>
-    </a>
-    <nav aria-label="Primary">
-      <ul class="nav-list">
-        {nav.map((item) => (
-          <li><a href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
-        ))}
-      </ul>
+{home ? (
+  <header class="site-header home-header">
+    <nav class="nav-pill" aria-label="Primary">
+      <a class="nav-logo" href="/">
+        <img src="/images/ceb-mark.webp" alt="CEB Wholesale Inc" width="406" height="220" />
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="home-menu">Menu</button>
+      <div class="nav-links" id="home-menu">
+        <span class="nav-highlight" aria-hidden="true"></span>
+        {homeLinks.map((item) => <a href={item.href}>{item.label}</a>)}
+      </div>
     </nav>
-    <a class="button" href="/quote/">Request a quote</a>
-  </div>
-</header>
+    <a class="call-pill" href={company.phoneTel ? `tel:${company.phoneTel}` : "/contact/"}>
+      Call us
+      <img src="/images/team-portrait.webp" alt="" width="1254" height="1254" />
+    </a>
+  </header>
+) : (
+  <>
+    <div class="utility">
+      <div class="utility-inner">
+        <span>{company.hours}</span>
+        <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="/">
+          <strong>{company.name}</strong>
+          <span>Consumer electronics</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav-list">
+            {nav.map((item) => (
+              <li><a href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="button" href="/quote/">Request a quote</a>
+      </div>
+    </header>
+  </>
+)}
