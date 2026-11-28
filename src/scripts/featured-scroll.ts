@@ -1,5 +1,7 @@
 const STEP_RATIO = 0.62;
 const HOLD_RATIO = 0.23;
+const SIDE_SCALE = 0.52;
+const NARROW_AT = 720;
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
   if (count <= 1 || per <= 0) return 0;
@@ -12,24 +14,50 @@ function viewportHeight() {
   return window.visualViewport?.height ?? window.innerHeight;
 }
 
+type Trim = { x: number; y: number; w: number; h: number; aspect: number };
+type Box = { w: number; h: number };
+
+function readTrim(card: HTMLAnchorElement): Trim {
+  const img = card.querySelector("img");
+  const [rx, ry, rw, rh] = (card.dataset.trim || "0,0,1,1").split(",").map(Number);
+  const pad = 0.012;
+  const x = Math.max(0, rx - pad);
+  const y = Math.max(0, ry - pad);
+  const w = Math.min(1 - x, rw + pad * 2);
+  const h = Math.min(1 - y, rh + pad * 2);
+  const natW = Number(img?.getAttribute("width")) || img?.naturalWidth || 1;
+  const natH = Number(img?.getAttribute("height")) || img?.naturalHeight || 1;
+  return { x, y, w, h, aspect: (w * natW) / (h * natH) };
+}
+
+function boxFor(aspect: number, longest: number): Box {
+  if (aspect >= 1) return { w: longest, h: longest / aspect };
+  return { w: longest * aspect, h: longest };
+}
+
 export function mountFeaturedScroll(root: HTMLElement) {
   if (root.dataset.mounted === "true") return () => {};
   root.dataset.mounted = "true";
 
   const sticky = root.querySelector<HTMLElement>("[data-feature-sticky]");
   const visual = root.querySelector<HTMLElement>("[data-feature-visual]");
+  const copy = root.querySelector<HTMLElement>("[data-feature-copy]");
+  const actions = root.querySelector<HTMLElement>("[data-feature-actions]");
   const title = root.querySelector<HTMLElement>("[data-feature-title]");
   const view = root.querySelector<HTMLAnchorElement>("[data-feature-view]");
   const quote = root.querySelector<HTMLAnchorElement>("[data-feature-quote]");
   const live = root.querySelector<HTMLElement>("[data-feature-live]");
   const cards = [...root.querySelectorAll<HTMLAnchorElement>("[data-feature-card]")];
-  if (!sticky || !visual || !title || !view || !quote || !live || cards.length === 0) return () => {};
+  if (!sticky || !visual || !copy || !actions || !title || !view || !quote || !live || cards.length === 0) {
+    return () => {};
+  }
 
   const ac = new AbortController();
   const { signal } = ac;
   const header = document.querySelector<HTMLElement>(".site-header");
   const hero = document.querySelector<HTMLElement>(".hero");
   const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const trims = cards.map(readTrim);
   let reduce = reduceQuery.matches;
   let headerH = 0;
   let per = 0;
@@ -39,6 +67,11 @@ export function mountFeaturedScroll(root: HTMLElement) {
   let announced = false;
   let raf = 0;
   let framing = false;
+  let narrow = false;
+  let longest = 0;
+  let sideOffset = 0;
+  let maxVisual = 240;
+  let bases: Box[] = trims.map(() => ({ w: 240, h: 240 }));
 
   function headerHeight() {
     if (!header) return 0;
@@ -71,13 +104,35 @@ export function mountFeaturedScroll(root: HTMLElement) {
     per = steps === 0 ? 0 : usable * STEP_RATIO;
     hold = steps === 0 ? 0 : usable * HOLD_RATIO;
     root.style.height = `${usable + steps * per + hold}px`;
-    const box = visual.getBoundingClientRect();
-    const cardH = Math.max(120, Math.min(box.height * 0.9, box.width * 0.72));
-    const cardW = Math.min(box.width * 0.7, cardH * 0.82);
-    for (const card of cards) {
-      card.style.width = `${cardW}px`;
-      card.style.height = `${cardH}px`;
-    }
+
+    const stageW = visual.clientWidth || sticky.clientWidth;
+    const gapTop = 8;
+    const gapActions = 12;
+    const padBottom = 16;
+    maxVisual = Math.max(140, sticky.clientHeight - copy.offsetHeight - actions.offsetHeight - gapTop - gapActions - padBottom);
+    const gap = Math.max(18, stageW * 0.018);
+    const edge = 36;
+    narrow = stageW < NARROW_AT;
+    const byWidth = stageW / 2 - edge - gap;
+    longest = narrow
+      ? Math.max(140, Math.min(stageW * 0.9, maxVisual))
+      : Math.max(160, Math.min(byWidth, maxVisual));
+    sideOffset = longest * 0.75 + gap;
+    bases = trims.map((trim) => boxFor(trim.aspect, longest));
+    cards.forEach((card, index) => {
+      const box = bases[index];
+      const trim = trims[index];
+      const img = card.querySelector("img");
+      card.style.width = `${box.w}px`;
+      card.style.height = `${box.h}px`;
+      if (!img) return;
+      const imgW = box.w / trim.w;
+      const imgH = box.h / trim.h;
+      img.style.width = `${imgW}px`;
+      img.style.height = `${imgH}px`;
+      img.style.left = `${-trim.x * imgW}px`;
+      img.style.top = `${-trim.y * imgH}px`;
+    });
   }
 
   function render(index: number) {
@@ -98,22 +153,54 @@ export function mountFeaturedScroll(root: HTMLElement) {
     announced = true;
   }
 
+  function stageHeight(pos: number) {
+    let needed = 0;
+    bases.forEach((box, index) => {
+      const distance = Math.abs(index - pos);
+      if (narrow) {
+        if (distance > 0.9) return;
+        needed = Math.max(needed, box.h);
+        return;
+      }
+      if (distance > 1.08) return;
+      const scale = 1 - Math.min(distance, 1) * (1 - SIDE_SCALE);
+      needed = Math.max(needed, box.h * scale);
+    });
+    return Math.min(maxVisual, Math.max(needed, 120));
+  }
+
   function apply() {
     const count = cards.length;
     position = featurePosition(readLocal(), per, count, hold);
-    const stageWidth = visual.clientWidth || root.clientWidth;
+    visual.style.flex = "0 0 auto";
+    visual.style.height = `${stageHeight(position)}px`;
     cards.forEach((card, index) => {
       const delta = index - position;
       const distance = Math.abs(delta);
-      const x = delta * stageWidth * (stageWidth < 700 ? 0.48 : 0.34);
-      const depth = Math.min(distance, 2.6) * (reduce ? 24 : 150);
-      const angle = Math.max(-18, Math.min(18, -delta * (reduce ? 2 : 12)));
-      const scale = 1 / (1 + distance * 0.72);
-      const opacity = distance > 1.35 ? Math.max(0, 1 - (distance - 1.35) / 0.85) : 1;
+      let x = 0;
+      let depth = 0;
+      let angle = 0;
+      let scale = 1;
+      let opacity = 1;
+      if (narrow) {
+        opacity = Math.max(0, 1 - distance);
+        angle = 0;
+      } else {
+        const travel = Math.max(-1, Math.min(1, delta));
+        const span = Math.abs(travel);
+        x = travel * sideOffset;
+        scale = 1 - span * (1 - SIDE_SCALE);
+        depth = span * (reduce ? 12 : 70);
+        angle = -travel * (reduce ? 2 : 10);
+        opacity = distance <= 1 ? 1 : distance >= 1.1 ? 0 : (1.1 - distance) / 0.1;
+      }
       card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${(-depth).toFixed(2)}px) translate(-50%, -50%) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
       card.style.opacity = opacity.toFixed(3);
+      card.style.visibility = opacity < 0.02 ? "hidden" : "visible";
       card.style.zIndex = String(200 - Math.round(distance * 40) + (delta > 0 ? 1 : 0));
-      card.style.pointerEvents = opacity < 0.08 ? "none" : "auto";
+      card.style.pointerEvents = opacity < 0.2 ? "none" : "auto";
+      if (opacity < 0.02) card.setAttribute("aria-hidden", "true");
+      else card.removeAttribute("aria-hidden");
     });
     const next = Math.round(position);
     if (next !== nearest) {
@@ -121,6 +208,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
       render(next);
     }
     root.style.setProperty("--feature-position", position.toFixed(4));
+    root.classList.toggle("is-narrow", narrow);
   }
 
   function frame(preserve: boolean) {
@@ -206,6 +294,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
   const observer = new ResizeObserver(() => schedule(true));
   if (header) observer.observe(header);
+  observer.observe(copy);
   window.addEventListener("resize", () => schedule(true), { signal });
   window.visualViewport?.addEventListener("resize", () => schedule(true), { signal });
   window.addEventListener("scroll", onScroll, { passive: true, signal });
