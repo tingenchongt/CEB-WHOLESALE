@@ -198,8 +198,8 @@
   border: 2px solid #fff;
   box-sizing: border-box;
   object-fit: cover;
-  object-position: 50% 30%;
-  background: #eeeae4;
+  object-position: center 42%;
+  background: #111;
   display: block;
 }
 .ceb-avatar::before {
@@ -231,50 +231,74 @@
   text-wrap: balance;
   color: white;
 }
-.ceb-actions { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(16px, 1.8vw, 32px); }
+.ceb-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 28px;
+}
 .ceb-primary, .ceb-secondary {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: .85em;
-  min-height: 44px;
   box-sizing: border-box;
-  font-size: clamp(15px, 1.1vw, 20px);
-  line-height: 1.15;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
 }
 .ceb-primary {
   isolation: isolate;
   overflow: hidden;
+  height: 48px;
+  gap: 10px;
+  padding: 0 6px 0 18px;
   border-radius: 999px;
-  padding: .82em 1.15em;
   background: var(--ceb-blue);
   color: white;
-  transition: color 200ms ease;
+  transition: color 280ms ease;
 }
-.ceb-primary span { position: relative; z-index: 1; }
-.ceb-primary::after {
-  content: "";
-  flex: none;
-  width: .62em;
-  height: .62em;
+.ceb-primary-label { position: relative; z-index: 2; }
+.ceb-primary-orb {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 0 0 0 white;
-  transition: box-shadow 360ms var(--ceb-ease);
+  color: var(--ceb-blue);
+  font-size: 15px;
+  line-height: 1;
+  transition: color 280ms ease;
 }
-.ceb-primary:is(:hover, :focus-visible) { color: #102237; }
-.ceb-primary:is(:hover, :focus-visible)::after { box-shadow: 0 0 0 19em white; }
-.ceb-secondary { color: white; padding: .65em 0; }
+.ceb-primary-orb::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: white;
+  transform: scale(1);
+  transition: transform 420ms var(--ceb-ease);
+}
+.ceb-primary:is(:hover, :focus-visible) { color: #141820; }
+.ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb { color: #141820; }
+.ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb::before { transform: scale(16); }
+.ceb-secondary { gap: 8px; color: white; padding: 0 4px; height: 48px; }
 .ceb-secondary .ceb-arrow {
   display: inline-grid;
   place-items: center;
-  min-width: 1.45em;
-  height: 1.45em;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  transition: transform 230ms var(--ceb-ease), background-color 180ms ease;
+  background: transparent;
+  transition: transform 240ms var(--ceb-ease), background-color 200ms ease;
 }
 .ceb-home .ceb-secondary:is(:hover, :focus-visible) .ceb-arrow {
-  transform: translateX(5px);
+  transform: translateX(6px);
   background: var(--ceb-blue);
 }
 .ceb-deal-link {
@@ -341,7 +365,7 @@
   color: white;
 }
 .ceb-copy { grid-column: 1 / -1; align-self: center; }
-.ceb-copy p { max-width: 47ch; margin: 16px 0 0; color: rgba(255, 255, 255, .9); font-size: 18px; line-height: 1.45; }
+.ceb-copy p { max-width: 42ch; margin: 26px 0 0; color: rgba(255, 255, 255, .88); font-size: 17px; line-height: 1.45; }
 .ceb-front .ceb-brands { max-width: 650px; }
 .ceb-brands > p { margin: 0 0 8px; color: rgba(255, 255, 255, .82); font-size: 13px; }
 @media (min-width: 900px) and (min-height: 650px) {
@@ -366,7 +390,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ceb-home :is(.ceb-primary, .ceb-secondary, .ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
-  .ceb-primary::after, .ceb-avatar::before { transition: none; }
+  .ceb-primary-orb, .ceb-primary-orb::before, .ceb-avatar::before { transition: none; }
+  .ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb::before { transform: none; }
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img,
   .ceb-home .ceb-secondary:is(:hover, :focus-visible) .ceb-arrow { transform: none; }
@@ -418,7 +443,8 @@
 .ceb-home .ceb-link-rail a,
 .ceb-home .ceb-book,
 .ceb-home .ceb-primary,
-.ceb-home .ceb-primary span,
+.ceb-home .ceb-primary-label,
+.ceb-home .ceb-primary-orb,
 .ceb-home .ceb-secondary,
 .ceb-home .ceb-menu {
   font-weight: 400;
