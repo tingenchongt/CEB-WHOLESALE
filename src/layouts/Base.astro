@@ -25,11 +25,42 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
+    {Astro.url.pathname === "/" && (
+      <script is:inline>
+        (() => {
+          const nav = performance.getEntriesByType("navigation")[0];
+          if (location.hash || nav?.type === "back_forward" ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          try {
+            if (sessionStorage.getItem("ceb-hero-seen")) return;
+            sessionStorage.setItem("ceb-hero-seen", "1");
+          } catch { /* The entrance can still run for this document. */ }
+          const root = document.documentElement;
+          root.setAttribute("data-ceb-intro", "");
+          const finish = () => root.removeAttribute("data-ceb-intro");
+          window.addEventListener("pagehide", finish, { once: true });
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", () => setTimeout(finish, 1400), { once: true });
+          } else {
+            setTimeout(finish, 1400);
+          }
+        })();
+      </script>
+    )}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Header />
-    <main id="main"><slot /></main>
+    {Astro.url.pathname === "/" ? (
+      <div class="ceb-home">
+        <Header />
+        <main id="main"><slot /></main>
+      </div>
+    ) : (
+      <>
+        <Header />
+        <main id="main"><slot /></main>
+      </>
+    )}
     <Footer />
   </body>
 </html>

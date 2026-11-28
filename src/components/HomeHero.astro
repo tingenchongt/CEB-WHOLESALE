@@ -5,121 +5,80 @@ import { featuredProducts } from "../data/featured";
 import { featuredDeal, heroBrands } from "../data/hero";
 
 const aboutHref = nav.find((item) => item.label === "About")?.href ?? "/about/";
+const description = "Laptops, gaming consoles, smart speakers, and printers for retailers and resellers nationwide.";
 const product = featuredDeal.slug ? products.find((item) => item.slug === featuredDeal.slug) : undefined;
 const featured = product ? featuredProducts.find((item) => item.slug === product.slug) : undefined;
 const price = featuredDeal.price.trim();
+const brand = product?.brands.filter(Boolean).join(" · ") ?? "";
 const deal = !product
-  ? {
-      mode: "catalog" as const,
-      href: "/products/",
-      action: "View product catalog →",
-      name: "Product catalog",
-      detail: "Browse the lines we quote for retailers and resellers.",
-      price: "",
-      image: "",
-      alt: "",
-    }
-  : price
-    ? {
-        mode: "priced" as const,
-        href: `/products/${product.slug}/`,
-        action: "View deal →",
-        name: product.name,
-        detail: featuredDeal.detail,
-        price,
-        image: featured?.image ?? product.image,
-        alt: featured?.alt ?? product.alt,
-      }
-    : {
-        mode: "quote" as const,
-        href: `/quote/?interest=${encodeURIComponent(product.slug)}`,
-        action: "Request wholesale pricing →",
-        name: product.name,
-        detail: featuredDeal.detail,
-        price: "",
-        image: featured?.image ?? product.image,
-        alt: featured?.alt ?? product.alt,
-      };
+  ? null
+  : {
+      href: price ? `/products/${product.slug}/` : `/quote/?interest=${encodeURIComponent(product.slug)}`,
+      action: price ? "View deal" : "Request wholesale pricing",
+      name: product.name,
+      detail: featuredDeal.detail,
+      price,
+      image: featured?.image ?? product.image,
+      brand,
+    };
 ---
-<script is:inline>
-  (function () {
-    try {
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var entry = performance.getEntriesByType("navigation")[0];
-      if (!reduce && entry && entry.type !== "back_forward") document.documentElement.classList.add("hero-enter");
-    } catch (e) {}
-  })();
-</script>
-<section class="hero-stage" data-hero-stage>
-  <div class="hero-sticky">
-    <div class="hero-frame">
-      <img
-        class="hero-photo"
-        src="/images/hero-warehouse.webp"
-        alt="CEB Wholesale Inc warehouse at dusk, with the company sign on the brick building"
-        width="1942"
-        height="809"
-        fetchpriority="high"
-        decoding="sync"
-      />
-      <div class="hero-scrim"></div>
-      <div class="hero-shade" data-hero-shade></div>
+<div class="ceb-story">
+  <div class="ceb-backdrop" aria-hidden="true">
+    <div class="ceb-photo">
+      <img src="/images/hero-warehouse.webp" alt="" width="1942" height="809" fetchpriority="high" />
     </div>
   </div>
-  <div class="hero-foreground">
-    <div class="hero-canvas">
-      <div class="hero-copy">
-        <h1 class="reveal reveal-1">Brand-name electronics, <span class="hero-line">supplied in bulk.</span></h1>
-        <p class="reveal reveal-2">Laptops, gaming consoles, smart speakers, and printers for retailers and resellers nationwide.</p>
-        <div class="hero-actions reveal reveal-3">
-          <a class="button" href="/products/">View product catalog</a>
-          <a class="hero-quote" href="/quote/">Request a quote <span class="arrow" aria-hidden="true">→</span></a>
+  <section class="ceb-front" aria-labelledby="ceb-heading">
+    <a href="/contact/?inquiry=booking" class="ceb-book">Book a call
+      <span class="ceb-avatar" aria-hidden="true"><img src="/images/team-portrait.webp" alt="" width="602" height="602" /></span>
+    </a>
+    <div class="ceb-copy">
+      <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
+      <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
+      <div class="ceb-actions" data-ceb-reveal style="--ceb-delay:535ms">
+        <a href="/products/" class="ceb-primary"><span>View product catalog</span></a>
+        <a href="/quote/" class="ceb-secondary">Request a quote <span class="ceb-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
+      <p id="ceb-brands-label">Brands we carry</p>
+      <div class="ceb-brand-window" role="region" aria-labelledby="ceb-brands-label" tabindex="0">
+        <div class="ceb-track">
+          <ul class="ceb-set">
+            {heroBrands.map((item) => (
+              <li><img src={item.src} alt={item.name} /></li>
+            ))}
+          </ul>
+          <ul class="ceb-set" aria-hidden="true">
+            {heroBrands.map((item) => (
+              <li><img src={item.src} alt="" /></li>
+            ))}
+          </ul>
         </div>
       </div>
-      <div class="brand-block reveal reveal-5">
-        <div class="brand-head">
-          <p>Brands we carry</p>
-          <button class="brand-pause" type="button" data-brand-pause aria-pressed="false" aria-label="Pause brand movement">
-            <span class="pause-bars" aria-hidden="true"></span>
-          </button>
-        </div>
-        <div class="brand-viewport">
-          <div class="brand-track" data-brand-track>
-            <ul class="brand-group">
-              {heroBrands.map((brand) => (
-                <li>
-                  <img class={brand.slot} src={brand.src} alt={brand.name} />
-                </li>
-              ))}
-            </ul>
-            <ul class="brand-group" aria-hidden="true">
-              {heroBrands.map((brand) => (
-                <li>
-                  <img class={brand.slot} src={brand.src} alt="" />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <a class={`deal reveal reveal-4 deal-${deal.mode}`} href={deal.href}>
-        {deal.image ? (
-          <span class="deal-photo">
-            <img src={deal.image} alt={deal.alt} />
+    </div>
+    <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
+      {deal ? (
+        <a class="ceb-deal-link" href={deal.href}>
+          <span class="ceb-deal-media">
+            <img src={deal.image} alt="" />
+            {deal.brand ? <span class="ceb-deal-brand" aria-hidden="true">{deal.brand}</span> : null}
           </span>
-        ) : null}
-        <span class="deal-body">
-          <span class="deal-kicker">Featured Deal</span>
-          <span class="deal-name">{deal.name}</span>
-          {deal.detail ? <span class="deal-detail">{deal.detail}</span> : null}
-          {deal.price ? <span class="deal-price">{deal.price}</span> : null}
-          <span class="deal-action">{deal.action.replace(" →", "")} <span class="arrow" aria-hidden="true">→</span></span>
-        </span>
-      </a>
+          <div class="ceb-deal-copy">
+            <span class="ceb-deal-label">Featured Deal</span>
+            <h2>{deal.name}</h2>
+            <p>{deal.detail}</p>
+            {deal.price ? <p class="ceb-deal-price">{deal.price}</p> : null}
+            <span class="ceb-deal-action">{deal.action}<span class="ceb-arrow" aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      ) : (
+        <a href="/products/">View product catalog →</a>
+      )}
     </div>
-  </div>
-  <section class="about-intro" aria-labelledby="about-intro-title">
-    <div class="wrap about-grid">
+  </section>
+  <section class="ceb-about" id="about" aria-labelledby="about-intro-title">
+    <div class="about-grid">
       <div>
         <p class="kicker">About CEB Wholesale</p>
         <h2 id="about-intro-title">Brand-name electronics for your business.</h2>
@@ -142,9 +101,9 @@ const deal = !product
       </ul>
     </div>
   </section>
-</section>
+</div>
 <script>
-  import { mountHomeHero } from "../scripts/home-hero";
-  const root = document.querySelector<HTMLElement>("[data-hero-stage]");
-  if (root) mountHomeHero(root);
+  import { mountCebHero } from "../scripts/home-hero";
+  const home = document.querySelector<HTMLElement>(".ceb-home");
+  if (home) mountCebHero(home);
 </script>

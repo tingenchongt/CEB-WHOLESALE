@@ -3,7 +3,13 @@ import Base from "../layouts/Base.astro";
 import { company } from "../data/site";
 ---
 <Base title="Contact" description="Contact CEB Wholesale Inc for a wholesale quote.">
-  <header class="page-hero"><div class="wrap"><h1>Contact</h1><p class="intro">{company.hours}</p></div></header>
+  <header class="page-hero"><div class="wrap"><h1>Contact</h1><p class="intro" id="contact-intro">{company.hours}</p></div></header>
+  <script is:inline>
+    if (new URLSearchParams(location.search).get("inquiry") === "booking") {
+      var intro = document.getElementById("contact-intro");
+      if (intro) intro.textContent = "Subject: Book a call";
+    }
+  </script>
   <section class="section"><div class="wrap panel">
     <p><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></p>
     {company.emails.map((email) => <p><a href={`mailto:${email}`}>{email}</a></p>)}

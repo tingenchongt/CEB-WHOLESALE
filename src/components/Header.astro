@@ -14,21 +14,16 @@ const homeLinks = [
 ];
 ---
 {home ? (
-  <header class="site-header home-header">
-    <nav class="nav-pill" aria-label="Primary">
-      <a class="nav-logo" href="/">
-        <img src="/images/ceb-mark.webp" alt="CEB Wholesale Inc" width="406" height="220" />
+  <header class="site-header ceb-topbar">
+    <nav class="ceb-nav" aria-label="Primary">
+      <a href="/">
+        <img class="ceb-mark" src="/images/ceb-mark.webp" alt="CEB Wholesale home" width="406" height="220" />
       </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="home-menu">Menu</button>
-      <div class="nav-links" id="home-menu">
-        <span class="nav-highlight" aria-hidden="true"></span>
+      <button class="ceb-menu" type="button" aria-expanded="false" aria-controls="home-menu">Menu</button>
+      <div class="ceb-link-rail" id="home-menu">
         {homeLinks.map((item) => <a href={item.href}>{item.label}</a>)}
       </div>
     </nav>
-    <a class="call-pill" href={company.phoneTel ? `tel:${company.phoneTel}` : "/contact/"}>
-      Call us
-      <img src="/images/team-portrait.webp" alt="" width="1254" height="1254" />
-    </a>
   </header>
 ) : (
   <>
