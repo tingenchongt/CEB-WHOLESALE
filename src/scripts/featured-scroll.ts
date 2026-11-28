@@ -1,7 +1,9 @@
 const STEP_RATIO = 0.62;
 const HOLD_RATIO = 0.23;
-const SIDE_SCALE = 0.52;
+const SIDE_SCALE = 0.44;
 const NARROW_AT = 720;
+const HEIGHT_RATIO = 0.6;
+const SHORT_HEIGHT_RATIO = 0.54;
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
   if (count <= 1 || per <= 0) return 0;
@@ -46,9 +48,10 @@ export function mountFeaturedScroll(root: HTMLElement) {
   const title = root.querySelector<HTMLElement>("[data-feature-title]");
   const view = root.querySelector<HTMLAnchorElement>("[data-feature-view]");
   const quote = root.querySelector<HTMLAnchorElement>("[data-feature-quote]");
+  const catalog = root.querySelector<HTMLAnchorElement>("[data-feature-catalog]");
   const live = root.querySelector<HTMLElement>("[data-feature-live]");
   const cards = [...root.querySelectorAll<HTMLAnchorElement>("[data-feature-card]")];
-  if (!sticky || !visual || !copy || !actions || !title || !view || !quote || !live || cards.length === 0) {
+  if (!sticky || !visual || !copy || !actions || !title || !view || !quote || !catalog || !live || cards.length === 0) {
     return () => {};
   }
 
@@ -107,17 +110,19 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
     const stageW = visual.clientWidth || sticky.clientWidth;
     const gapTop = 8;
-    const gapActions = 12;
-    const padBottom = 16;
-    maxVisual = Math.max(140, sticky.clientHeight - copy.offsetHeight - actions.offsetHeight - gapTop - gapActions - padBottom);
-    const gap = Math.max(18, stageW * 0.018);
-    const edge = 36;
+    const gapActions = 16;
+    const padBottom = 32;
     narrow = stageW < NARROW_AT;
+    const catalogBlock = narrow ? catalog.offsetHeight : 0;
+    maxVisual = Math.max(120, sticky.clientHeight - copy.offsetHeight - actions.offsetHeight - catalogBlock - gapTop - gapActions - padBottom);
+    const gap = Math.max(22, stageW * 0.02);
+    const edge = 36;
     const byWidth = stageW / 2 - edge - gap;
+    const heightCap = Math.min(usable * (usable < 640 ? SHORT_HEIGHT_RATIO : HEIGHT_RATIO), maxVisual * 0.86);
     longest = narrow
-      ? Math.max(140, Math.min(stageW * 0.9, maxVisual))
-      : Math.max(160, Math.min(byWidth, maxVisual));
-    sideOffset = longest * 0.75 + gap;
+      ? Math.max(120, Math.min(stageW * 0.86, heightCap))
+      : Math.max(160, Math.min(byWidth, heightCap));
+    sideOffset = longest * 0.78 + gap;
     bases = trims.map((trim) => boxFor(trim.aspect, longest));
     cards.forEach((card, index) => {
       const box = bases[index];
@@ -172,8 +177,8 @@ export function mountFeaturedScroll(root: HTMLElement) {
         const span = Math.abs(travel);
         x = travel * sideOffset;
         scale = 1 - span * (1 - SIDE_SCALE);
-        depth = span * (reduce ? 12 : 70);
-        angle = -travel * (reduce ? 2 : 10);
+        depth = span * (reduce ? 10 : 130);
+        angle = -travel * (reduce ? 2 : 12);
         opacity = distance <= 1 ? 1 : distance >= 1.1 ? 0 : (1.1 - distance) / 0.1;
       }
       card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${(-depth).toFixed(2)}px) translate(-50%, -50%) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
@@ -189,8 +194,45 @@ export function mountFeaturedScroll(root: HTMLElement) {
       nearest = next;
       render(next);
     }
+    placeCatalog();
     root.style.setProperty("--feature-position", position.toFixed(4));
     root.classList.toggle("is-narrow", narrow);
+  }
+
+  function placeCatalog() {
+    const last = cards.length - 1;
+    const remaining = last - position;
+    const reveal = remaining <= 0 ? 1 : Math.max(0, 1 - remaining / 0.12);
+    const shown = reveal > 0.04;
+    catalog.style.opacity = reveal.toFixed(3);
+    catalog.style.visibility = shown ? "visible" : "hidden";
+    catalog.style.pointerEvents = reveal > 0.8 ? "auto" : "none";
+    if (reveal > 0.8) {
+      catalog.removeAttribute("tabindex");
+      catalog.removeAttribute("aria-hidden");
+    } else {
+      catalog.tabIndex = -1;
+      catalog.setAttribute("aria-hidden", "true");
+      if (document.activeElement === catalog) catalog.blur();
+    }
+    if (narrow) {
+      catalog.style.left = "";
+      catalog.style.top = "";
+      catalog.style.transform = "";
+      return;
+    }
+    const visualBox = visual.getBoundingClientRect();
+    const stickyBox = sticky.getBoundingClientRect();
+    const center = visualBox.left - stickyBox.left + visualBox.width / 2;
+    let x = center + sideOffset;
+    const half = catalog.offsetWidth / 2;
+    const limit = sticky.clientWidth - half - 24;
+    const featuredHalf = (bases[last]?.w ?? longest) / 2;
+    x = Math.min(Math.max(x, center + featuredHalf + half + 16), limit);
+    const y = visualBox.top - stickyBox.top + visualBox.height / 2;
+    catalog.style.left = `${x}px`;
+    catalog.style.top = `${y}px`;
+    catalog.style.transform = "translate(-50%, -50%)";
   }
 
   function frame(preserve: boolean) {
