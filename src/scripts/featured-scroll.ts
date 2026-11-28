@@ -153,27 +153,9 @@ export function mountFeaturedScroll(root: HTMLElement) {
     announced = true;
   }
 
-  function stageHeight(pos: number) {
-    let needed = 0;
-    bases.forEach((box, index) => {
-      const distance = Math.abs(index - pos);
-      if (narrow) {
-        if (distance > 0.9) return;
-        needed = Math.max(needed, box.h);
-        return;
-      }
-      if (distance > 1.08) return;
-      const scale = 1 - Math.min(distance, 1) * (1 - SIDE_SCALE);
-      needed = Math.max(needed, box.h * scale);
-    });
-    return Math.min(maxVisual, Math.max(needed, 120));
-  }
-
   function apply() {
     const count = cards.length;
     position = featurePosition(readLocal(), per, count, hold);
-    visual.style.flex = "0 0 auto";
-    visual.style.height = `${stageHeight(position)}px`;
     cards.forEach((card, index) => {
       const delta = index - position;
       const distance = Math.abs(delta);
