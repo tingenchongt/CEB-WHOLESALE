@@ -1,0 +1,170 @@
+---
+import type { FeaturedProduct } from "../data/featured";
+
+interface Props {
+  products: FeaturedProduct[];
+  label?: string;
+}
+
+const { products, label = "Featured electronics" } = Astro.props;
+const steps = Math.max(0, products.length - 1);
+const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
+const first = products[0];
+---
+
+{first && (
+  <section
+    class="feature-scroll"
+    data-feature-scroll
+    style={`--feature-span:${span}`}
+    aria-label={label}
+  >
+    <div class="feature-sticky" data-feature-sticky>
+      <div class="feature-bar">
+        <p class="feature-kicker">{label}</p>
+        <div class="feature-meta">
+          <h2 data-feature-title>{first.title}</h2>
+          <div class="feature-actions">
+            <a class="button dark" data-feature-view href={`/products/${first.slug}/`}>View product</a>
+            <a class="button" data-feature-quote href={`/quote/?interest=${first.slug}`}>Request wholesale pricing</a>
+          </div>
+        </div>
+      </div>
+      <div class="feature-visual" data-feature-visual>
+        {products.map((product) => (
+          <a
+            class="feature-card"
+            data-feature-card
+            id={`featured-${product.slug}`}
+            data-title={product.title}
+            data-href={`/products/${product.slug}/`}
+            data-quote={`/quote/?interest=${product.slug}`}
+            href={`/products/${product.slug}/`}
+            aria-label={product.title}
+          >
+            <img src={product.image} alt="" width={product.width} height={product.height} draggable="false" loading="eager" />
+          </a>
+        ))}
+      </div>
+      <p class="feature-sr" data-feature-live aria-live="polite"></p>
+    </div>
+  </section>
+)}
+
+<script>
+  import { mountFeaturedScroll } from "../scripts/featured-scroll";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-feature-scroll]").forEach((root) => {
+      if (cleanups.has(root)) return;
+      cleanups.set(root, mountFeaturedScroll(root));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  .feature-scroll {
+    position: relative;
+    height: calc((100dvh - var(--header-h, 72px)) * var(--feature-span, 1));
+    background: #fff;
+  }
+  .feature-sticky {
+    position: sticky;
+    top: var(--header-h, 72px);
+    height: calc(100dvh - var(--header-h, 72px));
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    z-index: 1;
+  }
+  .feature-bar {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    gap: 8px;
+    padding: 18px 28px 6px;
+  }
+  .feature-kicker {
+    margin: 0;
+    color: #6e6e73;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .feature-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .feature-meta h2 {
+    margin: 0;
+    min-width: 0;
+    font-size: clamp(28px, 4vw, 44px);
+  }
+  .feature-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .feature-visual {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    perspective: 1400px;
+    perspective-origin: 50% 46%;
+    overflow: hidden;
+  }
+  .feature-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: block;
+    margin: 0;
+    transform: translate(-50%, -50%) scale(0.42);
+    transform-origin: center center;
+    opacity: 0;
+    text-decoration: none;
+    -webkit-user-drag: none;
+  }
+  .feature-card:first-child {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    z-index: 2;
+  }
+  .feature-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .feature-card:focus-visible,
+  .feature-actions a:focus-visible {
+    outline: 3px solid #1d1d1f;
+    outline-offset: 3px;
+  }
+  .feature-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (max-width: 700px) {
+    .feature-bar { padding: 14px 16px 4px; }
+    .feature-meta { align-items: flex-start; flex-direction: column; gap: 10px; }
+    .feature-actions { width: 100%; }
+  }
+</style>

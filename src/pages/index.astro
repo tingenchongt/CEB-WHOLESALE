@@ -1,17 +1,8 @@
 ---
-import RingCarousel from "../components/RingCarousel.astro";
+import FeaturedScroll from "../components/FeaturedScroll.astro";
 import Base from "../layouts/Base.astro";
 import { featuredProducts } from "../data/featured";
 import { company } from "../data/site";
-
-const ringProjects = featuredProducts.map((product) => ({
-  slug: product.slug,
-  title: product.title,
-  image: product.image,
-  poster: `/images/featured/cutouts/${product.slug}.png`,
-  alt: product.alt,
-  href: `/products/${product.slug}/`,
-}));
 ---
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
   <section class="hero">
@@ -30,11 +21,15 @@ const ringProjects = featuredProducts.map((product) => ({
       </div>
     </div>
   </section>
-  <section class="home-ring">
-    <RingCarousel projects={ringProjects} label="Featured electronics" action="View product" />
-  </section>
+  <FeaturedScroll products={featuredProducts} />
 </Base>
 
 <style>
-  .home-ring { background: #fff; padding: 28px 0 16px; }
+  .hero {
+    min-height: calc(100svh - 140px);
+    min-height: calc(100dvh - 140px);
+    display: flex;
+    align-items: center;
+  }
+  .hero-grid { padding-top: 36px; padding-bottom: 36px; }
 </style>
