@@ -22,16 +22,11 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
             <p>{card.description}</p>
             <a class="ceb-why-link" href={card.href}>{card.link}<span class="ceb-arrow" aria-hidden="true">→</span></a>
           </div>
-          <div class="ceb-why-photo">
-            <img
-              src={card.image}
-              alt={card.alt}
-              width={card.width}
-              height={card.height}
-              style={`object-position: ${card.position}`}
-              loading={index === 0 ? "eager" : "lazy"}
-            />
-          </div>
+          {index === 1 ? null : (
+            <div class="ceb-why-photo">
+              <p>Under development</p>
+            </div>
+          )}
         </div>
       </article>
     ))}
@@ -171,16 +166,20 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
     text-decoration: none;
   }
   .ceb-why-link:hover { text-decoration: none; }
+  .ceb-why-card:nth-child(2) .ceb-why-panel { grid-template-columns: 1fr; }
   .ceb-why-photo {
+    display: grid;
+    place-items: center;
     min-height: 280px;
     border-radius: 22px;
-    overflow: hidden;
     background: #eceae4;
   }
-  .ceb-why-photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .ceb-why-photo p {
+    margin: 0;
+    color: #6e6e73;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
   }
   .ceb-why-invite { margin-top: 28px; }
   .ceb-why-invite h2 { font-size: clamp(32px, 4vw, 48px); max-width: 16ch; }
