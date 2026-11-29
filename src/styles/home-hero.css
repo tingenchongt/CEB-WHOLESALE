@@ -406,7 +406,7 @@ html[data-nav-blur] .ceb-page-blur {
   min-height: 0;
   object-fit: contain;
   object-position: center;
-  transition: transform 320ms var(--ceb-ease);
+  transition: transform 320ms var(--ceb-ease), filter 320ms var(--ceb-ease);
 }
 .ceb-deal-copy {
   display: flex;
@@ -438,7 +438,7 @@ html[data-nav-blur] .ceb-page-blur {
   padding-top: 12px;
 }
 .ceb-deal-link:is(:hover, :focus-visible) { color: #15191e; transform: translateY(-2px); }
-.ceb-deal-link:is(:hover, :focus-visible) img { transform: scale(1.035); }
+.ceb-deal-link:is(:hover, :focus-visible) img { transform: scale(1.035); filter: blur(6px); }
 .ceb-front {
   box-sizing: border-box;
   display: grid;
@@ -488,21 +488,6 @@ html[data-nav-blur] .ceb-page-blur {
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img { transform: none; }
 }
 .ceb-deal-media { position: relative; }
-.ceb-deal-brand {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: white;
-  background: rgb(6 19 33 / 65%);
-  opacity: 0;
-  transition: opacity 210ms ease;
-  font-weight: 500;
-}
-.ceb-deal-link:is(:hover, :focus-visible) .ceb-deal-brand { opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .ceb-home .ceb-deal-brand { transition: none; }
-}
 
 header.site-header.ceb-header-layer {
   position: fixed;
