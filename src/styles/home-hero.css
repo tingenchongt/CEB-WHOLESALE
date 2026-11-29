@@ -269,23 +269,23 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 22px;
-  margin-top: 28px;
+  margin-top: 40px;
 }
 .ceb-primary, .ceb-secondary {
   position: relative;
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1;
 }
 .ceb-primary {
   isolation: isolate;
   overflow: hidden;
-  height: 36px;
-  gap: 8px;
-  padding: 0 5px 0 14px;
+  height: 44px;
+  gap: 10px;
+  padding: 0 7px 0 16px;
   border-radius: 999px;
   background: var(--ceb-blue);
   color: white;
@@ -295,8 +295,8 @@
 .ceb-primary-orb {
   position: relative;
   z-index: 1;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: white;
   flex: none;
@@ -313,12 +313,12 @@
 }
 .ceb-primary:is(:hover, :focus-visible) { color: #141820; }
 .ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb::before { transform: scale(22); }
-.ceb-secondary { gap: 8px; color: white; padding: 0 2px; height: 36px; }
+.ceb-secondary { gap: 10px; color: white; padding: 0 2px; height: 44px; }
 .ceb-secondary .ceb-arrow {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: transparent;
   transition: transform 240ms var(--ceb-ease), background-color 200ms ease;
