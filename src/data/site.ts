@@ -4,6 +4,8 @@ export const company = {
   phoneTel: "+17186666499",
   emails: ["cebwholesaleinc@gmail.com", "yuanzhao@cebwholesale.com"] as const,
   hours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
+  /** Verified WhatsApp chat URL. Leave empty until a real wa.me or WhatsApp link is confirmed. */
+  whatsappHref: "",
 };
 
 export const nav = [

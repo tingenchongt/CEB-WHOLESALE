@@ -4,6 +4,7 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/manrope/500.css";
 import "../styles/global.css";
+import Footer from "../components/Footer.astro";
 import Header from "../components/Header.astro";
 import { company } from "../data/site";
 
@@ -62,5 +63,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <main id="main"><slot /></main>
       </>
     )}
+    <Footer />
   </body>
 </html>
