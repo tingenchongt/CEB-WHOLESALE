@@ -1,8 +1,23 @@
 /** Homepage hero configuration. Leave price empty for a quote-only offer. Set slug to "" when no public deal should be featured. */
-export const featuredDeal: { slug: string; detail: string; price: string } = {
-  slug: "echo-show-5",
-  detail: "5.5-inch smart display",
+export const featuredDeal = {
+  slug: "laptops",
+  title: "HP Victus Gaming Laptop",
+  description: "Core i5 · RTX 3050",
+  detail: "8GB RAM · 512GB SSD",
+  specifications: [
+    "Intel Core i5-13420H",
+    "NVIDIA GeForce RTX 3050",
+    "8GB RAM",
+    "512GB SSD",
+    '15.6" Full HD 144Hz display',
+    "Mica Silver",
+  ],
+  brand: "HP",
+  model: "15-fa2013dx",
   price: "",
+  image: "/images/featured/hp-victus-15.webp",
+  alt: "HP Victus 15.6-inch gaming laptop in Mica Silver, open",
+  inquiry: "HP Victus 15-fa2013dx — i5-13420H / RTX 3050 / 8GB / 512GB",
 };
 
 /** Supplied white artwork is used where it was attached. The remaining marks are white stand-ins; CEB_Brand_Logo_Pack.zip was not in the project. */

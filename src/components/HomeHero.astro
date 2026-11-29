@@ -1,26 +1,26 @@
 ---
 import "../styles/home-hero.css";
-import { nav, products } from "../data/site";
-import { featuredProducts } from "../data/featured";
+import { nav } from "../data/site";
 import { featuredDeal, heroBrands } from "../data/hero";
 
 const aboutHref = nav.find((item) => item.label === "About")?.href ?? "/about/";
 const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
-const product = featuredDeal.slug ? products.find((item) => item.slug === featuredDeal.slug) : undefined;
-const featured = product ? featuredProducts.find((item) => item.slug === product.slug) : undefined;
 const price = featuredDeal.price.trim();
-const brand = product?.brands.filter(Boolean).join(" · ") ?? "";
-const deal = !product
-  ? null
-  : {
-      href: price ? `/products/${product.slug}/` : `/quote/?interest=${encodeURIComponent(product.slug)}`,
+const deal = featuredDeal.slug
+  ? {
+      href: price
+        ? `/products/${featuredDeal.slug}/`
+        : `/quote/?interest=${encodeURIComponent(featuredDeal.slug)}&inquiry=${encodeURIComponent(featuredDeal.inquiry)}`,
       action: price ? "View deal" : "Request wholesale pricing",
-      name: product.name,
+      name: featuredDeal.title,
+      description: featuredDeal.description,
       detail: featuredDeal.detail,
       price,
-      image: featured?.image ?? product.image,
-      brand,
-    };
+      image: featuredDeal.image,
+      alt: featuredDeal.alt,
+      brand: featuredDeal.brand,
+    }
+  : null;
 ---
 <a href="/contact/?inquiry=booking" class="ceb-book ceb-motion-book">
   <span class="ceb-roll">
@@ -85,12 +85,13 @@ const deal = !product
       {deal ? (
         <a class="ceb-deal-link" href={deal.href}>
           <span class="ceb-deal-media">
-            <img src={deal.image} alt="" />
+            <img src={deal.image} alt={deal.alt} width="1170" height="1023" />
             {deal.brand ? <span class="ceb-deal-brand" aria-hidden="true">{deal.brand}</span> : null}
           </span>
           <div class="ceb-deal-copy">
             <span class="ceb-deal-label">Featured Deal</span>
             <h2>{deal.name}</h2>
+            <p>{deal.description}</p>
             <p>{deal.detail}</p>
             {deal.price ? <p class="ceb-deal-price">{deal.price}</p> : null}
             <span class="ceb-deal-action">{deal.action}<span class="ceb-arrow" aria-hidden="true">→</span></span>
