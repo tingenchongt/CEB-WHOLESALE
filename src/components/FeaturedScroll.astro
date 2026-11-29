@@ -36,10 +36,15 @@ const first = products[0];
             data-href={`/products/${product.slug}/`}
             data-quote={`/quote/?interest=${product.slug}`}
             data-trim={`${product.content.x},${product.content.y},${product.content.w},${product.content.h}`}
+            data-fit={product.fit}
+            data-product={product.slug}
             href={`/products/${product.slug}/`}
             aria-label={product.title}
           >
-            <img src={product.image} alt="" width={product.width} height={product.height} draggable="false" loading="eager" />
+            <span class="feature-shadow" aria-hidden="true"></span>
+            <span class="feature-photo">
+              <img src={product.image} alt="" width={product.width} height={product.height} draggable="false" loading="eager" />
+            </span>
           </a>
         ))}
       </div>
@@ -114,6 +119,24 @@ const first = products[0];
     perspective-origin: 50% 50%;
     overflow: hidden;
   }
+  .feature-visual::before,
+  .feature-visual::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    bottom: 0;
+    width: 8%;
+    pointer-events: none;
+  }
+  .feature-visual::before {
+    left: 0;
+    background: linear-gradient(90deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 0%));
+  }
+  .feature-visual::after {
+    right: 0;
+    background: linear-gradient(270deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 0%));
+  }
   .feature-catalog {
     position: absolute;
     z-index: 4;
@@ -150,7 +173,7 @@ const first = products[0];
     top: 50%;
     display: block;
     margin: 0;
-    overflow: hidden;
+    overflow: visible;
     transform: translate(-50%, -50%) scale(0.52);
     transform-origin: center center;
     opacity: 0;
@@ -162,6 +185,48 @@ const first = products[0];
     transform: translate(-50%, -50%) scale(1);
     opacity: 1;
     z-index: 2;
+  }
+  .feature-photo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .feature-shadow {
+    position: absolute;
+    z-index: 0;
+    left: 50%;
+    bottom: 0;
+    width: 54%;
+    height: 14%;
+    transform: translate(-50%, 50%);
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgb(42 42 46 / 12%) 0%, rgb(42 42 46 / 5%) 44%, transparent 74%);
+  }
+  .feature-card[data-fit="wide"] .feature-shadow { width: 74%; height: 18%; }
+  .feature-card[data-fit="round"] .feature-shadow { width: 36%; height: 14%; }
+  .feature-card[data-fit="tall"] .feature-shadow { width: 30%; height: 10%; }
+  .feature-card[data-fit="display"] .feature-shadow {
+    width: 56%;
+    height: 14%;
+    background: radial-gradient(ellipse at center, rgb(42 42 46 / 10%) 0%, rgb(42 42 46 / 4%) 44%, transparent 74%);
+  }
+  .feature-card[data-product="xbox"] .feature-shadow {
+    left: 38%;
+    width: 28%;
+    height: 8%;
+    background: radial-gradient(ellipse at center, rgb(42 42 46 / 10%) 0%, rgb(42 42 46 / 4%) 46%, transparent 74%);
+  }
+  .feature-card[data-product="playstation"] .feature-shadow {
+    width: 66%;
+    height: 20%;
+    background: radial-gradient(ellipse at center, rgb(42 42 46 / 8%) 0%, rgb(42 42 46 / 3%) 46%, transparent 76%);
+  }
+  .feature-card[data-product="echo-show-5"] .feature-shadow {
+    left: 60%;
+    width: 40%;
+    height: 12%;
+    background: radial-gradient(ellipse at center, rgb(42 42 46 / 8%) 0%, rgb(42 42 46 / 3%) 46%, transparent 74%);
   }
   .feature-card img {
     position: absolute;
