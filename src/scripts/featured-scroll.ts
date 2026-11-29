@@ -44,14 +44,11 @@ export function mountFeaturedScroll(root: HTMLElement) {
   const sticky = root.querySelector<HTMLElement>("[data-feature-sticky]");
   const visual = root.querySelector<HTMLElement>("[data-feature-visual]");
   const copy = root.querySelector<HTMLElement>("[data-feature-copy]");
-  const actions = root.querySelector<HTMLElement>("[data-feature-actions]");
   const title = root.querySelector<HTMLElement>("[data-feature-title]");
-  const view = root.querySelector<HTMLAnchorElement>("[data-feature-view]");
-  const quote = root.querySelector<HTMLAnchorElement>("[data-feature-quote]");
   const catalog = root.querySelector<HTMLAnchorElement>("[data-feature-catalog]");
   const live = root.querySelector<HTMLElement>("[data-feature-live]");
   const cards = [...root.querySelectorAll<HTMLAnchorElement>("[data-feature-card]")];
-  if (!sticky || !visual || !copy || !actions || !title || !view || !quote || !catalog || !live || cards.length === 0) {
+  if (!sticky || !visual || !copy || !title || !catalog || !live || cards.length === 0) {
     return () => {};
   }
 
@@ -112,11 +109,10 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
     const stageW = visual.clientWidth || sticky.clientWidth;
     const gapTop = 8;
-    const gapActions = 16;
     const padBottom = 32;
     narrow = stageW < NARROW_AT;
     const catalogBlock = narrow ? catalog.offsetHeight : 0;
-    maxVisual = Math.max(120, sticky.clientHeight - copy.offsetHeight - actions.offsetHeight - catalogBlock - gapTop - gapActions - padBottom);
+    maxVisual = Math.max(120, sticky.clientHeight - copy.offsetHeight - catalogBlock - gapTop - padBottom);
     const gap = Math.max(22, stageW * 0.02);
     const edge = 36;
     const byWidth = stageW / 2 - edge - gap;
@@ -146,12 +142,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
     const card = cards[index];
     if (!card) return;
     const label = card.dataset.title ?? "";
-    const href = card.dataset.href ?? "#";
-    const quoteHref = card.dataset.quote ?? "/quote/";
     title.textContent = label;
-    view.href = href;
-    view.dataset.label = label;
-    quote.href = quoteHref;
     cards.forEach((item, itemIndex) => {
       if (itemIndex === index) item.setAttribute("aria-current", "true");
       else item.removeAttribute("aria-current");

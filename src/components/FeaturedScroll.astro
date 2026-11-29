@@ -43,10 +43,6 @@ const first = products[0];
           </a>
         ))}
       </div>
-      <div class="wrap feature-actions" data-feature-actions>
-        <a class="button" data-feature-quote href={`/quote/?interest=${first.slug}`}>Request wholesale pricing</a>
-        <a class="feature-quiet" data-feature-view href={`/products/${first.slug}/`}>View product</a>
-      </div>
       <a class="feature-catalog" data-feature-catalog href={catalog} tabindex="-1" aria-hidden="true">
         <span>View all products</span>
         <span class="feature-arrow" aria-hidden="true">
@@ -118,17 +114,6 @@ const first = products[0];
     perspective-origin: 50% 50%;
     overflow: hidden;
   }
-  .feature-actions {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    flex: 0 0 auto;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 8px 18px;
-    margin-top: 16px;
-  }
   .feature-catalog {
     position: absolute;
     z-index: 4;
@@ -159,13 +144,6 @@ const first = products[0];
     outline: 3px solid #1d1d1f;
     outline-offset: 4px;
   }
-  .feature-quiet {
-    color: var(--ink);
-    font: 500 14px/1 Inter, sans-serif;
-    padding: 10px 2px;
-    text-decoration: none;
-  }
-  .feature-quiet:hover { text-decoration: underline; }
   .feature-card {
     position: absolute;
     left: 50%;
@@ -192,11 +170,22 @@ const first = products[0];
     height: auto;
     pointer-events: none;
     -webkit-user-drag: none;
+    transform-origin: center center;
+    transition: transform 320ms ease, filter 320ms ease;
   }
-  .feature-card:focus-visible,
-  .feature-actions a:focus-visible {
+  @media (hover: hover) and (pointer: fine) {
+    .feature-card:hover img {
+      transform: scale(1.08);
+      filter: blur(4px);
+    }
+  }
+  .feature-card:focus-visible {
     outline: 3px solid #1d1d1f;
     outline-offset: 3px;
+  }
+  .feature-card:focus-visible img {
+    transform: scale(1.08);
+    filter: blur(4px);
   }
   .feature-sr {
     position: absolute;
@@ -212,7 +201,6 @@ const first = products[0];
   @media (max-width: 720px) {
     .feature-copy { padding-top: 12px; }
     .feature-copy h2 { min-height: calc(1.05em * 2); }
-    .feature-actions { gap: 6px 14px; }
     .feature-catalog {
       position: static;
       display: flex;
@@ -227,6 +215,7 @@ const first = products[0];
     .feature-arrow { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .feature-arrow { transition: none; }
+    .feature-arrow,
+    .feature-card img { transition: none; }
   }
 </style>
