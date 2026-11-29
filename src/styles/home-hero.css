@@ -264,15 +264,17 @@
   text-wrap: balance;
   color: white;
 }
-.ceb-actions {
+.ceb-cta-row {
+  --cta-blue: var(--ceb-blue, #0071e3);
+  --cta-ease: cubic-bezier(.22, 1, .36, 1);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px 24px;
   margin-top: 40px;
 }
-.ceb-actions .ceb-primary,
-.ceb-actions .ceb-secondary {
+.ceb-catalog,
+.ceb-quote {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -285,29 +287,31 @@
   letter-spacing: normal;
   text-decoration: none;
 }
-.ceb-actions .ceb-primary {
+.ceb-catalog {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   height: 44px;
   padding: 0 17px;
   gap: 20px;
   border-radius: 999px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--ceb-blue);
+  background: var(--cta-blue);
   color: white;
-  transition: color 360ms cubic-bezier(.22, 1, .36, 1);
 }
-.ceb-actions .ceb-primary > span {
-  position: relative;
-  z-index: 1;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
+.ceb-catalog__fill {
+  position: absolute;
+  z-index: -1;
+  right: 17px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
+  transform: translateY(-50%) scale(1);
+  transition: transform 420ms var(--cta-ease);
 }
-.ceb-actions .ceb-primary::after {
-  content: "";
-  display: block;
-  align-self: center;
+.ceb-catalog__dot {
   flex: 0 0 10px;
   width: 10px;
   height: 10px;
@@ -315,30 +319,60 @@
   max-width: 10px;
   min-height: 10px;
   max-height: 10px;
-  aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0 #fff;
-  transition: box-shadow 360ms cubic-bezier(.22, 1, .36, 1);
+  background: white;
 }
-.ceb-actions .ceb-primary:is(:hover, :focus-visible) { color: #141820; }
-.ceb-actions .ceb-primary:is(:hover, :focus-visible)::after {
-  box-shadow: 0 0 0 300px #fff;
+.ceb-catalog__label {
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
 }
-.ceb-actions .ceb-secondary {
-  padding: 0;
-  gap: 12px;
-  color: white;
+.ceb-catalog__track {
+  display: block;
+  transition: transform 420ms var(--cta-ease);
 }
-.ceb-actions .ceb-secondary .ceb-arrow {
-  display: inline-block;
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  font-size: 14px;
-  line-height: 1;
+.ceb-catalog__track > span {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-size: inherit;
+  font-weight: 400;
 }
+.ceb-catalog__track > span:last-child { color: #102237; }
+.ceb-quote { gap: 12px; color: white; }
+.ceb-quote__icon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: 16px;
+}
+.ceb-quote__icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--cta-blue);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity 180ms ease, transform 280ms var(--cta-ease);
+}
+.ceb-quote__icon > span { transition: transform 280ms var(--cta-ease); }
+.ceb-catalog:focus-visible .ceb-catalog__fill { transform: translateY(-50%) scale(60); }
+.ceb-catalog:focus-visible .ceb-catalog__track { transform: translateY(-50%); }
+.ceb-quote:focus-visible .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
+.ceb-quote:focus-visible .ceb-quote__icon > span { transform: translateX(2px); }
+@media (hover: hover) and (pointer: fine) {
+  .ceb-catalog:hover .ceb-catalog__fill { transform: translateY(-50%) scale(60); }
+  .ceb-catalog:hover .ceb-catalog__track { transform: translateY(-50%); }
+  .ceb-quote:hover .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
+  .ceb-quote:hover .ceb-quote__icon > span { transform: translateX(2px); }
+}
+.ceb-cta-row a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 .ceb-deal-link {
   box-sizing: border-box;
   display: grid;
@@ -427,11 +461,11 @@
   .ceb-link-rail { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ceb-home :is(.ceb-primary, .ceb-secondary, .ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
-  .ceb-actions .ceb-primary::after, .ceb-avatar::before { transition: none; }
+  .ceb-home :is(.ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
+  .ceb-catalog__fill, .ceb-catalog__track, .ceb-quote__icon::before, .ceb-quote__icon > span,
+  .ceb-avatar::before { transition: none; }
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
-  .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img,
-  .ceb-home .ceb-secondary:is(:hover, :focus-visible) .ceb-arrow { transform: none; }
+  .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img { transform: none; }
 }
 .ceb-front > .ceb-book { position: absolute; inset: 10px 10px auto auto; z-index: 2; }
 .ceb-avatar::after {
@@ -467,7 +501,7 @@
 }
 .ceb-deal-link:is(:hover, :focus-visible) .ceb-deal-brand { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .ceb-home .ceb-avatar::after, .ceb-home .ceb-deal-brand, .ceb-home .ceb-secondary .ceb-arrow, .ceb-home .ceb-sign, .ceb-home .ceb-sign::after { transition: none; }
+  .ceb-home .ceb-avatar::after, .ceb-home .ceb-deal-brand, .ceb-home .ceb-sign, .ceb-home .ceb-sign::after { transition: none; }
   .ceb-book:is(:hover, :focus-visible) .ceb-avatar::before,
   .ceb-book:is(:hover, :focus-visible) .ceb-sign { animation: none; }
   .ceb-book:is(:hover, :focus-visible) .ceb-avatar::before { opacity: 0; }
@@ -494,16 +528,16 @@
   font-family: Manrope, Inter, sans-serif;
   font-weight: 500;
 }
-.ceb-home .ceb-actions .ceb-primary,
-.ceb-home .ceb-actions .ceb-primary-label,
-.ceb-home .ceb-actions .ceb-secondary {
+.ceb-home .ceb-catalog,
+.ceb-home .ceb-catalog__track > span,
+.ceb-home .ceb-quote {
   font-family: inherit;
   font-weight: 400;
   letter-spacing: normal;
 }
 .ceb-home .ceb-nav a:hover,
-.ceb-home .ceb-primary:hover,
-.ceb-home .ceb-secondary:hover,
+.ceb-home .ceb-catalog:hover,
+.ceb-home .ceb-quote:hover,
 .ceb-home .ceb-book:hover,
 .ceb-home .ceb-deal-link:hover { text-decoration: none; }
 .ceb-menu {

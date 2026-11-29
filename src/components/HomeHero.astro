@@ -38,9 +38,21 @@ const deal = !product
     <div class="ceb-copy">
       <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
       <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
-      <div class="ceb-actions" data-ceb-reveal style="--ceb-delay:535ms">
-        <a href="/products/" class="ceb-primary"><span class="ceb-primary-label">View Catalog</span></a>
-        <a href="/quote/" class="ceb-secondary">Quote <span class="ceb-arrow" aria-hidden="true">→</span></a>
+      <div class="ceb-cta-row" data-ceb-reveal style="--ceb-delay:535ms">
+        <a class="ceb-catalog" href="/products/">
+          <span class="ceb-catalog__fill" aria-hidden="true"></span>
+          <span class="ceb-catalog__label">
+            <span class="ceb-catalog__track">
+              <span>View Catalog</span>
+              <span aria-hidden="true">View Catalog</span>
+            </span>
+          </span>
+          <span class="ceb-catalog__dot" aria-hidden="true"></span>
+        </a>
+        <a class="ceb-quote" href="/quote/">
+          <span>Quote</span>
+          <span class="ceb-quote__icon" aria-hidden="true"><span>→</span></span>
+        </a>
       </div>
     </div>
     <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
