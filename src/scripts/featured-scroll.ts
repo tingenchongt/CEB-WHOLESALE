@@ -49,12 +49,9 @@ export function mountFeaturedScroll(root: HTMLElement) {
   const title = root.querySelector<HTMLElement>("[data-feature-title]");
   const details = root.querySelector<HTMLElement>("[data-feature-details]");
   const name = root.querySelector<HTMLElement>("[data-feature-name]");
-  const view = root.querySelector<HTMLAnchorElement>("[data-feature-view]");
-  const quote = root.querySelector<HTMLAnchorElement>("[data-feature-quote]");
   const catalog = root.querySelector<HTMLAnchorElement>("[data-feature-catalog]");
-  const live = root.querySelector<HTMLElement>("[data-feature-live]");
   const cards = [...root.querySelectorAll<HTMLAnchorElement>("[data-feature-card]")];
-  if (!sticky || !visual || !copy || !title || !details || !name || !view || !quote || !catalog || !live || cards.length === 0) {
+  if (!sticky || !visual || !copy || !title || !details || !name || !catalog || cards.length === 0) {
     return () => {};
   }
 
@@ -70,14 +67,11 @@ export function mountFeaturedScroll(root: HTMLElement) {
   let hold = 0;
   let position = 0;
   let nearest = 0;
-  let announced = false;
   let raf = 0;
   let framing = false;
   let narrow = false;
   let longest = 0;
-  let sideOffset = 0;
   let stageW = 0;
-  let maxVisual = 240;
   let bases: Box[] = trims.map(() => ({ w: 240, h: 240 }));
 
   function headerHeight() {
@@ -116,17 +110,11 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
     stageW = visual.clientWidth || sticky.clientWidth;
     narrow = stageW < NARROW_AT;
-    const catalogBlock = narrow ? catalog.offsetHeight : 0;
-    const clusterGap = narrow ? 16 : 22;
-    maxVisual = Math.max(180, sticky.clientHeight - copy.offsetHeight - details.offsetHeight - catalogBlock - clusterGap * 2 - 8);
-    const heightRoom = Math.min(maxVisual * 0.9, narrow ? 300 : 500);
-    const widthRoom = Math.min(stageW * (narrow ? 0.9 : 0.48), narrow ? 420 : 720);
+    const stageH = visual.clientHeight || (narrow ? 250 : 320);
+    const heightRoom = Math.min(stageH * 0.82, narrow ? 250 : 320);
+    const widthRoom = Math.min(stageW * (narrow ? 0.8 : 0.46), narrow ? 300 : 460);
     bases = trims.map((trim) => fitBox(trim.aspect, widthRoom, heightRoom));
     longest = Math.max(...bases.map((box) => Math.max(box.w, box.h)));
-    const tallest = Math.max(...bases.map((box) => box.h));
-    visual.style.height = `${Math.min(maxVisual, Math.ceil(tallest + 28))}px`;
-    const lastW = (bases[bases.length - 1]?.w ?? longest) * SIDE_SCALE;
-    sideOffset = Math.max(longest * 0.7, stageW / 2 - 28 - lastW / 2);
     cards.forEach((card, index) => {
       const box = bases[index];
       const trim = trims[index];
@@ -140,6 +128,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
       img.style.height = `${imgH}px`;
       img.style.left = `${-trim.x * imgW}px`;
       img.style.top = `${-trim.y * imgH}px`;
+      img.style.transformOrigin = `${((trim.x + trim.w / 2) * 100).toFixed(2)}% ${((trim.y + trim.h / 2) * 100).toFixed(2)}%`;
     });
   }
 
@@ -148,15 +137,11 @@ export function mountFeaturedScroll(root: HTMLElement) {
     if (!card) return;
     const label = card.dataset.title ?? "";
     title.textContent = label;
-    name.textContent = card.dataset.description || label;
-    view.href = card.dataset.href ?? "#";
-    quote.href = card.dataset.quote ?? "/quote/";
+    name.textContent = label;
     cards.forEach((item, itemIndex) => {
       if (itemIndex === index) item.setAttribute("aria-current", "true");
       else item.removeAttribute("aria-current");
     });
-    if (announced) live.textContent = label;
-    announced = true;
   }
 
   function apply() {
@@ -204,39 +189,13 @@ export function mountFeaturedScroll(root: HTMLElement) {
   }
 
   function placeCatalog() {
-    const last = cards.length - 1;
-    const remaining = last - position;
-    const reveal = remaining <= 0 ? 1 : Math.max(0, 1 - remaining / 0.12);
-    const shown = reveal > 0.04;
-    catalog.style.opacity = reveal.toFixed(3);
-    catalog.style.visibility = shown ? "visible" : "hidden";
-    catalog.style.pointerEvents = reveal > 0.8 ? "auto" : "none";
-    if (reveal > 0.8) {
-      catalog.removeAttribute("tabindex");
-      catalog.removeAttribute("aria-hidden");
-    } else {
-      catalog.tabIndex = -1;
+    const shown = nearest === cards.length - 1;
+    catalog.hidden = !shown;
+    if (shown) catalog.removeAttribute("aria-hidden");
+    else {
       catalog.setAttribute("aria-hidden", "true");
       if (document.activeElement === catalog) catalog.blur();
     }
-    if (narrow) {
-      catalog.style.left = "";
-      catalog.style.top = "";
-      catalog.style.transform = "";
-      return;
-    }
-    const visualBox = visual.getBoundingClientRect();
-    const stickyBox = sticky.getBoundingClientRect();
-    const center = visualBox.left - stickyBox.left + visualBox.width / 2;
-    let x = center + sideOffset;
-    const half = catalog.offsetWidth / 2;
-    const limit = sticky.clientWidth - half - 24;
-    const featuredHalf = (bases[last]?.w ?? longest) / 2;
-    x = Math.min(Math.max(x, center + featuredHalf + half + 16), limit);
-    const y = visualBox.top - stickyBox.top + visualBox.height / 2;
-    catalog.style.left = `${x}px`;
-    catalog.style.top = `${y}px`;
-    catalog.style.transform = "translate(-50%, -50%)";
   }
 
   function frame(preserve: boolean) {
@@ -329,7 +288,6 @@ export function mountFeaturedScroll(root: HTMLElement) {
   window.addEventListener("scroll", onScroll, { passive: true, signal });
 
   render(0);
-  announced = false;
   frame(false);
   root.classList.toggle("is-reduced", reduce);
 
