@@ -5,7 +5,7 @@ import { featuredProducts } from "../data/featured";
 import { featuredDeal, heroBrands } from "../data/hero";
 
 const aboutHref = nav.find((item) => item.label === "About")?.href ?? "/about/";
-const description = "Laptops, gaming consoles, smart speakers, and printers for retailers and resellers nationwide.";
+const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
 const product = featuredDeal.slug ? products.find((item) => item.slug === featuredDeal.slug) : undefined;
 const featured = product ? featuredProducts.find((item) => item.slug === product.slug) : undefined;
 const price = featuredDeal.price.trim();
