@@ -1,30 +1,8 @@
 export function mountCebHero(home: HTMLElement) {
-  const scene = home.querySelector<HTMLElement>(".ceb-story");
-  const photo = scene?.querySelector<HTMLElement>(".ceb-backdrop");
-  if (!scene || !photo) return () => {};
-
   const rail = home.querySelector<HTMLElement>(".ceb-link-rail");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  let frame = 0;
-  let sceneVisible = true;
-  let travel = 0;
-  let inset = 0;
-
-  function paintExit() {
-    frame = 0;
-    const distance = inset - scene.getBoundingClientRect().top;
-    const progress = travel > 0 ? Math.min(1, Math.max(0, distance / travel)) : 0;
-    const shade = (progress * 0.54).toFixed(3);
-    if (photo.style.getPropertyValue("--ceb-darken") !== shade) {
-      photo.style.setProperty("--ceb-darken", shade);
-    }
-  }
-  function onScroll() {
-    if (sceneVisible && travel > 0 && !frame) frame = requestAnimationFrame(paintExit);
-  }
 
   let navFrame = 0;
   let clearTimer = 0;
@@ -67,27 +45,13 @@ export function mountCebHero(home: HTMLElement) {
     }, 32);
   }
   function measure() {
-    const style = getComputedStyle(photo);
-    inset = parseFloat(style.top) || 0;
-    travel = style.position === "sticky" ? Math.max(0, scene.offsetHeight - photo.offsetHeight) : 0;
-    if (frame) cancelAnimationFrame(frame);
-    paintExit();
     queueNav();
   }
 
-  const visibility = new IntersectionObserver(([entry]) => {
-    sceneVisible = entry.isIntersecting;
-    if (sceneVisible) onScroll();
-  });
-  visibility.observe(scene);
   const sizes = new ResizeObserver(measure);
-  sizes.observe(scene);
-  sizes.observe(photo);
   if (rail) sizes.observe(rail);
-  window.addEventListener("scroll", onScroll, { ...options, passive: true });
   window.addEventListener("resize", measure, options);
   window.addEventListener("pageshow", measure, options);
-  motion.addEventListener("change", measure, options);
   for (const name of ["pointerover", "pointerout", "focusin", "focusout"] as const) {
     rail?.addEventListener(name, queueNav, options);
   }
@@ -123,14 +87,11 @@ export function mountCebHero(home: HTMLElement) {
 
   return () => {
     controller.abort();
-    visibility.disconnect();
     sizes.disconnect();
-    cancelAnimationFrame(frame);
     cancelAnimationFrame(navFrame);
     window.clearTimeout(clearTimer);
     selected?.removeAttribute("data-ceb-hot");
     home.removeAttribute("data-ceb-nav-active");
     root.removeAttribute("data-nav-blur");
-    photo.style.removeProperty("--ceb-darken");
   };
 }

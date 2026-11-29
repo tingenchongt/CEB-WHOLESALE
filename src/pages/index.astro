@@ -8,5 +8,7 @@ import { company } from "../data/site";
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
   <link slot="head" rel="preload" as="image" href="/images/hero-warehouse.webp" type="image/webp" fetchpriority="high" />
   <HomeHero />
-  <FeaturedScroll products={featuredProducts} />
+  <div class="ceb-featured-handoff">
+    <FeaturedScroll products={featuredProducts} />
+  </div>
 </Base>

@@ -1,9 +1,7 @@
 ---
 import "../styles/home-hero.css";
-import { nav } from "../data/site";
 import { featuredDeal, heroBrands } from "../data/hero";
 
-const aboutHref = nav.find((item) => item.label === "About")?.href ?? "/about/";
 const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
 const price = featuredDeal.price.trim();
 const deal = featuredDeal.slug
@@ -22,113 +20,114 @@ const deal = featuredDeal.slug
     }
   : null;
 ---
-<a href="/contact/?inquiry=booking" class="ceb-book ceb-motion-book">
-  <span class="ceb-roll">
-    <span class="ceb-roll-out">Book a call</span>
-    <span class="ceb-roll-in" aria-hidden="true">Book a call</span>
-  </span>
-  <span class="ceb-motion-avatar" aria-hidden="true">
-    <img src="/images/team-portrait.webp" alt="" width="1200" height="1200" />
-    <span class="ceb-motion-you">You</span>
-    <span class="ceb-motion-connector">
-      <span class="ceb-motion-minus">−</span>
-      <span class="ceb-motion-plus">+</span>
+<script is:inline>
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.setAttribute("data-ceb-scroll", "");
+  }
+</script>
+<section class="ceb-scroll-story" id="ceb-scroll-story">
+  <a href="/contact/?inquiry=booking" class="ceb-book ceb-motion-book">
+    <span class="ceb-roll">
+      <span class="ceb-roll-out">Book a call</span>
+      <span class="ceb-roll-in" aria-hidden="true">Book a call</span>
     </span>
-  </span>
-</a>
-<div class="ceb-story">
-  <div class="ceb-backdrop" aria-hidden="true">
-    <div class="ceb-photo">
+    <span class="ceb-motion-avatar" aria-hidden="true">
+      <img src="/images/team-portrait.webp" alt="" width="1200" height="1200" />
+      <span class="ceb-motion-you">You</span>
+      <span class="ceb-motion-connector">
+        <span class="ceb-motion-minus">−</span>
+        <span class="ceb-motion-plus">+</span>
+      </span>
+    </span>
+  </a>
+  <div class="ceb-scroll-stage">
+    <div class="ceb-scroll-background" aria-hidden="true">
       <img src="/images/hero-warehouse.webp" alt="" width="1942" height="809" fetchpriority="high" />
+      <div class="ceb-scroll-shade"></div>
     </div>
-  </div>
-  <section class="ceb-front" aria-labelledby="ceb-heading">
-    <div class="ceb-copy">
-      <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
-      <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
-      <div class="ceb-cta-row ceb-motion-actions" data-ceb-reveal style="--ceb-delay:535ms">
-        <a class="ceb-catalog ceb-motion-primary" href="/products/">
-          <span class="ceb-motion-fill" aria-hidden="true"></span>
-          <span class="ceb-roll">
-            <span class="ceb-roll-out">View Catalog</span>
-            <span class="ceb-roll-in" aria-hidden="true">View Catalog</span>
-          </span>
-          <span class="ceb-motion-dot" aria-hidden="true"></span>
-        </a>
-        <a class="ceb-quote ceb-motion-quote" href="/quote/">
-          <span class="ceb-roll">
-            <span class="ceb-roll-out">Quote</span>
-            <span class="ceb-roll-in" aria-hidden="true">Quote</span>
-          </span>
-          <span class="ceb-motion-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
+    <div class="ceb-scroll-hero">
+      <section class="ceb-front" aria-labelledby="ceb-heading">
+        <div class="ceb-copy">
+          <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
+          <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
+          <div class="ceb-cta-row ceb-motion-actions" data-ceb-reveal style="--ceb-delay:535ms">
+            <a class="ceb-catalog ceb-motion-primary" href="/products/">
+              <span class="ceb-motion-fill" aria-hidden="true"></span>
+              <span class="ceb-roll">
+                <span class="ceb-roll-out">View Catalog</span>
+                <span class="ceb-roll-in" aria-hidden="true">View Catalog</span>
+              </span>
+              <span class="ceb-motion-dot" aria-hidden="true"></span>
+            </a>
+            <a class="ceb-quote ceb-motion-quote" href="/quote/">
+              <span class="ceb-roll">
+                <span class="ceb-roll-out">Quote</span>
+                <span class="ceb-roll-in" aria-hidden="true">Quote</span>
+              </span>
+              <span class="ceb-motion-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+        <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
+          <p id="ceb-brands-label">Brands we carry</p>
+          <div class="ceb-brand-window" role="region" aria-labelledby="ceb-brands-label" tabindex="0">
+            <div class="ceb-track">
+              <ul class="ceb-set">
+                {heroBrands.map((item) => (
+                  <li><img src={item.src} alt={item.name} /></li>
+                ))}
+              </ul>
+              <ul class="ceb-set" aria-hidden="true">
+                {heroBrands.map((item) => (
+                  <li><img src={item.src} alt="" /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
+          {deal ? (
+            <a class="ceb-deal-link" href={deal.href}>
+              <span class="ceb-deal-media">
+                <img src={deal.image} alt={deal.alt} width="1155" height="1023" />
+                {deal.brand ? <span class="ceb-deal-brand" aria-hidden="true">{deal.brand}</span> : null}
+              </span>
+              <div class="ceb-deal-copy">
+                <span class="ceb-deal-label">Featured Deal</span>
+                <h2>{deal.name}</h2>
+                <p>{deal.description}</p>
+                <p>{deal.detail}</p>
+                {deal.price ? <p class="ceb-deal-price">{deal.price}</p> : null}
+                <span class="ceb-deal-action">{deal.action}<span class="ceb-arrow" aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          ) : (
+            <a href="/products/">View product catalog →</a>
+          )}
+        </div>
+      </section>
     </div>
-    <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
-      <p id="ceb-brands-label">Brands we carry</p>
-      <div class="ceb-brand-window" role="region" aria-labelledby="ceb-brands-label" tabindex="0">
-        <div class="ceb-track">
-          <ul class="ceb-set">
-            {heroBrands.map((item) => (
-              <li><img src={item.src} alt={item.name} /></li>
-            ))}
-          </ul>
-          <ul class="ceb-set" aria-hidden="true">
-            {heroBrands.map((item) => (
-              <li><img src={item.src} alt="" /></li>
-            ))}
-          </ul>
+    <div class="ceb-scroll-first">
+      <h2 class="ceb-sr-only">The right products help your business move forward.</h2>
+      <p data-scroll-words aria-hidden="true">The right products help your business move forward.</p>
+    </div>
+    <div class="ceb-scroll-white">
+      <div class="ceb-scroll-second">
+        <h2 class="ceb-sr-only">Built for your business. Ready for your shelves.</h2>
+        <div aria-hidden="true">
+          <div data-scroll-line="left">Built for your business.</div>
+          <div data-scroll-line="right">Ready for your shelves.</div>
         </div>
       </div>
     </div>
-    <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
-      {deal ? (
-        <a class="ceb-deal-link" href={deal.href}>
-          <span class="ceb-deal-media">
-            <img src={deal.image} alt={deal.alt} width="1155" height="1023" />
-            {deal.brand ? <span class="ceb-deal-brand" aria-hidden="true">{deal.brand}</span> : null}
-          </span>
-          <div class="ceb-deal-copy">
-            <span class="ceb-deal-label">Featured Deal</span>
-            <h2>{deal.name}</h2>
-            <p>{deal.description}</p>
-            <p>{deal.detail}</p>
-            {deal.price ? <p class="ceb-deal-price">{deal.price}</p> : null}
-            <span class="ceb-deal-action">{deal.action}<span class="ceb-arrow" aria-hidden="true">→</span></span>
-          </div>
-        </a>
-      ) : (
-        <a href="/products/">View product catalog →</a>
-      )}
-    </div>
-  </section>
-  <section class="ceb-about" id="about" aria-labelledby="about-intro-title">
-    <div class="about-grid">
-      <div>
-        <p class="kicker">About CEB Wholesale</p>
-        <h2 id="about-intro-title">Brand-name electronics for your business.</h2>
-        <p class="about-copy">CEB Wholesale Inc supplies retailers, resellers, and other businesses across the U.S. We support bulk orders and recurring purchases, with wholesale quotes based on product and quantity.</p>
-        <a class="about-link" href={aboutHref}>About CEB Wholesale →</a>
-      </div>
-      <ul class="about-points">
-        <li>
-          <h3>Authentic brand-name products</h3>
-          <p>Sourced through verified supply channels.</p>
-        </li>
-        <li>
-          <h3>Volume-based quotes</h3>
-          <p>Pricing and minimum order quantities vary by product and volume.</p>
-        </li>
-        <li>
-          <h3>Business documentation</h3>
-          <p>Available to qualified trade partners.</p>
-        </li>
-      </ul>
-    </div>
-  </section>
-</div>
+  </div>
+</section>
 <script>
   import { mountCebHero } from "../scripts/home-hero";
+  import { mountCebScrollStory } from "../scripts/scroll-story";
+
   const home = document.querySelector<HTMLElement>(".ceb-home");
   if (home) mountCebHero(home);
+  const story = document.querySelector<HTMLElement>(".ceb-scroll-story");
+  if (story) mountCebScrollStory(story);
 </script>
