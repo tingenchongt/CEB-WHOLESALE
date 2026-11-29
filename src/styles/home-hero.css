@@ -253,7 +253,24 @@
   from { transform: translate(-52%, -50%) rotate(0deg); }
   to { transform: translate(-34%, -50%) rotate(360deg); }
 }
-.ceb-book-label { display: inline-block; }
+.ceb-book-label {
+  display: block;
+  height: 1.25em;
+  overflow: hidden;
+}
+.ceb-book-track {
+  display: block;
+  transition: transform 420ms var(--ceb-ease);
+}
+.ceb-book-track > span {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.ceb-book:is(:hover, :focus-visible) .ceb-book-track { transform: translateY(-50%); }
 .ceb-headline {
   margin: 0;
   max-inline-size: 19ch;
@@ -462,7 +479,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ceb-home :is(.ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
-  .ceb-catalog__fill, .ceb-catalog__track, .ceb-quote__icon::before, .ceb-quote__icon > span,
+  .ceb-catalog__fill, .ceb-catalog__track, .ceb-book-track, .ceb-quote__icon::before, .ceb-quote__icon > span,
   .ceb-avatar::before { transition: none; }
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img { transform: none; }
@@ -524,7 +541,8 @@
   font-weight: 400;
 }
 .ceb-home .ceb-book,
-.ceb-home .ceb-book-label {
+.ceb-home .ceb-book-label,
+.ceb-home .ceb-book-track > span {
   font-family: Manrope, Inter, sans-serif;
   font-weight: 500;
 }
