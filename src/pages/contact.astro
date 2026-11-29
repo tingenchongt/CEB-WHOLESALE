@@ -5,10 +5,16 @@ import { company } from "../data/site";
 <Base title="Contact" description="Contact CEB Wholesale Inc for a wholesale quote.">
   <header class="page-hero"><div class="wrap"><h1>Contact</h1><p class="intro" id="contact-intro">{company.hours}</p></div></header>
   <script is:inline>
-    if (new URLSearchParams(location.search).get("inquiry") === "booking") {
+    (function () {
+      var subjects = {
+        booking: "Book a call",
+        order: "Discuss your order",
+        communication: "Order questions"
+      };
+      var inquiry = new URLSearchParams(location.search).get("inquiry");
       var intro = document.getElementById("contact-intro");
-      if (intro) intro.textContent = "Subject: Book a call";
-    }
+      if (inquiry && subjects[inquiry] && intro) intro.textContent = "Subject: " + subjects[inquiry];
+    })();
   </script>
   <section class="section"><div class="wrap panel">
     <p><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></p>
