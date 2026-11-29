@@ -358,6 +358,10 @@
 }
 .ceb-catalog__track > span:last-child { color: #102237; }
 .ceb-quote { gap: 12px; color: white; }
+.ceb-quote__label {
+  display: block;
+  transition: transform 280ms var(--cta-ease);
+}
 .ceb-quote__icon {
   position: relative;
   isolation: isolate;
@@ -385,6 +389,7 @@
 }
 .ceb-catalog:focus-visible .ceb-catalog__fill { transform: translateY(-50%) scale(60); }
 .ceb-catalog:focus-visible .ceb-catalog__track { transform: translateY(-50%); }
+.ceb-quote:is(:hover, :focus-visible) .ceb-quote__label { transform: translateX(8px); }
 .ceb-quote:is(:hover, :focus-visible) .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
 .ceb-quote:is(:hover, :focus-visible) .ceb-quote__icon > span { transform: translateX(2px); }
 @media (hover: hover) and (pointer: fine) {
@@ -481,7 +486,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ceb-home :is(.ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
-  .ceb-catalog__fill, .ceb-catalog__track, .ceb-book-track, .ceb-quote__icon::before, .ceb-quote__icon > span,
+  .ceb-catalog__fill, .ceb-catalog__track, .ceb-book-track, .ceb-quote__label, .ceb-quote__icon::before, .ceb-quote__icon > span,
   .ceb-avatar::before { transition: none; }
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img { transform: none; }
