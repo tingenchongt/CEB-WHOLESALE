@@ -23,9 +23,12 @@ export function mountCebHero(home: HTMLElement) {
     if (link) {
       if (selected !== link) selected?.removeAttribute("data-ceb-hot");
       selected = link;
+      const railBox = rail.getBoundingClientRect();
       const box = link.getBoundingClientRect();
-      rail.style.setProperty("--ceb-pill-left", `${box.left - rail.getBoundingClientRect().left}px`);
+      rail.style.setProperty("--ceb-pill-left", `${box.left - railBox.left}px`);
+      rail.style.setProperty("--ceb-pill-top", `${box.top - railBox.top}px`);
       rail.style.setProperty("--ceb-pill-width", `${box.width}px`);
+      rail.style.setProperty("--ceb-pill-height", `${box.height}px`);
       link.setAttribute("data-ceb-hot", "");
     } else if (!active) {
       selected?.removeAttribute("data-ceb-hot");

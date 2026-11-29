@@ -563,7 +563,14 @@ header.site-header.ceb-header-layer {
     border-radius: 18px;
     background: white;
     box-shadow: 0 16px 40px rgba(0, 0, 0, .16);
+    overflow: hidden;
   }
+  .ceb-link-rail.is-open::before { content: none; }
+  .ceb-link-rail.is-open a {
+    display: block;
+    border-radius: 12px;
+  }
+  .ceb-link-rail.is-open a[data-ceb-hot] { background: var(--ceb-blue, #0071e3); }
   .ceb-about .about-grid { grid-template-columns: 1fr; gap: 22px; }
   .ceb-deal-action { font-size: 13px; white-space: nowrap; }
 }
