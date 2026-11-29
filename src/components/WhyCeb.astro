@@ -1,5 +1,5 @@
 ---
-import { whyCards, whyIntro, whyInvite } from "../data/why";
+import { whyCards, whyIntro } from "../data/why";
 ---
 
 <section class="ceb-why" id="why-ceb" aria-labelledby="why-ceb-heading" data-why-ceb>
@@ -31,15 +31,6 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
       </article>
     ))}
   </div>
-
-  <div class="ceb-why-invite">
-    <h2>{whyInvite.heading}</h2>
-    <p>{whyInvite.description}</p>
-    <div class="ceb-why-actions">
-      <a class="button" href={whyInvite.primary.href}>{whyInvite.primary.label}</a>
-      <a class="ceb-why-secondary" href={whyInvite.secondary.href}>{whyInvite.secondary.label}</a>
-    </div>
-  </div>
 </section>
 
 <script>
@@ -70,8 +61,7 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
     color: #17202b;
     padding: 72px 0 88px;
   }
-  .ceb-why-intro,
-  .ceb-why-invite {
+  .ceb-why-intro {
     width: min(1180px, calc(100% - 40px));
     margin-inline: auto;
     padding-left: calc(16px + clamp(20px, 3vw, 42px));
@@ -91,8 +81,7 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
     line-height: 1.08;
   }
   .ceb-why-intro h2 { font-size: clamp(36px, 4.6vw, 64px); max-width: 14ch; }
-  .ceb-why-intro p:last-child,
-  .ceb-why-invite p {
+  .ceb-why-intro p:last-child {
     margin: 18px 0 0;
     max-width: 38ch;
     color: #5c6570;
@@ -181,22 +170,6 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
     font-weight: 400;
     letter-spacing: 0.01em;
   }
-  .ceb-why-invite { margin-top: 28px; }
-  .ceb-why-invite h2 { font-size: clamp(32px, 4vw, 48px); max-width: 16ch; }
-  .ceb-why-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-  .ceb-why-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 980px;
-    padding: 10px 16px;
-    color: var(--ceb-blue, #0071e3);
-    box-shadow: inset 0 0 0 1px var(--ceb-blue, #0071e3);
-    font: 500 14px/1 Inter, sans-serif;
-    text-decoration: none;
-  }
-  .ceb-why-secondary:hover { background: rgba(0, 113, 227, 0.06); text-decoration: none; }
-
   @media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
     .ceb-why-stack { padding-bottom: 42vh; }
     .ceb-why-card {
@@ -211,10 +184,8 @@ import { whyCards, whyIntro, whyInvite } from "../data/why";
   @media (max-width: 799px) {
     .ceb-why { padding: 56px 0 72px; }
     .ceb-why-intro,
-    .ceb-why-invite,
     .ceb-why-card { width: min(100% - 32px, 640px); }
-    .ceb-why-intro,
-    .ceb-why-invite { padding-left: calc(16px + 20px); }
+    .ceb-why-intro { padding-left: calc(16px + 20px); }
     .ceb-why-panel { grid-template-columns: 1fr; border-radius: 24px; }
     .ceb-why-photo { min-height: 220px; aspect-ratio: 4 / 3; }
     .ceb-why-copy h3 { margin-top: 22px; }

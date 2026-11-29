@@ -9,19 +9,6 @@ export const whyIntro = {
     "Brand-name electronics and straightforward purchasing for retailers, resellers, and business buyers.",
 };
 
-export const whyInvite = {
-  heading: "Let’s discuss your next order.",
-  description: "Send us your product requirements and quantities to request a wholesale quote.",
-  primary: {
-    label: "Request a wholesale quote",
-    href: quote("Request a wholesale quote for the next order, including products and quantities."),
-  },
-  secondary: {
-    label: "Book a call",
-    href: "/contact/?inquiry=booking",
-  },
-};
-
 export const whyCards = [
   {
     number: "01",
