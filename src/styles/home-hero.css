@@ -174,7 +174,7 @@
   line-height: 1.1;
   transition: color 150ms ease;
 }
-.ceb-book, .ceb-primary, .ceb-secondary, .ceb-deal-link {
+.ceb-book, .ceb-deal-link {
   font-family: Manrope, Inter, sans-serif;
   font-weight: 500;
   font-feature-settings: "ss01" on;
@@ -268,64 +268,76 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: 16px 24px;
   margin-top: 40px;
 }
-.ceb-primary, .ceb-secondary {
-  position: relative;
+.ceb-actions .ceb-primary,
+.ceb-actions .ceb-secondary {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1;
+  width: fit-content;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-decoration: none;
 }
-.ceb-primary {
+.ceb-actions .ceb-primary {
+  height: 44px;
+  padding: 0 17px;
+  gap: 20px;
+  border-radius: 999px;
+  position: relative;
   isolation: isolate;
   overflow: hidden;
-  height: 44px;
-  gap: 10px;
-  padding: 0 7px 0 16px;
-  border-radius: 999px;
   background: var(--ceb-blue);
   color: white;
-  transition: color 520ms var(--ceb-ease);
+  transition: color 360ms cubic-bezier(.22, 1, .36, 1);
 }
-.ceb-primary-label { position: relative; z-index: 2; }
-.ceb-primary-orb {
+.ceb-actions .ceb-primary > span {
   position: relative;
   z-index: 1;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: white;
-  flex: none;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
 }
-.ceb-primary-orb::before {
+.ceb-actions .ceb-primary::after {
   content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
+  display: block;
+  align-self: center;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  max-width: 10px;
+  min-height: 10px;
+  max-height: 10px;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: white;
-  transform: scale(1);
-  transition: transform 640ms var(--ceb-ease);
+  background: #fff;
+  box-shadow: 0 0 0 0 #fff;
+  transition: box-shadow 360ms cubic-bezier(.22, 1, .36, 1);
 }
-.ceb-primary:is(:hover, :focus-visible) { color: #141820; }
-.ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb::before { transform: scale(22); }
-.ceb-secondary { gap: 10px; color: white; padding: 0 2px; height: 44px; }
-.ceb-secondary .ceb-arrow {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: transparent;
-  transition: transform 240ms var(--ceb-ease), background-color 200ms ease;
+.ceb-actions .ceb-primary:is(:hover, :focus-visible) { color: #141820; }
+.ceb-actions .ceb-primary:is(:hover, :focus-visible)::after {
+  box-shadow: 0 0 0 300px #fff;
 }
-.ceb-home .ceb-secondary:is(:hover, :focus-visible) .ceb-arrow {
-  transform: translateX(6px);
-  background: var(--ceb-blue);
+.ceb-actions .ceb-secondary {
+  padding: 0;
+  gap: 12px;
+  color: white;
+}
+.ceb-actions .ceb-secondary .ceb-arrow {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
 }
 .ceb-deal-link {
   box-sizing: border-box;
@@ -416,8 +428,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ceb-home :is(.ceb-primary, .ceb-secondary, .ceb-arrow, .ceb-book, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
-  .ceb-primary-orb, .ceb-primary-orb::before, .ceb-avatar::before { transition: none; }
-  .ceb-primary:is(:hover, :focus-visible) .ceb-primary-orb::before { transform: none; }
+  .ceb-actions .ceb-primary::after, .ceb-avatar::before { transition: none; }
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
   .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img,
   .ceb-home .ceb-secondary:is(:hover, :focus-visible) .ceb-arrow { transform: none; }
@@ -479,12 +490,16 @@
   font-weight: 400;
 }
 .ceb-home .ceb-book,
-.ceb-home .ceb-book-label,
-.ceb-home .ceb-primary,
-.ceb-home .ceb-primary-label,
-.ceb-home .ceb-secondary {
+.ceb-home .ceb-book-label {
   font-family: Manrope, Inter, sans-serif;
   font-weight: 500;
+}
+.ceb-home .ceb-actions .ceb-primary,
+.ceb-home .ceb-actions .ceb-primary-label,
+.ceb-home .ceb-actions .ceb-secondary {
+  font-family: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
 }
 .ceb-home .ceb-nav a:hover,
 .ceb-home .ceb-primary:hover,
