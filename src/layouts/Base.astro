@@ -51,6 +51,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {Astro.url.pathname === "/" && <div class="ceb-page-blur" aria-hidden="true"></div>}
     {Astro.url.pathname === "/" ? (
       <div class="ceb-home">
         <Header />

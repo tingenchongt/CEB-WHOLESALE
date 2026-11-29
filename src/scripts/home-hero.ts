@@ -27,24 +27,44 @@ export function mountCebHero(home: HTMLElement) {
   }
 
   let navFrame = 0;
+  let clearTimer = 0;
   let selected: HTMLElement | null = null;
+  const root = document.documentElement;
+  function navActive() {
+    if (!rail) return false;
+    if (rail.querySelector("a:focus-visible")) return true;
+    return finePointer.matches && rail.matches(":hover");
+  }
   function paintNav() {
     navFrame = 0;
     if (!rail) return;
     const link =
       rail.querySelector<HTMLElement>("a:focus-visible") ||
       (finePointer.matches ? rail.querySelector<HTMLElement>("a:hover") : null);
-    if (selected !== link) selected?.removeAttribute("data-ceb-hot");
-    selected = link;
-    home.toggleAttribute("data-ceb-nav-active", Boolean(link));
-    if (!link) return;
-    const box = link.getBoundingClientRect();
-    rail.style.setProperty("--ceb-pill-left", `${box.left - rail.getBoundingClientRect().left}px`);
-    rail.style.setProperty("--ceb-pill-width", `${box.width}px`);
-    link.setAttribute("data-ceb-hot", "");
+    const active = navActive();
+    if (link) {
+      if (selected !== link) selected?.removeAttribute("data-ceb-hot");
+      selected = link;
+      const box = link.getBoundingClientRect();
+      rail.style.setProperty("--ceb-pill-left", `${box.left - rail.getBoundingClientRect().left}px`);
+      rail.style.setProperty("--ceb-pill-width", `${box.width}px`);
+      link.setAttribute("data-ceb-hot", "");
+    } else if (!active) {
+      selected?.removeAttribute("data-ceb-hot");
+      selected = null;
+    }
+    home.toggleAttribute("data-ceb-nav-active", active);
+    root.toggleAttribute("data-nav-blur", active);
   }
   function queueNav() {
-    if (!navFrame) navFrame = requestAnimationFrame(paintNav);
+    window.clearTimeout(clearTimer);
+    if (navActive()) {
+      if (!navFrame) navFrame = requestAnimationFrame(paintNav);
+      return;
+    }
+    clearTimer = window.setTimeout(() => {
+      if (!navFrame) navFrame = requestAnimationFrame(paintNav);
+    }, 32);
   }
   function measure() {
     const style = getComputedStyle(photo);
@@ -107,8 +127,10 @@ export function mountCebHero(home: HTMLElement) {
     sizes.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(navFrame);
+    window.clearTimeout(clearTimer);
     selected?.removeAttribute("data-ceb-hot");
     home.removeAttribute("data-ceb-nav-active");
+    root.removeAttribute("data-nav-blur");
     photo.style.removeProperty("--ceb-darken");
   };
 }

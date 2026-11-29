@@ -14,7 +14,7 @@ const homeLinks = [
 ];
 ---
 {home ? (
-  <header class="site-header ceb-topbar">
+  <header class="site-header ceb-topbar ceb-header-layer">
     <nav class="ceb-nav" aria-label="Primary">
       <a href="/">
         <img class="ceb-mark" src="/images/ceb-mark.webp" alt="CEB Wholesale home" width="406" height="220" />
@@ -24,6 +24,12 @@ const homeLinks = [
         {homeLinks.map((item) => <a href={item.href}>{item.label}</a>)}
       </div>
     </nav>
+    <a href="/contact/?inquiry=booking" class="ceb-book"><span class="ceb-book-label"><span class="ceb-book-track"><span>Book a call</span><span aria-hidden="true">Book a call</span></span></span>
+      <span class="ceb-avatar" aria-hidden="true">
+        <img src="/images/team-portrait.webp" alt="" width="1200" height="1200" />
+        <span class="ceb-sign"></span>
+      </span>
+    </a>
   </header>
 ) : (
   <>
