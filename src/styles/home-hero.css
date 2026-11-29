@@ -200,7 +200,7 @@
   border: 2px solid #fff;
   box-sizing: border-box;
   object-fit: cover;
-  object-position: center 42%;
+  object-position: center center;
   background: #111;
   display: block;
 }
