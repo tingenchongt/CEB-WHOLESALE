@@ -189,13 +189,33 @@ export function mountFeaturedScroll(root: HTMLElement) {
   }
 
   function placeCatalog() {
-    const shown = nearest === cards.length - 1;
+    const last = cards.length - 1;
+    const shown = nearest === last;
     catalog.hidden = !shown;
     if (shown) catalog.removeAttribute("aria-hidden");
     else {
       catalog.setAttribute("aria-hidden", "true");
       if (document.activeElement === catalog) catalog.blur();
     }
+    if (!shown || narrow) {
+      catalog.style.left = "";
+      catalog.style.top = "";
+      catalog.style.transform = "";
+      return;
+    }
+    const visualBox = visual.getBoundingClientRect();
+    const stickyBox = sticky.getBoundingClientRect();
+    const center = visualBox.left - stickyBox.left + visualBox.width / 2;
+    const lastW = (bases[last]?.w ?? longest) * SIDE_SCALE;
+    const sideOffset = Math.max(longest * 0.7, stageW / 2 - 28 - lastW / 2);
+    const half = catalog.offsetWidth / 2;
+    const limit = sticky.clientWidth - half - 24;
+    const featuredHalf = (bases[last]?.w ?? longest) / 2;
+    const x = Math.min(Math.max(center + sideOffset, center + featuredHalf + half + 16), limit);
+    const y = visualBox.top - stickyBox.top + visualBox.height / 2;
+    catalog.style.left = `${x}px`;
+    catalog.style.top = `${y}px`;
+    catalog.style.transform = "translate(-50%, -50%)";
   }
 
   function frame(preserve: boolean) {

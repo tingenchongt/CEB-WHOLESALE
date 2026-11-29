@@ -48,11 +48,15 @@ const first = products[0];
       </div>
       <div class="feature-details" data-feature-details aria-live="polite">
         <p class="feature-name" data-feature-name>{first.title}</p>
-        <a class="feature-catalog" data-feature-catalog href={catalog} hidden>
-          View all products
-          <span aria-hidden="true">→</span>
-        </a>
       </div>
+      <a class="feature-catalog" data-feature-catalog href={catalog} hidden>
+        <span>View all products</span>
+        <span class="feature-arrow" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true">
+            <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+      </a>
     </div>
   </section>
 )}
@@ -149,23 +153,33 @@ const first = products[0];
     line-height: 1.35;
   }
   .feature-catalog {
+    position: absolute;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: #1d1d1f;
+    font: 500 15px/1.2 Inter, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .feature-catalog[hidden] { display: none; }
+  .feature-arrow {
+    width: 34px;
+    height: 34px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 44px;
-    color: #202327;
-    font-size: 14px;
-    font-weight: 400;
-    text-decoration: none;
+    transition: transform 180ms ease;
   }
-  .feature-catalog[hidden] { display: none; }
-  .feature-catalog span { transition: transform 220ms ease; }
-  .feature-catalog:is(:hover, :focus-visible) span { transform: translateX(4px); }
+  .feature-catalog:hover { text-decoration: none; }
+  .feature-catalog:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+  .feature-catalog:hover .feature-arrow { transform: translateX(4px); }
   .feature-catalog:focus-visible {
-    outline: 2px solid #0065c9;
+    outline: 3px solid #1d1d1f;
     outline-offset: 4px;
-    border-radius: 4px;
   }
   .feature-card {
     position: absolute;
@@ -248,6 +262,11 @@ const first = products[0];
     }
     .feature-visual { height: clamp(220px, 36svh, 300px); }
     .feature-copy h2 { min-height: calc(1.05em * 2); }
+    .feature-catalog {
+      position: static;
+      justify-content: center;
+      margin-inline: auto;
+    }
   }
   @media (max-height: 700px) and (min-width: 768px) {
     .feature-sticky {
@@ -258,7 +277,7 @@ const first = products[0];
   }
   @media (prefers-reduced-motion: reduce) {
     .feature-card img,
-    .feature-catalog span { transition: none; }
+    .feature-arrow { transition: none; }
     .feature-card:hover img {
       transform: none;
       filter: none;
