@@ -371,23 +371,25 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   border-radius: 50%;
   background: var(--cta-blue);
   opacity: 0;
   transform: scale(.4);
   transition: opacity 180ms ease, transform 280ms var(--cta-ease);
 }
-.ceb-quote__icon > span { transition: transform 280ms var(--cta-ease); }
+.ceb-quote__icon > span {
+  position: relative;
+  z-index: 1;
+  transition: transform 280ms var(--cta-ease);
+}
 .ceb-catalog:focus-visible .ceb-catalog__fill { transform: translateY(-50%) scale(60); }
 .ceb-catalog:focus-visible .ceb-catalog__track { transform: translateY(-50%); }
-.ceb-quote:focus-visible .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
-.ceb-quote:focus-visible .ceb-quote__icon > span { transform: translateX(2px); }
+.ceb-quote:is(:hover, :focus-visible) .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
+.ceb-quote:is(:hover, :focus-visible) .ceb-quote__icon > span { transform: translateX(2px); }
 @media (hover: hover) and (pointer: fine) {
   .ceb-catalog:hover .ceb-catalog__fill { transform: translateY(-50%) scale(60); }
   .ceb-catalog:hover .ceb-catalog__track { transform: translateY(-50%); }
-  .ceb-quote:hover .ceb-quote__icon::before { opacity: 1; transform: scale(1); }
-  .ceb-quote:hover .ceb-quote__icon > span { transform: translateX(2px); }
 }
 .ceb-cta-row a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 .ceb-deal-link {
