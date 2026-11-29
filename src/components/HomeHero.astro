@@ -22,10 +22,18 @@ const deal = !product
       brand,
     };
 ---
-<a href="/contact/?inquiry=booking" class="ceb-book"><span class="ceb-book-label"><span class="ceb-book-track"><span>Book a call</span><span aria-hidden="true">Book a call</span></span></span>
-  <span class="ceb-avatar" aria-hidden="true">
+<a href="/contact/?inquiry=booking" class="ceb-book ceb-motion-book">
+  <span class="ceb-roll">
+    <span class="ceb-roll-out">Book a call</span>
+    <span class="ceb-roll-in" aria-hidden="true">Book a call</span>
+  </span>
+  <span class="ceb-motion-avatar" aria-hidden="true">
     <img src="/images/team-portrait.webp" alt="" width="1200" height="1200" />
-    <span class="ceb-sign"></span>
+    <span class="ceb-motion-you">You</span>
+    <span class="ceb-motion-connector">
+      <span class="ceb-motion-minus">−</span>
+      <span class="ceb-motion-plus">+</span>
+    </span>
   </span>
 </a>
 <div class="ceb-story">
@@ -38,20 +46,21 @@ const deal = !product
     <div class="ceb-copy">
       <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
       <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
-      <div class="ceb-cta-row" data-ceb-reveal style="--ceb-delay:535ms">
-        <a class="ceb-catalog" href="/products/">
-          <span class="ceb-catalog__fill" aria-hidden="true"></span>
-          <span class="ceb-catalog__label">
-            <span class="ceb-catalog__track">
-              <span>View Catalog</span>
-              <span aria-hidden="true">View Catalog</span>
-            </span>
+      <div class="ceb-cta-row ceb-motion-actions" data-ceb-reveal style="--ceb-delay:535ms">
+        <a class="ceb-catalog ceb-motion-primary" href="/products/">
+          <span class="ceb-motion-fill" aria-hidden="true"></span>
+          <span class="ceb-roll">
+            <span class="ceb-roll-out">View Catalog</span>
+            <span class="ceb-roll-in" aria-hidden="true">View Catalog</span>
           </span>
-          <span class="ceb-catalog__dot" aria-hidden="true"></span>
+          <span class="ceb-motion-dot" aria-hidden="true"></span>
         </a>
-        <a class="ceb-quote" href="/quote/">
-          <span class="ceb-quote__label">Quote</span>
-          <span class="ceb-quote__icon" aria-hidden="true"><span>→</span></span>
+        <a class="ceb-quote ceb-motion-quote" href="/quote/">
+          <span class="ceb-roll">
+            <span class="ceb-roll-out">Quote</span>
+            <span class="ceb-roll-in" aria-hidden="true">Quote</span>
+          </span>
+          <span class="ceb-motion-arrow" aria-hidden="true">→</span>
         </a>
       </div>
     </div>
