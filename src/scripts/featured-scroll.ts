@@ -1,9 +1,7 @@
 const STEP_RATIO = 0.62;
 const HOLD_RATIO = 0.23;
-const SIDE_SCALE = 0.44;
+const SIDE_SCALE = 0.32;
 const NARROW_AT = 720;
-const HEIGHT_RATIO = 0.6;
-const SHORT_HEIGHT_RATIO = 0.54;
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
   if (count <= 1 || per <= 0) return 0;
@@ -32,9 +30,13 @@ function readTrim(card: HTMLAnchorElement): Trim {
   return { x, y, w, h, aspect: (w * natW) / (h * natH) };
 }
 
-function boxFor(aspect: number, longest: number): Box {
-  if (aspect >= 1) return { w: longest, h: longest / aspect };
-  return { w: longest * aspect, h: longest };
+function fitBox(aspect: number, maxW: number, maxH: number): Box {
+  if (aspect >= 1) {
+    const w = Math.max(120, Math.min(maxW, maxH * aspect));
+    return { w, h: w / aspect };
+  }
+  const h = Math.max(120, Math.min(maxH, maxW / Math.max(aspect, 0.2)));
+  return { w: h * aspect, h };
 }
 
 export function mountFeaturedScroll(root: HTMLElement) {
@@ -45,10 +47,14 @@ export function mountFeaturedScroll(root: HTMLElement) {
   const visual = root.querySelector<HTMLElement>("[data-feature-visual]");
   const copy = root.querySelector<HTMLElement>("[data-feature-copy]");
   const title = root.querySelector<HTMLElement>("[data-feature-title]");
+  const details = root.querySelector<HTMLElement>("[data-feature-details]");
+  const name = root.querySelector<HTMLElement>("[data-feature-name]");
+  const view = root.querySelector<HTMLAnchorElement>("[data-feature-view]");
+  const quote = root.querySelector<HTMLAnchorElement>("[data-feature-quote]");
   const catalog = root.querySelector<HTMLAnchorElement>("[data-feature-catalog]");
   const live = root.querySelector<HTMLElement>("[data-feature-live]");
   const cards = [...root.querySelectorAll<HTMLAnchorElement>("[data-feature-card]")];
-  if (!sticky || !visual || !copy || !title || !catalog || !live || cards.length === 0) {
+  if (!sticky || !visual || !copy || !title || !details || !name || !view || !quote || !catalog || !live || cards.length === 0) {
     return () => {};
   }
 
@@ -70,6 +76,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
   let narrow = false;
   let longest = 0;
   let sideOffset = 0;
+  let stageW = 0;
   let maxVisual = 240;
   let bases: Box[] = trims.map(() => ({ w: 240, h: 240 }));
 
@@ -107,21 +114,19 @@ export function mountFeaturedScroll(root: HTMLElement) {
     hold = steps === 0 ? 0 : usable * HOLD_RATIO;
     root.style.height = `${usable + steps * per + hold}px`;
 
-    const stageW = visual.clientWidth || sticky.clientWidth;
-    const gapTop = 8;
-    const padBottom = 32;
+    stageW = visual.clientWidth || sticky.clientWidth;
     narrow = stageW < NARROW_AT;
     const catalogBlock = narrow ? catalog.offsetHeight : 0;
-    maxVisual = Math.max(120, sticky.clientHeight - copy.offsetHeight - catalogBlock - gapTop - padBottom);
-    const gap = Math.max(22, stageW * 0.02);
-    const edge = 36;
-    const byWidth = stageW / 2 - edge - gap;
-    const heightCap = Math.min(usable * (usable < 640 ? SHORT_HEIGHT_RATIO : HEIGHT_RATIO), maxVisual * 0.86);
-    longest = narrow
-      ? Math.max(120, Math.min(stageW * 0.86, heightCap))
-      : Math.max(160, Math.min(byWidth, heightCap));
-    sideOffset = longest * 0.78 + gap;
-    bases = trims.map((trim) => boxFor(trim.aspect, longest));
+    const clusterGap = narrow ? 16 : 22;
+    maxVisual = Math.max(180, sticky.clientHeight - copy.offsetHeight - details.offsetHeight - catalogBlock - clusterGap * 2 - 8);
+    const heightRoom = Math.min(maxVisual * 0.9, narrow ? 300 : 500);
+    const widthRoom = Math.min(stageW * (narrow ? 0.9 : 0.48), narrow ? 420 : 720);
+    bases = trims.map((trim) => fitBox(trim.aspect, widthRoom, heightRoom));
+    longest = Math.max(...bases.map((box) => Math.max(box.w, box.h)));
+    const tallest = Math.max(...bases.map((box) => box.h));
+    visual.style.height = `${Math.min(maxVisual, Math.ceil(tallest + 28))}px`;
+    const lastW = (bases[bases.length - 1]?.w ?? longest) * SIDE_SCALE;
+    sideOffset = Math.max(longest * 0.7, stageW / 2 - 28 - lastW / 2);
     cards.forEach((card, index) => {
       const box = bases[index];
       const trim = trims[index];
@@ -143,6 +148,9 @@ export function mountFeaturedScroll(root: HTMLElement) {
     if (!card) return;
     const label = card.dataset.title ?? "";
     title.textContent = label;
+    name.textContent = card.dataset.description || label;
+    view.href = card.dataset.href ?? "#";
+    quote.href = card.dataset.quote ?? "/quote/";
     cards.forEach((item, itemIndex) => {
       if (itemIndex === index) item.setAttribute("aria-current", "true");
       else item.removeAttribute("aria-current");
@@ -163,16 +171,19 @@ export function mountFeaturedScroll(root: HTMLElement) {
       let scale = 1;
       let opacity = 1;
       if (narrow) {
-        opacity = Math.max(0, 1 - distance);
+        opacity = Math.max(0, 1 - distance * 1.35);
+        scale = 1;
         angle = 0;
       } else {
         const travel = Math.max(-1, Math.min(1, delta));
         const span = Math.abs(travel);
-        x = travel * sideOffset;
         scale = 1 - span * (1 - SIDE_SCALE);
+        const currentW = (bases[index]?.w ?? longest) * scale;
+        const reach = Math.max(longest * 0.7, stageW / 2 - 28 - currentW / 2);
+        x = travel * reach;
         depth = span * (reduce ? 10 : 130);
         angle = -travel * (reduce ? 2 : 12);
-        opacity = distance <= 1 ? 1 : distance >= 1.1 ? 0 : (1.1 - distance) / 0.1;
+        opacity = distance > 1 ? Math.max(0, 0.22 * ((1.12 - distance) / 0.12)) : 1 - span * 0.74;
       }
       card.style.transform = `translate3d(${x.toFixed(2)}px, 0, ${(-depth).toFixed(2)}px) translate(-50%, -50%) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
       card.style.opacity = opacity.toFixed(3);
@@ -312,6 +323,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
   const observer = new ResizeObserver(() => schedule(true));
   if (header) observer.observe(header);
   observer.observe(copy);
+  observer.observe(details);
   window.addEventListener("resize", () => schedule(true), { signal });
   window.visualViewport?.addEventListener("resize", () => schedule(true), { signal });
   window.addEventListener("scroll", onScroll, { passive: true, signal });
