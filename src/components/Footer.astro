@@ -2,170 +2,282 @@
 import "@fontsource/figtree/latin-400.css";
 import "@fontsource/figtree/latin-600.css";
 import "@fontsource/figtree/latin-900.css";
-
-const columns = [
-  ["Home", "Stories", "Article"],
-  ["Services", "Client Story", "Contact"],
-  ["About", "Insights", "404"],
-  ["Privacy Policy", "Terms of Use", "Cookie Policy"],
-];
 ---
 
-<footer class="site-footer" aria-label="Footer">
-  <div class="site-footer__inner">
-    <hr />
-    <div class="site-footer__grid">
-      {columns.map((links, index) => (
-        <div class:list={["site-footer__col", { "is-legal": index === 3 }]}>
-          <p class="site-footer__label" aria-hidden={index === 1 || index === 2 ? "true" : undefined}>{index === 3 ? "Legal" : index === 0 ? "Sitemap" : "\u00a0"}</p>
-          <ul>
-            {links.map((label) => (
-              <li><a href="#">{label}</a></li>
-            ))}
-          </ul>
-        </div>
-      ))}
+<footer class="site-footer" data-ceb-footer aria-label="Footer">
+  <div class="site-footer__wrap">
+    <div class="site-footer__rule"></div>
+    <div class="site-footer__cols">
+      <div>
+        <p class="site-footer__label">Sitemap</p>
+        <ul>
+          <li><a href="#">Home</a></li>
+          <li><a href="#">Stories</a></li>
+          <li><a href="#">Article</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="site-footer__spacer"></div>
+        <ul>
+          <li><a href="#">Services</a></li>
+          <li><a href="#">Client Story</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="site-footer__spacer"></div>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Insights</a></li>
+          <li><a href="#">404</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__legal">
+        <p class="site-footer__label">Legal</p>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Use</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
     </div>
-    <div class="site-footer__meta">
-      <p><a class="is-accent" href="#">Framer</a> Template handcrafted by <a class="is-accent" href="#">Anton Drukarov</a></p>
-      <p>Copyright 2026 Quadro. All rights reserved.</p>
+    <div class="site-footer__bottom">
+      <p><a href="#">Framer</a> Template handcrafted by <a href="#">Anton Drukarov</a></p>
+      <p>Copyright 2026 CEB Wholesale. All rights reserved.</p>
     </div>
   </div>
-  <div class="site-footer__wordmark" aria-hidden="true">
-    <div class="site-footer__track">
-      <span>QUADRO</span>
-      <span>QUADRO</span>
+
+  <div class="site-footer__mark" aria-hidden="true">
+    <div class="site-footer__track" data-ceb-track>
+      <div class="site-footer__group" data-ceb-group>
+        <span class="site-footer__word">CEB WHOLESALE</span><i class="site-footer__dash"></i>
+      </div>
+      <div class="site-footer__group">
+        <span class="site-footer__word">CEB WHOLESALE</span><i class="site-footer__dash"></i>
+      </div>
     </div>
   </div>
 </footer>
 
-<style>
-  .site-footer {
-    --u: 0.5px;
-    background: #fff;
-    color: #000;
-    font-family: Figtree, sans-serif;
-    font-size: calc(28 * var(--u));
-    line-height: calc(36 * var(--u));
-    overflow: hidden;
+<script>
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function mount(footer: HTMLElement) {
+    const track = footer.querySelector<HTMLElement>("[data-ceb-track]");
+    const group = footer.querySelector<HTMLElement>("[data-ceb-group]");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!track || !group || reduced.matches) return () => {};
+
+    let x = 0;
+    let boost = 0;
+    let lastY = window.scrollY;
+    let last = performance.now();
+    let visible = true;
+    let frame = 0;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    observer.observe(track);
+
+    const unit = () => Math.min(window.innerWidth / 2380, 0.8);
+
+    function tick(now: number) {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      const speed = dt ? Math.abs(window.scrollY - lastY) / dt : 0;
+      lastY = window.scrollY;
+      const target = Math.min(speed * 0.3, 400 * unit());
+      boost += (target - boost) * Math.min(1, dt * 6);
+
+      if (!visible) return;
+      x -= (110 * unit() + boost) * dt;
+      const width = group.getBoundingClientRect().width;
+      if (width > 0 && -x >= width) x += width;
+      track.style.transform = `translate3d(${x}px,0,0)`;
+    }
+
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      track.style.transform = "";
+    };
   }
 
-  .site-footer__inner { padding-inline: calc(238 * var(--u)); }
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-ceb-footer]").forEach((footer) => {
+      if (cleanups.has(footer)) return;
+      cleanups.set(footer, mount(footer));
+    });
+  }
 
-  .site-footer hr {
-    margin: 0;
-    border: 0;
-    height: calc(1 * var(--u));
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  :global(html),
+  :global(body) {
+    background: #fff;
+    overscroll-behavior: none;
+  }
+
+  .site-footer {
+    --u: min(calc(100vw / 2380), 0.8px);
+    position: relative;
+    z-index: 6;
+    background: #fff;
+    margin: calc(200 * var(--u)) 0 0;
+    padding: 0;
+    color: #000;
+    font-family: Figtree, sans-serif;
+    overflow: clip;
+  }
+
+  .site-footer__wrap {
+    width: calc(1904 * var(--u));
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .site-footer__rule {
+    height: 1px;
     background: #cfd3d8;
   }
 
-  .site-footer__grid {
+  .site-footer__cols {
     display: grid;
-    grid-template-columns:
-      calc(406 * var(--u))
-      calc(406 * var(--u))
-      calc(406 * var(--u))
-      calc(291 * var(--u))
-      auto;
+    grid-template-columns: repeat(3, calc(406 * var(--u))) 1fr;
+    padding-top: calc(124 * var(--u));
   }
-  .site-footer__col:nth-child(1) { grid-column: 1; }
-  .site-footer__col:nth-child(2) { grid-column: 2; }
-  .site-footer__col:nth-child(3) { grid-column: 3; }
-  .site-footer__col.is-legal { grid-column: 5; }
 
-  .site-footer__label {
-    min-height: calc(25 * var(--u));
-    margin: calc(124 * var(--u)) 0 0;
+  .site-footer__legal { margin-left: calc(291 * var(--u)); }
+
+  .site-footer__label,
+  .site-footer__spacer {
+    margin: 0 0 calc(62 * var(--u));
     color: #b9c2cf;
-    font-size: calc(21 * var(--u));
+    font-size: calc(20 * var(--u));
     font-weight: 600;
     letter-spacing: 0.04em;
     line-height: calc(25 * var(--u));
     text-transform: uppercase;
   }
 
+  .site-footer__spacer { height: calc(25 * var(--u)); }
+
   .site-footer ul {
-    display: flex;
-    flex-direction: column;
-    gap: calc(37 * var(--u));
-    margin: calc(62 * var(--u)) 0 0;
+    display: grid;
+    row-gap: calc(37 * var(--u));
+    margin: 0;
     padding: 0;
     list-style: none;
   }
+
   .site-footer li {
     margin: 0;
-    font-size: calc(28 * var(--u));
+    font-size: calc(29 * var(--u));
     font-weight: 600;
     line-height: calc(36 * var(--u));
   }
 
   .site-footer a {
-    display: block;
-    color: #000;
+    color: inherit;
     font-size: inherit;
     font-weight: inherit;
     line-height: inherit;
     text-decoration: none;
   }
-  .site-footer a:hover { color: #ee6a68; text-decoration: none; }
-  .site-footer a.is-accent,
-  .site-footer a.is-accent:hover { color: #ee6a68; }
 
-  .site-footer__meta {
+  .site-footer a:hover {
+    color: #ee6a68;
+    text-decoration: none;
+  }
+
+  .site-footer__bottom {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    gap: calc(24 * var(--u));
-    margin-top: calc(132 * var(--u));
+    align-items: center;
+    margin: calc(132 * var(--u)) 0 0;
     color: #000;
     font-size: calc(24 * var(--u));
     font-weight: 400;
     line-height: calc(31 * var(--u));
   }
-  .site-footer__meta p { margin: 0; }
-  .site-footer__meta a {
-    display: inline;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
+
+  .site-footer__bottom p { margin: 0; }
+
+  .site-footer__bottom a,
+  .site-footer__bottom a:hover {
+    color: #ee6a68;
   }
 
-  .site-footer__wordmark {
-    margin-top: calc(201 * var(--u));
+  .site-footer__bottom a:hover { text-decoration: underline; }
+
+  .site-footer__mark {
+    margin: calc(180 * var(--u)) 0 0;
+    padding: calc(20 * var(--u)) 0 0;
+    height: calc(452 * var(--u));
     overflow: hidden;
+    user-select: none;
   }
+
   .site-footer__track {
     display: flex;
     width: max-content;
-    animation: site-footer-tick 40s linear infinite;
+    will-change: transform;
   }
-  .site-footer__track span {
+
+  .site-footer__group {
+    display: flex;
+    align-items: flex-start;
+    flex: none;
+  }
+
+  .site-footer__word {
     color: #ecf1f5;
-    font-size: calc(500 * var(--u));
+    font-size: calc(614 * var(--u));
     font-weight: 900;
-    line-height: 0.82;
+    line-height: 0.7;
     white-space: nowrap;
   }
 
-  @keyframes site-footer-tick {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
+  .site-footer__dash {
+    display: block;
+    flex: none;
+    width: calc(677 * var(--u));
+    height: calc(91 * var(--u));
+    margin: calc(202 * var(--u)) calc(250 * var(--u)) 0 calc(132 * var(--u));
+    background: #ecf1f5;
   }
 
-  @media (max-width: 799px) {
-    .site-footer__inner { padding-inline: 20px; }
-    .site-footer__grid { grid-template-columns: 1fr 1fr; }
-    .site-footer__col,
-    .site-footer__col:nth-child(1),
-    .site-footer__col:nth-child(2),
-    .site-footer__col:nth-child(3),
-    .site-footer__col.is-legal { grid-column: auto; }
-    .site-footer__label { font-size: 12px; line-height: 16px; }
-    .site-footer a { font-size: 16px; line-height: 22px; }
-    .site-footer__meta { align-items: flex-start; flex-direction: column; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .site-footer__track { animation: none; }
+  @media (max-width: 800px) {
+    .site-footer { --u: 0.4px; margin-top: 80px; }
+    .site-footer__wrap { width: 100%; padding-inline: 24px; }
+    .site-footer__cols {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 40px;
+      padding-top: 48px;
+    }
+    .site-footer__legal { margin-left: 0; }
+    .site-footer__label { font-size: 12px; margin-bottom: 20px; }
+    .site-footer__spacer { display: none; }
+    .site-footer ul { row-gap: 14px; }
+    .site-footer li { font-size: 16px; line-height: 24px; }
+    .site-footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 48px;
+      font-size: 14px;
+    }
+    .site-footer__mark { margin-top: 48px; }
   }
 </style>
