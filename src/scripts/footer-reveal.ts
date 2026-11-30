@@ -9,13 +9,25 @@ export function mountFooterReveal(footer: HTMLElement | null) {
 
     const top = footer.getBoundingClientRect().top;
     const height = document.documentElement.clientHeight;
-    const progress = Math.min(1, Math.max(0, (height - top) / (height * 1.35)));
-    const eased = progress * progress * (3 - 2 * progress);
-    const remaining = reducedMotion.matches ? 0 : 1 - eased;
-    const inset = Math.min(32, footer.clientWidth * 0.022);
+    const width = footer.clientWidth;
+    if (reducedMotion.matches) {
+      footer.style.setProperty("--blue-plate", "0px");
+      footer.style.setProperty("--arc-cap", "64px");
+      footer.style.setProperty("--panel-inset", "0px");
+      return;
+    }
 
-    footer.style.setProperty("--arc-scale", String(0.2 + 0.8 * remaining));
-    footer.style.setProperty("--panel-inset", `${inset * remaining}px`);
+    // Solid blue fills the viewport above the cream panel while the footer
+    // top is at or above this line. Scrolling further up lowers the curve
+    // into the previous section.
+    const coverLine = height * 0.46;
+    const cap = Math.min(height * 0.34, Math.max(140, width * 0.16));
+    const plateTop = top <= coverLine ? -24 : -24 + (top - coverLine);
+    const plate = Math.max(0, top - plateTop);
+
+    footer.style.setProperty("--blue-plate", `${plate}px`);
+    footer.style.setProperty("--arc-cap", `${cap}px`);
+    footer.style.setProperty("--panel-inset", "0px");
   }
 
   function schedule() {
@@ -34,7 +46,8 @@ export function mountFooterReveal(footer: HTMLElement | null) {
     window.removeEventListener("resize", schedule);
     window.removeEventListener("pageshow", schedule);
     reducedMotion.removeEventListener("change", schedule);
-    footer.style.removeProperty("--arc-scale");
+    footer.style.removeProperty("--blue-plate");
+    footer.style.removeProperty("--arc-cap");
     footer.style.removeProperty("--panel-inset");
   };
 }
