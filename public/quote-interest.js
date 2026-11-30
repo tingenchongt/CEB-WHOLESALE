@@ -12,7 +12,4 @@
     var message = document.querySelector('textarea[name="message"]');
     if (message && !message.value) message.value = inquiry;
   }
-  var email = params.get("email");
-  var emailField = document.querySelector('input[name="email"]');
-  if (email && emailField && !emailField.value) emailField.value = email;
 })();

@@ -1,322 +1,171 @@
 ---
-import "@fontsource/inter/700.css";
-import { company } from "../data/site";
+import "@fontsource/figtree/latin-400.css";
+import "@fontsource/figtree/latin-600.css";
+import "@fontsource/figtree/latin-900.css";
 
-const year = new Date().getFullYear();
-const salesEmail = company.emails[0] ?? "";
-const marqueeChunk = `${"CEB WHOLESALE — ".repeat(6)}`;
-const sitemap = [
-  [
-    { href: "/", label: "Home" },
-    { href: "/products/", label: "Products" },
-    { href: "/brands/", label: "Brands" },
-  ],
-  [
-    { href: "/about/", label: "About" },
-    { href: "/contact/", label: "Contact" },
-    { href: "/quote/", label: "Request a quote" },
-  ],
-  [
-    { href: "/products/laptops/", label: "Laptops" },
-    { href: "/products/playstation/", label: "PlayStation" },
-    { href: "/products/printers/", label: "Printers" },
-  ],
+const columns = [
+  ["Home", "Stories", "Article"],
+  ["Services", "Client Story", "Contact"],
+  ["About", "Insights", "404"],
+  ["Privacy Policy", "Terms of Use", "Cookie Policy"],
 ];
 ---
 
-<footer class="ceb-footer" data-ceb-footer aria-label="CEB Wholesale Inc">
-  <div class="ceb-footer__inner">
-    <div class="ceb-footer__bar">
-      <a class="ceb-footer__brand" href="/">
-        <img src="/images/ceb-mark.webp" alt="CEB Wholesale Inc" width="406" height="220" />
-        <span>Wholesale electronics</span>
-      </a>
-
-      <form class="ceb-footer__signup" action="/quote/" method="get">
-        <label>
-          <span class="ceb-footer__sr">Email</span>
-          <input type="email" name="email" required placeholder="Enter your email" autocomplete="email" />
-        </label>
-        <nav class="ceb-footer__links" aria-label="Footer">
-          <a href="/products/">Products</a>
-          <a href="/brands/">Brands</a>
-          <button type="submit">Join the list</button>
-          <a href="/about/">About</a>
-          <a href="/contact/">Contact</a>
-        </nav>
-      </form>
-
-      <a class="ceb-footer__talk" href="/contact/">Let's talk</a>
-    </div>
-
-    <p class="ceb-footer__note">
-      Send your email and CEB Wholesale will follow up about availability and wholesale pricing.
-    </p>
-
+<footer class="site-footer" aria-label="Footer">
+  <div class="site-footer__inner">
     <hr />
-
-    <div class="ceb-footer__index">
-      <div class="ceb-footer__sitemap">
-        <p>Sitemap</p>
-        <div>
-          {sitemap.map((column) => (
-            <ul>
-              {column.map((item) => (
-                <li><a href={item.href}>{item.label}</a></li>
-              ))}
-            </ul>
-          ))}
+    <div class="site-footer__grid">
+      {columns.map((links, index) => (
+        <div class:list={["site-footer__col", { "is-legal": index === 3 }]}>
+          <p class="site-footer__label" aria-hidden={index === 1 || index === 2 ? "true" : undefined}>{index === 3 ? "Legal" : index === 0 ? "Sitemap" : "\u00a0"}</p>
+          <ul>
+            {links.map((label) => (
+              <li><a href="#">{label}</a></li>
+            ))}
+          </ul>
         </div>
-      </div>
-      <div class="ceb-footer__contact">
-        <p>Contact</p>
-        <ul>
-          <li><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></li>
-          {salesEmail && <li><a href={`mailto:${salesEmail}`}>{salesEmail}</a></li>}
-          <li>{company.hours}</li>
-        </ul>
-      </div>
+      ))}
     </div>
-
-    <div class="ceb-footer__meta">
-      {salesEmail && <a href={`mailto:${salesEmail}`}>{salesEmail}</a>}
-      <small>© {year} CEB Wholesale Inc.</small>
+    <div class="site-footer__meta">
+      <p><a class="is-accent" href="#">Framer</a> Template handcrafted by <a class="is-accent" href="#">Anton Drukarov</a></p>
+      <p>Copyright 2026 Quadro. All rights reserved.</p>
     </div>
   </div>
-
-  <div class="ceb-footer__marquee" aria-hidden="true">
-    <div class="ceb-footer__track" data-ceb-marquee>
-      <p data-ceb-marquee-group>{marqueeChunk}</p>
-      <p>{marqueeChunk}</p>
+  <div class="site-footer__wordmark" aria-hidden="true">
+    <div class="site-footer__track">
+      <span>QUADRO</span>
+      <span>QUADRO</span>
     </div>
   </div>
 </footer>
 
-<script>
-  import { mountFooterMarquee } from "../scripts/footer-marquee";
-
-  const cleanups = new Map<HTMLElement, () => void>();
-
-  function boot() {
-    document.querySelectorAll<HTMLElement>("[data-ceb-footer]").forEach((footer) => {
-      if (cleanups.has(footer)) return;
-      cleanups.set(footer, mountFooterMarquee(footer));
-    });
-  }
-
-  boot();
-  document.addEventListener("astro:page-load", boot);
-  document.addEventListener("astro:before-swap", () => {
-    cleanups.forEach((destroy) => destroy());
-    cleanups.clear();
-  });
-</script>
-
 <style>
-  .ceb-footer {
-    --footer-blue: var(--ceb-blue, var(--blue, #0071e3));
-    overflow: hidden;
+  .site-footer {
+    --u: 0.5px;
     background: #fff;
-    color: #171717;
-    font-family: Inter, sans-serif;
-  }
-
-  .ceb-footer__inner {
-    width: min(1280px, calc(100% - 48px));
-    margin-inline: auto;
-    padding: clamp(56px, 8vw, 96px) 0 8px;
-  }
-
-  .ceb-footer a { color: inherit; text-decoration: none; }
-  .ceb-footer a:hover { color: var(--footer-blue); text-decoration: none; }
-
-  .ceb-footer__sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+    color: #000;
+    font-family: Figtree, sans-serif;
+    font-size: calc(28 * var(--u));
+    line-height: calc(36 * var(--u));
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+  }
+
+  .site-footer__inner { padding-inline: calc(238 * var(--u)); }
+
+  .site-footer hr {
+    margin: 0;
     border: 0;
+    height: calc(1 * var(--u));
+    background: #cfd3d8;
   }
 
-  .ceb-footer__bar {
-    display: flex;
-    align-items: center;
-    gap: clamp(20px, 3vw, 48px);
-  }
-
-  .ceb-footer__brand {
+  .site-footer__grid {
     display: grid;
-    gap: 6px;
-    flex: none;
-    color: inherit;
+    grid-template-columns:
+      calc(406 * var(--u))
+      calc(406 * var(--u))
+      calc(406 * var(--u))
+      calc(291 * var(--u))
+      auto;
   }
-  .ceb-footer__brand:hover { color: inherit; }
-  .ceb-footer__brand img { width: 118px; height: auto; }
-  .ceb-footer__brand span {
-    color: #8d8d92;
-    font-size: 13px;
-    letter-spacing: -0.01em;
-  }
+  .site-footer__col:nth-child(1) { grid-column: 1; }
+  .site-footer__col:nth-child(2) { grid-column: 2; }
+  .site-footer__col:nth-child(3) { grid-column: 3; }
+  .site-footer__col.is-legal { grid-column: 5; }
 
-  .ceb-footer__signup {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2vw, 28px);
-    flex: 1;
-    min-width: 0;
-  }
-
-  .ceb-footer__signup label { flex: 1; min-width: 160px; }
-  .ceb-footer__signup input {
-    width: 100%;
-    border: 0;
-    border-bottom: 1px solid #d8d8dc;
-    border-radius: 0;
-    background: transparent;
-    padding: 10px 0;
-    color: #171717;
-    font: 400 16px/1.3 Inter, sans-serif;
-  }
-  .ceb-footer__signup input::placeholder { color: #b0b0b4; }
-  .ceb-footer__signup input:focus {
-    outline: none;
-    border-bottom-color: var(--footer-blue);
-  }
-
-  .ceb-footer__links {
-    display: flex;
-    align-items: center;
-    gap: clamp(14px, 1.6vw, 26px);
-    flex: none;
-  }
-  .ceb-footer__links a {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .ceb-footer__links button,
-  .ceb-footer__talk {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--footer-blue);
-    color: #fff;
-    font: 700 12px/1 Inter, sans-serif;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .ceb-footer__links button:hover,
-  .ceb-footer__talk:hover { color: #fff; filter: brightness(1.08); }
-
-  .ceb-footer__note {
-    max-width: 460px;
-    margin: 22px auto 0;
-    color: #8d8d92;
-    font-size: 13px;
-    line-height: 1.45;
-    text-align: center;
-  }
-
-  .ceb-footer hr {
-    margin: clamp(36px, 5vw, 64px) 0 clamp(28px, 4vw, 48px);
-    border: 0;
-    border-top: 1px solid #ececef;
-  }
-
-  .ceb-footer__index {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(180px, 1fr);
-    gap: 32px 48px;
-  }
-
-  .ceb-footer__sitemap p,
-  .ceb-footer__contact p {
-    margin: 0 0 22px;
-    color: #b0b0b4;
-    font-size: 11px;
+  .site-footer__label {
+    min-height: calc(25 * var(--u));
+    margin: calc(124 * var(--u)) 0 0;
+    color: #b9c2cf;
+    font-size: calc(21 * var(--u));
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.04em;
+    line-height: calc(25 * var(--u));
     text-transform: uppercase;
   }
 
-  .ceb-footer__sitemap > div {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px 24px;
+  .site-footer ul {
+    display: flex;
+    flex-direction: column;
+    gap: calc(37 * var(--u));
+    margin: calc(62 * var(--u)) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-footer li {
+    margin: 0;
+    font-size: calc(28 * var(--u));
+    font-weight: 600;
+    line-height: calc(36 * var(--u));
   }
 
-  .ceb-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
-  .ceb-footer li { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-  .ceb-footer__contact li:last-child { color: #6e6e73; font-weight: 500; font-size: 14px; }
+  .site-footer a {
+    display: block;
+    color: #000;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-decoration: none;
+  }
+  .site-footer a:hover { color: #ee6a68; text-decoration: none; }
+  .site-footer a.is-accent,
+  .site-footer a.is-accent:hover { color: #ee6a68; }
 
-  .ceb-footer__meta {
+  .site-footer__meta {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
     align-items: baseline;
-    margin-top: clamp(48px, 7vw, 88px);
+    gap: calc(24 * var(--u));
+    margin-top: calc(132 * var(--u));
+    color: #000;
+    font-size: calc(24 * var(--u));
+    font-weight: 400;
+    line-height: calc(31 * var(--u));
   }
-  .ceb-footer__meta a { color: var(--footer-blue); font-size: 14px; }
-  .ceb-footer__meta a:hover { color: var(--footer-blue); }
-  .ceb-footer__meta small { color: #8d8d92; font-size: 14px; }
+  .site-footer__meta p { margin: 0; }
+  .site-footer__meta a {
+    display: inline;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 
-  .ceb-footer__marquee {
-    margin-top: 36px;
+  .site-footer__wordmark {
+    margin-top: calc(201 * var(--u));
     overflow: hidden;
-    height: 0.46em;
-    color: #e2e2e4;
-    font-size: clamp(112px, 21vw, 320px);
-    font-weight: 700;
-    line-height: 0.8;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    user-select: none;
   }
-  .ceb-footer__track {
+  .site-footer__track {
     display: flex;
     width: max-content;
-    will-change: transform;
+    animation: site-footer-tick 40s linear infinite;
   }
-  .ceb-footer__track p {
-    margin: 0;
+  .site-footer__track span {
+    color: #ecf1f5;
+    font-size: calc(500 * var(--u));
+    font-weight: 900;
+    line-height: 0.82;
     white-space: nowrap;
   }
 
-  @media (max-width: 980px) {
-    .ceb-footer__bar,
-    .ceb-footer__signup { flex-wrap: wrap; }
-    .ceb-footer__links { flex-wrap: wrap; }
+  @keyframes site-footer-tick {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 
-  @media (max-width: 720px) {
-    .ceb-footer__inner { width: min(100% - 32px, 1280px); }
-    .ceb-footer__bar,
-    .ceb-footer__signup,
-    .ceb-footer__index,
-    .ceb-footer__sitemap > div,
-    .ceb-footer__meta { display: grid; }
-    .ceb-footer__index,
-    .ceb-footer__sitemap > div { grid-template-columns: 1fr; }
-    .ceb-footer__contact { grid-column: 1 / -1; }
-    .ceb-footer__talk,
-    .ceb-footer__links button { min-height: 48px; }
-    .ceb-footer__meta { justify-content: start; }
+  @media (max-width: 799px) {
+    .site-footer__inner { padding-inline: 20px; }
+    .site-footer__grid { grid-template-columns: 1fr 1fr; }
+    .site-footer__col,
+    .site-footer__col:nth-child(1),
+    .site-footer__col:nth-child(2),
+    .site-footer__col:nth-child(3),
+    .site-footer__col.is-legal { grid-column: auto; }
+    .site-footer__label { font-size: 12px; line-height: 16px; }
+    .site-footer a { font-size: 16px; line-height: 22px; }
+    .site-footer__meta { align-items: flex-start; flex-direction: column; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ceb-footer__links button,
-    .ceb-footer__talk { transition: none; }
+    .site-footer__track { animation: none; }
   }
 </style>
