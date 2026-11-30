@@ -1,5 +1,6 @@
 ---
 import "@fontsource-variable/manrope/wght.css";
+import "@fontsource/saira/latin-800-italic.css";
 import { company, nav } from "../data/site";
 
 const footerNav = ["Products", "Brands", "About", "Contact"].flatMap((label) => {
@@ -67,9 +68,7 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="ceb-footer__base">
-      <div class="ceb-footer__wordmark" aria-hidden="true">
-        <img src="/images/ceb-letters.webp" alt="" width="304" height="98" />
-      </div>
+      <p class="ceb-footer__wordmark" aria-hidden="true">CEB</p>
       <small>© {year} CEB Wholesale Inc.</small>
     </div>
   </div>
@@ -352,11 +351,20 @@ const year = new Date().getFullYear();
     padding: 0 var(--inset) clamp(12px, 1.6vw, 22px);
   }
 
-  .ceb-footer__wordmark img {
-    display: block;
-    width: 72cqw;
-    max-width: 980px;
-    height: auto;
+  .ceb-footer__wordmark {
+    width: fit-content;
+    margin: 0;
+    font-family: Saira, "Manrope Variable", Manrope, sans-serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 26cqw;
+    line-height: 0.78;
+    letter-spacing: -0.045em;
+    background-image: linear-gradient(90deg, #0c62c9 0%, #1570d8 46%, #3e4c58 74%, #2a2a2a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
   }
 
   .ceb-footer__base small {
@@ -379,7 +387,7 @@ const year = new Date().getFullYear();
     .ceb-footer__contact { padding-top: 0; }
     .ceb-footer__base { flex-direction: column; align-items: flex-start; gap: 18px; }
     .ceb-footer__base small { order: -1; padding: 0; }
-    .ceb-footer__wordmark img { width: 86cqw; }
+    .ceb-footer__wordmark { font-size: 34cqw; }
     .ceb-footer__whatsapp { min-height: 48px; }
   }
 
