@@ -42,7 +42,7 @@ import "@fontsource/figtree/latin-900.css";
       </div>
     </div>
     <div class="site-footer__bottom">
-      <p><a href="#">Framer</a> Template handcrafted by <a href="#">Anton Drukarov</a></p>
+      <p class="site-footer__tagline">Trusted wholesale electronics. Fast, verified, shipping worldwide from New York.</p>
       <p>Copyright 2026 CEB Wholesale. All rights reserved.</p>
     </div>
   </div>
@@ -214,12 +214,9 @@ import "@fontsource/figtree/latin-900.css";
 
   .site-footer__bottom p { margin: 0; }
 
-  .site-footer__bottom a,
-  .site-footer__bottom a:hover {
-    color: #ee6a68;
+  .site-footer__tagline {
+    white-space: nowrap;
   }
-
-  .site-footer__bottom a:hover { text-decoration: underline; }
 
   .site-footer__mark {
     margin: calc(180 * var(--u)) 0 0;
@@ -278,6 +275,7 @@ import "@fontsource/figtree/latin-900.css";
       margin-top: 48px;
       font-size: 14px;
     }
+    .site-footer__tagline { white-space: normal; }
     .site-footer__mark { margin-top: 48px; }
   }
 </style>
