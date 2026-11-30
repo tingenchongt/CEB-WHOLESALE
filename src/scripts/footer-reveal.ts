@@ -9,12 +9,12 @@ export function mountFooterReveal(footer: HTMLElement | null) {
 
     const top = footer.getBoundingClientRect().top;
     const height = document.documentElement.clientHeight;
-    const progress = Math.min(1, Math.max(0, (height - top) / (height * 0.72)));
+    const progress = Math.min(1, Math.max(0, (height - top) / (height * 1.35)));
     const eased = progress * progress * (3 - 2 * progress);
     const remaining = reducedMotion.matches ? 0 : 1 - eased;
-    const inset = Math.min(36, footer.clientWidth * 0.028);
+    const inset = Math.min(32, footer.clientWidth * 0.022);
 
-    footer.style.setProperty("--arc-scale", String(0.18 + 0.82 * remaining));
+    footer.style.setProperty("--arc-scale", String(0.2 + 0.8 * remaining));
     footer.style.setProperty("--panel-inset", `${inset * remaining}px`);
   }
 

@@ -171,7 +171,6 @@ import { whyCards, whyIntro } from "../data/why";
     letter-spacing: 0.01em;
   }
   @media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
-    .ceb-why { padding-bottom: calc(clamp(56px, 10vw, 160px) - 40px); }
     .ceb-why-card {
       position: sticky;
       top: calc(var(--header-h, 96px) + 12px);
@@ -182,7 +181,7 @@ import { whyCards, whyIntro } from "../data/why";
   }
 
   @media (max-width: 799px) {
-    .ceb-why { padding: 56px 0 20px; }
+    .ceb-why { padding: 56px 0 0; }
     .ceb-why-intro,
     .ceb-why-card { width: min(100% - 32px, 640px); }
     .ceb-why-intro { padding-left: calc(16px + 20px); }
