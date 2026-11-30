@@ -1,88 +1,106 @@
 ---
-import "@fontsource-variable/manrope/wght.css";
-import "@fontsource/saira/latin-800-italic.css";
-import { company, nav } from "../data/site";
+import "@fontsource/inter/700.css";
+import { company } from "../data/site";
 
-const footerNav = ["Products", "Brands", "About", "Contact"].flatMap((label) => {
-  const item = nav.find((entry) => entry.label === label);
-  return item ? [item] : [];
-});
-const salesEmail = company.emails[0] ?? "";
-const whatsappHref = company.whatsappHref.trim();
 const year = new Date().getFullYear();
+const salesEmail = company.emails[0] ?? "";
+const marqueeChunk = `${"CEB WHOLESALE — ".repeat(6)}`;
+const sitemap = [
+  [
+    { href: "/", label: "Home" },
+    { href: "/products/", label: "Products" },
+    { href: "/brands/", label: "Brands" },
+  ],
+  [
+    { href: "/about/", label: "About" },
+    { href: "/contact/", label: "Contact" },
+    { href: "/quote/", label: "Request a quote" },
+  ],
+  [
+    { href: "/products/laptops/", label: "Laptops" },
+    { href: "/products/playstation/", label: "PlayStation" },
+    { href: "/products/printers/", label: "Printers" },
+  ],
+];
 ---
 
 <footer class="ceb-footer" data-ceb-footer aria-label="CEB Wholesale Inc">
-  <div class="ceb-footer__panel">
-    <div class="ceb-footer__grid">
-      <div class="ceb-footer__intro">
-        <a href="/">
-          <img class="ceb-footer__logo" src="/images/ceb-mark.webp" alt="CEB Wholesale Inc" width="406" height="220" />
-        </a>
-        <h2>What are you sourcing?</h2>
-        <a class="ceb-footer__quote" href="/quote/">
-          Request a wholesale quote <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+  <div class="ceb-footer__inner">
+    <div class="ceb-footer__bar">
+      <a class="ceb-footer__brand" href="/">
+        <img src="/images/ceb-mark.webp" alt="CEB Wholesale Inc" width="406" height="220" />
+        <span>Wholesale electronics</span>
+      </a>
 
-      <div class="ceb-footer__contact">
-        <p>Send us the models and quantities you need. Our team will help you confirm availability and wholesale pricing.</p>
-        <div class="ceb-footer__person">
-          <img src="/images/team-portrait.webp" alt="CEB Wholesale team member" width="1200" height="1200" />
-          <div>
-            <strong>CEB Wholesale</strong>
-            <span>Sales team</span>
-          </div>
-        </div>
-        <div class="ceb-footer__lines">
-          <a href={`tel:${company.phoneTel}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5h2.2l1 2.4-1.4 1a12 12 0 0 0 5.3 5.3l1-1.4 2.4 1V15a1.5 1.5 0 0 1-1.6 1.5A14.5 14.5 0 0 1 6.5 6.1 1.5 1.5 0 0 1 8 4.5Z"></path></svg>
-            {company.phoneDisplay}
-          </a>
-          {salesEmail && (
-            <a href={`mailto:${salesEmail}`}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14v9H5v-9Zm0 0 7 5 7-5"></path></svg>
-              {salesEmail}
-            </a>
-          )}
-        </div>
-      </div>
+      <form class="ceb-footer__signup" action="/quote/" method="get">
+        <label>
+          <span class="ceb-footer__sr">Email</span>
+          <input type="email" name="email" required placeholder="Enter your email" autocomplete="email" />
+        </label>
+        <nav class="ceb-footer__links" aria-label="Footer">
+          <a href="/products/">Products</a>
+          <a href="/brands/">Brands</a>
+          <button type="submit">Join the list</button>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </form>
 
-      <div class="ceb-footer__details">
-        {whatsappHref && (
-          <a class="ceb-footer__whatsapp" href={whatsappHref}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20.5 11.6a8.6 8.6 0 0 1-12.8 7.5L3 20.5l1.4-4.6a8.6 8.6 0 1 1 16.1-4.3Z"></path>
-              <path d="M8.3 7.9c.4-.4.8-.3 1 .2l.8 1.7c.2.4 0 .6-.5 1 .7 1.5 1.8 2.6 3.4 3.2.4-.6.7-1 1.1-.8l1.8.8c.5.2.5.6.3 1.1-.4.9-1.3 1.3-2.3 1.1-3.4-.6-6.7-3.8-7-6.7-.1-.7.4-1.3 1.4-1.6Z"></path>
-            </svg>
-            WhatsApp
-          </a>
-        )}
-      </div>
-
-      <nav class="ceb-footer__nav" aria-label="Footer navigation">
-        {footerNav.map((item) => (
-          <a href={item.href}><span>{item.label}</span></a>
-        ))}
-      </nav>
+      <a class="ceb-footer__talk" href="/contact/">Let's talk</a>
     </div>
 
-    <div class="ceb-footer__base">
-      <p class="ceb-footer__wordmark" aria-hidden="true">CEB</p>
+    <p class="ceb-footer__note">
+      Send your email and CEB Wholesale will follow up about availability and wholesale pricing.
+    </p>
+
+    <hr />
+
+    <div class="ceb-footer__index">
+      <div class="ceb-footer__sitemap">
+        <p>Sitemap</p>
+        <div>
+          {sitemap.map((column) => (
+            <ul>
+              {column.map((item) => (
+                <li><a href={item.href}>{item.label}</a></li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+      <div class="ceb-footer__contact">
+        <p>Contact</p>
+        <ul>
+          <li><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></li>
+          {salesEmail && <li><a href={`mailto:${salesEmail}`}>{salesEmail}</a></li>}
+          <li>{company.hours}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ceb-footer__meta">
+      {salesEmail && <a href={`mailto:${salesEmail}`}>{salesEmail}</a>}
       <small>© {year} CEB Wholesale Inc.</small>
+    </div>
+  </div>
+
+  <div class="ceb-footer__marquee" aria-hidden="true">
+    <div class="ceb-footer__track" data-ceb-marquee>
+      <p data-ceb-marquee-group>{marqueeChunk}</p>
+      <p>{marqueeChunk}</p>
     </div>
   </div>
 </footer>
 
 <script>
-  import { mountFooterReveal } from "../scripts/footer-reveal";
+  import { mountFooterMarquee } from "../scripts/footer-marquee";
 
   const cleanups = new Map<HTMLElement, () => void>();
 
   function boot() {
     document.querySelectorAll<HTMLElement>("[data-ceb-footer]").forEach((footer) => {
       if (cleanups.has(footer)) return;
-      cleanups.set(footer, mountFooterReveal(footer));
+      cleanups.set(footer, mountFooterMarquee(footer));
     });
   }
 
@@ -97,304 +115,208 @@ const year = new Date().getFullYear();
 <style>
   .ceb-footer {
     --footer-blue: var(--ceb-blue, var(--blue, #0071e3));
-    --paper: #f5f5e9;
-    --ink: #171717;
-    --frame: clamp(12px, 1.35vw, 22px);
-    --inset: clamp(28px, 4.2vw, 72px);
-    --arc-height: clamp(240px, 58vh, 680px);
-    --arc-scale: 1;
-    --panel-inset: 0px;
-
-    position: relative;
-    z-index: 6;
-    isolation: isolate;
-    overflow: visible;
-    background: var(--footer-blue);
-    color: var(--ink);
-    padding: var(--frame);
-    font-family: "Manrope Variable", Manrope, sans-serif;
-  }
-
-  .ceb-footer[data-ceb-footer]::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    left: 0;
-    right: 0;
-    bottom: calc(100% - 1px);
-    height: var(--blue-plate, 0px);
-    background: var(--footer-blue);
-  }
-
-  .ceb-footer[data-ceb-footer]::before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    left: 0;
-    right: 0;
-    bottom: calc(100% + var(--blue-plate, 0px) - 2px);
-    height: var(--arc-cap, 120px);
-    background: var(--footer-blue);
-    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  }
-
-  .ceb-footer__panel {
-    container-type: inline-size;
     overflow: hidden;
-    margin-inline: var(--panel-inset);
-    background: var(--paper);
-    border-radius: clamp(20px, 2.2vw, 38px);
+    background: #fff;
+    color: #171717;
+    font-family: Inter, sans-serif;
   }
 
-  .ceb-footer__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "intro contact"
-      "details nav";
-    gap: clamp(36px, 5vw, 76px) clamp(48px, 8vw, 140px);
-    padding: clamp(40px, 5.5vw, 88px) var(--inset) 0;
+  .ceb-footer__inner {
+    width: min(1280px, calc(100% - 48px));
+    margin-inline: auto;
+    padding: clamp(56px, 8vw, 96px) 0 8px;
   }
 
-  .ceb-footer__intro { grid-area: intro; }
-  .ceb-footer__contact { grid-area: contact; }
-  .ceb-footer__details { grid-area: details; align-self: start; }
-  .ceb-footer__nav { grid-area: nav; align-self: start; }
-
-  .ceb-footer__grid > * { min-width: 0; }
   .ceb-footer a { color: inherit; text-decoration: none; }
-  .ceb-footer a:hover { text-decoration: none; }
+  .ceb-footer a:hover { color: var(--footer-blue); text-decoration: none; }
 
-  .ceb-footer__logo {
-    display: block;
-    width: 132px;
-    height: auto;
+  .ceb-footer__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .ceb-footer__intro h2 {
-    max-width: 11ch;
-    margin: 28px 0 22px;
-    color: var(--ink);
-    font-size: clamp(40px, 4.6vw, 76px);
-    font-weight: 550;
-    letter-spacing: -0.045em;
-    line-height: 0.96;
-    text-wrap: balance;
+  .ceb-footer__bar {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 48px);
   }
 
-  .ceb-footer__quote,
-  .ceb-footer__whatsapp {
+  .ceb-footer__brand {
+    display: grid;
+    gap: 6px;
+    flex: none;
+    color: inherit;
+  }
+  .ceb-footer__brand:hover { color: inherit; }
+  .ceb-footer__brand img { width: 118px; height: auto; }
+  .ceb-footer__brand span {
+    color: #8d8d92;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+
+  .ceb-footer__signup {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 28px);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ceb-footer__signup label { flex: 1; min-width: 160px; }
+  .ceb-footer__signup input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid #d8d8dc;
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 0;
+    color: #171717;
+    font: 400 16px/1.3 Inter, sans-serif;
+  }
+  .ceb-footer__signup input::placeholder { color: #b0b0b4; }
+  .ceb-footer__signup input:focus {
+    outline: none;
+    border-bottom-color: var(--footer-blue);
+  }
+
+  .ceb-footer__links {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.6vw, 26px);
+    flex: none;
+  }
+  .ceb-footer__links a {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .ceb-footer__links button,
+  .ceb-footer__talk {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     min-height: 44px;
     padding: 0 18px;
+    border: 0;
     border-radius: 999px;
-    text-decoration: none;
-    font-size: 15px;
-  }
-
-  .ceb-footer a.ceb-footer__quote {
     background: var(--footer-blue);
     color: #fff;
+    font: 700 12px/1 Inter, sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
   }
+  .ceb-footer__links button:hover,
+  .ceb-footer__talk:hover { color: #fff; filter: brightness(1.08); }
 
-  .ceb-footer__quote span { transition: transform 180ms ease; }
-  .ceb-footer__quote:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
-
-  .ceb-footer__contact {
-    padding-top: clamp(64px, 7vw, 108px);
-  }
-
-  .ceb-footer__contact p {
-    max-width: 18ch;
-    margin: 0;
-    font-size: clamp(28px, 2.5vw, 42px);
-    font-weight: 550;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
-  }
-
-  .ceb-footer__person {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 22px;
-  }
-
-  .ceb-footer__person img {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-
-  .ceb-footer__person strong,
-  .ceb-footer__person span {
-    display: block;
-  }
-
-  .ceb-footer__person strong {
-    font-size: 15px;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-
-  .ceb-footer__person span {
-    margin-top: 2px;
-    color: #6d6d66;
+  .ceb-footer__note {
+    max-width: 460px;
+    margin: 22px auto 0;
+    color: #8d8d92;
     font-size: 13px;
-    font-weight: 500;
+    line-height: 1.45;
+    text-align: center;
   }
 
-  .ceb-footer__lines {
+  .ceb-footer hr {
+    margin: clamp(36px, 5vw, 64px) 0 clamp(28px, 4vw, 48px);
+    border: 0;
+    border-top: 1px solid #ececef;
+  }
+
+  .ceb-footer__index {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(180px, 1fr);
+    gap: 32px 48px;
+  }
+
+  .ceb-footer__sitemap p,
+  .ceb-footer__contact p {
+    margin: 0 0 22px;
+    color: #b0b0b4;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .ceb-footer__sitemap > div {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+
+  .ceb-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .ceb-footer li { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .ceb-footer__contact li:last-child { color: #6e6e73; font-weight: 500; font-size: 14px; }
+
+  .ceb-footer__meta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    margin-top: 18px;
-  }
-
-  .ceb-footer__lines a {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 15px;
-    font-weight: 550;
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-
-  .ceb-footer__lines svg {
-    width: 28px;
-    height: 28px;
-    flex: none;
-    padding: 6px;
-    border-radius: 50%;
-    background: var(--footer-blue);
-    color: #fff;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .ceb-footer__whatsapp {
-    border: 1px solid #cbd1cf;
-    transition: background-color 180ms ease;
-  }
-  .ceb-footer__whatsapp:is(:hover, :focus-visible) { background: #fff; }
-
-  .ceb-footer__nav {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 3px;
-  }
-
-  .ceb-footer__nav a {
-    position: relative;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: 23px 17px;
-    font-size: clamp(20px, 1.65vw, 28px);
-    font-weight: 550;
-    letter-spacing: -0.04em;
-    text-decoration: none;
-  }
-
-  .ceb-footer__nav a::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    left: 6px;
-    top: 50%;
-    width: 6px;
-    height: 6px;
-    border-radius: 999px;
-    background: var(--footer-blue);
-    transform: translateY(-50%);
-    transition: width 230ms ease, height 230ms ease, left 230ms ease;
-  }
-
-  .ceb-footer__nav a span {
-    position: relative;
-    z-index: 1;
-    transition: color 170ms ease, transform 230ms ease;
-  }
-
-  .ceb-footer__nav a:is(:hover, :focus-visible)::before {
-    left: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .ceb-footer__nav a:is(:hover, :focus-visible) span {
-    color: #fff;
-    transform: translateX(2px);
-  }
-
-  .ceb-footer a:focus-visible {
-    outline: 2px solid var(--footer-blue);
-    outline-offset: 3px;
-  }
-
-  .ceb-footer__base {
-    display: flex;
-    align-items: flex-end;
     justify-content: space-between;
-    gap: 20px;
-    margin-top: clamp(88px, 12vw, 168px);
-    padding: 0 var(--inset) clamp(12px, 1.6vw, 22px);
+    gap: 16px;
+    align-items: baseline;
+    margin-top: clamp(48px, 7vw, 88px);
   }
+  .ceb-footer__meta a { color: var(--footer-blue); font-size: 14px; }
+  .ceb-footer__meta a:hover { color: var(--footer-blue); }
+  .ceb-footer__meta small { color: #8d8d92; font-size: 14px; }
 
-  .ceb-footer__wordmark {
-    width: fit-content;
-    margin: 0;
-    font-family: Saira, "Manrope Variable", Manrope, sans-serif;
-    font-style: italic;
-    font-weight: 800;
-    font-size: 26cqw;
-    line-height: 0.78;
+  .ceb-footer__marquee {
+    margin-top: 36px;
+    overflow: hidden;
+    height: 0.46em;
+    color: #e2e2e4;
+    font-size: clamp(112px, 21vw, 320px);
+    font-weight: 700;
+    line-height: 0.8;
     letter-spacing: -0.045em;
-    background-image: linear-gradient(90deg, #0c62c9 0%, #1570d8 46%, #3e4c58 74%, #2a2a2a 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    user-select: none;
+  }
+  .ceb-footer__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .ceb-footer__track p {
+    margin: 0;
+    white-space: nowrap;
   }
 
-  .ceb-footer__base small {
-    flex: none;
-    padding-bottom: 16px;
-    font-size: 12px;
-    color: #475360;
+  @media (max-width: 980px) {
+    .ceb-footer__bar,
+    .ceb-footer__signup { flex-wrap: wrap; }
+    .ceb-footer__links { flex-wrap: wrap; }
   }
 
-  @media (max-width: 700px) {
-    .ceb-footer__grid {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "intro"
-        "contact"
-        "details"
-        "nav";
-      gap: 30px;
-    }
-    .ceb-footer__contact { padding-top: 0; }
-    .ceb-footer__base { flex-direction: column; align-items: flex-start; gap: 18px; }
-    .ceb-footer__base small { order: -1; padding: 0; }
-    .ceb-footer__wordmark { font-size: 34cqw; }
-    .ceb-footer__whatsapp { min-height: 48px; }
+  @media (max-width: 720px) {
+    .ceb-footer__inner { width: min(100% - 32px, 1280px); }
+    .ceb-footer__bar,
+    .ceb-footer__signup,
+    .ceb-footer__index,
+    .ceb-footer__sitemap > div,
+    .ceb-footer__meta { display: grid; }
+    .ceb-footer__index,
+    .ceb-footer__sitemap > div { grid-template-columns: 1fr; }
+    .ceb-footer__contact { grid-column: 1 / -1; }
+    .ceb-footer__talk,
+    .ceb-footer__links button { min-height: 48px; }
+    .ceb-footer__meta { justify-content: start; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ceb-footer__nav a::before,
-    .ceb-footer__nav a span,
-    .ceb-footer__quote span,
-    .ceb-footer__whatsapp { transition: none; }
+    .ceb-footer__links button,
+    .ceb-footer__talk { transition: none; }
   }
 </style>
