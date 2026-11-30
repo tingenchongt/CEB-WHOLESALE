@@ -92,7 +92,8 @@ html[data-nav-blur] .ceb-page-blur {
   opacity: 0;
   transition: transform 200ms ease, inline-size 200ms ease, opacity 140ms ease;
 }
-.ceb-home[data-ceb-nav-active] .ceb-link-rail::before { opacity: 1; }
+.ceb-home[data-ceb-nav-active] .ceb-link-rail::before,
+.ceb-header-layer[data-ceb-nav-active] .ceb-link-rail::before { opacity: 1; }
 .ceb-link-rail a { position: relative; }
 .ceb-link-rail a[data-ceb-hot] { color: white; }
 .ceb-home .ceb-arrow { display: inline-block; transition: transform 180ms ease; }
@@ -518,6 +519,7 @@ header.site-header.ceb-header-layer {
   letter-spacing: normal;
 }
 .ceb-home .ceb-nav a:hover,
+.ceb-header-layer .ceb-nav a:hover,
 .ceb-home .ceb-catalog:hover,
 .ceb-home .ceb-quote:hover,
 .ceb-home .ceb-book:hover,

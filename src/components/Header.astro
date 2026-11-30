@@ -1,11 +1,6 @@
 ---
-import { company, nav } from "../data/site";
-const path = Astro.url.pathname;
-const home = path === "/";
-function current(href: string) {
-  if (href === "/") return path === "/";
-  return path === href || path.startsWith(href);
-}
+import "../styles/home-hero.css";
+
 const homeLinks = [
   { href: "/products/", label: "Products" },
   { href: "/brands/", label: "Brands" },
@@ -13,41 +8,49 @@ const homeLinks = [
   { href: "/contact/", label: "Contact" },
 ];
 ---
-{home ? (
-  <header class="site-header ceb-topbar ceb-header-layer">
-    <nav class="ceb-nav" aria-label="Primary">
-      <a href="/">
-        <img class="ceb-mark" src="/images/ceb-mark.webp" alt="CEB Wholesale home" width="406" height="220" />
-      </a>
-      <button class="ceb-menu" type="button" aria-expanded="false" aria-controls="home-menu">Menu</button>
-      <div class="ceb-link-rail" id="home-menu">
-        {homeLinks.map((item) => <a href={item.href}>{item.label}</a>)}
-      </div>
-    </nav>
-  </header>
-) : (
-  <>
-    <div class="utility">
-      <div class="utility-inner">
-        <span>{company.hours}</span>
-        <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
-      </div>
+<header class="site-header ceb-topbar ceb-header-layer">
+  <nav class="ceb-nav" aria-label="Primary">
+    <a href="/">
+      <img class="ceb-mark" src="/images/ceb-mark.webp" alt="CEB Wholesale home" width="406" height="220" />
+    </a>
+    <button class="ceb-menu" type="button" aria-expanded="false" aria-controls="home-menu">Menu</button>
+    <div class="ceb-link-rail" id="home-menu">
+      {homeLinks.map((item) => <a href={item.href}>{item.label}</a>)}
     </div>
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="wordmark" href="/">
-          <strong>{company.name}</strong>
-          <span>Consumer electronics</span>
-        </a>
-        <nav aria-label="Primary">
-          <ul class="nav-list">
-            {nav.map((item) => (
-              <li><a href={item.href} aria-current={current(item.href) ? "page" : undefined}>{item.label}</a></li>
-            ))}
-          </ul>
-        </nav>
-        <a class="button" href="/quote/">Request a quote</a>
-      </div>
-    </header>
-  </>
-)}
+  </nav>
+</header>
+
+<script>
+  import { mountCebHero } from "../scripts/home-hero";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("header.ceb-header-layer").forEach((header) => {
+      if (header.closest(".ceb-home") || cleanups.has(header)) return;
+      cleanups.set(header, mountCebHero(header));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  :global(body > header.ceb-header-layer + #main) {
+    padding-top: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px) + 28px);
+  }
+  :global(body > header.ceb-header-layer + #main > .section:first-child),
+  :global(body > header.ceb-header-layer + #main > .page-hero:first-child) {
+    padding-top: 8px;
+  }
+  @media (max-width: 799px) {
+    :global(body > header.ceb-header-layer + #main) {
+      padding-top: calc(clamp(12px, 1.5vw, 24px) + 10px + 50px + 20px);
+    }
+  }
+</style>
