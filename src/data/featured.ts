@@ -18,7 +18,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "laptops",
     title: "Laptops",
-    description: "HP, ASUS, Lenovo, and Dell laptops for retail and resale.",
+    description: "Brand-name laptops in multiple configurations for retail and resale.",
     image: "/images/featured/asus-tuf-laptop.webp",
     width: 720,
     height: 900,
@@ -29,7 +29,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "echo-dot",
     title: "Amazon Echo Dot",
-    description: "Compact voice-enabled smart speaker.",
+    description: "Compact Alexa-enabled smart speakers for your product selection.",
     image: "/images/featured/echo-dot.webp",
     width: 1440,
     height: 1800,
@@ -40,7 +40,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "echo-show-5",
     title: "Echo Show 5",
-    description: "Smart display with a 5.5-inch screen.",
+    description: "A 5.5-inch smart display with Alexa.",
     image: "/images/featured/echo-show-5.webp",
     width: 720,
     height: 900,
@@ -51,7 +51,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "playstation",
     title: "PlayStation 5",
-    description: "Sony PlayStation 5 console.",
+    description: "Sony gaming consoles for retail and resale.",
     image: "/images/featured/ps5.webp",
     width: 1440,
     height: 1800,
@@ -62,7 +62,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "xbox",
     title: "Xbox Series X/S",
-    description: "Microsoft Xbox Series X and Series S consoles.",
+    description: "Microsoft Xbox Series X and Series S consoles for retail and resale.",
     image: "/images/featured/xbox-series-x.webp",
     width: 1440,
     height: 1800,
@@ -73,7 +73,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "fire-tv-stick",
     title: "Fire TV Stick",
-    description: "Amazon Fire TV Stick streaming player.",
+    description: "Amazon Fire TV Stick streaming players for retail and resale.",
     image: "/images/featured/fire-tv-stick-4k.webp",
     width: 1440,
     height: 1800,
@@ -84,7 +84,7 @@ export const featuredProducts: FeaturedProduct[] = [
   {
     slug: "roku-streaming-stick",
     title: "Roku Streaming Stick",
-    description: "Roku Streaming Stick media player.",
+    description: "Roku Streaming Stick media players for retail and resale.",
     image: "/images/featured/roku-streaming-stick.webp",
     width: 1440,
     height: 1800,

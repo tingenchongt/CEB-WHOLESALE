@@ -732,7 +732,6 @@ html[data-ceb-scroll] [data-scroll-words] { visibility: hidden; }
   .ceb-scroll-story[data-scroll-ready] ~ .ceb-featured-handoff {
     z-index: 4;
     margin-top: -100svh;
-    min-height: 100svh;
   }
 }
 

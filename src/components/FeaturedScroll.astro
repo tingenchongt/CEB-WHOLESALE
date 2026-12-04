@@ -1,4 +1,7 @@
 ---
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
 import type { FeaturedProduct } from "../data/featured";
 import { nav } from "../data/site";
 
@@ -9,278 +12,150 @@ interface Props {
 
 const { products, label = "Featured electronics" } = Astro.props;
 const catalog = nav.find((item) => item.label === "Products")?.href ?? "/products/";
-const steps = Math.max(0, products.length - 1);
-const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
-const first = products[0];
+
+function fitScale(product: FeaturedProduct) {
+  const width = Math.max(product.content.w, 0.2);
+  const height = Math.max(product.content.h, 0.2);
+  const fitted = Math.min(1 / width, 1 / height);
+  const balance = product.fit === "round" ? 0.9 : product.fit === "wide" ? 0.96 : 1;
+  return Math.min(fitted * balance, 1.08).toFixed(3);
+}
 ---
 
-{first && (
-  <section
-    class="feature-scroll"
-    data-feature-scroll
-    style={`--feature-span:${span}`}
-    aria-label={label}
-  >
-    <div class="feature-sticky" data-feature-sticky>
-      <div class="feature-copy" data-feature-copy>
-        <p class="kicker">{label}</p>
-        <h2 data-feature-title>{first.title}</h2>
-      </div>
-      <div class="feature-visual" data-feature-visual>
-        {products.map((product) => (
-          <a
-            class="feature-card"
-            data-feature-card
-            id={`featured-${product.slug}`}
-            data-title={product.title}
-            data-trim={`${product.content.x},${product.content.y},${product.content.w},${product.content.h}`}
-            data-fit={product.fit}
-            data-product={product.slug}
-            href={`/products/${product.slug}/`}
-            aria-label={product.title}
-          >
-            <span class="feature-shadow" aria-hidden="true"></span>
-            <span class="feature-photo">
-              <img src={product.image} alt={product.alt} width={product.width} height={product.height} draggable="false" loading="eager" />
-            </span>
-          </a>
-        ))}
-      </div>
-      <div class="feature-details" data-feature-details aria-live="polite">
-        <p class="feature-name" data-feature-name>{first.title}</p>
-      </div>
-      <a class="feature-catalog" data-feature-catalog href={catalog} hidden>
-        <span>View all products</span>
-        <span class="feature-arrow" aria-hidden="true">
-          <svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true">
-            <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-        </span>
-      </a>
+{products.length > 0 && (
+  <section class="ceb-featured" aria-labelledby="featured-electronics-heading">
+    <div class="ceb-featured-head">
+      <h2 id="featured-electronics-heading">{label}</h2>
+      <a class="ceb-featured-all" href={catalog}>Browse all products <span aria-hidden="true">→</span></a>
     </div>
+    <ul class="ceb-featured-grid">
+      {products.map((product, index) => (
+        <li>
+          <a class="ceb-featured-photo" href={`/products/${product.slug}/`} data-fit={product.fit}>
+            <img
+              src={product.image}
+              alt={product.alt}
+              width={product.width}
+              height={product.height}
+              style={`--fit-scale:${fitScale(product)}`}
+              draggable="false"
+              loading={index < 4 ? "eager" : "lazy"}
+            />
+          </a>
+          <h3>
+            <a href={`/products/${product.slug}/`}>{product.title}</a>
+          </h3>
+          <p>{product.description}</p>
+        </li>
+      ))}
+    </ul>
   </section>
 )}
 
-<script>
-  import { mountFeaturedScroll } from "../scripts/featured-scroll";
-
-  const cleanups = new Map<HTMLElement, () => void>();
-
-  function boot() {
-    document.querySelectorAll<HTMLElement>("[data-feature-scroll]").forEach((root) => {
-      if (cleanups.has(root)) return;
-      cleanups.set(root, mountFeaturedScroll(root));
-    });
-  }
-
-  boot();
-  document.addEventListener("astro:page-load", boot);
-  document.addEventListener("astro:before-swap", () => {
-    cleanups.forEach((destroy) => destroy());
-    cleanups.clear();
-  });
-</script>
-
 <style>
-  .feature-scroll {
-    position: relative;
-    height: calc((100dvh - var(--header-h, 72px)) * var(--feature-span, 1));
-    background: #fff;
-  }
-  .feature-sticky {
-    position: sticky;
-    top: var(--header-h, 72px);
-    height: calc(100dvh - var(--header-h, 72px));
+  .ceb-featured {
     box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(14px, 1.8vh, 24px);
-    padding: 12px 3vw 16px;
+    scroll-margin-top: 120px;
+    padding: 72px clamp(20px, 4.7vw, 64px);
     background: #fff;
-    z-index: 1;
-  }
-  .feature-copy {
-    position: relative;
-    z-index: 3;
-    width: min(100%, 1180px);
-    margin-inline: auto;
-    padding-top: 4px;
-  }
-  .feature-copy .kicker {
-    margin: 0 0 10px;
-    color: #74777c;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-  }
-  .feature-copy h2 {
-    margin: 0;
-    max-width: 18ch;
-    color: #15171b;
-    font-size: clamp(32px, 4vw, 56px);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.04em;
-    min-height: 1.05em;
-  }
-  .feature-visual {
-    position: relative;
-    width: 100%;
-    height: clamp(240px, 40svh, 360px);
-    flex: 0 0 auto;
-    margin-inline: auto;
-    align-self: center;
-    perspective: 1600px;
-    perspective-origin: 50% 50%;
-    overflow: clip;
-  }
-  .feature-details {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 20px 24px;
-    text-align: center;
-  }
-  .feature-name {
-    margin: 0;
-    color: #24272c;
-    font-size: clamp(15px, 1.3vw, 18px);
-    font-weight: 400;
-    line-height: 1.35;
-  }
-  .feature-catalog {
-    position: absolute;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
     color: #1d1d1f;
-    font: 500 15px/1.2 Inter, sans-serif;
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .ceb-featured-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+  }
+  .ceb-featured-head h2 {
+    margin: 0;
+    color: #15171b;
+    font-size: clamp(32px, 3vw, 40px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .ceb-featured-all {
+    flex: none;
+    color: #1d1d1f;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.3;
     text-decoration: none;
     white-space: nowrap;
   }
-  .feature-catalog[hidden] { display: none; }
-  .feature-arrow {
-    width: 34px;
-    height: 34px;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 180ms ease;
+  .ceb-featured-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px;
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
   }
-  .feature-catalog:hover { text-decoration: none; }
-  .feature-catalog:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
-  .feature-catalog:hover .feature-arrow { transform: translateX(4px); }
-  .feature-catalog:focus-visible {
-    outline: 3px solid #1d1d1f;
-    outline-offset: 4px;
-  }
-  .feature-card {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    display: block;
-    margin: 0;
-    overflow: visible;
-    transform: translate(-50%, -50%) scale(0.52);
-    transform-origin: center center;
-    opacity: 0;
-    text-decoration: none;
-    background: transparent;
-    -webkit-user-drag: none;
-  }
-  .feature-card:first-child {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-    z-index: 2;
-  }
-  .feature-photo {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+  .ceb-featured-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1.15;
     overflow: hidden;
+    border-radius: 32px;
+    background: #f5f5f5;
+    padding: clamp(24px, 2vw, 32px);
   }
-  .feature-shadow {
-    position: absolute;
-    z-index: 0;
-    left: 50%;
-    bottom: 2px;
-    width: 48%;
-    height: 11px;
-    transform: translate(-50%, 42%);
-    pointer-events: none;
-    background: radial-gradient(ellipse at center, rgb(12 19 30 / 11%) 0%, rgb(12 19 30 / 5%) 38%, transparent 72%);
-  }
-  .feature-card[data-fit="wide"] .feature-shadow { width: 68%; height: 11px; }
-  .feature-card[data-fit="round"] .feature-shadow { width: 36%; height: 9px; }
-  .feature-card[data-fit="tall"] .feature-shadow { width: 28%; height: 9px; }
-  .feature-card[data-fit="display"] .feature-shadow { width: 44%; height: 10px; }
-  .feature-card[data-product="xbox"] .feature-shadow,
-  .feature-card[data-product="echo-show-5"] .feature-shadow,
-  .feature-card[data-product="playstation"] .feature-shadow {
-    background: radial-gradient(ellipse at center, rgb(12 19 30 / 7%) 0%, rgb(12 19 30 / 3%) 40%, transparent 72%);
-  }
-  .feature-card img {
-    position: absolute;
-    z-index: 1;
-    display: block;
-    max-width: none;
-    min-width: 0;
-    min-height: 0;
-    width: auto;
-    height: auto;
-    transform: scale(1);
+  .ceb-featured-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    transform: scale(var(--fit-scale, 1));
     transform-origin: center;
-    filter: blur(0);
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-drag: none;
-    transition:
-      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
-      filter 350ms ease;
+    transition: transform 220ms ease;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .feature-card:hover img {
-      transform: scale(1.045);
-      filter: blur(0.7px);
-    }
+  .ceb-featured h3 {
+    margin: 20px 0 0;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
-  .feature-card:focus-visible {
-    outline: 3px solid #1d1d1f;
+  .ceb-featured h3 a {
+    color: #15171b;
+    text-decoration: none;
+  }
+  .ceb-featured p {
+    margin: 8px 0 0;
+    color: #6e6e73;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .ceb-featured-photo:focus-visible,
+  .ceb-featured h3 a:focus-visible,
+  .ceb-featured-all:focus-visible {
+    outline: 3px solid var(--blue, #0071e3);
     outline-offset: 3px;
   }
-  @media (max-width: 767px) {
-    .feature-sticky {
-      padding-inline: 6vw;
-      gap: 16px;
+  @media (hover: hover) and (pointer: fine) {
+    .ceb-featured-photo:hover img {
+      transform: scale(calc(var(--fit-scale, 1) * 1.035));
     }
-    .feature-visual { height: clamp(220px, 36svh, 300px); }
-    .feature-copy h2 { min-height: calc(1.05em * 2); }
-    .feature-catalog {
-      position: static;
-      justify-content: center;
-      margin-inline: auto;
+    .ceb-featured-all:hover,
+    .ceb-featured h3 a:hover {
+      color: var(--blue, #0071e3);
+      text-decoration: none;
     }
   }
-  @media (max-height: 700px) and (min-width: 768px) {
-    .feature-sticky {
-      gap: 12px;
-      padding-bottom: 12px;
-    }
-    .feature-copy h2 { font-size: clamp(28px, 3.4vw, 40px); }
+  @media (max-width: 1023px) {
+    .ceb-featured { padding-block: 64px; }
+    .ceb-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  }
+  @media (max-width: 639px) {
+    .ceb-featured-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .ceb-featured-grid { grid-template-columns: 1fr; margin-top: 28px; }
+    .ceb-featured h3 { font-size: 20px; }
+    .ceb-featured p { font-size: 15px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .feature-card img,
-    .feature-arrow { transition: none; }
-    .feature-card:hover img {
-      transform: none;
-      filter: none;
-    }
+    .ceb-featured-photo img { transition: none; }
+    .ceb-featured-photo:hover img { transform: scale(var(--fit-scale, 1)); }
   }
 </style>
