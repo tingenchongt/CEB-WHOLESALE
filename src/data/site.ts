@@ -27,6 +27,14 @@ export type Product = {
   brands: string[];
   summary: string;
   details: string;
+  /** Units on hand from the inventory feed. Omit when stock is not connected; 0 means out of stock. */
+  quantity?: number | null;
+  sku?: string;
+  /** Minimum order quantity, when the catalog publishes one. */
+  moq?: number | null;
+  /** Published wholesale unit price in USD. Omit when the line is quote-only. */
+  price?: number | null;
+  condition?: string;
 };
 
 export const products: Product[] = [

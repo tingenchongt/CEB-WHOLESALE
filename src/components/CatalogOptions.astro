@@ -1,0 +1,81 @@
+---
+interface Option {
+  id: string;
+  label: string;
+  count: number;
+  logo?: string;
+}
+interface Props {
+  options: Option[];
+  columns?: boolean;
+}
+const { options, columns = false } = Astro.props;
+---
+<ul class:list={["catalog-options", columns && "catalog-options--columns"]}>
+  {options.map((option) => (
+    <li data-option={option.id} data-label={option.label}>
+      <label class="catalog-option">
+        <input type="checkbox" value={option.id} />
+        {option.logo && <img class="catalog-option-logo" src={option.logo} alt="" width="32" height="16" />}
+        <span class="catalog-option-name">{option.label}</span>
+        <span class="catalog-option-count" data-count>{option.count}</span>
+      </label>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .catalog-options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 320px;
+    overflow: auto;
+  }
+  .catalog-options--columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  .catalog-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: 10px;
+    color: #182534;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .catalog-option:hover { background: #eef5ff; }
+  .catalog-option input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex: none;
+    accent-color: #0171e2;
+  }
+  .catalog-option-logo {
+    width: auto;
+    max-width: 32px;
+    height: 16px;
+    object-fit: contain;
+    flex: none;
+  }
+  .catalog-option-name { min-width: 0; }
+  .catalog-option-count {
+    margin-left: auto;
+    color: #667382;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 720px) {
+    .catalog-options--columns { grid-template-columns: 1fr; }
+  }
+</style>
