@@ -1,7 +1,4 @@
 ---
-import "@fontsource/manrope/400.css";
-import "@fontsource/manrope/500.css";
-import "@fontsource/manrope/600.css";
 import type { FeaturedProduct } from "../data/featured";
 import { nav } from "../data/site";
 
@@ -23,79 +20,130 @@ function fitScale(product: FeaturedProduct) {
 ---
 
 {products.length > 0 && (
-  <section class="ceb-featured" aria-labelledby="featured-electronics-heading">
-    <div class="ceb-featured-head">
-      <h2 id="featured-electronics-heading">{label}</h2>
-      <a class="ceb-featured-all" href={catalog}>Browse all products <span aria-hidden="true">→</span></a>
+  <section class="ceb-featured" data-featured-cards aria-labelledby="featured-electronics-heading">
+    <div class="ceb-featured-sticky" data-featured-sticky>
+      <div class="ceb-featured-head">
+        <h2 id="featured-electronics-heading">{label}</h2>
+        <a class="ceb-featured-all" href={catalog}>Browse all products <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ceb-featured-viewport" data-featured-viewport>
+        <ul class="ceb-featured-track" data-featured-track>
+          {products.map((product, index) => (
+            <li>
+              <a class="ceb-featured-photo" href={`/products/${product.slug}/`} data-fit={product.fit}>
+                <img
+                  src={product.image}
+                  alt={product.alt}
+                  width={product.width}
+                  height={product.height}
+                  style={`--fit-scale:${fitScale(product)}`}
+                  draggable="false"
+                  loading={index < 4 ? "eager" : "lazy"}
+                />
+              </a>
+              <h3>
+                <a href={`/products/${product.slug}/`}>{product.title}</a>
+              </h3>
+              <p>{product.description}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
-    <ul class="ceb-featured-grid">
-      {products.map((product, index) => (
-        <li>
-          <a class="ceb-featured-photo" href={`/products/${product.slug}/`} data-fit={product.fit}>
-            <img
-              src={product.image}
-              alt={product.alt}
-              width={product.width}
-              height={product.height}
-              style={`--fit-scale:${fitScale(product)}`}
-              draggable="false"
-              loading={index < 4 ? "eager" : "lazy"}
-            />
-          </a>
-          <h3>
-            <a href={`/products/${product.slug}/`}>{product.title}</a>
-          </h3>
-          <p>{product.description}</p>
-        </li>
-      ))}
-    </ul>
   </section>
 )}
 
+<script>
+  import { mountFeaturedCards } from "../scripts/featured-cards";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-featured-cards]").forEach((root) => {
+      if (cleanups.has(root)) return;
+      cleanups.set(root, mountFeaturedCards(root));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
 <style>
   .ceb-featured {
-    box-sizing: border-box;
-    scroll-margin-top: 120px;
-    padding: 72px clamp(20px, 4.7vw, 64px);
+    --featured-gap: 28px;
+    --featured-cols: 4;
+    position: relative;
     background: #fff;
     color: #1d1d1f;
-    font-family: Manrope, Inter, sans-serif;
+    font-family: Inter, "Segoe UI", sans-serif;
+  }
+  .ceb-featured-sticky {
+    position: sticky;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 36px clamp(20px, 4.7vw, 64px) 40px;
+    background: #fff;
   }
   .ceb-featured-head {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
     gap: 16px 28px;
   }
   .ceb-featured-head h2 {
     margin: 0;
-    color: #15171b;
-    font-size: clamp(32px, 3vw, 40px);
-    font-weight: 600;
+    color: #17202b;
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-size: clamp(36px, 4vw, 56px);
+    font-weight: 400;
     letter-spacing: -0.035em;
-    line-height: 1.1;
+    line-height: 1.08;
   }
   .ceb-featured-all {
     flex: none;
+    margin-bottom: 0.35em;
     color: #1d1d1f;
-    font-size: 15px;
-    font-weight: 500;
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
     line-height: 1.3;
     text-decoration: none;
     white-space: nowrap;
   }
-  .ceb-featured-grid {
+  .ceb-featured-viewport {
+    container-type: inline-size;
+    margin-top: 36px;
+    overflow: hidden;
+  }
+  .ceb-featured-track {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px;
-    margin: 36px 0 0;
+    gap: var(--featured-gap);
+    margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .ceb-featured.is-scroll .ceb-featured-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .ceb-featured.is-scroll .ceb-featured-track > li {
+    width: calc((100cqi - (var(--featured-cols) - 1) * var(--featured-gap)) / var(--featured-cols));
+    flex: none;
   }
   .ceb-featured-photo {
     display: grid;
     place-items: center;
     aspect-ratio: 1 / 1.15;
+    max-height: 46vh;
     overflow: hidden;
     border-radius: 32px;
     background: #f5f5f5;
@@ -112,6 +160,7 @@ function fitScale(product: FeaturedProduct) {
   }
   .ceb-featured h3 {
     margin: 20px 0 0;
+    font-family: Inter, "Segoe UI", sans-serif;
     font-size: 21px;
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -124,6 +173,7 @@ function fitScale(product: FeaturedProduct) {
   .ceb-featured p {
     margin: 8px 0 0;
     color: #6e6e73;
+    font-family: Inter, "Segoe UI", sans-serif;
     font-size: 15px;
     font-weight: 400;
     line-height: 1.5;
@@ -145,16 +195,25 @@ function fitScale(product: FeaturedProduct) {
     }
   }
   @media (max-width: 1023px) {
-    .ceb-featured { padding-block: 64px; }
-    .ceb-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .ceb-featured {
+      --featured-cols: 2;
+      --featured-gap: 24px;
+    }
+    .ceb-featured-track { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 639px) {
+    .ceb-featured { --featured-cols: 1; }
     .ceb-featured-head { align-items: flex-start; flex-direction: column; gap: 12px; }
-    .ceb-featured-grid { grid-template-columns: 1fr; margin-top: 28px; }
+    .ceb-featured-all { margin-bottom: 0; }
+    .ceb-featured-track { grid-template-columns: 1fr; }
+    .ceb-featured-viewport { margin-top: 28px; }
     .ceb-featured h3 { font-size: 20px; }
-    .ceb-featured p { font-size: 15px; }
   }
   @media (prefers-reduced-motion: reduce) {
+    .ceb-featured { height: auto !important; }
+    .ceb-featured-sticky { position: static; }
+    .ceb-featured-track { display: grid !important; width: auto !important; transform: none !important; }
+    .ceb-featured-track > li { width: auto !important; }
     .ceb-featured-photo img { transition: none; }
     .ceb-featured-photo:hover img { transform: scale(var(--fit-scale, 1)); }
   }
