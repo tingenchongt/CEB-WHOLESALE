@@ -1,111 +1,85 @@
 (function () {
+  var root = document.querySelector(".ceb-catalog-page");
+  if (!root) return;
   var search = document.getElementById("catalog-search");
-  var category = document.getElementById("catalog-category");
-  var exw = document.getElementById("catalog-exw");
-  var condition = document.getElementById("catalog-condition");
-  var stock = document.getElementById("catalog-stock");
-  var rows = Array.prototype.slice.call(document.querySelectorAll("[data-catalog-row]"));
+  var brand = document.getElementById("catalog-brand");
+  var sort = document.getElementById("catalog-sort");
+  var table = document.getElementById("catalog-table");
+  var tbody = table ? table.querySelector("tbody") : null;
   var empty = document.getElementById("catalog-empty");
-  var chips = Array.prototype.slice.call(document.querySelectorAll("[data-chip]"));
-  var brandBoxes = Array.prototype.slice.call(document.querySelectorAll("[data-brand]"));
-  var brandRows = Array.prototype.slice.call(document.querySelectorAll("[data-brand-row]"));
-  var brandSearch = document.getElementById("brand-search");
-  var toggle = document.getElementById("catalog-brand-toggle");
-  var panel = document.getElementById("catalog-brand-panel");
-  if (!search || !rows.length) return;
+  var count = document.getElementById("catalog-count");
+  var reset = document.getElementById("catalog-reset");
+  var chips = Array.prototype.slice.call(root.querySelectorAll("[data-chip]"));
+  var rows = Array.prototype.slice.call(root.querySelectorAll("[data-catalog-row]"));
+  if (!search || !tbody || !rows.length) return;
 
-  function selectedBrands() {
-    return brandBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.getAttribute("data-brand"); });
+  var category = "";
+
+  function text(row, name) {
+    return row.getAttribute(name) || "";
+  }
+
+  function compare(a, b, mode) {
+    if (mode === "name-asc") return text(a, "data-name").localeCompare(text(b, "data-name"));
+    if (mode === "name-desc") return text(b, "data-name").localeCompare(text(a, "data-name"));
+    if (mode === "brand") {
+      return text(a, "data-brand").localeCompare(text(b, "data-brand"))
+        || text(a, "data-name").localeCompare(text(b, "data-name"));
+    }
+    if (mode === "category") {
+      return text(a, "data-category").localeCompare(text(b, "data-category"))
+        || text(a, "data-name").localeCompare(text(b, "data-name"));
+    }
+    return Number(text(a, "data-order")) - Number(text(b, "data-order"));
   }
 
   function apply() {
     var query = search.value.trim().toLowerCase();
-    var selectedCategory = category.value;
-    var picked = selectedBrands();
+    var picked = brand ? brand.value : "";
+    var mode = sort ? sort.value : "featured";
     var visible = 0;
     rows.forEach(function (row) {
-      var haystack = row.getAttribute("data-search") || "";
-      var rowCategory = row.getAttribute("data-category") || "";
-      var rowBrands = (row.getAttribute("data-brands") || "").split("|");
-      var matchesQuery = !query || haystack.indexOf(query) !== -1;
-      var matchesCategory = !selectedCategory || rowCategory === selectedCategory;
-      var matchesBrand = !picked.length || picked.some(function (brand) { return rowBrands.indexOf(brand) !== -1; });
-      var quoteFilters = (!exw.value && !condition.value && !stock.value) || true;
-      var show = matchesQuery && matchesCategory && matchesBrand && quoteFilters;
+      var haystack = text(row, "data-search");
+      var rowCategory = text(row, "data-category");
+      var rowBrands = text(row, "data-brands").split("|");
+      var show = (!query || haystack.indexOf(query) !== -1)
+        && (!category || rowCategory === category)
+        && (!picked || rowBrands.indexOf(picked) !== -1);
       row.hidden = !show;
       if (show) visible += 1;
     });
+    rows.slice().sort(function (a, b) { return compare(a, b, mode); }).forEach(function (row) {
+      tbody.appendChild(row);
+    });
+    if (count) count.textContent = visible + (visible === 1 ? " product" : " products");
     if (empty) empty.hidden = visible !== 0;
+    if (table) table.hidden = visible === 0;
   }
 
-  function closePanel() {
-    if (!panel || !toggle) return;
-    panel.hidden = true;
-    toggle.setAttribute("aria-expanded", "false");
-  }
-
-  if (toggle && panel) {
-    toggle.addEventListener("click", function () {
-      var open = panel.hidden;
-      panel.hidden = !open;
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open && brandSearch) brandSearch.focus();
-    });
-    document.addEventListener("click", function (event) {
-      if (!panel.hidden && !event.target.closest("[data-menu]")) closePanel();
+  function setCategory(next) {
+    category = next || "";
+    chips.forEach(function (chip) {
+      chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === category ? "true" : "false");
     });
   }
 
-  if (brandSearch) {
-    brandSearch.addEventListener("input", function () {
-      var query = brandSearch.value.trim().toLowerCase();
-      brandRows.forEach(function (row) {
-        row.hidden = query && (row.getAttribute("data-brand-row") || "").indexOf(query) === -1;
-      });
-    });
-  }
-
-  var reset = document.getElementById("catalog-reset");
-  var applyButton = document.getElementById("catalog-apply");
   search.addEventListener("input", apply);
+  if (brand) brand.addEventListener("change", apply);
+  if (sort) sort.addEventListener("change", apply);
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      setCategory(chip.getAttribute("data-chip") || "");
+      apply();
+    });
+  });
   if (reset) {
     reset.addEventListener("click", function () {
       search.value = "";
-      category.value = "";
-      if (exw) exw.value = "";
-      if (condition) condition.value = "";
-      if (stock) stock.value = "";
-      brandBoxes.forEach(function (box) { box.checked = false; });
-      if (brandSearch) {
-        brandSearch.value = "";
-        brandRows.forEach(function (row) { row.hidden = false; });
-      }
-      chips.forEach(function (chip) {
-        chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === "" ? "true" : "false");
-      });
-      closePanel();
+      if (brand) brand.value = "";
+      if (sort) sort.value = "featured";
+      setCategory("");
       apply();
     });
   }
-  if (applyButton) applyButton.addEventListener("click", function () { closePanel(); apply(); });
-  category.addEventListener("change", function () {
-    chips.forEach(function (chip) {
-      chip.setAttribute("aria-pressed", chip.getAttribute("data-chip") === category.value ? "true" : "false");
-    });
-    apply();
-  });
-  brandBoxes.forEach(function (box) { box.addEventListener("change", apply); });
-  [exw, condition, stock].forEach(function (select) {
-    if (select) select.addEventListener("change", apply);
-  });
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      category.value = chip.getAttribute("data-chip") || "";
-      chips.forEach(function (item) {
-        item.setAttribute("aria-pressed", item === chip ? "true" : "false");
-      });
-      apply();
-    });
-  });
   apply();
 })();

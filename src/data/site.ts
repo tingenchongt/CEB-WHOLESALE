@@ -127,18 +127,6 @@ export const products: Product[] = [
     details: "Ask about the Quest model you need. Availability is confirmed in the quote reply.",
   },
   {
-    slug: "printers",
-    name: "Printers",
-    model: "Inkjet, laser, all-in-one",
-    category: "Printers",
-    tag: "Office and home",
-    image: "/images/printer.jpg",
-    alt: "White all-in-one printer on a light studio background",
-    brands: ["HP", "Canon", "Epson", "Brother"],
-    summary: "Printers for home, office, and business from HP, Canon, Epson, and Brother.",
-    details: "Ask about inkjet, laser, and all-in-one models. Price and availability come back in the quote.",
-  },
-  {
     slug: "fire-tv-stick",
     name: "Fire TV Stick",
     model: "Fire TV Stick",
