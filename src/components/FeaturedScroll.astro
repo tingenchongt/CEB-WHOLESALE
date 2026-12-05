@@ -1,6 +1,7 @@
 ---
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
 import type { FeaturedProduct } from "../data/featured";
 import { nav } from "../data/site";
 
@@ -13,11 +14,19 @@ const { products, label = "Featured electronics" } = Astro.props;
 const catalog = nav.find((item) => item.label === "Products")?.href ?? "/products/";
 const steps = Math.max(0, products.length - 1);
 const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
+const cloud = "/images/featured/clouds-transparent.webp";
 
 function place(index: number) {
-  if (index === 0) return "active";
-  if (index === 1) return "next";
-  return "hidden";
+  return index === 0 ? "active" : "hidden";
+}
+
+function displayName(product: FeaturedProduct) {
+  return product.displayName || product.title;
+}
+
+function nameLength(name: string) {
+  const visual = [...name].reduce((sum, char) => sum + (char === " " ? 0.4 : 1), 0);
+  return Math.max(7, Math.round(visual * 10) / 10);
 }
 ---
 
@@ -26,38 +35,116 @@ function place(index: number) {
     class="ceb-featured"
     data-feature-scroll
     style={`--feature-span:${span}`}
-    aria-labelledby="featured-title"
+    aria-label={label}
   >
     <div class="ceb-featured__sticky" data-feature-sticky>
-      <header class="ceb-featured__header">
-        <h2 id="featured-title">{label}</h2>
-        <a href={catalog}>Browse all products <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="ceb-featured__stage" data-feature-visual>
-        {products.map((product, index) => (
-          <article
-            class="ceb-product-card"
-            data-feature-card
-            data-position={place(index)}
-            data-fit={product.fit}
-            aria-label={product.title}
-          >
-            <a class="ceb-product-card__visual" href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
-              <img
-                src={product.image}
-                alt={product.alt}
-                width={product.width}
-                height={product.height}
-                draggable="false"
-                loading={index < 2 ? "eager" : "lazy"}
-              />
-            </a>
-            <h3 class="ceb-product-card__name">
-              <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>{product.title}</a>
-            </h3>
-            <p class="ceb-product-card__description">{product.description}</p>
-          </article>
-        ))}
+      <div class="ceb-featured__stage">
+        {products.map((product, index) => {
+          const name = displayName(product);
+          const length = nameLength(name);
+          return (
+            <article
+              class="ceb-cloud-stage"
+              data-feature-card
+              data-position={place(index)}
+              aria-labelledby={`featured-name-${product.slug}`}
+              style={`--name-length:${length};--exit:0`}
+            >
+              <div class="ceb-cloud-stage__scene">
+                <p class="ceb-cloud-stage__label">{label}</p>
+
+                <h2 id={`featured-name-${product.slug}`} class="ceb-cloud-stage__name">
+                  {name}
+                </h2>
+
+                <img
+                  class="ceb-cloud ceb-cloud--back"
+                  src={cloud}
+                  alt=""
+                  width="1230"
+                  height="300"
+                  decoding="async"
+                  draggable="false"
+                  aria-hidden="true"
+                />
+
+                <div class="ceb-pedestal" aria-hidden="true">
+                  <div class="ceb-pedestal__top"></div>
+                  <div class="ceb-pedestal__left"></div>
+                  <div class="ceb-pedestal__right"></div>
+                  <div class="ceb-pedestal__shadow-follow">
+                    <div class="ceb-pedestal__shadow"></div>
+                  </div>
+                </div>
+
+                <div class="ceb-cloud-product">
+                  <div class="ceb-cloud-product__entrance">
+                    <div class="ceb-cloud-product__float">
+                      <img
+                        src={product.image}
+                        alt={product.alt}
+                        width={product.width}
+                        height={product.height}
+                        decoding="async"
+                        draggable="false"
+                        loading={index === 0 ? "eager" : "lazy"}
+                        style={`--product-scale:${product.visualScale}`}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <img
+                  class="ceb-cloud ceb-cloud--left"
+                  src={cloud}
+                  alt=""
+                  width="1230"
+                  height="300"
+                  decoding="async"
+                  draggable="false"
+                  aria-hidden="true"
+                />
+                <img
+                  class="ceb-cloud ceb-cloud--right"
+                  src={cloud}
+                  alt=""
+                  width="1230"
+                  height="300"
+                  decoding="async"
+                  draggable="false"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div class="ceb-cloud-stage__information">
+                <span>{product.brand}</span>
+                <p>{product.description}</p>
+                <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
+                  View product <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+
+              <div class="ceb-cloud-stage__controls">
+                <div class="ceb-cloud-nav" role="group" aria-label="Featured products">
+                  <button type="button" data-feature-prev disabled={index === 0} aria-label="Previous product">
+                    <span aria-hidden="true">‹</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-feature-next
+                    disabled={index === products.length - 1}
+                    aria-label="Next product"
+                  >
+                    <span aria-hidden="true">›</span>
+                  </button>
+                </div>
+                <a class="ceb-cloud-catalog" href={catalog} tabindex={index === 0 ? undefined : -1}>
+                  Browse all products
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -84,171 +171,447 @@ function place(index: number) {
 </script>
 
 <style>
+  @font-face {
+    font-family: "CEB Ranchers";
+    src: url("/fonts/ranchers.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
   .ceb-featured {
-    --card-width: clamp(280px, 34vw, 460px);
-    --side-offset: clamp(300px, 40vw, 580px);
     position: relative;
-    background: #fff;
-    color: #192431;
+    background: linear-gradient(180deg, #fcfeff 0%, #e8f7ff 43%, #def3ff 75%, #f8fcff 100%);
+    color: #182534;
     font-family: Manrope, Inter, sans-serif;
   }
+
   .ceb-featured__sticky {
     position: sticky;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    box-sizing: border-box;
-    min-height: calc(100dvh - var(--header-h, 96px));
-    padding: 36px clamp(20px, 5vw, 80px);
-    background: #fff;
+    height: calc(100dvh - var(--header-h, 96px));
   }
-  .ceb-featured__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 32px;
-  }
-  .ceb-featured__header h2 {
-    margin: 0;
-    color: #192431;
-    font-size: clamp(26px, 3vw, 42px);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.045em;
-  }
-  .ceb-featured__header a {
-    flex-shrink: 0;
-    color: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    text-decoration: none;
-  }
+
   .ceb-featured__stage {
     position: relative;
+    height: 100%;
+  }
+
+  .ceb-cloud-stage {
+    --pointer-x: 0px;
+    --pointer-y: 0px;
+    --exit: 0;
+    position: absolute;
+    inset: 0;
     isolation: isolate;
     overflow: hidden;
-    min-height: calc(var(--card-width) + 160px);
-  }
-  .ceb-product-card {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: var(--card-width);
-    margin: 0;
-    opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateX(-50%) scale(0.8);
-    transform-origin: center 35%;
-    transition:
-      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 300ms ease,
-      visibility 300ms;
+    background: linear-gradient(180deg, #fcfeff 0%, #e8f7ff 43%, #def3ff 75%, #f8fcff 100%);
+    color: #182534;
+    font-family: inherit;
   }
-  .ceb-product-card[data-position="active"] {
-    z-index: 2;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateX(-50%) scale(1);
-  }
-  .ceb-product-card[data-position="previous"],
-  .ceb-product-card[data-position="next"] {
+
+  .ceb-cloud-stage[data-position="active"] {
     z-index: 1;
-    opacity: 0.45;
     visibility: visible;
     pointer-events: auto;
   }
-  .ceb-product-card[data-position="previous"] {
-    transform: translateX(calc(-50% - var(--side-offset))) scale(0.76);
+
+  .ceb-cloud-stage *,
+  .ceb-cloud-stage *::before,
+  .ceb-cloud-stage *::after {
+    box-sizing: border-box;
   }
-  .ceb-product-card[data-position="next"] {
-    transform: translateX(calc(-50% + var(--side-offset))) scale(0.76);
+
+  .ceb-cloud-stage__scene {
+    position: absolute;
+    inset: 0;
+    opacity: calc(1 - var(--exit));
+    transform: translateY(calc(var(--exit) * -85px));
+    filter: blur(calc(var(--exit) * 9px));
+    pointer-events: none;
   }
-  .ceb-product-card__visual {
+
+  .ceb-cloud-stage__label {
+    position: absolute;
+    z-index: 2;
+    top: 7%;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    color: #527c94;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .ceb-cloud-stage__name {
+    position: absolute;
+    z-index: 1;
+    top: 11%;
+    left: 5%;
+    width: 90%;
+    margin: 0;
+    color: #91d8fa;
+    font-family: "CEB Ranchers", sans-serif;
+    font-size: clamp(64px, calc(190vw / var(--name-length)), 360px);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .ceb-cloud-stage[data-position="active"] .ceb-cloud-stage__name,
+  .ceb-cloud-stage[data-position="active"] .ceb-cloud-product__entrance {
+    animation: ceb-cloud-enter 650ms ease both;
+  }
+
+  .ceb-cloud-product {
+    position: absolute;
+    z-index: 4;
+    top: 28%;
+    left: 50%;
+    width: min(46vw, 620px);
+    height: 32%;
+    transform: translate(calc(-50% + var(--pointer-x)), var(--pointer-y));
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ceb-cloud-product__entrance,
+  .ceb-cloud-product__float {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ceb-cloud-product__float {
     display: grid;
     place-items: center;
-    aspect-ratio: 1;
-    padding: clamp(24px, 3vw, 42px);
-    overflow: hidden;
-    border-radius: 32px;
-    background: transparent;
+    animation: ceb-product-hover 5s ease-in-out infinite;
   }
-  .ceb-product-card__visual img {
+
+  .ceb-cloud-product img {
     display: block;
     width: 100%;
     height: 100%;
+    min-width: 0;
     min-height: 0;
     object-fit: contain;
-    background: transparent;
-    transform: scale(var(--fit-scale, 1));
-    transition: transform 220ms ease, filter 220ms ease;
+    object-position: center bottom;
+    transform: scale(var(--product-scale, 1));
   }
-  .ceb-product-card[data-fit="round"] { --fit-scale: 0.92; }
-  .ceb-product-card[data-fit="tall"] { --fit-scale: 0.98; }
-  .ceb-product-card__name {
-    margin: 18px 0 0;
-    text-align: center;
-    font-size: 21px;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: -0.025em;
+
+  .ceb-pedestal {
+    position: absolute;
+    z-index: 2;
+    top: 62%;
+    left: 50%;
+    width: min(42vw, 600px);
+    height: 52%;
+    transform: translateX(-50%);
   }
-  .ceb-product-card__name a {
-    color: inherit;
+
+  .ceb-pedestal__top,
+  .ceb-pedestal__left,
+  .ceb-pedestal__right {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ceb-pedestal__top {
+    background: #c7dfea;
+    clip-path: polygon(50% 0, 100% 20%, 50% 44%, 0 20%);
+  }
+
+  .ceb-pedestal__left {
+    background: linear-gradient(120deg, #bed8e6, #a9cbdc);
+    clip-path: polygon(0 20%, 50% 44%, 50% 100%, 0 78%);
+  }
+
+  .ceb-pedestal__right {
+    background: linear-gradient(130deg, #9bc4d8, #7eacc1);
+    clip-path: polygon(50% 44%, 100% 20%, 100% 78%, 50% 100%);
+  }
+
+  .ceb-pedestal__shadow-follow {
+    position: absolute;
+    z-index: 1;
+    top: 18%;
+    left: 27%;
+    width: 46%;
+    height: 9%;
+    transform: translate(calc(var(--pointer-x) * 0.45), calc(var(--pointer-y) * 0.2));
+    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ceb-pedestal__shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #3d6274;
+    filter: blur(12px);
+    animation: ceb-product-shadow 5s ease-in-out infinite;
+  }
+
+  .ceb-cloud {
+    position: absolute;
+    display: block;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .ceb-cloud--back {
+    z-index: 0;
+    bottom: -2%;
+    left: -10%;
+    width: 120%;
+    opacity: 0.72;
+    animation: ceb-cloud-drift 35s ease-in-out infinite alternate;
+  }
+
+  .ceb-cloud--left {
+    z-index: 5;
+    bottom: -16%;
+    left: -29%;
+    width: 100%;
+    opacity: 0.92;
+    animation: ceb-cloud-drift 26s ease-in-out infinite alternate;
+  }
+
+  .ceb-cloud--right {
+    z-index: 5;
+    right: -32%;
+    bottom: -14%;
+    width: 110%;
+    opacity: 0.9;
+    animation: ceb-cloud-drift 32s ease-in-out infinite alternate-reverse;
+  }
+
+  .ceb-cloud-stage__information {
+    position: absolute;
+    z-index: 6;
+    right: clamp(24px, 4vw, 72px);
+    bottom: 8%;
+    width: 200px;
+    font-size: 14px;
+    opacity: calc(1 - var(--exit));
+  }
+
+  .ceb-cloud-stage__information > span {
+    font-weight: 600;
+  }
+
+  .ceb-cloud-stage__information p {
+    margin: 10px 0 16px;
+    color: #5b6f7b;
+    line-height: 1.55;
+  }
+
+  .ceb-cloud-stage__information a {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 42px;
+    padding: 10px 17px;
+    border-radius: 999px;
+    background: #0171e2;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
   }
-  .ceb-product-card__description {
-    max-width: 38ch;
-    margin: 8px auto 0;
-    color: #6c7279;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 400;
-    line-height: 1.5;
+
+  .ceb-cloud-stage__controls {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
   }
-  .ceb-featured a:focus-visible {
+
+  .ceb-cloud-nav {
+    position: absolute;
+    left: clamp(24px, 4vw, 72px);
+    bottom: calc(9% + 38px);
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 8px 24px rgba(84, 123, 144, 0.16);
+    pointer-events: auto;
+  }
+
+  .ceb-cloud-nav button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #3d5564;
+    font: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ceb-cloud-nav button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .ceb-cloud-catalog {
+    position: absolute;
+    left: clamp(24px, 4vw, 72px);
+    bottom: 9%;
+    color: #527c94;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    pointer-events: auto;
+  }
+
+  .ceb-cloud-stage a:focus-visible,
+  .ceb-cloud-nav button:focus-visible {
     outline: 3px solid #0171e2;
     outline-offset: 4px;
   }
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .ceb-featured__header a:hover,
-    .ceb-product-card__name a:hover {
-      color: #0171e2;
+
+  @keyframes ceb-product-hover {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-2deg);
     }
-    .ceb-product-card[data-position="active"] .ceb-product-card__visual:hover img {
-      transform: scale(calc(var(--fit-scale, 1) * 1.035));
-      filter: blur(0.3px);
+    50% {
+      transform: translateY(-14px) rotate(1deg);
     }
   }
-  @media (max-width: 600px) {
-    .ceb-featured {
-      --card-width: min(74vw, 340px);
-      --side-offset: 64vw;
+
+  @keyframes ceb-product-shadow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
     }
-    .ceb-featured__sticky { padding: 32px 16px 20px; }
-    .ceb-featured__header {
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 28px;
+    50% {
+      opacity: 0.32;
+      transform: scale(0.84);
     }
-    .ceb-featured__header a {
-      max-width: 110px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .ceb-product-card__visual {
-      padding: 24px;
-      border-radius: 26px;
-    }
-    .ceb-product-card__name { font-size: 19px; }
-    .ceb-product-card__description { font-size: 13px; }
   }
+
+  @keyframes ceb-cloud-drift {
+    from {
+      transform: translateX(-14px);
+    }
+    to {
+      transform: translateX(14px);
+    }
+  }
+
+  @keyframes ceb-cloud-enter {
+    from {
+      opacity: 0;
+      filter: blur(7px);
+      translate: 0 16px;
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      translate: 0 0;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .ceb-featured__sticky {
+      min-height: 0;
+      height: calc(100dvh - var(--header-h, 80px));
+    }
+
+    .ceb-cloud-stage__scene {
+      bottom: 168px;
+    }
+
+    .ceb-cloud-stage__label {
+      top: 6%;
+    }
+
+    .ceb-cloud-stage__name {
+      top: 11%;
+      font-size: clamp(48px, calc(175vw / var(--name-length)), 112px);
+    }
+
+    .ceb-cloud-product {
+      top: 24%;
+      width: 76%;
+      height: 32%;
+    }
+
+    .ceb-pedestal {
+      top: 58%;
+      width: 76%;
+      height: 38%;
+    }
+
+    .ceb-cloud--left,
+    .ceb-cloud--right {
+      bottom: 2%;
+      width: 150%;
+    }
+
+    .ceb-cloud-stage__information {
+      right: 24px;
+      bottom: 42px;
+      left: 24px;
+      width: auto;
+      text-align: center;
+    }
+
+    .ceb-cloud-stage__information p {
+      max-width: 36ch;
+      margin-inline: auto;
+    }
+
+    .ceb-cloud-nav {
+      top: 12px;
+      right: 12px;
+      bottom: auto;
+      left: auto;
+    }
+
+    .ceb-cloud-catalog {
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .ceb-product-card,
-    .ceb-product-card__visual img {
-      transition: none;
+    .ceb-cloud-stage *,
+    .ceb-cloud-stage *::before,
+    .ceb-cloud-stage *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .ceb-cloud-stage__scene,
+    .ceb-cloud-stage__information {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+
+    .ceb-cloud-product {
+      transform: translateX(-50%);
+    }
+
+    .ceb-pedestal__shadow-follow {
+      transform: none;
     }
   }
 </style>

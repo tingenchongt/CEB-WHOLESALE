@@ -15,6 +15,11 @@ export function cardPosition(index: number, active: number) {
   return "hidden";
 }
 
+/** How far the active product has moved toward the next or previous step, from 0 to 1. */
+export function featureExit(position: number, index: number) {
+  return Math.max(0, Math.min(1, Math.abs(position - index) * 2));
+}
+
 function viewportHeight() {
   return window.visualViewport?.height ?? window.innerHeight;
 }
@@ -36,6 +41,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
   let hold = 0;
   let position = 0;
   let nearest = -1;
+  let focusOnActive = false;
 
   function navBottom() {
     const nav = document.querySelector<HTMLElement>(".ceb-nav");
@@ -65,18 +71,26 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
   function paint(active: number) {
     cards.forEach((card, index) => {
-      const place = cardPosition(index, active);
-      card.dataset.position = place;
+      const on = index === active;
+      card.dataset.position = on ? "active" : "hidden";
       const links = card.querySelectorAll<HTMLAnchorElement>("a");
-      if (place === "active") {
+      const prev = card.querySelector<HTMLButtonElement>("[data-feature-prev]");
+      const next = card.querySelector<HTMLButtonElement>("[data-feature-next]");
+      if (prev) prev.disabled = active <= 0;
+      if (next) next.disabled = active >= cards.length - 1;
+      if (on) {
         card.setAttribute("aria-current", "true");
         card.removeAttribute("aria-hidden");
         links.forEach((link) => link.removeAttribute("tabindex"));
+        if (focusOnActive) {
+          focusOnActive = false;
+          const link = links[0];
+          requestAnimationFrame(() => link?.focus({ preventScroll: true }));
+        }
       } else {
         card.removeAttribute("aria-current");
+        card.setAttribute("aria-hidden", "true");
         links.forEach((link) => link.setAttribute("tabindex", "-1"));
-        if (place === "hidden") card.setAttribute("aria-hidden", "true");
-        else card.removeAttribute("aria-hidden");
       }
     });
     nearest = active;
@@ -85,7 +99,32 @@ export function mountFeaturedScroll(root: HTMLElement) {
   function apply() {
     position = featurePosition(readLocal(), per, cards.length, hold);
     const active = Math.round(position);
+    const reduced = reduce.matches;
+    if (reduced) resetPointer();
+    cards.forEach((card, index) => {
+      const exit = reduced || index !== active ? 0 : featureExit(position, index);
+      card.style.setProperty("--exit", exit.toFixed(4));
+    });
     if (active !== nearest) paint(active);
+  }
+
+  function movePointer(event: PointerEvent) {
+    if (event.pointerType !== "mouse" || reduce.matches) return;
+    const stage = (event.target as HTMLElement).closest<HTMLElement>("[data-feature-card]");
+    if (!stage || stage.dataset.position !== "active") return;
+    const bounds = stage.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) return;
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    stage.style.setProperty("--pointer-x", `${x * 14}px`);
+    stage.style.setProperty("--pointer-y", `${y * 10}px`);
+  }
+
+  function resetPointer() {
+    cards.forEach((card) => {
+      card.style.setProperty("--pointer-x", "0px");
+      card.style.setProperty("--pointer-y", "0px");
+    });
   }
 
   function update() {
@@ -120,6 +159,8 @@ export function mountFeaturedScroll(root: HTMLElement) {
     card.addEventListener(
       "click",
       (event) => {
+        const target = event.target;
+        if (target instanceof Element && target.closest("a, button")) return;
         if (index === nearest && Math.abs(index - position) < 0.35) return;
         event.preventDefault();
         scrollToIndex(index);
@@ -127,6 +168,26 @@ export function mountFeaturedScroll(root: HTMLElement) {
       { signal },
     );
   });
+
+  root.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest("[data-feature-prev]")) {
+        event.preventDefault();
+        scrollToIndex(nearest - 1);
+      } else if (target.closest("[data-feature-next]")) {
+        event.preventDefault();
+        scrollToIndex(nearest + 1);
+      }
+    },
+    { signal },
+  );
+
+  root.addEventListener("pointermove", movePointer, { signal });
+  root.addEventListener("pointerleave", resetPointer, { signal });
+  root.addEventListener("pointercancel", resetPointer, { signal });
 
   root.addEventListener(
     "keydown",
@@ -139,8 +200,8 @@ export function mountFeaturedScroll(root: HTMLElement) {
       else if (event.key === "End") next = cards.length - 1;
       if (next === null || next === nearest) return;
       event.preventDefault();
+      focusOnActive = true;
       scrollToIndex(next);
-      cards[next]?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
     },
     { signal },
   );
