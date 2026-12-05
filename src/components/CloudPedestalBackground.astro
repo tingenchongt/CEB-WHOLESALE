@@ -1,0 +1,184 @@
+---
+import { cloudPedestalIds } from "../lib/cloud-pedestal-id";
+
+interface Props {
+  class?: string;
+  /** Stable id seed so each pedestal's gradients stay unique. */
+  pedestalId?: string;
+  style?: string;
+  "data-feature-card"?: boolean | "";
+  "data-position"?: string;
+  "aria-labelledby"?: string;
+}
+
+const { class: className, pedestalId, ...rest } = Astro.props;
+const ids = cloudPedestalIds(pedestalId);
+---
+
+<section class:list={["cp-sky", className]} {...rest}>
+  <div class="cp-clouds" aria-hidden="true">
+    <div class="cp-cloud cp-cloud--back"></div>
+    <div class="cp-cloud"></div>
+  </div>
+
+  <div class="cp-title">
+    <slot name="title" />
+  </div>
+
+  <div class="cp-pedestal" aria-hidden="true">
+    <svg viewBox="0 0 760 560">
+      <defs>
+        <linearGradient id={ids.top} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#b9d3e6"></stop>
+          <stop offset="1" stop-color="#d9e8f3"></stop>
+        </linearGradient>
+        <linearGradient id={ids.left} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#bcd3e4"></stop>
+          <stop offset="1" stop-color="#e3eef7"></stop>
+        </linearGradient>
+        <linearGradient id={ids.right} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9fbfd6"></stop>
+          <stop offset="1" stop-color="#dbe9f4"></stop>
+        </linearGradient>
+        <radialGradient id={ids.glow}>
+          <stop offset="0" stop-color="#6f93b0" stop-opacity=".55"></stop>
+          <stop offset="1" stop-color="#6f93b0" stop-opacity="0"></stop>
+        </radialGradient>
+      </defs>
+      <polygon points="0,80 385,0 760,84 380,190" fill={`url(#${ids.top})`} opacity=".95"></polygon>
+      <ellipse cx="385" cy="95" rx="150" ry="34" fill={`url(#${ids.glow})`}></ellipse>
+      <polygon points="0,80 380,190 380,560 0,560" fill={`url(#${ids.left})`} opacity=".9"></polygon>
+      <polygon points="380,190 760,84 760,560 380,560" fill={`url(#${ids.right})`} opacity=".9"></polygon>
+      <polyline points="0,80 380,190 760,84" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"></polyline>
+      <line x1="380" y1="190" x2="380" y2="560" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"></line>
+    </svg>
+  </div>
+
+  <div class="cp-product">
+    <slot name="product" />
+  </div>
+
+  <div class="cp-clouds cp-clouds--front" aria-hidden="true">
+    <div class="cp-cloud cp-cloud--front"></div>
+  </div>
+
+  <div class="cp-ui">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .cp-sky {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 100vh;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(180deg, #dcecfa 0%, #f2f8fe 38%, #fff 75%);
+  }
+
+  .cp-sky :where(.cp-clouds, .cp-cloud, .cp-pedestal, .cp-title, .cp-product, .cp-ui) {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  .cp-clouds {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cp-clouds--front {
+    z-index: 4;
+  }
+
+  .cp-cloud {
+    position: absolute;
+    left: -30%;
+    width: 160%;
+    height: 55%;
+    background: #fff;
+    opacity: 0.95;
+    pointer-events: none;
+    filter: url(#cloudA) blur(2px);
+    animation: cp-drift 70s linear infinite alternate;
+  }
+
+  .cp-cloud--back {
+    bottom: 12%;
+    opacity: 0.55;
+    filter: url(#cloudB) blur(6px);
+    animation-duration: 110s;
+  }
+
+  .cp-cloud--front {
+    bottom: -18%;
+    height: 60%;
+    opacity: 0.98;
+    animation-duration: 85s;
+    animation-direction: alternate-reverse;
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+  }
+
+  .cp-title {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cp-pedestal {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: -14vh;
+    width: min(62vw, 760px);
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .cp-pedestal svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  }
+
+  .cp-product {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cp-ui {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cp-ui :is(a, button, input, select, textarea) {
+    pointer-events: auto;
+  }
+
+  @keyframes cp-drift {
+    from { transform: translateX(-6%); }
+    to { transform: translateX(6%); }
+  }
+
+  @media (max-width: 760px) {
+    .cp-pedestal {
+      width: 120vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cp-cloud {
+      animation: none;
+    }
+  }
+</style>
