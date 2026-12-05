@@ -1,5 +1,5 @@
-const STEP_RATIO = 0.62;
-const HOLD_RATIO = 0.23;
+const PRODUCT_RATIO = 0.85;
+const EXIT_RATIO = 0.45;
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
   if (count <= 1 || per <= 0) return 0;
@@ -20,149 +20,150 @@ export function featureExit(position: number, index: number) {
   return Math.max(0, Math.min(1, Math.abs(position - index) * 2));
 }
 
+/** One timeline: product index, progress inside that product, then the final exit. */
+export function featuredTimeline(
+  distance: number,
+  count: number,
+  productDistance: number,
+  exitDistance: number,
+) {
+  const safeCount = Math.max(1, count);
+  const step = Math.max(1, productDistance);
+  const exitSpan = Math.max(1, exitDistance);
+  const sequence = step * safeCount;
+  const clamped = Math.max(0, Math.min(sequence + exitSpan, distance));
+  const activeIndex = Math.min(safeCount - 1, Math.floor(clamped / step));
+  const productProgress = Math.max(0, Math.min(1, (clamped - activeIndex * step) / step));
+  const exitProgress = Math.max(0, Math.min(1, (clamped - sequence) / exitSpan));
+  return { activeIndex, productProgress, exitProgress };
+}
+
 function viewportHeight() {
   return window.visualViewport?.height ?? window.innerHeight;
 }
 
-export function mountFeaturedScroll(root: HTMLElement) {
-  if (root.dataset.mounted === "true") return () => {};
-  root.dataset.mounted = "true";
+export function mountFeaturedScroll(track: HTMLElement) {
+  if (track.dataset.mounted === "true") return () => {};
+  track.dataset.mounted = "true";
 
-  const sticky = root.querySelector<HTMLElement>("[data-feature-sticky]");
-  const runway = root.querySelector<HTMLElement>("[data-feature-runway]");
-  const cards = [...root.querySelectorAll<HTMLElement>("[data-feature-card]")];
-  if (!sticky || cards.length === 0) return () => {};
+  const sticky = track.querySelector<HTMLElement>("[data-feature-sticky]");
+  const scene = track.querySelector<HTMLElement>("[data-feature-scene]");
+  const titles = [...track.querySelectorAll<HTMLElement>("[data-feature-title]")];
+  const products = [...track.querySelectorAll<HTMLElement>("[data-feature-product]")];
+  const infos = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
+  const exitLayer = track.querySelector<HTMLElement>("[data-feature-exit]");
+  const prev = track.querySelector<HTMLButtonElement>("[data-feature-prev]");
+  const next = track.querySelector<HTMLButtonElement>("[data-feature-next]");
+  const count = titles.length;
+  if (!sticky || !scene || count === 0) return () => {};
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ac = new AbortController();
   const { signal } = ac;
   let frame = 0;
-  let pinTop = 16;
-  let per = 0;
-  let hold = 0;
-  let position = 0;
-  let nearest = -1;
+  let pinTop = 0;
+  let productDistance = 1;
+  let exitDistance = 1;
+  let activeIndex = 0;
   let focusOnActive = false;
 
   function navBottom() {
     const nav = document.querySelector<HTMLElement>(".ceb-nav");
-    if (!nav) return 16;
-    return Math.max(16, Math.ceil(nav.getBoundingClientRect().bottom + 12));
-  }
-
-  function readLocal() {
-    return pinTop - root.getBoundingClientRect().top;
+    if (!nav) return 0;
+    return Math.max(0, Math.ceil(nav.getBoundingClientRect().bottom));
   }
 
   function scrollTopFor(index: number) {
-    const pageTop = root.getBoundingClientRect().top + window.scrollY;
-    return pageTop - pinTop + index * per;
+    const pageTop = track.getBoundingClientRect().top + window.scrollY;
+    return pageTop - pinTop + index * productDistance;
   }
 
-  function fitTitles() {
+  function fitTitle() {
+    const title = titles[activeIndex];
+    if (!title) return;
     const stageWidth = sticky.getBoundingClientRect().width;
     if (stageWidth < 200) return;
     const portion = stageWidth < 760 ? 0.84 : 0.7;
-    const target = stageWidth * portion;
-    cards.forEach((card) => {
-      const title = card.querySelector<HTMLElement>(".ceb-feature-scene__title");
-      if (!title) return;
-      title.style.fontSize = "100px";
-      const range = document.createRange();
-      range.selectNodeContents(title);
-      const measured = range.getBoundingClientRect().width;
-      if (measured < 1) return;
-      const size = (100 * target) / measured;
-      title.style.fontSize = `${Math.round(size * 100) / 100}px`;
-    });
+    title.style.fontSize = "100px";
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const measured = range.getBoundingClientRect().width;
+    if (measured < 1) return;
+    title.style.fontSize = `${Math.round(((100 * stageWidth * portion) / measured) * 100) / 100}px`;
   }
 
-  function layout() {
-    pinTop = navBottom();
-    document.documentElement.style.setProperty("--header-h", `${pinTop}px`);
-    sticky.style.top = `${pinTop}px`;
-    const usable = Math.max(320, viewportHeight() - pinTop);
-    const steps = Math.max(0, cards.length - 1);
-    per = steps === 0 ? 0 : usable * STEP_RATIO;
-    hold = steps === 0 ? 0 : usable * HOLD_RATIO;
-    const distance = sticky.offsetHeight + steps * per + hold;
-    if (runway) {
-      runway.style.height = `${distance}px`;
-      root.style.height = "";
-    } else {
-      root.style.height = `${distance}px`;
+  function show(index: number) {
+    const nextIndex = Math.max(0, Math.min(count - 1, index));
+    activeIndex = nextIndex;
+    titles.forEach((title, item) => {
+      const on = item === nextIndex;
+      title.classList.toggle("is-active", on);
+      title.toggleAttribute("aria-hidden", !on);
+    });
+    products.forEach((product, item) => {
+      const on = item === nextIndex;
+      product.classList.toggle("is-active", on);
+      product.querySelectorAll("img").forEach((img) => {
+        img.loading = "eager";
+        if (!img.complete && img.src) img.src = img.src;
+      });
+    });
+    infos.forEach((info, item) => {
+      const on = item === nextIndex;
+      info.classList.toggle("is-active", on);
+      info.toggleAttribute("aria-hidden", !on);
+      info.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
+        if (on) link.removeAttribute("tabindex");
+        else link.setAttribute("tabindex", "-1");
+      });
+    });
+    if (prev) prev.disabled = nextIndex <= 0;
+    if (next) next.disabled = nextIndex >= count - 1;
+    const activeTitle = titles[nextIndex];
+    if (activeTitle?.id) scene.setAttribute("aria-labelledby", activeTitle.id);
+    fitTitle();
+    if (focusOnActive) {
+      focusOnActive = false;
+      const link = infos[nextIndex]?.querySelector<HTMLAnchorElement>("a");
+      requestAnimationFrame(() => link?.focus({ preventScroll: true }));
     }
-    fitTitles();
   }
 
-  function paint(active: number) {
-    cards.forEach((card, index) => {
-      const on = index === active;
-      card.dataset.position = on ? "active" : "hidden";
-      const links = card.querySelectorAll<HTMLAnchorElement>("a");
-      const prev = card.querySelector<HTMLButtonElement>("[data-feature-prev]");
-      const next = card.querySelector<HTMLButtonElement>("[data-feature-next]");
-      if (prev) prev.disabled = active <= 0;
-      if (next) next.disabled = active >= cards.length - 1;
-      if (on) {
-        card.querySelectorAll("img").forEach((img) => {
-          if (img.loading !== "eager") img.loading = "eager";
-          if (!img.complete && img.src) img.src = img.src;
-        });
-        card.setAttribute("aria-current", "true");
-        card.removeAttribute("aria-hidden");
-        links.forEach((link) => link.removeAttribute("tabindex"));
-        if (focusOnActive) {
-          focusOnActive = false;
-          const link = links[0];
-          requestAnimationFrame(() => link?.focus({ preventScroll: true }));
-        }
-      } else {
-        card.removeAttribute("aria-current");
-        card.setAttribute("aria-hidden", "true");
-        links.forEach((link) => link.setAttribute("tabindex", "-1"));
-      }
-    });
-    nearest = active;
-  }
-
-  function apply() {
-    const local = Math.max(0, readLocal());
-    position = featurePosition(local, per, cards.length, hold);
-    const active = Math.round(position);
-    const reduced = reduce.matches;
-    if (reduced) resetPointer();
-    cards.forEach((card, index) => {
-      const exit = reduced || index !== active ? 0 : featureExit(position, index);
-      card.style.setProperty("--exit", exit.toFixed(4));
-    });
-    if (active !== nearest) paint(active);
-  }
-
-  function movePointer(event: PointerEvent) {
-    if (event.pointerType !== "mouse" || reduce.matches) return;
-    const stage = (event.target as HTMLElement).closest<HTMLElement>("[data-feature-card]");
-    if (!stage || stage.dataset.position !== "active") return;
-    const bounds = stage.getBoundingClientRect();
-    if (bounds.width === 0 || bounds.height === 0) return;
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    stage.style.setProperty("--pointer-x", `${x * 14}px`);
-    stage.style.setProperty("--pointer-y", `${y * 10}px`);
-  }
-
-  function resetPointer() {
-    cards.forEach((card) => {
-      card.style.setProperty("--pointer-x", "0px");
-      card.style.setProperty("--pointer-y", "0px");
-    });
+  function paintExit(progress: number) {
+    if (!exitLayer) return;
+    const exiting = progress > 0;
+    exitLayer.style.opacity = progress.toFixed(4);
+    exitLayer.style.visibility = exiting ? "visible" : "hidden";
   }
 
   function update() {
     frame = 0;
-    layout();
-    apply();
-    root.classList.add("is-ready");
+    pinTop = navBottom();
+    const viewport = Math.max(320, viewportHeight());
+    const stickyHeight = Math.max(320, viewport - pinTop);
+    sticky.style.top = `${pinTop}px`;
+    if (reduce.matches) {
+      track.style.height = "auto";
+      sticky.style.height = "";
+      paintExit(0);
+      show(activeIndex);
+      track.classList.add("is-ready");
+      return;
+    }
+    sticky.style.height = `${stickyHeight}px`;
+
+    productDistance = viewport * PRODUCT_RATIO;
+    exitDistance = viewport * EXIT_RATIO;
+    const sequence = productDistance * count;
+    const height = sequence + exitDistance + stickyHeight;
+    if (track.style.height !== `${height}px`) track.style.height = `${height}px`;
+
+    const distance = Math.max(0, Math.min(sequence + exitDistance, pinTop - track.getBoundingClientRect().top));
+    const timeline = featuredTimeline(distance, count, productDistance, exitDistance);
+    if (timeline.activeIndex !== activeIndex) show(timeline.activeIndex);
+    else fitTitle();
+    paintExit(timeline.exitProgress);
+    track.classList.add("is-ready");
   }
 
   function schedule() {
@@ -170,79 +171,60 @@ export function mountFeaturedScroll(root: HTMLElement) {
     frame = requestAnimationFrame(update);
   }
 
-  function onScroll() {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      apply();
-    });
-  }
-
   function scrollToIndex(index: number) {
-    const next = Math.max(0, Math.min(cards.length - 1, index));
+    const target = Math.max(0, Math.min(count - 1, index));
+    if (reduce.matches) {
+      show(target);
+      return;
+    }
     window.scrollTo({
-      top: scrollTopFor(next),
-      behavior: reduce.matches ? "auto" : "smooth",
+      top: scrollTopFor(target),
+      behavior: "smooth",
     });
   }
 
-  cards.forEach((card, index) => {
-    card.addEventListener(
-      "click",
-      (event) => {
-        const target = event.target;
-        if (target instanceof Element && target.closest("a, button")) return;
-        if (index === nearest && Math.abs(index - position) < 0.35) return;
-        event.preventDefault();
-        scrollToIndex(index);
-      },
-      { signal },
-    );
-  });
-
-  root.addEventListener(
+  track.addEventListener(
     "click",
     (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
       if (target.closest("[data-feature-prev]")) {
         event.preventDefault();
-        scrollToIndex(nearest - 1);
+        focusOnActive = false;
+        scrollToIndex(activeIndex - 1);
       } else if (target.closest("[data-feature-next]")) {
         event.preventDefault();
-        scrollToIndex(nearest + 1);
+        focusOnActive = false;
+        scrollToIndex(activeIndex + 1);
       }
     },
     { signal },
   );
 
-  root.addEventListener("pointermove", movePointer, { signal });
-  root.addEventListener("pointerleave", resetPointer, { signal });
-  root.addEventListener("pointercancel", resetPointer, { signal });
-
-  root.addEventListener(
+  track.addEventListener(
     "keydown",
     (event) => {
-      if (!root.contains(document.activeElement)) return;
-      let next: number | null = null;
-      if (event.key === "ArrowRight") next = Math.min(cards.length - 1, nearest + 1);
-      else if (event.key === "ArrowLeft") next = Math.max(0, nearest - 1);
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = cards.length - 1;
-      if (next === null || next === nearest) return;
+      if (!track.contains(document.activeElement)) return;
+      let target: number | null = null;
+      if (event.key === "ArrowRight") target = Math.min(count - 1, activeIndex + 1);
+      else if (event.key === "ArrowLeft") target = Math.max(0, activeIndex - 1);
+      else if (event.key === "Home") target = 0;
+      else if (event.key === "End") target = count - 1;
+      if (target === null || target === activeIndex) return;
       event.preventDefault();
       focusOnActive = true;
-      scrollToIndex(next);
+      scrollToIndex(target);
     },
     { signal },
   );
 
+  window.addEventListener("scroll", schedule, { passive: true, signal });
+  window.addEventListener("resize", schedule, { signal });
+  window.addEventListener("pageshow", schedule, { signal });
+  window.visualViewport?.addEventListener("resize", schedule, { signal });
+  reduce.addEventListener("change", schedule, { signal });
   const observer = new ResizeObserver(() => schedule());
   observer.observe(sticky);
-  window.addEventListener("resize", schedule, { signal });
-  window.visualViewport?.addEventListener("resize", schedule, { signal });
-  window.addEventListener("scroll", onScroll, { passive: true, signal });
-  reduce.addEventListener("change", schedule, { signal });
   update();
   document.fonts?.ready.then(() => {
     if (!signal.aborted) schedule();
@@ -252,7 +234,8 @@ export function mountFeaturedScroll(root: HTMLElement) {
     if (frame) cancelAnimationFrame(frame);
     observer.disconnect();
     ac.abort();
-    delete root.dataset.mounted;
+    track.style.removeProperty("height");
+    delete track.dataset.mounted;
   }
 
   window.addEventListener("pagehide", destroy, { signal });

@@ -17,10 +17,6 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
 const steps = Math.max(0, products.length - 1);
 const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
 
-function place(index: number) {
-  return index === 0 ? "active" : "hidden";
-}
-
 function displayName(product: FeaturedProduct) {
   return product.displayName || product.title;
 }
@@ -32,85 +28,84 @@ function nameLength(name: string) {
 ---
 
 {products.length > 0 && (
-  <section
-    class="ceb-featured"
-    data-feature-scroll
-    style={`--feature-span:${span}`}
-    aria-label={label}
-  >
+  <section class="ceb-featured" style={`--feature-span:${span}`} aria-label={label}>
     <CloudPedestalFilters />
-    <div class="ceb-featured-world">
-      <div class="ceb-featured__runway" data-feature-runway>
-        <div class="ceb-featured__sticky" data-feature-sticky>
-          <div class="ceb-featured__stage">
+    <div class="cp-feature-track" data-feature-scroll data-feature-count={products.length}>
+      <div class="cp-feature-sticky" data-feature-sticky>
+        <CloudPedestalBackground
+          class="ceb-feature-scene"
+          pedestalId="featured"
+          data-feature-scene
+          aria-labelledby={`featured-name-${products[0].slug}`}
+        >
+          <div slot="title">
             {products.map((product, index) => {
               const name = displayName(product);
-              const length = nameLength(name);
               return (
-                <CloudPedestalBackground
-                  class="ceb-feature-scene"
-                  pedestalId={product.slug}
-                  data-feature-card
-                  data-position={place(index)}
-                  aria-labelledby={`featured-name-${product.slug}`}
-                  style={`--name-length:${length};--exit:0`}
+                <h2
+                  id={`featured-name-${product.slug}`}
+                  class:list={["ceb-feature-scene__title", { "is-active": index === 0 }]}
+                  data-feature-title
+                  data-index={index}
+                  style={`--name-length:${nameLength(name)}`}
+                  aria-hidden={index === 0 ? undefined : "true"}
                 >
-                  <h2 id={`featured-name-${product.slug}`} class="ceb-feature-scene__title" slot="title">
-                    {name}
-                  </h2>
-
-                  <div class="ceb-feature-scene__product" slot="product">
-                    <div class="ceb-feature-scene__product-motion">
-                      <div class="ceb-feature-scene__product-entrance">
-                        <div class="ceb-feature-scene__product-float">
-                          <img
-                            src={product.image}
-                            alt={product.alt}
-                            width={product.width}
-                            height={product.height}
-                            decoding="async"
-                            draggable="false"
-                            loading="eager"
-                            style={`--product-scale:${product.visualScale}`}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p class="ceb-feature-scene__label">{label}</p>
-                  <div class="ceb-feature-scene__interface">
-                    <div class="ceb-feature-scene__info">
-                      <span>{product.brand}</span>
-                      <p>{product.description}</p>
-                      <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
-                        View product <span aria-hidden="true">↗</span>
-                      </a>
-                    </div>
-                    <div class="ceb-feature-scene__nav" role="group" aria-label="Featured products">
-                      <button type="button" data-feature-prev disabled={index === 0} aria-label="Previous product">
-                        <span aria-hidden="true">‹</span>
-                      </button>
-                      <button
-                        type="button"
-                        data-feature-next
-                        disabled={index === products.length - 1}
-                        aria-label="Next product"
-                      >
-                        <span aria-hidden="true">›</span>
-                      </button>
-                    </div>
-                    <a class="ceb-feature-scene__catalog" href={catalog} tabindex={index === 0 ? undefined : -1}>
-                      Browse all products
-                    </a>
-                  </div>
-                </CloudPedestalBackground>
+                  {name}
+                </h2>
               );
             })}
           </div>
-        </div>
+
+          <div class="cp-visible-product" slot="product">
+            {products.map((product, index) => (
+              <div
+                class:list={["cp-visible-product__item", { "is-active": index === 0 }]}
+                data-feature-product
+                data-index={index}
+              >
+                <img
+                  src={product.image}
+                  alt={product.alt}
+                  width={product.width}
+                  height={product.height}
+                  decoding="sync"
+                  draggable="false"
+                  loading="eager"
+                  style={`--product-scale:${product.visualScale}`}
+                />
+              </div>
+            ))}
+          </div>
+
+          <p class="ceb-feature-scene__label">{label}</p>
+          <div class="ceb-feature-scene__interface">
+            {products.map((product, index) => (
+              <div
+                class:list={["ceb-feature-scene__info", { "is-active": index === 0 }]}
+                data-feature-info
+                data-index={index}
+                aria-hidden={index === 0 ? undefined : "true"}
+              >
+                <span>{product.brand}</span>
+                <p>{product.description}</p>
+                <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
+                  View product <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            ))}
+            <div class="ceb-feature-scene__nav" role="group" aria-label="Featured products">
+              <button type="button" data-feature-prev disabled aria-label="Previous product">
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button type="button" data-feature-next disabled={products.length < 2} aria-label="Next product">
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
+            <a class="ceb-feature-scene__catalog" href={catalog}>Browse all products</a>
+          </div>
+        </CloudPedestalBackground>
+        <div class="cp-final-white" data-feature-exit aria-hidden="true"></div>
       </div>
-      <div class="ceb-feature-exit" data-feature-tail aria-hidden="true"></div>
     </div>
   </section>
 )}
@@ -156,33 +151,28 @@ function nameLength(name: string) {
     background: #fff;
   }
 
-  .ceb-featured__sticky {
-    position: sticky;
-    height: calc(100dvh - var(--header-h, 96px));
+  .cp-feature-track {
+    position: relative;
+    background: #fff;
   }
 
-  .ceb-featured__stage {
-    position: relative;
+  .cp-feature-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    isolation: isolate;
+  }
+
+  .cp-feature-sticky > .cp-sky {
+    width: 100%;
     height: 100%;
+    min-height: 0;
   }
 
   .ceb-featured .ceb-feature-scene {
-    --pointer-x: 0px;
-    --pointer-y: 0px;
-    --exit: 0;
-    position: absolute;
-    inset: 0;
-    min-height: 0;
-    height: 100%;
-    visibility: hidden;
-    pointer-events: none;
     color: #182534;
     font-family: inherit;
-  }
-
-  .ceb-featured .ceb-feature-scene[data-position="active"] {
-    visibility: visible;
-    pointer-events: auto;
   }
 
   .ceb-feature-scene *,
@@ -223,56 +213,49 @@ function nameLength(name: string) {
     white-space: nowrap;
     transform: translateX(-50%);
     filter: none;
-    opacity: calc(1 - var(--exit));
-    translate: 0 calc(var(--exit) * -28px);
+    opacity: 0;
+    visibility: hidden;
   }
 
-  .ceb-feature-scene[data-position="active"] .ceb-feature-scene__title,
-  .ceb-feature-scene[data-position="active"] .ceb-feature-scene__product-entrance {
-    animation: ceb-feature-enter 650ms ease;
+  .ceb-feature-scene__title.is-active {
+    opacity: 1;
+    visibility: visible;
   }
 
-  .ceb-feature-scene__product {
-    position: absolute;
-    top: 22%;
-    left: 50%;
-    width: min(44vw, 680px);
-    height: 34%;
-    transform: translate(calc(-50% + var(--pointer-x)), var(--pointer-y));
-    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ceb-feature-scene__product-motion,
-  .ceb-feature-scene__product-entrance,
-  .ceb-feature-scene__product-float {
+  .cp-visible-product {
+    display: grid;
+    place-items: center;
     width: 100%;
     height: 100%;
-    min-width: 0;
-    min-height: 0;
+    min-height: 180px;
   }
 
-  .ceb-feature-scene__product-motion {
-    opacity: calc(1 - var(--exit));
-    translate: 0 calc(var(--exit) * -36px);
+  .cp-visible-product__item {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    width: min(52vw, 760px);
+    height: 58%;
+    min-height: 180px;
+    opacity: 0;
+    visibility: hidden;
   }
 
-  .ceb-feature-scene__product-float {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+  .cp-visible-product__item.is-active {
+    opacity: 1;
+    visibility: visible;
     animation: ceb-feature-float 5s ease-in-out infinite;
   }
 
-  .ceb-feature-scene__product img {
+  .cp-visible-product img {
     display: block;
     width: 100%;
     height: 100%;
-    min-width: 0;
-    min-height: 0;
     object-fit: contain;
     object-position: center bottom;
     mix-blend-mode: normal;
     opacity: 1;
+    visibility: visible;
     filter: none;
     transform: scale(var(--product-scale, 1));
     transform-origin: center bottom;
@@ -296,7 +279,13 @@ function nameLength(name: string) {
     bottom: 28%;
     width: 210px;
     font-size: 14px;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ceb-feature-scene__info.is-active {
     opacity: 1;
+    visibility: visible;
   }
 
   .ceb-feature-scene__info > span {
@@ -372,9 +361,14 @@ function nameLength(name: string) {
     outline-offset: 4px;
   }
 
-  .ceb-feature-exit {
-    height: 42vh;
+  .cp-final-white {
+    position: absolute;
+    z-index: 6;
+    inset: 0;
     background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   @keyframes ceb-feature-float {
@@ -383,15 +377,7 @@ function nameLength(name: string) {
     50% { transform: translateY(-12px); }
   }
 
-  @keyframes ceb-feature-enter {
-    from { opacity: 0; filter: blur(7px); translate: 0 16px; }
-    to { opacity: 1; filter: blur(0); translate: 0 0; }
-  }
-
   @media (max-width: 780px) {
-    .ceb-featured__sticky {
-      height: calc(100dvh - var(--header-h, 80px));
-    }
 
     .ceb-feature-scene__label {
       top: 6%;
@@ -402,10 +388,9 @@ function nameLength(name: string) {
       font-size: clamp(40px, calc(100vw / var(--name-length)), 86px);
     }
 
-    .ceb-feature-scene__product {
-      top: 24%;
+    .cp-visible-product__item {
       width: 78%;
-      height: 30%;
+      height: 42%;
     }
 
     .ceb-feature-scene__info {
@@ -437,6 +422,16 @@ function nameLength(name: string) {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cp-feature-sticky {
+      position: relative;
+      height: auto;
+      min-height: 100svh;
+    }
+
+    .cp-final-white {
+      display: none;
+    }
+
     .ceb-feature-scene *,
     .ceb-feature-scene *::before,
     .ceb-feature-scene *::after {
@@ -444,15 +439,12 @@ function nameLength(name: string) {
       transition: none !important;
     }
 
-    .ceb-feature-scene__title,
-    .ceb-feature-scene__product-motion {
+    .ceb-feature-scene__title.is-active,
+    .cp-visible-product__item.is-active,
+    .ceb-feature-scene__info.is-active {
       opacity: 1;
+      visibility: visible;
       filter: none;
-      translate: none;
-    }
-
-    .ceb-feature-scene__product {
-      transform: translateX(-50%);
     }
   }
 </style>

@@ -94,7 +94,7 @@ const objects = [
       alt=""
       width="1203"
       height="320"
-      loading="lazy"
+      loading="eager"
       decoding="async"
       draggable="false"
     />
@@ -103,7 +103,7 @@ const objects = [
         class="ceb-shipping__object"
         style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--object-move-x:${object.moveX}px;--object-move-y:${object.moveY}px;--object-turn:${object.turn}deg;`}
       >
-        <img src={object.src} alt="" width={object.width} height={object.height} loading="lazy" decoding="async" draggable="false" />
+        <img src={object.src} alt="" width={object.width} height={object.height} loading="eager" decoding="async" draggable="false" />
       </div>
     ))}
   </div>
