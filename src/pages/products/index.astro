@@ -42,7 +42,7 @@ const brandOptions = [...new Set(catalogProducts.flatMap((product) => product.br
     id: name,
     label: name,
     count: catalogProducts.filter((product) => product.brands.includes(name)).length,
-    logo: brandArt.get(name.toLowerCase())?.src,
+    logo: brandArt.has(name.toLowerCase()) ? `/brands/color/${name.toLowerCase()}.png` : undefined,
     slot: brandArt.get(name.toLowerCase())?.slot,
   }));
 
@@ -199,15 +199,14 @@ const rows = catalogProducts.map((product, index) => ({
                       <span class="catalog-product-brand">
                         {product.brands.map((brand) => {
                           const art = brandArt.get(brand.toLowerCase());
-                          return (
-                            <span class="catalog-brand-name">
-                              {art && (
-                                <span class:list={["catalog-brand-plate", art.slot === "icon" && "is-icon"]}>
-                                  <img src={art.src} alt="" />
-                                </span>
-                              )}
-                              {brand}
-                            </span>
+                          return art ? (
+                            <img
+                              class:list={["catalog-brand-logo", art.slot === "icon" && "is-icon"]}
+                              src={`/brands/color/${brand.toLowerCase()}.png`}
+                              alt={brand}
+                            />
+                          ) : (
+                            <span>{brand}</span>
                           );
                         })}
                       </span>
@@ -523,31 +522,19 @@ const rows = catalogProducts.map((product, index) => ({
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
-    margin-bottom: 4px;
+    gap: 8px 14px;
+    margin-bottom: 6px;
     color: var(--catalog-muted);
     font-size: 11px;
   }
-  .catalog-brand-name { display: inline-flex; align-items: center; gap: 6px; }
-  .catalog-brand-plate {
-    display: grid;
-    place-items: center;
-    flex: none;
-    height: 26px;
-    min-width: 26px;
-    padding: 4px 7px;
-    border-radius: 7px;
-    background: #182534;
-  }
-  .catalog-brand-plate.is-icon { width: 26px; padding: 4px; }
-  .catalog-brand-plate img {
+  .catalog-brand-logo {
     display: block;
     width: auto;
-    height: 13px;
-    max-width: 68px;
+    height: 20px;
+    max-width: 92px;
     object-fit: contain;
   }
-  .catalog-brand-plate.is-icon img { height: 16px; max-width: 18px; }
+  .catalog-brand-logo.is-icon { height: 28px; max-width: 28px; }
   .catalog-product-name {
     color: var(--catalog-ink);
     font-size: 16px;

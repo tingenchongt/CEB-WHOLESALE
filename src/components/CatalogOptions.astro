@@ -17,12 +17,16 @@ const { options, columns = false } = Astro.props;
     <li data-option={option.id} data-label={option.label}>
       <label class="catalog-option">
         <input type="checkbox" value={option.id} />
-        {option.logo && (
-          <span class:list={["catalog-brand-plate", option.slot === "icon" && "is-icon"]}>
-            <img src={option.logo} alt="" />
-          </span>
+        {option.logo ? (
+          <>
+            <span class:list={["catalog-brand-logo", option.slot === "icon" && "is-icon"]}>
+              <img src={option.logo} alt="" />
+            </span>
+            <span class="catalog-sr">{option.label}</span>
+          </>
+        ) : (
+          <span class="catalog-option-name">{option.label}</span>
         )}
-        <span class="catalog-option-name">{option.label}</span>
         <span class="catalog-option-count" data-count>{option.count}</span>
       </label>
     </li>
@@ -65,25 +69,31 @@ const { options, columns = false } = Astro.props;
     flex: none;
     accent-color: #0171e2;
   }
-  .catalog-brand-plate {
+  .catalog-brand-logo {
     display: grid;
     place-items: center;
     flex: none;
-    height: 26px;
-    min-width: 26px;
-    padding: 3px 6px;
-    border-radius: 7px;
-    background: #182534;
+    height: 28px;
   }
-  .catalog-brand-plate.is-icon { width: 26px; padding: 4px; }
-  .catalog-brand-plate img {
+  .catalog-brand-logo img {
     display: block;
     width: auto;
-    height: 12px;
-    max-width: 62px;
+    height: 20px;
+    max-width: 84px;
     object-fit: contain;
   }
-  .catalog-brand-plate.is-icon img { height: 16px; max-width: 18px; }
+  .catalog-brand-logo.is-icon img { height: 26px; max-width: 26px; }
+  .catalog-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .catalog-option-name { min-width: 0; }
   .catalog-option-count {
     margin-left: auto;
