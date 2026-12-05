@@ -25,7 +25,7 @@ const ids = cloudPedestalIds(pedestalId);
   </div>
 
   <div class="cp-pedestal" aria-hidden="true">
-    <svg viewBox="0 0 760 560">
+    <svg class="cp-pedestal-svg" viewBox="0 0 760 1700" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id={ids.top} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stop-color="#b9d3e6"></stop>
@@ -46,10 +46,10 @@ const ids = cloudPedestalIds(pedestalId);
       </defs>
       <polygon points="0,80 385,0 760,84 380,190" fill={`url(#${ids.top})`} opacity=".95"></polygon>
       <ellipse cx="385" cy="95" rx="150" ry="34" fill={`url(#${ids.glow})`}></ellipse>
-      <polygon points="0,80 380,190 380,560 0,560" fill={`url(#${ids.left})`} opacity=".9"></polygon>
-      <polygon points="380,190 760,84 760,560 380,560" fill={`url(#${ids.right})`} opacity=".9"></polygon>
+      <polygon points="0,80 380,190 380,1700 0,1700" fill={`url(#${ids.left})`} opacity=".9"></polygon>
+      <polygon points="380,190 760,84 760,1700 380,1700" fill={`url(#${ids.right})`} opacity=".9"></polygon>
       <polyline points="0,80 380,190 760,84" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"></polyline>
-      <line x1="380" y1="190" x2="380" y2="560" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"></line>
+      <line x1="380" y1="190" x2="380" y2="1700" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"></line>
     </svg>
   </div>
 
@@ -95,7 +95,7 @@ const ids = cloudPedestalIds(pedestalId);
     position: absolute;
     z-index: 0;
     inset: 0;
-    background: linear-gradient(180deg, #dcecfa 0%, #f2f8fe 38%, #fff 75%);
+    background: linear-gradient(180deg, #dcecfa 0%, #e7f3fb 48%, #eef6fb 100%);
   }
 
   .cp-exit-content,
@@ -149,19 +149,22 @@ const ids = cloudPedestalIds(pedestalId);
   }
 
   .cp-cloud--back {
-    bottom: 12%;
+    top: 48%;
+    bottom: auto;
+    height: 80%;
     opacity: 0.55;
     animation-duration: 110s;
   }
 
   .cp-cloud--front {
-    bottom: -18%;
-    height: 60%;
-    opacity: 0.98;
+    top: 62%;
+    bottom: auto;
+    height: 95%;
+    opacity: 0.92;
     animation-duration: 85s;
     animation-direction: alternate-reverse;
-    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%);
-    mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 46%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 46%, transparent 100%);
   }
 
   .cp-title {
@@ -183,12 +186,27 @@ const ids = cloudPedestalIds(pedestalId);
     transform: translateX(-50%);
   }
 
-  .cp-pedestal svg {
+  .cp-pedestal-svg {
     display: block;
     width: 100%;
     height: auto;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    overflow: visible;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 22%,
+      rgb(0 0 0 / 85%) 45%,
+      rgb(0 0 0 / 35%) 70%,
+      transparent 95%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 22%,
+      rgb(0 0 0 / 85%) 45%,
+      rgb(0 0 0 / 35%) 70%,
+      transparent 95%
+    );
   }
 
   .cp-product {

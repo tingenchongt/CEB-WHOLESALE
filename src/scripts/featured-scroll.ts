@@ -1,5 +1,4 @@
 const PRODUCT_RATIO = 0.85;
-const EXIT_RATIO = 1.05;
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -18,25 +17,37 @@ export function createFeaturedExit(stage: HTMLElement) {
   }
 
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const pedestal = stage.querySelector<HTMLElement>(".cp-pedestal");
+  const column = stage.querySelector<HTMLElement>(".cp-pedestal-svg");
   let height = stage.clientHeight;
-  const resize = new ResizeObserver(() => {
+  let travel = height * 1.05;
+
+  function measure() {
     height = stage.clientHeight;
-  });
+    if (!pedestal || !column || height < 1) {
+      travel = Math.max(1, height * 1.05);
+      return;
+    }
+    const columnHeight = column.getBoundingClientRect().height;
+    const columnTop = pedestal.offsetTop;
+    travel = Math.max(height, columnTop + columnHeight * 0.9 - height * 0.15);
+  }
+
+  const resize = new ResizeObserver(measure);
   resize.observe(stage);
+  measure();
 
   function render(progress: number) {
     const p = clamp01(progress);
-    const contentTravel = height * 1.05 * p;
-    const cloudTravel = height * 1.2 * p;
+    const contentTravel = travel * p;
+    const cloudTravel = contentTravel * 1.14;
 
     content.style.transform = `translate3d(0, ${-contentTravel}px, 0)`;
     clouds.style.transform = `translate3d(0, ${-cloudTravel}px, 0)`;
+    content.style.opacity = "1";
 
-    const contentFade = media.matches ? p : fadeBetween(p, 0.68, 0.97);
-    const cloudFade = media.matches ? p : fadeBetween(p, 0.7, 1);
-    const skyFade = fadeBetween(p, 0.4, 0.95);
-
-    content.style.opacity = String(1 - contentFade);
+    const cloudFade = media.matches ? p : fadeBetween(p, 0.78, 1);
+    const skyFade = fadeBetween(p, 0.62, 1);
     clouds.style.opacity = String(1 - cloudFade);
     sky.style.opacity = String(1 - skyFade);
     content.inert = p > 0.02;
@@ -51,7 +62,13 @@ export function createFeaturedExit(stage: HTMLElement) {
     content.inert = false;
   }
 
-  return { render, destroy };
+  return {
+    render,
+    destroy,
+    get distance() {
+      return travel;
+    },
+  };
 }
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
@@ -219,7 +236,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
       return;
     }
     productDistance = viewport * PRODUCT_RATIO;
-    exitDistance = stickyHeight * EXIT_RATIO;
+    exitDistance = Math.max(stickyHeight, featuredExit.distance);
     const sequence = productDistance * count;
     const height = sequence + exitDistance + stickyHeight;
     if (track.style.height !== `${height}px`) track.style.height = `${height}px`;
