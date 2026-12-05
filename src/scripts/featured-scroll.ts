@@ -10,6 +10,7 @@ function fadeBetween(progress: number, start: number, end: number) {
 export function createFeaturedExit(stage: HTMLElement) {
   const sky = stage.querySelector<HTMLElement>("[data-cp-exit-sky]");
   const clouds = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-clouds]")];
+  const covers = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-cover]")];
   const movers = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-move]")];
   const ui = stage.querySelector<HTMLElement>("[data-cp-exit-ui]");
 
@@ -48,12 +49,16 @@ export function createFeaturedExit(stage: HTMLElement) {
   function render(progress: number) {
     const p = clamp01(progress);
     const contentTravel = travel * p;
-    const cloudTravel = contentTravel * 1.14;
+    const cloudTravel = contentTravel * 1.06;
 
     for (const layer of movers) shift(layer, contentTravel);
     const cloudFade = media.matches ? p : fadeBetween(p, 0.78, 1);
     const skyFade = fadeBetween(p, 0.62, 1);
     const cloudOpacity = String(1 - cloudFade);
+    for (const layer of covers) {
+      shift(layer, contentTravel);
+      layer.style.opacity = cloudOpacity;
+    }
     for (const layer of clouds) {
       shift(layer, cloudTravel);
       layer.style.opacity = cloudOpacity;
@@ -64,7 +69,7 @@ export function createFeaturedExit(stage: HTMLElement) {
 
   function destroy() {
     resize.disconnect();
-    for (const element of [...movers, ...clouds, sky]) {
+    for (const element of [...movers, ...covers, ...clouds, sky]) {
       element.style.removeProperty("transform");
       element.style.removeProperty("opacity");
     }
