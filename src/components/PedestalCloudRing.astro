@@ -14,7 +14,7 @@ const { clouds } = Astro.props;
 <div class="cp-pedestal-ring" data-cp-exit-move data-cp-exit-center>
   <div class="cp-ring-cloud cp-ring-cloud--back" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.back} alt="" width="2320" height="800" decoding="async" draggable="false" />
+      <img src={clouds.back} alt="" width="2240" height="720" decoding="async" draggable="false" />
     </div>
   </div>
 
@@ -24,19 +24,19 @@ const { clouds } = Astro.props;
 
   <div class="cp-ring-cloud cp-ring-cloud--left" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.left} alt="" width="1500" height="760" decoding="async" draggable="false" />
+      <img src={clouds.left} alt="" width="1140" height="720" decoding="async" draggable="false" />
     </div>
   </div>
 
   <div class="cp-ring-cloud cp-ring-cloud--right" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.right} alt="" width="1500" height="780" decoding="async" draggable="false" />
+      <img src={clouds.right} alt="" width="1260" height="800" decoding="async" draggable="false" />
     </div>
   </div>
 
   <div class="cp-ring-cloud cp-ring-cloud--front" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.front} alt="" width="2280" height="590" decoding="async" draggable="false" />
+      <img src={clouds.front} alt="" width="2000" height="540" decoding="async" draggable="false" />
     </div>
   </div>
 </div>
@@ -61,6 +61,26 @@ const { clouds } = Astro.props;
     top: 0;
     left: 0;
     width: 100%;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 14%,
+      rgb(0 0 0 / 70%) 30%,
+      rgb(0 0 0 / 22%) 42%,
+      transparent 54%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 14%,
+      rgb(0 0 0 / 70%) 30%,
+      rgb(0 0 0 / 22%) 42%,
+      transparent 54%
+    );
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
   }
 
   .cp-ring-pedestal :global(svg) {
@@ -88,25 +108,25 @@ const { clouds } = Astro.props;
 
   .cp-ring-cloud--back {
     z-index: 0;
-    top: -28%;
-    left: -120%;
-    width: 340%;
+    top: -36%;
+    left: -58%;
+    width: 216%;
     opacity: 1;
   }
 
   .cp-ring-cloud--left {
     z-index: 2;
-    top: 8%;
-    left: -155%;
-    width: 195%;
+    top: 46%;
+    left: -90%;
+    width: 124%;
     opacity: 1;
   }
 
   .cp-ring-cloud--right {
     z-index: 2;
-    top: 6%;
-    left: 48%;
-    width: 205%;
+    top: 68%;
+    left: 50%;
+    width: 132%;
     opacity: 1;
   }
 
@@ -117,9 +137,9 @@ const { clouds } = Astro.props;
 
   .cp-ring-cloud--front {
     z-index: 3;
-    top: 12%;
-    left: -115%;
-    width: 330%;
+    top: 78%;
+    left: -22%;
+    width: 146%;
     opacity: 1;
   }
 

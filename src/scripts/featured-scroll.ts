@@ -32,7 +32,8 @@ export function createFeaturedExit(stage: HTMLElement) {
     }
     const columnHeight = column.getBoundingClientRect().height;
     const columnTop = pedestal.offsetTop;
-    travel = Math.max(height, columnTop + columnHeight * 0.9 - height * 0.15);
+    const visibleHeight = columnHeight * 0.5;
+    travel = Math.max(height * 0.82, columnTop + visibleHeight - height * 0.1);
   }
 
   function shift(element: HTMLElement, distance: number) {
