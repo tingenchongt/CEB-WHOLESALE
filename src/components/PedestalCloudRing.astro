@@ -1,0 +1,146 @@
+---
+interface Props {
+  clouds: {
+    back: string;
+    left: string;
+    right: string;
+    front: string;
+  };
+}
+
+const { clouds } = Astro.props;
+---
+
+<div class="cp-pedestal-ring" data-cp-exit-move data-cp-exit-center>
+  <div class="cp-ring-cloud cp-ring-cloud--back" aria-hidden="true">
+    <div class="cp-ring-drift">
+      <img src={clouds.back} alt="" width="1600" height="640" decoding="async" draggable="false" />
+    </div>
+  </div>
+
+  <div class="cp-ring-pedestal">
+    <slot />
+  </div>
+
+  <div class="cp-ring-cloud cp-ring-cloud--left" aria-hidden="true">
+    <div class="cp-ring-drift">
+      <img src={clouds.left} alt="" width="980" height="720" decoding="async" draggable="false" />
+    </div>
+  </div>
+
+  <div class="cp-ring-cloud cp-ring-cloud--right" aria-hidden="true">
+    <div class="cp-ring-drift">
+      <img src={clouds.right} alt="" width="980" height="720" decoding="async" draggable="false" />
+    </div>
+  </div>
+
+  <div class="cp-ring-cloud cp-ring-cloud--front" aria-hidden="true">
+    <div class="cp-ring-drift">
+      <img src={clouds.front} alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .cp-pedestal-ring {
+    position: absolute;
+    z-index: 1;
+    isolation: isolate;
+    top: var(--cp-pedestal-top, 63%);
+    left: 50%;
+    width: 35%;
+    aspect-ratio: 760 / 560;
+    transform: translateX(-50%);
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .cp-ring-pedestal {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  .cp-ring-pedestal :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cp-ring-cloud {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .cp-ring-drift {
+    width: 100%;
+    animation: cp-ring-drift 38s ease-in-out infinite alternate;
+  }
+
+  .cp-ring-cloud img {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .cp-ring-cloud--back {
+    z-index: 0;
+    top: -16%;
+    left: -18%;
+    width: 136%;
+    opacity: 1;
+  }
+
+  .cp-ring-cloud--left {
+    z-index: 2;
+    top: 28%;
+    left: -48%;
+    width: 82%;
+    opacity: 1;
+  }
+
+  .cp-ring-cloud--right {
+    z-index: 2;
+    top: 30%;
+    left: 66%;
+    width: 82%;
+    opacity: 1;
+  }
+
+  .cp-ring-cloud--right .cp-ring-drift {
+    animation-duration: 46s;
+    animation-direction: alternate-reverse;
+  }
+
+  .cp-ring-cloud--front {
+    z-index: 3;
+    top: 56%;
+    left: -16%;
+    width: 132%;
+    opacity: 1;
+  }
+
+  .cp-ring-cloud--front .cp-ring-drift {
+    animation-duration: 52s;
+  }
+
+  @keyframes cp-ring-drift {
+    from { transform: translateX(-6px); }
+    to { transform: translateX(6px); }
+  }
+
+  @media (max-width: 760px) {
+    .cp-pedestal-ring {
+      width: 78vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cp-ring-drift {
+      animation: none;
+    }
+  }
+</style>

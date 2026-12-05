@@ -14,12 +14,12 @@ export function createFeaturedExit(stage: HTMLElement) {
   const movers = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-move]")];
   const ui = stage.querySelector<HTMLElement>("[data-cp-exit-ui]");
 
-  if (!sky || clouds.length === 0 || movers.length === 0) {
+  if (!sky || movers.length === 0) {
     throw new Error("Featured exit layers are missing.");
   }
 
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const pedestal = stage.querySelector<HTMLElement>(".cp-pedestal");
+  const pedestal = stage.querySelector<HTMLElement>(".cp-pedestal-ring");
   const column = stage.querySelector<HTMLElement>(".cp-pedestal-svg");
   let height = stage.clientHeight;
   let travel = height * 1.05;
