@@ -1,0 +1,164 @@
+---
+interface Props {
+  cloudSrc: string;
+}
+
+const { cloudSrc } = Astro.props;
+
+const behind = ["left", "right"];
+const ahead = ["front", "base"];
+---
+
+<div class="cp-cloud-surround cp-cloud-surround--behind" data-cp-exit-cover aria-hidden="true">
+  {
+    behind.map((layer) => (
+      <div class={`cp-cloud-placement cp-cloud-placement--${layer}`}>
+        <div class="cp-cloud-drift">
+          <img src={cloudSrc} alt="" width="1600" height="560" loading="eager" decoding="async" draggable="false" />
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<div class="cp-cloud-surround cp-cloud-surround--ahead" data-cp-exit-cover aria-hidden="true">
+  {
+    ahead.map((layer) => (
+      <div class={`cp-cloud-placement cp-cloud-placement--${layer}`}>
+        <div class="cp-cloud-drift">
+          <img src={cloudSrc} alt="" width="1600" height="560" loading="eager" decoding="async" draggable="false" />
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .cp-cloud-surround {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .cp-cloud-surround--behind {
+    z-index: 0;
+  }
+
+  .cp-cloud-surround--ahead {
+    z-index: 2;
+  }
+
+  .cp-cloud-placement {
+    position: absolute;
+    width: 70%;
+    height: 52%;
+    pointer-events: none;
+  }
+
+  .cp-cloud-drift {
+    width: 100%;
+    height: 100%;
+    animation: cp-surround-drift 36s ease-in-out infinite alternate;
+  }
+
+  .cp-cloud-placement img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0.88;
+    -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 52%, #000 42%, transparent 82%);
+    mask-image: radial-gradient(ellipse 80% 72% at 50% 52%, #000 42%, transparent 82%);
+  }
+
+  .cp-cloud-placement--left {
+    top: calc(var(--cp-pedestal-top, 63%) - 11%);
+    left: -22%;
+    width: 82%;
+    height: 60%;
+  }
+
+  .cp-cloud-placement--right {
+    top: calc(var(--cp-pedestal-top, 63%) - 13%);
+    right: -22%;
+    width: 78%;
+    height: 62%;
+  }
+
+  .cp-cloud-placement--right img {
+    transform: scaleX(-1);
+  }
+
+  .cp-cloud-placement--right .cp-cloud-drift {
+    animation-duration: 43s;
+    animation-direction: alternate-reverse;
+  }
+
+  .cp-cloud-placement--front {
+    top: calc(var(--cp-pedestal-top, 63%) + 7%);
+    left: 5%;
+    width: 100%;
+    height: 52%;
+  }
+
+  .cp-cloud-placement--front img {
+    opacity: 0.94;
+    object-position: center top;
+  }
+
+  .cp-cloud-placement--front .cp-cloud-drift {
+    animation-duration: 48s;
+  }
+
+  .cp-cloud-placement--base {
+    top: calc(var(--cp-pedestal-top, 63%) + 18%);
+    left: -18%;
+    width: 136%;
+    height: 56%;
+  }
+
+  .cp-cloud-placement--base img {
+    transform: scaleX(-1);
+    opacity: 0.95;
+  }
+
+  .cp-cloud-placement--base .cp-cloud-drift {
+    animation-duration: 54s;
+    animation-direction: alternate-reverse;
+  }
+
+  @keyframes cp-surround-drift {
+    from { transform: translateX(-8px); }
+    to { transform: translateX(8px); }
+  }
+
+  @media (max-width: 760px) {
+    .cp-cloud-placement--left {
+      left: -52%;
+      width: 120%;
+    }
+
+    .cp-cloud-placement--right {
+      right: -52%;
+      width: 120%;
+    }
+
+    .cp-cloud-placement--front {
+      left: -25%;
+      width: 150%;
+    }
+
+    .cp-cloud-placement--base {
+      left: -45%;
+      width: 190%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cp-cloud-drift {
+      animation: none;
+    }
+  }
+</style>

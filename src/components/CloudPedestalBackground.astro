@@ -1,5 +1,6 @@
 ---
 import { cloudPedestalIds } from "../lib/cloud-pedestal-id";
+import PedestalClouds from "./PedestalClouds.astro";
 
 interface Props {
   class?: string;
@@ -66,6 +67,8 @@ const ids = cloudPedestalIds(pedestalId);
     </div>
   </div>
 
+  <PedestalClouds cloudSrc="/images/featured/cloud-texture-a.webp" />
+
   <div class="cp-title" data-cp-exit-move>
     <slot name="title" />
   </div>
@@ -81,6 +84,7 @@ const ids = cloudPedestalIds(pedestalId);
 
 <style>
   .cp-exit-viewport {
+    --cp-pedestal-top: 63%;
     position: relative;
     box-sizing: border-box;
     width: 100%;
@@ -214,7 +218,7 @@ const ids = cloudPedestalIds(pedestalId);
   .cp-pedestal {
     position: absolute;
     z-index: 1;
-    top: 63%;
+    top: var(--cp-pedestal-top);
     bottom: auto;
     left: 50%;
     width: 35%;
@@ -277,8 +281,11 @@ const ids = cloudPedestalIds(pedestalId);
   }
 
   @media (max-width: 760px) {
+    .cp-exit-viewport {
+      --cp-pedestal-top: 62%;
+    }
+
     .cp-pedestal {
-      top: 62%;
       width: 78vw;
     }
 
