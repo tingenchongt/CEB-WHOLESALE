@@ -1,0 +1,256 @@
+---
+import "@fontsource/manrope/500.css";
+
+const inquiry = "Brand-name laptops — quantities, availability and shipping.";
+const quoteHref = `/quote/?interest=laptops&inquiry=${encodeURIComponent(inquiry)}`;
+
+const objects = [
+  {
+    id: "carton-one",
+    src: "/images/shipping/carton-one.webp",
+    width: 834,
+    height: 793,
+    x: 70,
+    y: 46,
+    size: 11,
+    rotation: 7,
+    moveX: -12,
+    moveY: -24,
+    turn: 5,
+  },
+  {
+    id: "laptop-one",
+    src: "/images/products/laptop-hp-victus-transparent.webp",
+    width: 1031,
+    height: 883,
+    x: 82,
+    y: 42,
+    size: 16,
+    rotation: -8,
+    moveX: 8,
+    moveY: -38,
+    turn: -4,
+  },
+  {
+    id: "carton-two",
+    src: "/images/shipping/carton-two.webp",
+    width: 797,
+    height: 788,
+    x: 94,
+    y: 48,
+    size: 11,
+    rotation: -9,
+    moveX: 16,
+    moveY: -20,
+    turn: -5,
+  },
+  {
+    id: "laptop-two",
+    src: "/images/products/laptop-asus-tuf-transparent.webp",
+    width: 578,
+    height: 373,
+    x: 76,
+    y: 68,
+    size: 16,
+    rotation: -10,
+    moveX: -8,
+    moveY: -30,
+    turn: 6,
+  },
+  {
+    id: "carton-three",
+    src: "/images/shipping/carton-three.webp",
+    width: 872,
+    height: 730,
+    x: 91,
+    y: 72,
+    size: 11,
+    rotation: 11,
+    moveX: 12,
+    moveY: -42,
+    turn: -7,
+  },
+];
+---
+<section class="ceb-shipping" aria-labelledby="ceb-shipping-heading" data-wholesale-shipping>
+  <div class="ceb-shipping__copy">
+    <h2 id="ceb-shipping-heading">
+      Wholesale supply.<br />In motion.
+    </h2>
+    <p>
+      Brand-name laptops for retailers and resellers.
+      Talk to our team about quantities, availability and shipping.
+    </p>
+    <a class="ceb-shipping__cta" href={quoteHref}>
+      Discuss your order
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="ceb-shipping__scene" aria-hidden="true">
+    <img
+      class="ceb-shipping__plane"
+      src="/images/shipping/cargo-plane-transparent.webp"
+      alt=""
+      width="1203"
+      height="320"
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+    {objects.map((object) => (
+      <div
+        class="ceb-shipping__object"
+        style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--object-move-x:${object.moveX}px;--object-move-y:${object.moveY}px;--object-turn:${object.turn}deg;`}
+      >
+        <img src={object.src} alt="" width={object.width} height={object.height} loading="lazy" decoding="async" draggable="false" />
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { mountWholesaleShipping } from "../scripts/wholesale-shipping";
+
+  const section = document.querySelector<HTMLElement>("[data-wholesale-shipping]");
+  if (section) {
+    const cleanup = mountWholesaleShipping(section);
+    document.addEventListener("astro:before-swap", () => cleanup(), { once: true });
+  }
+</script>
+
+<style>
+  .ceb-shipping {
+    --shipping-progress: 0;
+    --shipping-motion: 1;
+    position: relative;
+    padding: clamp(56px, 7vw, 110px) 0 36px;
+    overflow-x: clip;
+    background: #fff;
+    color: #182534;
+    font-family: Manrope, sans-serif;
+  }
+  .ceb-shipping *,
+  .ceb-shipping *::before,
+  .ceb-shipping *::after { box-sizing: border-box; }
+
+  .ceb-shipping__copy {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+    text-align: center;
+  }
+  .ceb-shipping__copy h2 {
+    margin: 0;
+    font-size: clamp(36px, 4.8vw, 68px);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.055em;
+  }
+  .ceb-shipping__copy p {
+    max-width: 41ch;
+    margin: 20px auto 0;
+    color: #667382;
+    font-size: clamp(14px, 1.2vw, 17px);
+    line-height: 1.65;
+  }
+  .ceb-shipping__cta {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    min-height: 46px;
+    margin-top: 24px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: #0171e2;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .ceb-shipping__cta span { transition: transform 180ms ease; }
+  .ceb-shipping__cta:hover { background: #005fc3; text-decoration: none; }
+  .ceb-shipping__cta:hover span { transform: translate(2px, -2px); }
+  .ceb-shipping__cta:focus-visible {
+    outline: 3px solid #0171e2;
+    outline-offset: 5px;
+  }
+
+  .ceb-shipping__scene {
+    position: relative;
+    width: 100%;
+    max-width: 1800px;
+    height: clamp(340px, 36vw, 570px);
+    margin: 28px auto 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ceb-shipping__plane {
+    position: absolute;
+    top: 12%;
+    left: -6%;
+    display: block;
+    width: 80%;
+    height: auto;
+    max-height: 72%;
+    object-fit: contain;
+    object-position: left center;
+    transform: translate3d(
+      calc(var(--shipping-progress) * var(--shipping-motion) * -28px),
+      calc(var(--shipping-progress) * var(--shipping-motion) * -20px),
+      0
+    );
+  }
+  .ceb-shipping__object {
+    position: absolute;
+    top: var(--object-y);
+    left: var(--object-x);
+    width: var(--object-width);
+    transform:
+      translate(-50%, -50%)
+      translate3d(
+        calc(var(--shipping-progress) * var(--shipping-motion) * var(--object-move-x)),
+        calc(var(--shipping-progress) * var(--shipping-motion) * var(--object-move-y)),
+        0
+      )
+      rotate(calc(var(--object-rotation) + var(--shipping-progress) * var(--shipping-motion) * var(--object-turn)));
+  }
+  .ceb-shipping__object img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 700px) {
+    .ceb-shipping {
+      --shipping-motion: 0.45;
+      padding-top: 48px;
+    }
+    .ceb-shipping__copy { max-width: 440px; }
+    .ceb-shipping__scene {
+      height: 280px;
+      margin-top: 24px;
+    }
+    .ceb-shipping__plane {
+      top: 2%;
+      left: -28%;
+      width: 118%;
+      max-height: 58%;
+    }
+    .ceb-shipping__object {
+      top: calc(var(--object-y) + 8%);
+      left: calc(var(--object-x) - 4%);
+      width: calc(var(--object-width) * 1.15);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ceb-shipping { --shipping-motion: 0; }
+    .ceb-shipping__cta,
+    .ceb-shipping__cta span { transition: none; }
+  }
+</style>

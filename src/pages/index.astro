@@ -1,6 +1,7 @@
 ---
 import FeaturedScroll from "../components/FeaturedScroll.astro";
 import HomeHero from "../components/HomeHero.astro";
+import WholesaleShipping from "../components/WholesaleShipping.astro";
 import WhyCeb from "../components/WhyCeb.astro";
 import Base from "../layouts/Base.astro";
 import { featuredProducts } from "../data/featured";
@@ -12,5 +13,6 @@ import { company } from "../data/site";
   <div class="ceb-featured-handoff">
     <FeaturedScroll products={featuredProducts} />
   </div>
+  <WholesaleShipping />
   <WhyCeb />
 </Base>
