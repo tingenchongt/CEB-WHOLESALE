@@ -18,8 +18,12 @@ const ids = cloudPedestalIds(pedestalId);
 
 <section class:list={["cp-sky", className]} {...rest}>
   <div class="cp-clouds" aria-hidden="true">
-    <div class="cp-cloud cp-cloud--back" style="filter: url(#cloudB) blur(6px)"></div>
-    <div class="cp-cloud" style="filter: url(#cloudA) blur(2px)"></div>
+    <div class="cp-cloud cp-cloud--back">
+      <img src="/images/featured/cloud-texture-b.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
+    <div class="cp-cloud">
+      <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
   </div>
 
   <div class="cp-title">
@@ -60,7 +64,9 @@ const ids = cloudPedestalIds(pedestalId);
   </div>
 
   <div class="cp-clouds cp-clouds--front" aria-hidden="true">
-    <div class="cp-cloud cp-cloud--front" style="filter: url(#cloudA) blur(2px)"></div>
+    <div class="cp-cloud cp-cloud--front">
+      <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
   </div>
 
   <div class="cp-ui">
@@ -99,10 +105,17 @@ const ids = cloudPedestalIds(pedestalId);
     left: -30%;
     width: 160%;
     height: 55%;
-    background: #fff;
     opacity: 0.95;
     pointer-events: none;
     animation: cp-drift 70s linear infinite alternate;
+  }
+
+  .cp-cloud img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
   }
 
   .cp-cloud--back {
@@ -149,7 +162,14 @@ const ids = cloudPedestalIds(pedestalId);
   .cp-product {
     position: absolute;
     z-index: 3;
-    inset: 0;
+    top: auto;
+    bottom: calc(min(62vw, 760px) * 560 / 760 - 14vh + 32px);
+    left: 50%;
+    width: clamp(280px, 30vw, 460px);
+    height: clamp(220px, 30svh, 300px);
+    min-width: 0;
+    min-height: 0;
+    transform: translateX(-50%);
     pointer-events: none;
   }
 
@@ -172,6 +192,12 @@ const ids = cloudPedestalIds(pedestalId);
   @media (max-width: 760px) {
     .cp-pedestal {
       width: 120vw;
+    }
+
+    .cp-product {
+      bottom: calc(120vw * 560 / 760 - 14vh + 32px);
+      width: min(72vw, 340px);
+      height: clamp(180px, 27svh, 240px);
     }
   }
 

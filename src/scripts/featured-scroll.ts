@@ -66,6 +66,10 @@ export function mountFeaturedScroll(track: HTMLElement) {
   let exitDistance = 1;
   let activeIndex = 0;
   let focusOnActive = false;
+  let showToken = 0;
+  let pendingShow = -1;
+  let fittedIndex = -1;
+  let exitWritten = "";
 
   function navBottom() {
     const nav = document.querySelector<HTMLElement>(".ceb-nav");
@@ -94,20 +98,26 @@ export function mountFeaturedScroll(track: HTMLElement) {
 
   function show(index: number) {
     const nextIndex = Math.max(0, Math.min(count - 1, index));
-    activeIndex = nextIndex;
-    titles.forEach((title, item) => {
-      const on = item === nextIndex;
-      title.classList.toggle("is-active", on);
-      title.toggleAttribute("aria-hidden", !on);
-    });
-    products.forEach((product, item) => {
-      const on = item === nextIndex;
-      product.classList.toggle("is-active", on);
-      product.querySelectorAll("img").forEach((img) => {
-        img.loading = "eager";
-        if (!img.complete && img.src) img.src = img.src;
+    if (pendingShow === nextIndex) return;
+    pendingShow = nextIndex;
+    const token = ++showToken;
+    const incoming = products[nextIndex] as HTMLImageElement | undefined;
+    const reveal = () => {
+      if (token !== showToken) return;
+      pendingShow = -1;
+      activeIndex = nextIndex;
+      titles.forEach((title, item) => {
+        const on = item === nextIndex;
+        title.classList.toggle("is-active", on);
+        title.toggleAttribute("aria-hidden", !on);
       });
-    });
+      products.forEach((product, item) => {
+        const on = item === nextIndex;
+        product.classList.toggle("is-active", on);
+        if (product instanceof HTMLImageElement) product.loading = "eager";
+      });
+      const upcoming = products[nextIndex + 1];
+      if (upcoming instanceof HTMLImageElement) upcoming.decode?.().catch(() => {});
     infos.forEach((info, item) => {
       const on = item === nextIndex;
       info.classList.toggle("is-active", on);
@@ -122,46 +132,62 @@ export function mountFeaturedScroll(track: HTMLElement) {
     const activeTitle = titles[nextIndex];
     if (activeTitle?.id) scene.setAttribute("aria-labelledby", activeTitle.id);
     fitTitle();
+    fittedIndex = nextIndex;
     if (focusOnActive) {
       focusOnActive = false;
       const link = infos[nextIndex]?.querySelector<HTMLAnchorElement>("a");
       requestAnimationFrame(() => link?.focus({ preventScroll: true }));
     }
+    };
+    if (incoming && !incoming.complete) {
+      incoming.decode?.().then(reveal).catch(reveal);
+      return;
+    }
+    reveal();
   }
 
   function paintExit(progress: number) {
     if (!exitLayer) return;
-    const exiting = progress > 0;
-    exitLayer.style.opacity = progress.toFixed(4);
+    const exiting = progress > 0.001;
+    const written = exiting ? progress.toFixed(3) : "0";
+    if (written === exitWritten) return;
+    exitWritten = written;
+    exitLayer.style.opacity = written;
     exitLayer.style.visibility = exiting ? "visible" : "hidden";
   }
 
   function update() {
     frame = 0;
-    pinTop = navBottom();
     const viewport = Math.max(320, viewportHeight());
-    const stickyHeight = Math.max(320, viewport - pinTop);
-    sticky.style.top = `${pinTop}px`;
+    const pin = navBottom();
+    const trackTop = track.getBoundingClientRect().top;
+    const stickyHeight = Math.max(320, viewport - pin);
+    pinTop = pin;
+
     if (reduce.matches) {
       track.style.height = "auto";
+      sticky.style.top = `${pin}px`;
       sticky.style.height = "";
       paintExit(0);
-      show(activeIndex);
       track.classList.add("is-ready");
       return;
     }
-    sticky.style.height = `${stickyHeight}px`;
 
+    sticky.style.top = `${pin}px`;
+    sticky.style.height = `${stickyHeight}px`;
     productDistance = viewport * PRODUCT_RATIO;
     exitDistance = viewport * EXIT_RATIO;
     const sequence = productDistance * count;
     const height = sequence + exitDistance + stickyHeight;
     if (track.style.height !== `${height}px`) track.style.height = `${height}px`;
 
-    const distance = Math.max(0, Math.min(sequence + exitDistance, pinTop - track.getBoundingClientRect().top));
+    const distance = Math.max(0, Math.min(sequence + exitDistance, pin - trackTop));
     const timeline = featuredTimeline(distance, count, productDistance, exitDistance);
     if (timeline.activeIndex !== activeIndex) show(timeline.activeIndex);
-    else fitTitle();
+    else if (fittedIndex !== activeIndex) {
+      fitTitle();
+      fittedIndex = activeIndex;
+    }
     paintExit(timeline.exitProgress);
     track.classList.add("is-ready");
   }
@@ -223,8 +249,15 @@ export function mountFeaturedScroll(track: HTMLElement) {
   window.addEventListener("pageshow", schedule, { signal });
   window.visualViewport?.addEventListener("resize", schedule, { signal });
   reduce.addEventListener("change", schedule, { signal });
-  const observer = new ResizeObserver(() => schedule());
+  const observer = new ResizeObserver(() => {
+    fittedIndex = -1;
+    schedule();
+  });
   observer.observe(sticky);
+  const visibility = new IntersectionObserver(([entry]) => {
+    track.classList.toggle("is-offscreen", !entry.isIntersecting);
+  });
+  visibility.observe(track);
   update();
   document.fonts?.ready.then(() => {
     if (!signal.aborted) schedule();
@@ -233,6 +266,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
   function destroy() {
     if (frame) cancelAnimationFrame(frame);
     observer.disconnect();
+    visibility.disconnect();
     ac.abort();
     track.style.removeProperty("height");
     delete track.dataset.mounted;

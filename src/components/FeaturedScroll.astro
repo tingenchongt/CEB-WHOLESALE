@@ -56,24 +56,21 @@ function nameLength(name: string) {
             })}
           </div>
 
-          <div class="cp-visible-product" slot="product">
+          <div class="cp-product-motion" slot="product">
             {products.map((product, index) => (
-              <div
-                class:list={["cp-visible-product__item", { "is-active": index === 0 }]}
+              <img
+                class:list={["cp-product-image", { "is-active": index === 0 }]}
                 data-feature-product
                 data-index={index}
-              >
-                <img
-                  src={product.image}
-                  alt={product.alt}
-                  width={product.width}
-                  height={product.height}
-                  decoding="sync"
-                  draggable="false"
-                  loading="eager"
-                  style={`--product-scale:${product.visualScale}`}
-                />
-              </div>
+                src={product.image}
+                alt={product.alt}
+                width={product.width}
+                height={product.height}
+                decoding="async"
+                draggable="false"
+                loading="eager"
+                style={`--cp-product-scale:${product.visualScale}`}
+              />
             ))}
           </div>
 
@@ -156,6 +153,11 @@ function nameLength(name: string) {
     background: #fff;
   }
 
+  .cp-feature-track.is-offscreen .cp-cloud,
+  .cp-feature-track.is-offscreen .cp-product-motion {
+    animation-play-state: paused;
+  }
+
   .cp-feature-sticky {
     position: sticky;
     top: 0;
@@ -222,43 +224,34 @@ function nameLength(name: string) {
     visibility: visible;
   }
 
-  .cp-visible-product {
+  .cp-product-motion {
     display: grid;
     place-items: center;
     width: 100%;
     height: 100%;
-    min-height: 180px;
+    animation: cp-gentle-float 5s ease-in-out infinite;
   }
 
-  .cp-visible-product__item {
-    display: grid;
-    grid-area: 1 / 1;
-    place-items: center;
-    width: min(52vw, 760px);
-    height: 58%;
-    min-height: 180px;
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  .cp-visible-product__item.is-active {
-    opacity: 1;
-    visibility: visible;
-    animation: ceb-feature-float 5s ease-in-out infinite;
-  }
-
-  .cp-visible-product img {
+  .cp-product-image {
     display: block;
+    grid-area: 1 / 1;
     width: 100%;
     height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
     object-fit: contain;
     object-position: center bottom;
-    mix-blend-mode: normal;
-    opacity: 1;
-    visibility: visible;
+    opacity: 0;
     filter: none;
-    transform: scale(var(--product-scale, 1));
+    transform: scale(var(--cp-product-scale, 1));
     transform-origin: center bottom;
+    transition: opacity 180ms linear;
+  }
+
+  .cp-product-image.is-active {
+    opacity: 1;
   }
 
   .ceb-feature-scene__interface {
@@ -371,10 +364,10 @@ function nameLength(name: string) {
     pointer-events: none;
   }
 
-  @keyframes ceb-feature-float {
+  @keyframes cp-gentle-float {
     0%,
-    100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
+    100% { transform: translateY(0) rotate(-0.5deg); }
+    50% { transform: translateY(-8px) rotate(0.5deg); }
   }
 
   @media (max-width: 780px) {
@@ -386,11 +379,6 @@ function nameLength(name: string) {
     .ceb-feature-scene__title {
       top: 15%;
       font-size: clamp(40px, calc(100vw / var(--name-length)), 86px);
-    }
-
-    .cp-visible-product__item {
-      width: 78%;
-      height: 42%;
     }
 
     .ceb-feature-scene__info {
@@ -432,15 +420,17 @@ function nameLength(name: string) {
       display: none;
     }
 
-    .ceb-feature-scene *,
-    .ceb-feature-scene *::before,
-    .ceb-feature-scene *::after {
+    .cp-product-motion,
+    .cp-cloud {
       animation: none !important;
-      transition: none !important;
+    }
+
+    .cp-product-image {
+      transition: none;
     }
 
     .ceb-feature-scene__title.is-active,
-    .cp-visible-product__item.is-active,
+    .cp-product-image.is-active,
     .ceb-feature-scene__info.is-active {
       opacity: 1;
       visibility: visible;
