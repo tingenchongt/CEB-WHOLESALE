@@ -14,7 +14,7 @@ const { clouds } = Astro.props;
 <div class="cp-pedestal-ring" data-cp-exit-move data-cp-exit-center>
   <div class="cp-ring-cloud cp-ring-cloud--back" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.back} alt="" width="2160" height="460" decoding="async" draggable="false" />
+      <img src={clouds.back} alt="" width="2240" height="760" decoding="async" draggable="false" />
     </div>
   </div>
 
@@ -24,19 +24,19 @@ const { clouds } = Astro.props;
 
   <div class="cp-ring-cloud cp-ring-cloud--left" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.left} alt="" width="1280" height="620" decoding="async" draggable="false" />
+      <img src={clouds.left} alt="" width="1400" height="800" decoding="async" draggable="false" />
     </div>
   </div>
 
   <div class="cp-ring-cloud cp-ring-cloud--right" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.right} alt="" width="1300" height="660" decoding="async" draggable="false" />
+      <img src={clouds.right} alt="" width="1400" height="820" decoding="async" draggable="false" />
     </div>
   </div>
 
   <div class="cp-ring-cloud cp-ring-cloud--front" aria-hidden="true">
     <div class="cp-ring-drift">
-      <img src={clouds.front} alt="" width="2040" height="500" decoding="async" draggable="false" />
+      <img src={clouds.front} alt="" width="2100" height="600" decoding="async" draggable="false" />
     </div>
   </div>
 </div>
@@ -88,25 +88,25 @@ const { clouds } = Astro.props;
 
   .cp-ring-cloud--back {
     z-index: 0;
-    top: -14%;
-    left: -48%;
-    width: 196%;
+    top: -24%;
+    left: -28%;
+    width: 156%;
     opacity: 1;
   }
 
   .cp-ring-cloud--left {
     z-index: 2;
-    top: 32%;
-    left: -76%;
-    width: 108%;
+    top: 14%;
+    left: -78%;
+    width: 116%;
     opacity: 1;
   }
 
   .cp-ring-cloud--right {
     z-index: 2;
-    top: 30%;
-    left: 66%;
-    width: 112%;
+    top: 12%;
+    left: 60%;
+    width: 118%;
     opacity: 1;
   }
 
@@ -117,9 +117,9 @@ const { clouds } = Astro.props;
 
   .cp-ring-cloud--front {
     z-index: 3;
-    top: 58%;
-    left: -42%;
-    width: 184%;
+    top: 50%;
+    left: -36%;
+    width: 172%;
     opacity: 1;
   }
 
