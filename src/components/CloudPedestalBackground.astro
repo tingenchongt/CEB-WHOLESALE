@@ -17,8 +17,8 @@ const ids = cloudPedestalIds(pedestalId);
 
 <section class:list={["cp-sky", className]} {...rest}>
   <div class="cp-clouds" aria-hidden="true">
-    <div class="cp-cloud cp-cloud--back"></div>
-    <div class="cp-cloud"></div>
+    <div class="cp-cloud cp-cloud--back" style="filter: url(#cloudB) blur(6px)"></div>
+    <div class="cp-cloud" style="filter: url(#cloudA) blur(2px)"></div>
   </div>
 
   <div class="cp-title">
@@ -59,7 +59,7 @@ const ids = cloudPedestalIds(pedestalId);
   </div>
 
   <div class="cp-clouds cp-clouds--front" aria-hidden="true">
-    <div class="cp-cloud cp-cloud--front"></div>
+    <div class="cp-cloud cp-cloud--front" style="filter: url(#cloudA) blur(2px)"></div>
   </div>
 
   <div class="cp-ui">
@@ -101,14 +101,12 @@ const ids = cloudPedestalIds(pedestalId);
     background: #fff;
     opacity: 0.95;
     pointer-events: none;
-    filter: url(#cloudA) blur(2px);
     animation: cp-drift 70s linear infinite alternate;
   }
 
   .cp-cloud--back {
     bottom: 12%;
     opacity: 0.55;
-    filter: url(#cloudB) blur(6px);
     animation-duration: 110s;
   }
 

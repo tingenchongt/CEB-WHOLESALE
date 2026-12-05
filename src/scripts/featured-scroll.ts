@@ -105,6 +105,10 @@ export function mountFeaturedScroll(root: HTMLElement) {
       if (prev) prev.disabled = active <= 0;
       if (next) next.disabled = active >= cards.length - 1;
       if (on) {
+        card.querySelectorAll("img").forEach((img) => {
+          if (img.loading !== "eager") img.loading = "eager";
+          if (!img.complete && img.src) img.src = img.src;
+        });
         card.setAttribute("aria-current", "true");
         card.removeAttribute("aria-hidden");
         links.forEach((link) => link.removeAttribute("tabindex"));
