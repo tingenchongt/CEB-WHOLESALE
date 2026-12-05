@@ -82,18 +82,20 @@ export function mountFeaturedScroll(track: HTMLElement) {
     return pageTop - pinTop + index * productDistance;
   }
 
+  function fitProductTitle(title: HTMLElement, stage: HTMLElement) {
+    const baseSize = Math.min(220, stage.clientWidth * 0.16);
+    title.style.fontSize = `${baseSize}px`;
+    const availableWidth = title.clientWidth;
+    const requiredWidth = title.scrollWidth;
+    if (requiredWidth > availableWidth && requiredWidth > 0) {
+      title.style.fontSize = `${(baseSize * availableWidth) / requiredWidth * 0.98}px`;
+    }
+  }
+
   function fitTitle() {
     const title = titles[activeIndex];
-    if (!title) return;
-    const stageWidth = sticky.getBoundingClientRect().width;
-    if (stageWidth < 200) return;
-    const portion = stageWidth < 760 ? 0.84 : 0.7;
-    title.style.fontSize = "100px";
-    const range = document.createRange();
-    range.selectNodeContents(title);
-    const measured = range.getBoundingClientRect().width;
-    if (measured < 1) return;
-    title.style.fontSize = `${Math.round(((100 * stageWidth * portion) / measured) * 100) / 100}px`;
+    if (!title || scene.clientWidth < 200) return;
+    fitProductTitle(title, scene);
   }
 
   function show(index: number) {
@@ -163,18 +165,16 @@ export function mountFeaturedScroll(track: HTMLElement) {
     const trackTop = track.getBoundingClientRect().top;
     const stickyHeight = Math.max(320, viewport - pin);
     pinTop = pin;
+    track.style.setProperty("--cp-header-offset", `${pin}px`);
 
     if (reduce.matches) {
       track.style.height = "auto";
-      sticky.style.top = `${pin}px`;
-      sticky.style.height = "";
+      sticky.style.removeProperty("top");
+      sticky.style.removeProperty("height");
       paintExit(0);
       track.classList.add("is-ready");
       return;
     }
-
-    sticky.style.top = `${pin}px`;
-    sticky.style.height = `${stickyHeight}px`;
     productDistance = viewport * PRODUCT_RATIO;
     exitDistance = viewport * EXIT_RATIO;
     const sequence = productDistance * count;

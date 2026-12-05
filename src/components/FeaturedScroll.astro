@@ -160,16 +160,18 @@ function nameLength(name: string) {
 
   .cp-feature-sticky {
     position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
+    top: var(--cp-header-offset, 100px);
+    height: calc(100svh - var(--cp-header-offset, 100px));
     isolation: isolate;
   }
 
   .cp-feature-sticky > .cp-sky {
+    position: relative;
     width: 100%;
     height: 100%;
     min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
   }
 
   .ceb-featured .ceb-feature-scene {
@@ -186,7 +188,7 @@ function nameLength(name: string) {
   .ceb-feature-scene__label {
     position: absolute;
     z-index: 5;
-    top: 7%;
+    top: 8%;
     left: 0;
     width: 100%;
     margin: 0;
@@ -200,20 +202,19 @@ function nameLength(name: string) {
   .ceb-feature-scene__title {
     position: absolute;
     z-index: 1;
-    top: 17%;
-    left: 50%;
-    width: max-content;
+    top: 16%;
+    left: 13%;
+    width: 74%;
     margin: 0;
     color: #91d8fa;
     font-family: "CEB Ranchers", sans-serif;
     font-weight: 400;
-    font-size: clamp(54px, calc(112vw / var(--name-length)), 210px);
-    line-height: 1;
+    font-size: min(220px, 16vw);
+    line-height: 1.05;
     letter-spacing: 0;
     word-spacing: normal;
     text-align: center;
     white-space: nowrap;
-    transform: translateX(-50%);
     filter: none;
     opacity: 0;
     visibility: hidden;
@@ -268,9 +269,10 @@ function nameLength(name: string) {
 
   .ceb-feature-scene__info {
     position: absolute;
-    right: clamp(24px, 4vw, 72px);
-    bottom: 28%;
-    width: 210px;
+    z-index: 5;
+    right: 4%;
+    bottom: 7%;
+    width: clamp(160px, 15vw, 230px);
     font-size: 14px;
     opacity: 0;
     visibility: hidden;
@@ -307,8 +309,9 @@ function nameLength(name: string) {
 
   .ceb-feature-scene__nav {
     position: absolute;
-    left: clamp(24px, 4vw, 72px);
-    bottom: calc(28% + 34px);
+    z-index: 5;
+    left: 4%;
+    bottom: calc(7% + 28px);
     display: inline-flex;
     gap: 4px;
     padding: 4px;
@@ -340,8 +343,9 @@ function nameLength(name: string) {
 
   .ceb-feature-scene__catalog {
     position: absolute;
-    left: clamp(24px, 4vw, 72px);
-    bottom: 28%;
+    z-index: 5;
+    left: 4%;
+    bottom: 7%;
     color: #527c94;
     font-size: 13px;
     font-weight: 600;
@@ -373,20 +377,21 @@ function nameLength(name: string) {
   @media (max-width: 780px) {
 
     .ceb-feature-scene__label {
-      top: 6%;
+      top: 8%;
     }
 
     .ceb-feature-scene__title {
       top: 15%;
-      font-size: clamp(40px, calc(100vw / var(--name-length)), 86px);
+      left: 5%;
+      width: 90%;
     }
 
     .ceb-feature-scene__info {
-      right: 24px;
-      bottom: 28px;
-      left: 24px;
-      width: auto;
-      text-align: center;
+      right: 20px;
+      bottom: 24px;
+      left: auto;
+      width: min(48%, 210px);
+      text-align: left;
     }
 
     .ceb-feature-scene__info p {
@@ -395,16 +400,16 @@ function nameLength(name: string) {
     }
 
     .ceb-feature-scene__nav {
-      top: 12px;
-      right: 12px;
-      bottom: auto;
-      left: auto;
+      top: auto;
+      right: auto;
+      left: 20px;
+      bottom: calc(24px + 28px);
     }
 
     .ceb-feature-scene__catalog {
-      left: 50%;
-      bottom: 12px;
-      transform: translateX(-50%);
+      left: 20px;
+      bottom: 24px;
+      transform: none;
       white-space: nowrap;
     }
   }
