@@ -1,9 +1,291 @@
 ---
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
 import Base from "../layouts/Base.astro";
-import { brands } from "../data/site";
+import { galleryBrands } from "../data/brands-gallery";
 ---
-<Base title="Brands We Carry" description="Brand names CEB Wholesale Inc buyers can ask about. Listing a name is not a partnership claim.">
-  <header class="page-hero"><div class="wrap"><h1>Brands We Carry</h1>
-  <p class="intro">These names identify products you can ask about. They are not a statement of authorization or partnership.</p></div></header>
-  <section class="section"><div class="wrap"><ul>{brands.map((brand) => <li>{brand}</li>)}</ul></div></section>
+<Base title="The brands we carry" description="Explore the brands behind CEB Wholesale's electronics selection.">
+  <div class="ceb-brands">
+    <header class="brands-intro">
+      <h1>The brands we carry.</h1>
+      <p>Explore the brands behind our electronics selection.</p>
+    </header>
+
+    <section class="brands-stage" aria-label="Explore brand websites">
+      {galleryBrands.map((brand) => (
+        <a
+          class="brands-card"
+          data-brand={brand.id}
+          href={brand.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit ${brand.name} official website — opens in a new tab`}
+        >
+          <div class="brands-card-surface">
+            <span class="brands-card-arrow" aria-hidden="true">↗</span>
+            <div class="brands-logo">
+              <img src={brand.logo} alt="" draggable="false" data-brand-logo />
+              <span class="brands-logo-fallback" hidden>{brand.name}</span>
+            </div>
+            <span class="brands-card-caption">
+              {brand.name}
+              <span>Official website</span>
+            </span>
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <details class="brands-directory">
+      <summary>View all brands</summary>
+      <nav aria-label="All brand websites">
+        {galleryBrands.map((brand) => (
+          <a href={brand.href} target="_blank" rel="noopener noreferrer">
+            {brand.name}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </nav>
+    </details>
+  </div>
+  <noscript>
+    <style>
+      .brands-stage { display: grid !important; height: auto !important; overflow: visible !important; perspective: none !important; }
+      .brands-card { position: relative !important; inset: auto !important; visibility: visible !important; width: 100% !important; height: 230px !important; }
+    </style>
+  </noscript>
 </Base>
+
+<script>
+  import { mountBrandsGallery } from "../scripts/brands-gallery";
+
+  const root = document.querySelector<HTMLElement>(".ceb-brands");
+  if (root) {
+    const cleanup = mountBrandsGallery(root);
+    document.addEventListener("astro:before-swap", () => cleanup(), { once: true });
+  }
+</script>
+
+<style>
+  :global(body:has(.ceb-brands)) { background: #fff; }
+
+  .ceb-brands {
+    --brand-blue: #0171e2;
+    --brand-ink: #182534;
+    padding: 8px 0 72px;
+    overflow: hidden;
+    background: #fff;
+    color: var(--brand-ink);
+    font-family: Manrope, sans-serif;
+  }
+  .ceb-brands *,
+  .ceb-brands *::before,
+  .ceb-brands *::after { box-sizing: border-box; }
+
+  .brands-intro {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 clamp(24px, 5vw, 72px);
+  }
+  .brands-intro h1 {
+    margin: 0;
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.055em;
+  }
+  .brands-intro p {
+    margin: 16px 0 0;
+    color: #667382;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .brands-stage {
+    position: relative;
+    max-width: 1920px;
+    height: 430px;
+    margin: 44px auto 0;
+    overflow: hidden;
+    perspective: 1100px;
+    touch-action: pan-y;
+    background: radial-gradient(ellipse at center, #f1f5f9 0%, #fafbfc 45%, #fff 75%);
+  }
+  .brands-stage:not([data-ready]) .brands-card { visibility: hidden; }
+
+  .brands-card {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    display: block;
+    width: 220px;
+    height: 270px;
+    color: inherit;
+    text-decoration: none;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .brands-card-surface {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    border: 1px solid #e5eaf0;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(24 37 52 / 3%);
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  }
+  .brands-card:hover .brands-card-surface,
+  .brands-card:focus-visible .brands-card-surface {
+    border-color: var(--brand-blue);
+    box-shadow: 0 14px 34px rgb(1 113 226 / 10%);
+    transform: translateY(-5px);
+  }
+  .brands-card:focus-visible {
+    outline: 3px solid var(--brand-blue);
+    outline-offset: 5px;
+    border-radius: 24px;
+  }
+  .brands-card-arrow {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    color: transparent;
+    font-size: 19px;
+    line-height: 1;
+    transition: color 200ms ease;
+  }
+  .brands-card:hover .brands-card-arrow,
+  .brands-card:focus-visible .brands-card-arrow { color: var(--brand-blue); }
+
+  .brands-logo {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    place-items: center;
+  }
+  .brands-logo img {
+    display: block;
+    width: 100%;
+    max-width: 155px;
+    height: 92px;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .brands-card[data-brand="apple"] .brands-logo img { max-width: 64px; height: 82px; }
+  .brands-card[data-brand="hp"] .brands-logo img,
+  .brands-card[data-brand="dell"] .brands-logo img,
+  .brands-card[data-brand="meta"] .brands-logo img { max-width: 88px; }
+  .brands-card[data-brand="microsoft"] .brands-logo img,
+  .brands-card[data-brand="msi"] .brands-logo img { max-width: 78px; height: 78px; }
+  .brands-card[data-brand="sony"] .brands-logo img,
+  .brands-card[data-brand="nintendo"] .brands-logo img,
+  .brands-card[data-brand="roku"] .brands-logo img,
+  .brands-card[data-brand="starlink"] .brands-logo img,
+  .brands-card[data-brand="acer"] .brands-logo img,
+  .brands-card[data-brand="asus"] .brands-logo img,
+  .brands-card[data-brand="lenovo"] .brands-logo img,
+  .brands-card[data-brand="amazon"] .brands-logo img,
+  .brands-card[data-brand="garmin"] .brands-logo img {
+    max-width: 168px;
+    height: 64px;
+  }
+  .brands-logo-fallback {
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+  .brands-card-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 18px;
+    border-top: 1px solid #eef1f4;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .brands-card-caption span {
+    color: #74808c;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .brands-directory {
+    max-width: 900px;
+    margin: 12px auto 0;
+    padding: 0 24px;
+  }
+  .brands-directory summary {
+    width: fit-content;
+    margin: auto;
+    padding: 12px;
+    color: #526170;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .brands-directory nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 24px;
+    margin-top: 20px;
+  }
+  .brands-directory a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 8px;
+    border-bottom: 1px solid #e8edf2;
+    color: #182534;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .brands-directory a:hover { color: var(--brand-blue); text-decoration: none; }
+  .brands-directory :is(a, summary):focus-visible {
+    outline: 3px solid var(--brand-blue);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .ceb-brands { padding-top: 4px; }
+    .brands-stage { height: 370px; margin-top: 28px; }
+    .brands-card { width: 176px; height: 236px; top: 56px; }
+    .brands-card-surface { padding: 20px; border-radius: 20px; }
+    .brands-logo img { max-width: 130px; height: 76px; }
+    .brands-card[data-brand="apple"] .brands-logo img { max-width: 52px; height: 68px; }
+    .brands-directory nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brands-stage,
+    .brands-stage[data-motion="on"] {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      max-width: 1440px;
+      height: auto;
+      padding: 24px clamp(24px, 5vw, 72px);
+      overflow: visible;
+      perspective: none;
+    }
+    .brands-card,
+    .brands-stage[data-motion="on"] .brands-card,
+    .brands-stage:not([data-ready]) .brands-card {
+      position: relative;
+      inset: auto;
+      visibility: visible;
+      width: 100%;
+      height: 230px;
+      transform: none !important;
+      pointer-events: auto !important;
+      will-change: auto;
+    }
+    .brands-card-surface,
+    .brands-card-arrow { transition: none; }
+  }
+</style>
