@@ -1,5 +1,58 @@
 const PRODUCT_RATIO = 0.85;
-const EXIT_RATIO = 0.45;
+const EXIT_RATIO = 1.05;
+
+const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+
+function fadeBetween(progress: number, start: number, end: number) {
+  const t = clamp01((progress - start) / (end - start));
+  return t * t * (3 - 2 * t);
+}
+
+export function createFeaturedExit(stage: HTMLElement) {
+  const content = stage.querySelector<HTMLElement>("[data-cp-exit-content]");
+  const clouds = stage.querySelector<HTMLElement>("[data-cp-exit-clouds]");
+  const sky = stage.querySelector<HTMLElement>("[data-cp-exit-sky]");
+
+  if (!content || !clouds || !sky) {
+    throw new Error("Featured exit layers are missing.");
+  }
+
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let height = stage.clientHeight;
+  const resize = new ResizeObserver(() => {
+    height = stage.clientHeight;
+  });
+  resize.observe(stage);
+
+  function render(progress: number) {
+    const p = clamp01(progress);
+    const contentTravel = height * 1.05 * p;
+    const cloudTravel = height * 1.2 * p;
+
+    content.style.transform = `translate3d(0, ${-contentTravel}px, 0)`;
+    clouds.style.transform = `translate3d(0, ${-cloudTravel}px, 0)`;
+
+    const contentFade = media.matches ? p : fadeBetween(p, 0.68, 0.97);
+    const cloudFade = media.matches ? p : fadeBetween(p, 0.7, 1);
+    const skyFade = fadeBetween(p, 0.4, 0.95);
+
+    content.style.opacity = String(1 - contentFade);
+    clouds.style.opacity = String(1 - cloudFade);
+    sky.style.opacity = String(1 - skyFade);
+    content.inert = p > 0.02;
+  }
+
+  function destroy() {
+    resize.disconnect();
+    for (const element of [content, clouds, sky]) {
+      element.style.removeProperty("transform");
+      element.style.removeProperty("opacity");
+    }
+    content.inert = false;
+  }
+
+  return { render, destroy };
+}
 
 export function featurePosition(local: number, per: number, count: number, hold: number) {
   if (count <= 1 || per <= 0) return 0;
@@ -51,11 +104,12 @@ export function mountFeaturedScroll(track: HTMLElement) {
   const titles = [...track.querySelectorAll<HTMLElement>("[data-feature-title]")];
   const products = [...track.querySelectorAll<HTMLElement>("[data-feature-product]")];
   const infos = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
-  const exitLayer = track.querySelector<HTMLElement>("[data-feature-exit]");
   const prev = track.querySelector<HTMLButtonElement>("[data-feature-prev]");
   const next = track.querySelector<HTMLButtonElement>("[data-feature-next]");
   const count = titles.length;
-  if (!sticky || !scene || count === 0) return () => {};
+  const stage = track.querySelector<HTMLElement>("[data-cp-exit-stage]");
+  if (!sticky || !scene || !stage || count === 0) return () => {};
+  const featuredExit = createFeaturedExit(stage);
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ac = new AbortController();
@@ -69,7 +123,6 @@ export function mountFeaturedScroll(track: HTMLElement) {
   let showToken = 0;
   let pendingShow = -1;
   let fittedIndex = -1;
-  let exitWritten = "";
 
   function navBottom() {
     const nav = document.querySelector<HTMLElement>(".ceb-nav");
@@ -148,16 +201,6 @@ export function mountFeaturedScroll(track: HTMLElement) {
     reveal();
   }
 
-  function paintExit(progress: number) {
-    if (!exitLayer) return;
-    const exiting = progress > 0.001;
-    const written = exiting ? progress.toFixed(3) : "0";
-    if (written === exitWritten) return;
-    exitWritten = written;
-    exitLayer.style.opacity = written;
-    exitLayer.style.visibility = exiting ? "visible" : "hidden";
-  }
-
   function update() {
     frame = 0;
     const viewport = Math.max(320, viewportHeight());
@@ -171,12 +214,12 @@ export function mountFeaturedScroll(track: HTMLElement) {
       track.style.height = "auto";
       sticky.style.removeProperty("top");
       sticky.style.removeProperty("height");
-      paintExit(0);
+      featuredExit.render(0);
       track.classList.add("is-ready");
       return;
     }
     productDistance = viewport * PRODUCT_RATIO;
-    exitDistance = viewport * EXIT_RATIO;
+    exitDistance = stickyHeight * EXIT_RATIO;
     const sequence = productDistance * count;
     const height = sequence + exitDistance + stickyHeight;
     if (track.style.height !== `${height}px`) track.style.height = `${height}px`;
@@ -188,7 +231,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
       fitTitle();
       fittedIndex = activeIndex;
     }
-    paintExit(timeline.exitProgress);
+    featuredExit.render(timeline.exitProgress);
     track.classList.add("is-ready");
   }
 
@@ -267,6 +310,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
     if (frame) cancelAnimationFrame(frame);
     observer.disconnect();
     visibility.disconnect();
+    featuredExit.destroy();
     ac.abort();
     track.style.removeProperty("height");
     delete track.dataset.mounted;
