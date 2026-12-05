@@ -136,8 +136,6 @@ export function mountFeaturedScroll(track: HTMLElement) {
   const titles = [...track.querySelectorAll<HTMLElement>("[data-feature-title]")];
   const products = [...track.querySelectorAll<HTMLElement>("[data-feature-product]")];
   const infos = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
-  const prev = track.querySelector<HTMLButtonElement>("[data-feature-prev]");
-  const next = track.querySelector<HTMLButtonElement>("[data-feature-next]");
   const count = titles.length;
   const stage = track.querySelector<HTMLElement>("[data-cp-exit-stage]");
   if (!sticky || !scene || !stage || count === 0) return () => {};
@@ -215,8 +213,6 @@ export function mountFeaturedScroll(track: HTMLElement) {
         else link.setAttribute("tabindex", "-1");
       });
     });
-    if (prev) prev.disabled = nextIndex <= 0;
-    if (next) next.disabled = nextIndex >= count - 1;
     const activeTitle = titles[nextIndex];
     if (activeTitle?.id) scene.setAttribute("aria-labelledby", activeTitle.id);
     fitTitle();
@@ -284,24 +280,6 @@ export function mountFeaturedScroll(track: HTMLElement) {
       behavior: "smooth",
     });
   }
-
-  track.addEventListener(
-    "click",
-    (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest("[data-feature-prev]")) {
-        event.preventDefault();
-        focusOnActive = false;
-        scrollToIndex(activeIndex - 1);
-      } else if (target.closest("[data-feature-next]")) {
-        event.preventDefault();
-        focusOnActive = false;
-        scrollToIndex(activeIndex + 1);
-      }
-    },
-    { signal },
-  );
 
   track.addEventListener(
     "keydown",

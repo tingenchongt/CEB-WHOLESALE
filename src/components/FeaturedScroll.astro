@@ -89,14 +89,6 @@ function nameLength(name: string) {
                 </a>
               </div>
             ))}
-            <div class="ceb-feature-scene__nav" role="group" aria-label="Featured products">
-              <button type="button" data-feature-prev disabled aria-label="Previous product">
-                <span aria-hidden="true">‹</span>
-              </button>
-              <button type="button" data-feature-next disabled={products.length < 2} aria-label="Next product">
-                <span aria-hidden="true">›</span>
-              </button>
-            </div>
             <a class="ceb-feature-scene__catalog" href={catalog}>Browse all products</a>
           </div>
         </CloudPedestalBackground>
@@ -347,40 +339,6 @@ function nameLength(name: string) {
     text-decoration: none;
   }
 
-  .ceb-feature-scene__nav {
-    position: absolute;
-    z-index: 5;
-    left: 4.5%;
-    bottom: calc(7% + 18px);
-    display: inline-flex;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.55);
-    box-shadow: none;
-  }
-
-  .ceb-feature-scene__nav button {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 20px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: #5d7382;
-    font: inherit;
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .ceb-feature-scene__nav button:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
   .ceb-feature-scene__catalog {
     position: absolute;
     z-index: 5;
@@ -433,13 +391,6 @@ function nameLength(name: string) {
     .ceb-feature-scene__info p {
       max-width: 36ch;
       margin-inline: auto;
-    }
-
-    .ceb-feature-scene__nav {
-      top: auto;
-      right: auto;
-      left: 16px;
-      bottom: calc(18px + 18px);
     }
 
     .ceb-feature-scene__catalog {
