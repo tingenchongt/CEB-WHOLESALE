@@ -32,6 +32,7 @@ function nameLength(name: string) {
     <CloudPedestalFilters />
     <div class="cp-feature-track" data-feature-scroll data-feature-count={products.length}>
       <div class="cp-feature-sticky" data-feature-sticky>
+        <div class="cp-feature-sky" aria-hidden="true"></div>
         <CloudPedestalBackground
           class="ceb-feature-scene"
           pedestalId="featured"
@@ -148,6 +149,7 @@ function nameLength(name: string) {
   }
 
   .cp-feature-track {
+    --cp-sky-top: #dcecfa;
     position: relative;
     background: #fff;
   }
@@ -158,10 +160,29 @@ function nameLength(name: string) {
   }
 
   .cp-feature-sticky {
+    --cp-sky-fade: min(24vh, 220px);
     position: sticky;
     top: var(--cp-header-offset, 100px);
     height: calc(100svh - var(--cp-header-offset, 100px));
     isolation: isolate;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .cp-feature-sky {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    width: 100%;
+    top: calc(-1 * var(--cp-header-offset, 100px) - var(--cp-sky-fade));
+    height: calc(100% + var(--cp-header-offset, 100px) + var(--cp-sky-fade));
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--cp-sky-top, #dcecfa) var(--cp-sky-fade),
+      var(--cp-sky-top, #dcecfa) 100%
+    );
   }
 
   .cp-feature-sticky > .cp-sky {
@@ -425,6 +446,12 @@ function nameLength(name: string) {
       position: relative;
       height: auto;
       min-height: 100svh;
+    }
+
+    .cp-feature-sky {
+      top: 0;
+      height: 100%;
+      background: var(--cp-sky-top, #dcecfa);
     }
 
     .cp-product-motion,

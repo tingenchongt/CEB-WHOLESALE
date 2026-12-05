@@ -501,6 +501,10 @@ header.site-header.ceb-header-layer {
   min-height: 0;
   box-shadow: none;
 }
+header.site-header.ceb-header-layer::before,
+header.site-header.ceb-header-layer::after {
+  content: none;
+}
 .ceb-home .ceb-headline,
 .ceb-home .ceb-link-rail a,
 .ceb-home .ceb-menu {
