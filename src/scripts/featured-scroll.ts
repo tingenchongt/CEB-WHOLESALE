@@ -59,6 +59,24 @@ export function mountFeaturedScroll(root: HTMLElement) {
     return pageTop - pinTop + index * per;
   }
 
+  function fitTitles() {
+    const stageWidth = sticky.getBoundingClientRect().width;
+    if (stageWidth < 200) return;
+    const portion = stageWidth < 760 ? 0.84 : 0.7;
+    const target = stageWidth * portion;
+    cards.forEach((card) => {
+      const title = card.querySelector<HTMLElement>(".ceb-feature-scene__title");
+      if (!title) return;
+      title.style.fontSize = "100px";
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const measured = range.getBoundingClientRect().width;
+      if (measured < 1) return;
+      const size = (100 * target) / measured;
+      title.style.fontSize = `${Math.round(size * 100) / 100}px`;
+    });
+  }
+
   function layout() {
     pinTop = navBottom();
     document.documentElement.style.setProperty("--header-h", `${pinTop}px`);
@@ -74,7 +92,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
     } else {
       root.style.height = `${distance}px`;
     }
-    root.style.setProperty("--feature-runway", `${distance}px`);
+    fitTitles();
   }
 
   function paint(active: number) {
@@ -106,10 +124,6 @@ export function mountFeaturedScroll(root: HTMLElement) {
 
   function apply() {
     const local = Math.max(0, readLocal());
-    const tail = root.querySelector<HTMLElement>("[data-feature-tail]");
-    const runwayHeight = runway?.offsetHeight ?? sticky.offsetHeight;
-    const limit = Math.max(0, runwayHeight + (tail?.offsetHeight ?? 0) - viewportHeight());
-    root.style.setProperty("--cloud-shift", `${Math.min(local, limit)}px`);
     position = featurePosition(local, per, cards.length, hold);
     const active = Math.round(position);
     const reduced = reduce.matches;
@@ -226,6 +240,9 @@ export function mountFeaturedScroll(root: HTMLElement) {
   window.addEventListener("scroll", onScroll, { passive: true, signal });
   reduce.addEventListener("change", schedule, { signal });
   update();
+  document.fonts?.ready.then(() => {
+    if (!signal.aborted) schedule();
+  });
 
   function destroy() {
     if (frame) cancelAnimationFrame(frame);

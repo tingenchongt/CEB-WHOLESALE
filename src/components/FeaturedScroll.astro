@@ -25,8 +25,8 @@ function displayName(product: FeaturedProduct) {
 }
 
 function nameLength(name: string) {
-  const visual = [...name].reduce((sum, char) => sum + (char === " " ? 0.4 : 1), 0);
-  return Math.max(7, Math.round(visual * 10) / 10);
+  const visual = [...name].reduce((sum, char) => sum + (char === " " ? 0.45 : 1), 0);
+  return Math.max(6, Math.round(visual * 10) / 10);
 }
 ---
 
@@ -38,106 +38,97 @@ function nameLength(name: string) {
     aria-label={label}
   >
     <div class="ceb-featured-world">
-    <div class="ceb-featured__runway" data-feature-runway>
-    <div class="ceb-featured__sticky" data-feature-sticky>
-      <div class="ceb-featured__stage">
-        {products.map((product, index) => {
-          const name = displayName(product);
-          const length = nameLength(name);
-          return (
-            <article
-              class="ceb-cloud-stage"
-              data-feature-card
-              data-position={place(index)}
-              aria-labelledby={`featured-name-${product.slug}`}
-              style={`--name-length:${length};--exit:0`}
-            >
-              <div class="ceb-cloud-stage__scene">
-                <p class="ceb-cloud-stage__label">{label}</p>
+      <div class="ceb-featured__runway" data-feature-runway>
+        <div class="ceb-featured__sticky" data-feature-sticky>
+          <div class="ceb-featured__stage">
+            {products.map((product, index) => {
+              const name = displayName(product);
+              const length = nameLength(name);
+              return (
+                <article
+                  class="ceb-feature-scene"
+                  data-feature-card
+                  data-position={place(index)}
+                  aria-labelledby={`featured-name-${product.slug}`}
+                  style={`--name-length:${length};--exit:0`}
+                >
+                  <div class="ceb-feature-scene__sky" aria-hidden="true"></div>
 
-                <div class="ceb-cloud-stage__name-exit">
-                  <h2 id={`featured-name-${product.slug}`} class="ceb-cloud-stage__name">
+                  <p class="ceb-feature-scene__label">{label}</p>
+
+                  <h2 id={`featured-name-${product.slug}`} class="ceb-feature-scene__title">
                     {name}
                   </h2>
-                </div>
 
-                <div class="ceb-pedestal" aria-hidden="true">
-                  <div class="ceb-pedestal__top"></div>
-                  <div class="ceb-pedestal__left"></div>
-                  <div class="ceb-pedestal__right"></div>
-                  <div class="ceb-pedestal__shadow-follow">
-                    <div class="ceb-pedestal__shadow"></div>
+                  <div class="ceb-feature-scene__pedestal" aria-hidden="true">
+                    <div class="ceb-feature-scene__face ceb-feature-scene__face--top"></div>
+                    <div class="ceb-feature-scene__face ceb-feature-scene__face--left"></div>
+                    <div class="ceb-feature-scene__face ceb-feature-scene__face--right"></div>
+                    <div class="ceb-feature-scene__shadow"></div>
                   </div>
-                </div>
 
-                <div class="ceb-cloud-product">
-                  <div class="ceb-cloud-product__motion">
-                  <div class="ceb-cloud-product__entrance">
-                    <div class="ceb-cloud-product__float">
-                      <img
-                        src={product.image}
-                        alt={product.alt}
-                        width={product.width}
-                        height={product.height}
-                        decoding="async"
-                        draggable="false"
-                        loading={index === 0 ? "eager" : "lazy"}
-                        style={`--product-scale:${product.visualScale}`}
-                      />
+                  <div class="ceb-feature-scene__clouds" aria-hidden="true">
+                    <img class="ceb-feature-scene__cloud-left" src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
+                    <img class="ceb-feature-scene__cloud-right" src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
+                  </div>
+
+                  <div class="ceb-feature-scene__product">
+                    <div class="ceb-feature-scene__product-motion">
+                      <div class="ceb-feature-scene__product-entrance">
+                        <div class="ceb-feature-scene__product-float">
+                          <img
+                            src={product.image}
+                            alt={product.alt}
+                            width={product.width}
+                            height={product.height}
+                            decoding="async"
+                            draggable="false"
+                            loading={index === 0 ? "eager" : "lazy"}
+                            style={`--product-scale:${product.visualScale}`}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
+
+                  <div class="ceb-feature-scene__interface">
+                    <div class="ceb-feature-scene__info">
+                      <span>{product.brand}</span>
+                      <p>{product.description}</p>
+                      <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
+                        View product <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                    <div class="ceb-feature-scene__nav" role="group" aria-label="Featured products">
+                      <button type="button" data-feature-prev disabled={index === 0} aria-label="Previous product">
+                        <span aria-hidden="true">‹</span>
+                      </button>
+                      <button
+                        type="button"
+                        data-feature-next
+                        disabled={index === products.length - 1}
+                        aria-label="Next product"
+                      >
+                        <span aria-hidden="true">›</span>
+                      </button>
+                    </div>
+                    <a class="ceb-feature-scene__catalog" href={catalog} tabindex={index === 0 ? undefined : -1}>
+                      Browse all products
+                    </a>
                   </div>
-                </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
-              </div>
-
-              <div class="ceb-cloud-stage__information">
-                <span>{product.brand}</span>
-                <p>{product.description}</p>
-                <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
-                  View product <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-
-              <div class="ceb-cloud-stage__controls">
-                <div class="ceb-cloud-nav" role="group" aria-label="Featured products">
-                  <button type="button" data-feature-prev disabled={index === 0} aria-label="Previous product">
-                    <span aria-hidden="true">‹</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-feature-next
-                    disabled={index === products.length - 1}
-                    aria-label="Next product"
-                  >
-                    <span aria-hidden="true">›</span>
-                  </button>
-                </div>
-                <a class="ceb-cloud-catalog" href={catalog} tabindex={index === 0 ? undefined : -1}>
-                  Browse all products
-                </a>
-              </div>
-            </article>
-          );
-        })}
+      <div class="ceb-pedestal-tail" data-feature-tail aria-hidden="true">
+        <div class="ceb-pedestal-tail__column">
+          <div class="ceb-pedestal-tail__left"></div>
+          <div class="ceb-pedestal-tail__right"></div>
+        </div>
       </div>
-    </div>
-    </div>
-    <div class="ceb-pedestal-tail" data-feature-tail aria-hidden="true">
-      <div class="ceb-pedestal-tail__column">
-        <div class="ceb-pedestal-tail__left"></div>
-        <div class="ceb-pedestal-tail__right"></div>
-      </div>
-    </div>
-    <div class="ceb-atmosphere" aria-hidden="true">
-      <div class="ceb-atmosphere__band ceb-atmosphere__band--first">
-        <img src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
-      </div>
-      <div class="ceb-atmosphere__band ceb-atmosphere__band--second">
-        <img src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
-      </div>
-      <div class="ceb-atmosphere__white"></div>
-    </div>
     </div>
   </section>
 )}
@@ -172,29 +163,16 @@ function nameLength(name: string) {
   }
 
   .ceb-featured {
-    --pedestal-width: min(42vw, 600px);
+    --pedestal-width: min(35vw, 520px);
     position: relative;
-    background: transparent;
+    background: #e1f4ff;
     color: #182534;
     font-family: Manrope, Inter, sans-serif;
   }
 
   .ceb-featured-world {
     position: relative;
-    isolation: isolate;
-    background: linear-gradient(
-      to bottom,
-      #f8fdff 0px,
-      #e4f5ff 28vh,
-      #eaf7ff var(--feature-runway, 70svh),
-      #f5fbff calc(var(--feature-runway, 70svh) + 14vh),
-      #ffffff calc(var(--feature-runway, 70svh) + 62vh),
-      #ffffff 100%
-    );
-  }
-
-  .ceb-featured__runway {
-    position: relative;
+    background: #e1f4ff;
   }
 
   .ceb-featured__sticky {
@@ -207,40 +185,41 @@ function nameLength(name: string) {
     height: 100%;
   }
 
-  .ceb-cloud-stage {
+  .ceb-feature-scene {
     --pointer-x: 0px;
     --pointer-y: 0px;
     --exit: 0;
     position: absolute;
     inset: 0;
+    isolation: isolate;
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
-    background: transparent;
     color: #182534;
     font-family: inherit;
   }
 
-  .ceb-cloud-stage[data-position="active"] {
+  .ceb-feature-scene[data-position="active"] {
     visibility: visible;
     pointer-events: auto;
   }
 
-  .ceb-cloud-stage *,
-  .ceb-cloud-stage *::before,
-  .ceb-cloud-stage *::after {
+  .ceb-feature-scene *,
+  .ceb-feature-scene *::before,
+  .ceb-feature-scene *::after {
     box-sizing: border-box;
   }
 
-  .ceb-cloud-stage__scene {
+  .ceb-feature-scene__sky {
     position: absolute;
+    z-index: 0;
     inset: 0;
-    pointer-events: none;
+    background: linear-gradient(to bottom, #fcfeff 0%, #eaf8ff 48%, #e1f4ff 100%);
   }
 
-  .ceb-cloud-stage__label {
+  .ceb-feature-scene__label {
     position: absolute;
-    z-index: 7;
+    z-index: 5;
     top: 7%;
     left: 0;
     width: 100%;
@@ -249,207 +228,208 @@ function nameLength(name: string) {
     text-align: center;
     font-size: 13px;
     font-weight: 500;
+    letter-spacing: 0;
   }
 
-  .ceb-cloud-stage__name-exit {
+  .ceb-feature-scene__title {
     position: absolute;
-    z-index: 6;
-    top: 11%;
-    left: 5%;
-    width: 90%;
-    opacity: calc(1 - var(--exit));
-    filter: blur(calc(var(--exit) * 9px));
-    translate: 0 calc(var(--exit) * -48px);
-  }
-
-  .ceb-cloud-stage__name {
+    z-index: 1;
+    top: 17%;
+    left: 50%;
+    width: max-content;
     margin: 0;
     color: #91d8fa;
     font-family: "CEB Ranchers", sans-serif;
-    font-size: clamp(64px, calc(190vw / var(--name-length)), 360px);
     font-weight: 400;
-    line-height: 0.92;
-    letter-spacing: -0.035em;
+    font-size: clamp(54px, calc(112vw / var(--name-length)), 210px);
+    line-height: 1;
+    letter-spacing: 0;
+    word-spacing: normal;
     text-align: center;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    filter: none;
+    opacity: calc(1 - var(--exit));
+    translate: 0 calc(var(--exit) * -28px);
   }
 
-  .ceb-cloud-stage[data-position="active"] .ceb-cloud-stage__name,
-  .ceb-cloud-stage[data-position="active"] .ceb-cloud-product__entrance {
-    animation: ceb-cloud-enter 650ms ease both;
+  .ceb-feature-scene[data-position="active"] .ceb-feature-scene__title,
+  .ceb-feature-scene[data-position="active"] .ceb-feature-scene__product-entrance {
+    animation: ceb-feature-enter 650ms ease;
   }
 
-  .ceb-cloud-product {
+  .ceb-feature-scene__pedestal {
     position: absolute;
-    z-index: 7;
-    top: 28%;
+    z-index: 2;
+    top: 73%;
     left: 50%;
-    width: min(46vw, 620px);
-    height: 32%;
+    width: var(--pedestal-width);
+    height: 44%;
+    transform: translateX(-50%);
+  }
+
+  .ceb-feature-scene__face {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ceb-feature-scene__face--top {
+    background: #d5e8f2;
+    clip-path: polygon(50% 0, 100% 18%, 50% 40%, 0 18%);
+  }
+
+  .ceb-feature-scene__face--left {
+    background: linear-gradient(120deg, #d3e6f0, #b7d3e2);
+    clip-path: polygon(0 18%, 50% 40%, 50% 100%, 0 78%);
+  }
+
+  .ceb-feature-scene__face--right {
+    background: linear-gradient(130deg, #c5dde8, #a9c9d8);
+    clip-path: polygon(50% 40%, 100% 18%, 100% 78%, 50% 100%);
+  }
+
+  .ceb-feature-scene__shadow {
+    position: absolute;
+    z-index: 1;
+    top: 10%;
+    left: 16%;
+    width: 68%;
+    height: 13%;
+    border-radius: 50%;
+    background: #d7e8f2;
+    opacity: 0.42;
+    filter: blur(22px);
+    transform: translate(calc(var(--pointer-x) * 0.35), calc(var(--pointer-y) * 0.15));
+    animation: ceb-feature-shadow 5s ease-in-out infinite;
+  }
+
+  .ceb-feature-scene__clouds {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ceb-feature-scene__clouds img {
+    position: absolute;
+    top: 78%;
+    width: 68%;
+    height: 38%;
+    object-fit: contain;
+    object-position: center;
+    opacity: 0.55;
+    filter: blur(2px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 28%,
+      #000 40%,
+      #000 46%,
+      transparent 56%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 28%,
+      #000 40%,
+      #000 46%,
+      transparent 56%
+    );
+  }
+
+  .ceb-feature-scene__cloud-left {
+    left: -24%;
+    animation: ceb-feature-drift 32s ease-in-out infinite alternate;
+  }
+
+  .ceb-feature-scene__cloud-right {
+    right: -26%;
+    transform: scaleX(-1);
+    animation: ceb-feature-drift 40s ease-in-out infinite alternate-reverse;
+  }
+
+  .ceb-feature-scene__product {
+    position: absolute;
+    z-index: 4;
+    top: 33%;
+    left: 50%;
+    width: min(39vw, 600px);
+    height: 35%;
     transform: translate(calc(-50% + var(--pointer-x)), var(--pointer-y));
     transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .ceb-cloud-product__motion,
-  .ceb-cloud-product__entrance,
-  .ceb-cloud-product__float {
-    width: 100%;
-    height: 100%;
-  }
-
-  .ceb-cloud-product__motion {
-    opacity: calc(1 - var(--exit));
-    filter: blur(calc(var(--exit) * 6px));
-    translate: 0 calc(var(--exit) * -70px);
-  }
-
-  .ceb-cloud-product__float {
-    display: grid;
-    place-items: center;
-    animation: ceb-product-hover 5s ease-in-out infinite;
-  }
-
-  .ceb-cloud-product img {
-    display: block;
+  .ceb-feature-scene__product-motion,
+  .ceb-feature-scene__product-entrance,
+  .ceb-feature-scene__product-float {
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
+  }
+
+  .ceb-feature-scene__product-motion {
+    opacity: calc(1 - var(--exit));
+    translate: 0 calc(var(--exit) * -36px);
+  }
+
+  .ceb-feature-scene__product-float {
+    display: grid;
+    place-items: end center;
+    animation: ceb-feature-float 5s ease-in-out infinite;
+  }
+
+  .ceb-feature-scene__product img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
     object-fit: contain;
     object-position: center bottom;
+    mix-blend-mode: normal;
+    opacity: 1;
+    filter: none;
     transform: scale(var(--product-scale, 1));
+    transform-origin: center bottom;
   }
 
-  .ceb-pedestal {
-    position: absolute;
-    z-index: 2;
-    top: 62%;
-    left: 50%;
-    width: var(--pedestal-width);
-    height: 52%;
-    transform: translateX(-50%);
-  }
-
-  .ceb-pedestal__top,
-  .ceb-pedestal__left,
-  .ceb-pedestal__right {
-    position: absolute;
-    inset: 0;
-  }
-
-  .ceb-pedestal__top {
-    background: #c7dfea;
-    clip-path: polygon(50% 0, 100% 20%, 50% 44%, 0 20%);
-  }
-
-  .ceb-pedestal__left {
-    background: linear-gradient(120deg, #bed8e6, #a9cbdc);
-    clip-path: polygon(0 20%, 50% 44%, 50% 100%, 0 78%);
-  }
-
-  .ceb-pedestal__right {
-    background: linear-gradient(130deg, #9bc4d8, #7eacc1);
-    clip-path: polygon(50% 44%, 100% 20%, 100% 78%, 50% 100%);
-  }
-
-  .ceb-pedestal__shadow-follow {
-    position: absolute;
-    z-index: 1;
-    top: 18%;
-    left: 27%;
-    width: 46%;
-    height: 9%;
-    transform: translate(calc(var(--pointer-x) * 0.45), calc(var(--pointer-y) * 0.2));
-    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .ceb-pedestal__shadow {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: #3d6274;
-    filter: blur(12px);
-    animation: ceb-product-shadow 5s ease-in-out infinite;
-  }
-
-  .ceb-atmosphere {
+  .ceb-feature-scene__interface {
     position: absolute;
     z-index: 5;
     inset: 0;
-    overflow: hidden;
     pointer-events: none;
-    user-select: none;
+    opacity: 1;
+    filter: none;
   }
 
-  .ceb-atmosphere__band {
+  .ceb-feature-scene__interface :is(a, button) {
+    pointer-events: auto;
+  }
+
+  .ceb-feature-scene__info {
     position: absolute;
-    left: -15%;
-    width: 130%;
-    height: clamp(260px, 42svh, 520px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 74%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 74%, transparent 100%);
-  }
-
-  .ceb-atmosphere__band img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    filter: blur(3px);
-  }
-
-  .ceb-atmosphere__band--first {
-    top: calc(60svh + var(--cloud-shift, 0px));
-    opacity: 0.86;
-    animation: ceb-mist-slide 32s ease-in-out infinite alternate;
-  }
-
-  .ceb-atmosphere__band--second {
-    top: calc(var(--feature-runway, 100svh) - 18svh);
-    left: -24%;
-    width: 150%;
-    height: 56svh;
-    opacity: 0.76;
-    animation: ceb-mist-slide 40s ease-in-out infinite alternate-reverse;
-  }
-
-  .ceb-atmosphere__band--second img {
-    transform: scaleX(-1);
-    object-position: center 65%;
-  }
-
-  .ceb-atmosphere__white {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(var(--feature-runway, 100svh) + 10svh);
-    bottom: 0;
-    background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / 45%) 35%, #ffffff 78%, #ffffff 100%);
-  }
-
-  .ceb-cloud-stage__information {
-    position: absolute;
-    z-index: 8;
     right: clamp(24px, 4vw, 72px);
-    bottom: 8%;
-    width: 200px;
+    bottom: 10%;
+    width: 210px;
     font-size: 14px;
-    opacity: calc(1 - var(--exit));
+    opacity: 1;
   }
 
-  .ceb-cloud-stage__information > span {
+  .ceb-feature-scene__info > span {
     font-weight: 600;
   }
 
-  .ceb-cloud-stage__information p {
+  .ceb-feature-scene__info p {
     margin: 10px 0 16px;
     color: #5b6f7b;
     line-height: 1.55;
   }
 
-  .ceb-cloud-stage__information a {
+  .ceb-feature-scene__info a {
     display: inline-flex;
     align-items: center;
     gap: 16px;
@@ -463,27 +443,19 @@ function nameLength(name: string) {
     text-decoration: none;
   }
 
-  .ceb-cloud-stage__controls {
-    position: absolute;
-    inset: 0;
-    z-index: 8;
-    pointer-events: none;
-  }
-
-  .ceb-cloud-nav {
+  .ceb-feature-scene__nav {
     position: absolute;
     left: clamp(24px, 4vw, 72px);
-    bottom: calc(9% + 38px);
+    bottom: calc(10% + 34px);
     display: inline-flex;
     gap: 4px;
     padding: 4px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.72);
-    box-shadow: 0 8px 24px rgba(84, 123, 144, 0.16);
-    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 8px 24px rgba(84, 123, 144, 0.12);
   }
 
-  .ceb-cloud-nav button {
+  .ceb-feature-scene__nav button {
     display: grid;
     place-items: center;
     width: 36px;
@@ -499,63 +471,31 @@ function nameLength(name: string) {
     cursor: pointer;
   }
 
-  .ceb-cloud-nav button:disabled {
+  .ceb-feature-scene__nav button:disabled {
     opacity: 0.35;
     cursor: default;
   }
 
-  .ceb-cloud-catalog {
+  .ceb-feature-scene__catalog {
     position: absolute;
     left: clamp(24px, 4vw, 72px);
-    bottom: 9%;
+    bottom: 10%;
     color: #527c94;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    pointer-events: auto;
   }
 
-  .ceb-cloud-stage a:focus-visible,
-  .ceb-cloud-nav button:focus-visible {
+  .ceb-feature-scene a:focus-visible,
+  .ceb-feature-scene button:focus-visible {
     outline: 3px solid #0171e2;
     outline-offset: 4px;
-  }
-
-  @keyframes ceb-product-hover {
-    0%,
-    100% {
-      transform: translateY(0) rotate(-2deg);
-    }
-    50% {
-      transform: translateY(-14px) rotate(1deg);
-    }
-  }
-
-  @keyframes ceb-product-shadow {
-    0%,
-    100% {
-      opacity: 0.55;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.32;
-      transform: scale(0.84);
-    }
-  }
-
-  @keyframes ceb-mist-slide {
-    from {
-      translate: -12px 0;
-    }
-    to {
-      translate: 12px 0;
-    }
   }
 
   .ceb-pedestal-tail {
     position: relative;
     height: 95svh;
-    background: transparent;
+    background: linear-gradient(to bottom, #e1f4ff 0%, #f4fbff 34%, #ffffff 76%, #ffffff 100%);
   }
 
   .ceb-pedestal-tail__column {
@@ -563,103 +503,129 @@ function nameLength(name: string) {
     width: var(--pedestal-width);
     height: 100%;
     margin-inline: auto;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 45%) 62%, transparent 90%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 45%) 62%, transparent 90%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgb(0 0 0 / 40%) 52%, transparent 78%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 16%, rgb(0 0 0 / 40%) 52%, transparent 78%);
+  }
+
+  .ceb-pedestal-tail__left,
+  .ceb-pedestal-tail__right {
+    width: 50%;
+    background-repeat: no-repeat;
+    /* Continue the stage face, which is painted across the full pedestal. */
+    background-size: 200% calc((100dvh - var(--header-h, 96px)) * 0.44);
+    background-position-y: calc((100dvh - var(--header-h, 96px)) * -0.27);
   }
 
   .ceb-pedestal-tail__left {
-    width: 50%;
-    background: linear-gradient(120deg, #bed8e6, #a9cbdc);
+    background-color: #b7d3e2;
+    background-image: linear-gradient(120deg, #d3e6f0, #b7d3e2);
+    background-position-x: left;
   }
 
   .ceb-pedestal-tail__right {
-    width: 50%;
-    background: linear-gradient(130deg, #9bc4d8, #7eacc1);
+    background-color: #a9c9d8;
+    background-image: linear-gradient(130deg, #c5dde8, #a9c9d8);
+    background-position-x: right;
   }
 
-  @keyframes ceb-cloud-enter {
-    from {
-      opacity: 0;
-      filter: blur(7px);
-      translate: 0 16px;
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      translate: 0 0;
-    }
+  @keyframes ceb-feature-float {
+    0%,
+    100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  @keyframes ceb-feature-shadow {
+    0%,
+    100% { opacity: 0.55; transform: translate(calc(var(--pointer-x) * 0.35), calc(var(--pointer-y) * 0.15)) scale(1); }
+    50% { opacity: 0.24; transform: translate(calc(var(--pointer-x) * 0.35), calc(var(--pointer-y) * 0.15)) scale(0.86); }
+  }
+
+  @keyframes ceb-feature-drift {
+    from { translate: -10px 0; }
+    to { translate: 10px 0; }
+  }
+
+  @keyframes ceb-feature-enter {
+    from { opacity: 0; filter: blur(7px); translate: 0 16px; }
+    to { opacity: 1; filter: blur(0); translate: 0 0; }
   }
 
   @media (max-width: 780px) {
     .ceb-featured {
-      --pedestal-width: 76%;
+      --pedestal-width: 70%;
     }
 
     .ceb-featured__sticky {
-      min-height: 0;
       height: calc(100dvh - var(--header-h, 80px));
     }
 
-    .ceb-cloud-stage__label {
+    .ceb-feature-scene__label {
       top: 6%;
     }
 
-    .ceb-cloud-stage__name-exit {
-      top: 11%;
+    .ceb-feature-scene__title {
+      top: 15%;
+      font-size: clamp(40px, calc(100vw / var(--name-length)), 86px);
     }
 
-    .ceb-cloud-stage__name {
-      font-size: clamp(48px, calc(175vw / var(--name-length)), 112px);
-    }
-
-    .ceb-cloud-product {
-      top: 24%;
+    .ceb-feature-scene__product {
+      top: 30%;
       width: 76%;
-      height: 32%;
+      height: 28%;
     }
 
-    .ceb-pedestal {
-      top: 56%;
-      height: 52%;
+    .ceb-feature-scene__pedestal {
+      top: 63%;
+      height: 36%;
+    }
+
+    .ceb-feature-scene__clouds img {
+      top: 76%;
+      width: 92%;
+      height: 30%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 62%, transparent 76%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 62%, transparent 76%);
+    }
+
+    .ceb-feature-scene__cloud-left {
+      left: -42%;
+    }
+
+    .ceb-feature-scene__cloud-right {
+      right: -44%;
+    }
+
+    .ceb-pedestal-tail__left,
+    .ceb-pedestal-tail__right {
+      background-size: 200% calc((100dvh - var(--header-h, 80px)) * 0.36);
+      background-position-y: calc((100dvh - var(--header-h, 80px)) * -0.37);
     }
 
     .ceb-pedestal-tail {
       height: 70svh;
     }
 
-    .ceb-atmosphere__band--first {
-      top: calc(380px + var(--cloud-shift, 0px));
-      height: 290px;
-    }
-
-    .ceb-atmosphere__band--second {
-      top: calc(var(--feature-runway, 100svh) - 90px);
-      height: 380px;
-    }
-
-    .ceb-cloud-stage__information {
+    .ceb-feature-scene__info {
       right: 24px;
       bottom: 28px;
       left: 24px;
       width: auto;
-      padding-top: 36px;
       text-align: center;
-      background: linear-gradient(to bottom, transparent, rgb(228 245 255 / 92%) 28%, #e4f5ff 100%);
     }
 
-    .ceb-cloud-stage__information p {
+    .ceb-feature-scene__info p {
       max-width: 36ch;
       margin-inline: auto;
     }
 
-    .ceb-cloud-nav {
+    .ceb-feature-scene__nav {
       top: 12px;
       right: 12px;
       bottom: auto;
       left: auto;
     }
 
-    .ceb-cloud-catalog {
+    .ceb-feature-scene__catalog {
       left: 50%;
       bottom: 12px;
       transform: translateX(-50%);
@@ -668,27 +634,25 @@ function nameLength(name: string) {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ceb-atmosphere__band,
-    .ceb-cloud-stage *,
-    .ceb-cloud-stage *::before,
-    .ceb-cloud-stage *::after {
+    .ceb-feature-scene *,
+    .ceb-feature-scene *::before,
+    .ceb-feature-scene *::after {
       animation: none !important;
       transition: none !important;
     }
 
-    .ceb-cloud-stage__information,
-    .ceb-cloud-stage__name-exit,
-    .ceb-cloud-product__motion {
+    .ceb-feature-scene__title,
+    .ceb-feature-scene__product-motion {
       opacity: 1;
       filter: none;
       translate: none;
     }
 
-    .ceb-cloud-product {
+    .ceb-feature-scene__product {
       transform: translateX(-50%);
     }
 
-    .ceb-pedestal__shadow-follow {
+    .ceb-feature-scene__shadow {
       transform: none;
     }
   }
