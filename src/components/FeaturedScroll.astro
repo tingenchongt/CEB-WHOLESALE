@@ -14,7 +14,7 @@ const { products, label = "Featured electronics" } = Astro.props;
 const catalog = nav.find((item) => item.label === "Products")?.href ?? "/products/";
 const steps = Math.max(0, products.length - 1);
 const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
-const cloud = "/images/featured/mist-transparent.webp";
+const cloud = "/images/featured/clouds-transparent.webp";
 
 function place(index: number) {
   return index === 0 ? "active" : "hidden";
@@ -37,6 +37,7 @@ function nameLength(name: string) {
     style={`--feature-span:${span}`}
     aria-label={label}
   >
+    <div class="ceb-featured-world">
     <div class="ceb-featured__runway" data-feature-runway>
     <div class="ceb-featured__sticky" data-feature-sticky>
       <div class="ceb-featured__stage">
@@ -59,17 +60,6 @@ function nameLength(name: string) {
                     {name}
                   </h2>
                 </div>
-
-                <img
-                  class="ceb-cloud ceb-cloud--back"
-                  src={cloud}
-                  alt=""
-                  width="1280"
-                  height="500"
-                  decoding="async"
-                  draggable="false"
-                  aria-hidden="true"
-                />
 
                 <div class="ceb-pedestal" aria-hidden="true">
                   <div class="ceb-pedestal__top"></div>
@@ -99,26 +89,6 @@ function nameLength(name: string) {
                   </div>
                 </div>
 
-                <img
-                  class="ceb-cloud ceb-cloud--left"
-                  src={cloud}
-                  alt=""
-                  width="1280"
-                  height="500"
-                  decoding="async"
-                  draggable="false"
-                  aria-hidden="true"
-                />
-                <img
-                  class="ceb-cloud ceb-cloud--right"
-                  src={cloud}
-                  alt=""
-                  width="1280"
-                  height="500"
-                  decoding="async"
-                  draggable="false"
-                  aria-hidden="true"
-                />
               </div>
 
               <div class="ceb-cloud-stage__information">
@@ -158,7 +128,16 @@ function nameLength(name: string) {
         <div class="ceb-pedestal-tail__left"></div>
         <div class="ceb-pedestal-tail__right"></div>
       </div>
-      <img class="ceb-pedestal-tail__mist" src={cloud} alt="" width="1280" height="500" decoding="async" />
+    </div>
+    <div class="ceb-atmosphere" aria-hidden="true">
+      <div class="ceb-atmosphere__band ceb-atmosphere__band--first">
+        <img src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
+      </div>
+      <div class="ceb-atmosphere__band ceb-atmosphere__band--second">
+        <img src={cloud} alt="" width="1280" height="399" decoding="async" draggable="false" />
+      </div>
+      <div class="ceb-atmosphere__white"></div>
+    </div>
     </div>
   </section>
 )}
@@ -195,14 +174,27 @@ function nameLength(name: string) {
   .ceb-featured {
     --pedestal-width: min(42vw, 600px);
     position: relative;
-    background: #e5f5ff;
+    background: transparent;
     color: #182534;
     font-family: Manrope, Inter, sans-serif;
   }
 
+  .ceb-featured-world {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      to bottom,
+      #f8fdff 0px,
+      #e4f5ff 28vh,
+      #eaf7ff var(--feature-runway, 70svh),
+      #f5fbff calc(var(--feature-runway, 70svh) + 14vh),
+      #ffffff calc(var(--feature-runway, 70svh) + 62vh),
+      #ffffff 100%
+    );
+  }
+
   .ceb-featured__runway {
     position: relative;
-    z-index: 1;
   }
 
   .ceb-featured__sticky {
@@ -221,17 +213,15 @@ function nameLength(name: string) {
     --exit: 0;
     position: absolute;
     inset: 0;
-    isolation: isolate;
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
-    background: linear-gradient(180deg, #fcfeff 0%, #e8f7ff 42%, #e5f5ff 100%);
+    background: transparent;
     color: #182534;
     font-family: inherit;
   }
 
   .ceb-cloud-stage[data-position="active"] {
-    z-index: 1;
     visibility: visible;
     pointer-events: auto;
   }
@@ -250,7 +240,7 @@ function nameLength(name: string) {
 
   .ceb-cloud-stage__label {
     position: absolute;
-    z-index: 2;
+    z-index: 7;
     top: 7%;
     left: 0;
     width: 100%;
@@ -263,7 +253,7 @@ function nameLength(name: string) {
 
   .ceb-cloud-stage__name-exit {
     position: absolute;
-    z-index: 1;
+    z-index: 6;
     top: 11%;
     left: 5%;
     width: 90%;
@@ -292,7 +282,7 @@ function nameLength(name: string) {
 
   .ceb-cloud-product {
     position: absolute;
-    z-index: 4;
+    z-index: 7;
     top: 28%;
     left: 50%;
     width: min(46vw, 620px);
@@ -383,54 +373,65 @@ function nameLength(name: string) {
     animation: ceb-product-shadow 5s ease-in-out infinite;
   }
 
-  .ceb-cloud {
+  .ceb-atmosphere {
     position: absolute;
-    display: block;
-    height: auto;
-    object-fit: contain;
+    z-index: 5;
+    inset: 0;
+    overflow: hidden;
     pointer-events: none;
     user-select: none;
-    -webkit-mask-image: radial-gradient(ellipse at center, #000 25%, rgb(0 0 0 / 70%) 55%, transparent 75%);
-    mask-image: radial-gradient(ellipse at center, #000 25%, rgb(0 0 0 / 70%) 55%, transparent 75%);
   }
 
-  .ceb-cloud--back {
-    z-index: 0;
-    top: 28%;
-    bottom: auto;
-    left: -18%;
-    width: 136%;
-    opacity: 0.55;
-    filter: blur(18px);
-    animation: ceb-soft-mist 34s ease-in-out infinite alternate;
-  }
-
-  .ceb-cloud--left {
-    z-index: 3;
-    top: 46%;
-    bottom: auto;
-    left: -32%;
+  .ceb-atmosphere__band {
+    position: absolute;
+    left: -15%;
     width: 130%;
-    opacity: 0.72;
-    filter: blur(14px);
-    animation: ceb-soft-mist 28s ease-in-out infinite alternate;
+    height: clamp(260px, 42svh, 520px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 74%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 74%, transparent 100%);
   }
 
-  .ceb-cloud--right {
-    z-index: 3;
-    top: 50%;
-    right: -34%;
-    bottom: auto;
-    width: 128%;
-    opacity: 0.64;
-    filter: blur(20px);
+  .ceb-atmosphere__band img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: blur(3px);
+  }
+
+  .ceb-atmosphere__band--first {
+    top: calc(60svh + var(--cloud-shift, 0px));
+    opacity: 0.86;
+    animation: ceb-mist-slide 32s ease-in-out infinite alternate;
+  }
+
+  .ceb-atmosphere__band--second {
+    top: calc(var(--feature-runway, 100svh) - 18svh);
+    left: -24%;
+    width: 150%;
+    height: 56svh;
+    opacity: 0.76;
+    animation: ceb-mist-slide 40s ease-in-out infinite alternate-reverse;
+  }
+
+  .ceb-atmosphere__band--second img {
     transform: scaleX(-1);
-    animation: ceb-soft-mist 38s ease-in-out infinite alternate-reverse;
+    object-position: center 65%;
+  }
+
+  .ceb-atmosphere__white {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--feature-runway, 100svh) + 10svh);
+    bottom: 0;
+    background: linear-gradient(to bottom, transparent 0%, rgb(255 255 255 / 45%) 35%, #ffffff 78%, #ffffff 100%);
   }
 
   .ceb-cloud-stage__information {
     position: absolute;
-    z-index: 6;
+    z-index: 8;
     right: clamp(24px, 4vw, 72px);
     bottom: 8%;
     width: 200px;
@@ -465,7 +466,7 @@ function nameLength(name: string) {
   .ceb-cloud-stage__controls {
     position: absolute;
     inset: 0;
-    z-index: 6;
+    z-index: 8;
     pointer-events: none;
   }
 
@@ -542,21 +543,19 @@ function nameLength(name: string) {
     }
   }
 
-  @keyframes ceb-soft-mist {
+  @keyframes ceb-mist-slide {
     from {
-      translate: -10px 0;
+      translate: -12px 0;
     }
     to {
-      translate: 10px -5px;
+      translate: 12px 0;
     }
   }
 
   .ceb-pedestal-tail {
     position: relative;
-    z-index: 2;
     height: 95svh;
-    overflow: hidden;
-    background: linear-gradient(to bottom, #e5f5ff 0%, #eff9ff 35%, #fff 82%, #fff 100%);
+    background: transparent;
   }
 
   .ceb-pedestal-tail__column {
@@ -564,42 +563,18 @@ function nameLength(name: string) {
     width: var(--pedestal-width);
     height: 100%;
     margin-inline: auto;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 75%) 18%, rgb(0 0 0 / 25%) 48%, transparent 76%);
-    mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 75%) 18%, rgb(0 0 0 / 25%) 48%, transparent 76%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 45%) 62%, transparent 90%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 45%) 62%, transparent 90%);
   }
 
   .ceb-pedestal-tail__left {
     width: 50%;
-    background: linear-gradient(to bottom, #a9cbdc 0%, #a9cbdc 16%, #d7ebf3 100%);
+    background: linear-gradient(120deg, #bed8e6, #a9cbdc);
   }
 
   .ceb-pedestal-tail__right {
     width: 50%;
-    background: linear-gradient(to bottom, #7eacc1 0%, #7eacc1 16%, #c9e0ea 100%);
-  }
-
-  .ceb-pedestal-tail__mist {
-    position: absolute;
-    z-index: 1;
-    top: -4%;
-    left: -22%;
-    width: 146%;
-    height: auto;
-    opacity: 0.75;
-    filter: blur(16px);
-    pointer-events: none;
-    user-select: none;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 55%, transparent 88%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 55%, transparent 88%);
-  }
-
-  .ceb-pedestal-tail::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 0%, transparent 18%, rgb(255 255 255 / 42%) 50%, #fff 84%);
-    pointer-events: none;
+    background: linear-gradient(130deg, #9bc4d8, #7eacc1);
   }
 
   @keyframes ceb-cloud-enter {
@@ -652,6 +627,16 @@ function nameLength(name: string) {
       height: 70svh;
     }
 
+    .ceb-atmosphere__band--first {
+      top: calc(380px + var(--cloud-shift, 0px));
+      height: 290px;
+    }
+
+    .ceb-atmosphere__band--second {
+      top: calc(var(--feature-runway, 100svh) - 90px);
+      height: 380px;
+    }
+
     .ceb-cloud-stage__information {
       right: 24px;
       bottom: 28px;
@@ -659,7 +644,7 @@ function nameLength(name: string) {
       width: auto;
       padding-top: 36px;
       text-align: center;
-      background: linear-gradient(to bottom, transparent, rgb(229 245 255 / 92%) 28%, #e5f5ff 100%);
+      background: linear-gradient(to bottom, transparent, rgb(228 245 255 / 92%) 28%, #e4f5ff 100%);
     }
 
     .ceb-cloud-stage__information p {
@@ -683,6 +668,7 @@ function nameLength(name: string) {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .ceb-atmosphere__band,
     .ceb-cloud-stage *,
     .ceb-cloud-stage *::before,
     .ceb-cloud-stage *::after {

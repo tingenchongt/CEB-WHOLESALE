@@ -74,6 +74,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
     } else {
       root.style.height = `${distance}px`;
     }
+    root.style.setProperty("--feature-runway", `${distance}px`);
   }
 
   function paint(active: number) {
@@ -104,7 +105,12 @@ export function mountFeaturedScroll(root: HTMLElement) {
   }
 
   function apply() {
-    position = featurePosition(readLocal(), per, cards.length, hold);
+    const local = Math.max(0, readLocal());
+    const tail = root.querySelector<HTMLElement>("[data-feature-tail]");
+    const runwayHeight = runway?.offsetHeight ?? sticky.offsetHeight;
+    const limit = Math.max(0, runwayHeight + (tail?.offsetHeight ?? 0) - viewportHeight());
+    root.style.setProperty("--cloud-shift", `${Math.min(local, limit)}px`);
+    position = featurePosition(local, per, cards.length, hold);
     const active = Math.round(position);
     const reduced = reduce.matches;
     if (reduced) resetPointer();
