@@ -14,7 +14,7 @@ const ahead = ["front", "base"];
     behind.map((layer) => (
       <div class={`cp-cloud-placement cp-cloud-placement--${layer}`}>
         <div class="cp-cloud-drift">
-          <img src={cloudSrc} alt="" width="1600" height="560" loading="eager" decoding="async" draggable="false" />
+          <img src={cloudSrc} alt="" width="1800" height="1100" loading="eager" decoding="async" draggable="false" />
         </div>
       </div>
     ))
@@ -26,7 +26,7 @@ const ahead = ["front", "base"];
     ahead.map((layer) => (
       <div class={`cp-cloud-placement cp-cloud-placement--${layer}`}>
         <div class="cp-cloud-drift">
-          <img src={cloudSrc} alt="" width="1600" height="560" loading="eager" decoding="async" draggable="false" />
+          <img src={cloudSrc} alt="" width="1800" height="1100" loading="eager" decoding="async" draggable="false" />
         </div>
       </div>
     ))
@@ -65,12 +65,11 @@ const ahead = ["front", "base"];
 
   .cp-cloud-placement img {
     display: block;
-    width: 100%;
-    height: 100%;
+    width: 124%;
+    height: 124%;
+    margin: -12% 0 0 -12%;
     object-fit: contain;
-    opacity: 0.88;
-    -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 52%, #000 42%, transparent 82%);
-    mask-image: radial-gradient(ellipse 80% 72% at 50% 52%, #000 42%, transparent 82%);
+    opacity: 0.9;
   }
 
   .cp-cloud-placement--left {
@@ -97,10 +96,10 @@ const ahead = ["front", "base"];
   }
 
   .cp-cloud-placement--front {
-    top: calc(var(--cp-pedestal-top, 63%) + 7%);
-    left: 5%;
-    width: 100%;
-    height: 52%;
+    top: calc(var(--cp-pedestal-top, 63%) + 12%);
+    left: -8%;
+    width: 116%;
+    height: 58%;
   }
 
   .cp-cloud-placement--front img {

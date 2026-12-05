@@ -3,7 +3,6 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import CloudPedestalBackground from "./CloudPedestalBackground.astro";
-import CloudPedestalFilters from "./CloudPedestalFilters.astro";
 import type { FeaturedProduct } from "../data/featured";
 import { nav } from "../data/site";
 
@@ -29,7 +28,6 @@ function nameLength(name: string) {
 
 {products.length > 0 && (
   <section class="ceb-featured" style={`--feature-span:${span}`} aria-label={label}>
-    <CloudPedestalFilters />
     <div class="cp-feature-track" data-feature-scroll data-feature-count={products.length}>
       <div class="cp-feature-sticky" data-feature-sticky>
         <div class="cp-feature-sky" aria-hidden="true"></div>
