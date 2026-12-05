@@ -162,12 +162,13 @@ export function mountFeaturedScroll(track: HTMLElement) {
   }
 
   function fitProductTitle(title: HTMLElement, stage: HTMLElement) {
-    const baseSize = Math.min(220, stage.clientWidth * 0.16);
-    title.style.fontSize = `${baseSize}px`;
-    const availableWidth = title.clientWidth;
-    const requiredWidth = title.scrollWidth;
-    if (requiredWidth > availableWidth && requiredWidth > 0) {
-      title.style.fontSize = `${(baseSize * availableWidth) / requiredWidth * 0.98}px`;
+    const desktop = stage.clientWidth >= 800;
+    const target = stage.clientWidth * (desktop ? 0.5 : 0.86);
+    const probe = desktop ? 120 : 64;
+    title.style.fontSize = `${probe}px`;
+    const rendered = title.getBoundingClientRect().width;
+    if (rendered > 1) {
+      title.style.fontSize = `${(probe * target) / rendered}px`;
     }
   }
 

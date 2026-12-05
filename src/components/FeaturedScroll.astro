@@ -149,7 +149,7 @@ function nameLength(name: string) {
   }
 
   .cp-feature-track {
-    --cp-sky-top: #dcecfa;
+    --cp-sky-top: #f7fbfe;
     position: relative;
     background: #fff;
   }
@@ -208,7 +208,7 @@ function nameLength(name: string) {
   .ceb-feature-scene__label {
     position: absolute;
     z-index: 5;
-    top: 8%;
+    top: 3%;
     left: 0;
     width: 100%;
     margin: 0;
@@ -222,23 +222,24 @@ function nameLength(name: string) {
   .ceb-feature-scene__title {
     position: absolute;
     z-index: 1;
-    top: 16%;
-    left: 13%;
-    width: 74%;
+    top: 10%;
+    left: 50%;
+    width: max-content;
     margin: 0;
-    color: #91d8fa;
-    -webkit-text-fill-color: #91d8fa;
+    color: #8ed9fd;
+    -webkit-text-fill-color: #8ed9fd;
     background: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
     font-family: "CEB Ranchers", sans-serif;
     font-weight: 400;
-    font-size: min(220px, 16vw);
-    line-height: 1.05;
-    letter-spacing: 0;
+    font-size: 8vw;
+    line-height: 0.92;
+    letter-spacing: normal;
     word-spacing: normal;
     text-align: center;
     white-space: nowrap;
+    transform: translateX(-50%);
     filter: none;
     backdrop-filter: none;
     -webkit-mask-image: none;
@@ -299,10 +300,10 @@ function nameLength(name: string) {
   .ceb-feature-scene__info {
     position: absolute;
     z-index: 5;
-    right: 4%;
+    right: 4.5%;
     bottom: 7%;
-    width: clamp(160px, 15vw, 230px);
-    font-size: 14px;
+    width: clamp(132px, 12.5vw, 176px);
+    font-size: 13px;
     opacity: 0;
     visibility: hidden;
   }
@@ -313,54 +314,65 @@ function nameLength(name: string) {
   }
 
   .ceb-feature-scene__info > span {
+    font-size: 13px;
     font-weight: 600;
+    color: #1d2b36;
   }
 
   .ceb-feature-scene__info p {
-    margin: 10px 0 16px;
-    color: #5b6f7b;
-    line-height: 1.55;
+    margin: 6px 0 10px;
+    color: #667986;
+    font-size: 12px;
+    line-height: 1.45;
   }
 
   .ceb-feature-scene__info a {
     display: inline-flex;
     align-items: center;
-    gap: 16px;
-    min-height: 42px;
-    padding: 10px 17px;
+    gap: 6px;
+    min-height: 0;
+    padding: 6px 11px;
     border-radius: 999px;
+    background: #8ec9ee;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .ceb-feature-scene__info a:hover,
+  .ceb-feature-scene__info a:focus-visible {
     background: #0171e2;
     color: white;
-    font-size: 13px;
-    font-weight: 600;
     text-decoration: none;
   }
 
   .ceb-feature-scene__nav {
     position: absolute;
     z-index: 5;
-    left: 4%;
-    bottom: calc(7% + 28px);
+    left: 4.5%;
+    bottom: calc(7% + 18px);
     display: inline-flex;
-    gap: 4px;
-    padding: 4px;
+    gap: 2px;
+    padding: 3px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.86);
-    box-shadow: 0 8px 24px rgba(84, 123, 144, 0.12);
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: none;
   }
 
   .ceb-feature-scene__nav button {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 28px;
+    width: 26px;
+    height: 20px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #3d5564;
+    color: #5d7382;
     font: inherit;
-    font-size: 22px;
+    font-size: 16px;
     line-height: 1;
     cursor: pointer;
   }
@@ -373,11 +385,11 @@ function nameLength(name: string) {
   .ceb-feature-scene__catalog {
     position: absolute;
     z-index: 5;
-    left: 4%;
+    left: 4.5%;
     bottom: 7%;
-    color: #527c94;
-    font-size: 13px;
-    font-weight: 600;
+    color: #6d8494;
+    font-size: 12px;
+    font-weight: 500;
     text-decoration: none;
   }
 
@@ -404,20 +416,18 @@ function nameLength(name: string) {
   @media (max-width: 780px) {
 
     .ceb-feature-scene__label {
-      top: 8%;
+      top: 5%;
     }
 
     .ceb-feature-scene__title {
-      top: 15%;
-      left: 5%;
-      width: 90%;
+      top: 12%;
     }
 
     .ceb-feature-scene__info {
-      right: 20px;
-      bottom: 24px;
+      right: 16px;
+      bottom: 18px;
       left: auto;
-      width: min(48%, 210px);
+      width: min(46%, 180px);
       text-align: left;
     }
 
@@ -429,13 +439,13 @@ function nameLength(name: string) {
     .ceb-feature-scene__nav {
       top: auto;
       right: auto;
-      left: 20px;
-      bottom: calc(24px + 28px);
+      left: 16px;
+      bottom: calc(18px + 18px);
     }
 
     .ceb-feature-scene__catalog {
-      left: 20px;
-      bottom: 24px;
+      left: 16px;
+      bottom: 18px;
       transform: none;
       white-space: nowrap;
     }

@@ -32,19 +32,19 @@ const ids = cloudPedestalIds(pedestalId);
     <svg class="cp-pedestal-svg" viewBox="0 0 760 1700" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id={ids.top} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#b9d3e6"></stop>
-          <stop offset="1" stop-color="#d9e8f3"></stop>
+          <stop offset="0" stop-color="#c5deee"></stop>
+          <stop offset="1" stop-color="#eef6fb"></stop>
         </linearGradient>
         <linearGradient id={ids.left} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#bcd3e4"></stop>
-          <stop offset="1" stop-color="#e3eef7"></stop>
+          <stop offset="0" stop-color="#d7eaf6"></stop>
+          <stop offset="1" stop-color="#f5fafd"></stop>
         </linearGradient>
         <linearGradient id={ids.right} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9fbfd6"></stop>
-          <stop offset="1" stop-color="#dbe9f4"></stop>
+          <stop offset="0" stop-color="#6a96b5"></stop>
+          <stop offset="1" stop-color="#bdd7e8"></stop>
         </linearGradient>
         <radialGradient id={ids.glow}>
-          <stop offset="0" stop-color="#6f93b0" stop-opacity=".55"></stop>
+          <stop offset="0" stop-color="#6f93b0" stop-opacity=".42"></stop>
           <stop offset="1" stop-color="#6f93b0" stop-opacity="0"></stop>
         </radialGradient>
       </defs>
@@ -92,7 +92,15 @@ const ids = cloudPedestalIds(pedestalId);
     position: absolute;
     z-index: 0;
     inset: 0;
-    background: linear-gradient(180deg, var(--cp-sky-top, #dcecfa) 0%, #e7f3fb 48%, #eef6fb 100%);
+    background: linear-gradient(
+      180deg,
+      var(--cp-sky-top, #fbfdff) 0%,
+      #f7fbfe 12%,
+      #e8f4fc 36%,
+      #d5eef8 58%,
+      #c9e6f5 76%,
+      #e8f4fb 100%
+    );
   }
 
   .cp-sky :where(.cp-clouds, .cp-cloud, .cp-pedestal, .cp-title, .cp-product, .cp-ui) {
@@ -114,10 +122,10 @@ const ids = cloudPedestalIds(pedestalId);
 
   .cp-cloud {
     position: absolute;
-    left: -30%;
-    width: 160%;
-    height: 55%;
-    opacity: 0.95;
+    left: auto;
+    width: 72%;
+    height: 42%;
+    opacity: 0.82;
     pointer-events: none;
     animation: cp-drift 70s linear infinite alternate;
   }
@@ -131,32 +139,42 @@ const ids = cloudPedestalIds(pedestalId);
   }
 
   .cp-cloud--back {
-    top: 76%;
-    height: 62%;
-    opacity: 0.5;
+    left: -10%;
+    top: auto;
+    bottom: -4%;
+    width: 62%;
+    height: 50%;
+    opacity: 1;
     animation-duration: 110s;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 42%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 42%, transparent 100%);
   }
 
   .cp-cloud--base {
-    top: 82%;
-    height: 56%;
-    opacity: 0.78;
+    right: -8%;
+    left: auto;
+    top: auto;
+    bottom: -6%;
+    width: 60%;
+    height: 48%;
+    opacity: 1;
     animation-duration: 95s;
     animation-direction: alternate-reverse;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 70%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 40%, transparent 100%);
   }
 
   .cp-cloud--front {
-    top: 74%;
-    height: 58%;
-    opacity: 0.92;
+    left: 20%;
+    top: auto;
+    bottom: 2%;
+    width: 60%;
+    height: 30%;
+    opacity: 0.7;
     animation-duration: 85s;
     animation-direction: alternate-reverse;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to top, #000 28%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 28%, transparent 100%);
   }
 
   .cp-title {
@@ -174,10 +192,10 @@ const ids = cloudPedestalIds(pedestalId);
   .cp-pedestal {
     position: absolute;
     z-index: 1;
-    top: 71%;
+    top: 63%;
     bottom: auto;
     left: 50%;
-    width: min(36vw, 600px);
+    width: 35%;
     height: auto;
     pointer-events: none;
     transform: translateX(-50%);
@@ -209,11 +227,11 @@ const ids = cloudPedestalIds(pedestalId);
   .cp-product {
     position: absolute;
     z-index: 4;
-    top: 30%;
+    top: 20%;
     bottom: auto;
     left: 50%;
-    width: min(38vw, 540px);
-    height: 34%;
+    width: min(40vw, 520px);
+    height: 40%;
     min-width: 0;
     min-height: 0;
     transform: translateX(-50%);
@@ -238,14 +256,14 @@ const ids = cloudPedestalIds(pedestalId);
 
   @media (max-width: 760px) {
     .cp-pedestal {
-      top: 67%;
-      width: 120vw;
+      top: 62%;
+      width: 78vw;
     }
 
     .cp-product {
-      top: 30%;
-      width: min(76vw, 360px);
-      height: 29%;
+      top: 24%;
+      width: min(72vw, 320px);
+      height: 32%;
     }
   }
 
