@@ -4,6 +4,7 @@ interface Option {
   label: string;
   count: number;
   logo?: string;
+  slot?: "word" | "icon";
 }
 interface Props {
   options: Option[];
@@ -16,7 +17,11 @@ const { options, columns = false } = Astro.props;
     <li data-option={option.id} data-label={option.label}>
       <label class="catalog-option">
         <input type="checkbox" value={option.id} />
-        {option.logo && <img class="catalog-option-logo" src={option.logo} alt="" width="32" height="16" />}
+        {option.logo && (
+          <span class:list={["catalog-brand-plate", option.slot === "icon" && "is-icon"]}>
+            <img src={option.logo} alt="" />
+          </span>
+        )}
         <span class="catalog-option-name">{option.label}</span>
         <span class="catalog-option-count" data-count>{option.count}</span>
       </label>
@@ -60,13 +65,25 @@ const { options, columns = false } = Astro.props;
     flex: none;
     accent-color: #0171e2;
   }
-  .catalog-option-logo {
-    width: auto;
-    max-width: 32px;
-    height: 16px;
-    object-fit: contain;
+  .catalog-brand-plate {
+    display: grid;
+    place-items: center;
     flex: none;
+    height: 26px;
+    min-width: 26px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    background: #182534;
   }
+  .catalog-brand-plate.is-icon { width: 26px; padding: 4px; }
+  .catalog-brand-plate img {
+    display: block;
+    width: auto;
+    height: 12px;
+    max-width: 62px;
+    object-fit: contain;
+  }
+  .catalog-brand-plate.is-icon img { height: 16px; max-width: 18px; }
   .catalog-option-name { min-width: 0; }
   .catalog-option-count {
     margin-left: auto;

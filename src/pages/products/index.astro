@@ -11,6 +11,7 @@ import {
   categoryRank,
   stockOf,
 } from "../../scripts/catalog-filter";
+import { heroBrands } from "../../data/hero";
 import { products } from "../../data/site";
 
 const photos: Record<string, string> = {
@@ -23,7 +24,7 @@ const photos: Record<string, string> = {
   "roku-streaming-stick": "/images/featured/transparent/roku-streaming-stick.png",
 };
 
-const logoFiles = new Set(["amazon", "asus", "brother", "canon", "dell", "epson", "hp", "lenovo", "meta", "microsoft", "nintendo", "roku", "sony"]);
+const brandArt = new Map(heroBrands.map((brand) => [brand.name.toLowerCase(), brand]));
 
 const catalogProducts = products.filter((product) => product.category.toLowerCase() !== "printers");
 
@@ -41,7 +42,8 @@ const brandOptions = [...new Set(catalogProducts.flatMap((product) => product.br
     id: name,
     label: name,
     count: catalogProducts.filter((product) => product.brands.includes(name)).length,
-    logo: logoFiles.has(name.toLowerCase()) ? `/brands/${name.toLowerCase()}.svg` : undefined,
+    logo: brandArt.get(name.toLowerCase())?.src,
+    slot: brandArt.get(name.toLowerCase())?.slot,
   }));
 
 const stockOptions = (["in", "out", "inquiry"] as const)
@@ -195,10 +197,19 @@ const rows = catalogProducts.map((product, index) => ({
                     </div>
                     <div>
                       <span class="catalog-product-brand">
-                        {product.brands.length === 1 && (
-                          <img src={`/brands/${product.brands[0].toLowerCase()}.svg`} alt="" width="16" height="16" />
-                        )}
-                        {product.brands.join(", ")}
+                        {product.brands.map((brand) => {
+                          const art = brandArt.get(brand.toLowerCase());
+                          return (
+                            <span class="catalog-brand-name">
+                              {art && (
+                                <span class:list={["catalog-brand-plate", art.slot === "icon" && "is-icon"]}>
+                                  <img src={art.src} alt="" />
+                                </span>
+                              )}
+                              {brand}
+                            </span>
+                          );
+                        })}
                       </span>
                       <a class="catalog-product-name" href={`/products/${product.slug}/`}>{product.name}</a>
                       <p class="catalog-product-description">{product.summary}</p>
@@ -510,13 +521,33 @@ const rows = catalogProducts.map((product, index) => ({
   .catalog-product-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .catalog-product-brand {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 3px;
+    gap: 6px 10px;
+    margin-bottom: 4px;
     color: var(--catalog-muted);
     font-size: 11px;
   }
-  .catalog-product-brand img { width: 16px; height: 16px; object-fit: contain; }
+  .catalog-brand-name { display: inline-flex; align-items: center; gap: 6px; }
+  .catalog-brand-plate {
+    display: grid;
+    place-items: center;
+    flex: none;
+    height: 26px;
+    min-width: 26px;
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: #182534;
+  }
+  .catalog-brand-plate.is-icon { width: 26px; padding: 4px; }
+  .catalog-brand-plate img {
+    display: block;
+    width: auto;
+    height: 13px;
+    max-width: 68px;
+    object-fit: contain;
+  }
+  .catalog-brand-plate.is-icon img { height: 16px; max-width: 18px; }
   .catalog-product-name {
     color: var(--catalog-ink);
     font-size: 16px;
