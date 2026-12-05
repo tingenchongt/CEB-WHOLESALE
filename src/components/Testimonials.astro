@@ -1,0 +1,79 @@
+---
+import "../styles/about.css";
+import { testimonials as approvedTestimonials, type Testimonial } from "../data/testimonials";
+
+interface Props {
+  testimonials?: readonly Testimonial[];
+}
+
+const source = Astro.props.testimonials ?? approvedTestimonials;
+const approved = source.filter((item) => item.quote.trim() && item.name.trim() && item.company.trim());
+const showPlaceholders = approved.length === 0 && import.meta.env.DEV;
+
+const placeholders = [
+  "Add an approved customer quote about communication and service.",
+  "Add an approved customer quote about product sourcing and order support.",
+  "Add an approved customer quote about a continuing business partnership.",
+];
+---
+
+{approved.length > 0 && (
+  <section class="about-quotes about-block" aria-labelledby="about-testimonials">
+    <div class="about-wrap">
+      <div class="about-section-head about-reveal">
+        <p class="about-eyebrow">04 / Testimonials</p>
+        <div>
+          <h2 id="about-testimonials">Good relationships.<br />In their own words.</h2>
+        </div>
+      </div>
+      <div class="about-quote-grid">
+        {approved.map((item) => {
+          const designation = item.designation?.trim();
+          return (
+            <article class="about-quote about-reveal">
+              <blockquote>
+                <p>{item.quote.trim()}</p>
+              </blockquote>
+              <p class="about-quote-by">
+                {item.name.trim()}
+                <span aria-hidden="true"> · </span>
+                {item.company.trim()}
+                {designation && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    {designation}
+                  </>
+                )}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}
+
+{showPlaceholders && (
+  <section class="about-quotes about-block" aria-labelledby="about-testimonials">
+    <div class="about-wrap">
+      <div class="about-section-head about-reveal">
+        <p class="about-eyebrow">04 / Testimonials</p>
+        <div>
+          <h2 id="about-testimonials">Good relationships.<br />In their own words.</h2>
+          <p>Customer stories belong here. Add approved feedback from your wholesale partners before this section goes live.</p>
+        </div>
+      </div>
+      <div class="about-quote-grid">
+        {placeholders.map((quote) => (
+          <article class="about-quote about-quote--placeholder about-reveal">
+            <p class="about-quote-tag">Testimonial placeholder</p>
+            <span class="about-quote-mark" aria-hidden="true">“</span>
+            <p>{quote}</p>
+            <p class="about-quote-by">Customer name · Company · With permission</p>
+          </article>
+        ))}
+      </div>
+      <p class="about-editor-note">Preview content — these cards are placeholders, not customer reviews.</p>
+    </div>
+  </section>
+)}

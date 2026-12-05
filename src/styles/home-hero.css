@@ -96,6 +96,7 @@ html[data-nav-blur] .ceb-page-blur {
 .ceb-header-layer[data-ceb-nav-active] .ceb-link-rail::before { opacity: 1; }
 .ceb-link-rail a { position: relative; }
 .ceb-link-rail a[data-ceb-hot] { color: white; }
+.ceb-link-rail a[aria-current="page"]:not([data-ceb-hot]) { color: #0071e3; }
 .ceb-home .ceb-arrow { display: inline-block; transition: transform 180ms ease; }
 .ceb-home a:is(:hover, :focus-visible) .ceb-arrow { transform: translateX(3px); }
 .ceb-home :is(a, button):focus-visible { outline: 2px solid #085fc3; outline-offset: 3px; }

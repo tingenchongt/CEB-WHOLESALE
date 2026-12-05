@@ -1,13 +1,202 @@
 ---
 import Base from "../layouts/Base.astro";
-import { company } from "../data/site";
+import Testimonials from "../components/Testimonials.astro";
+import "../styles/about.css";
+
+const values = [
+  {
+    index: "01 —",
+    title: "Integrity first.",
+    text: "We believe in honest conversations, clear product details, and transparent business terms.",
+  },
+  {
+    index: "02 —",
+    title: "Quality matters.",
+    text: "Our focus is new, authentic brand-name electronics, with careful attention to product specifications and condition.",
+  },
+  {
+    index: "03 —",
+    title: "Dependable service.",
+    text: "We prioritize accurate communication and clear expectations from the first inquiry through order coordination.",
+  },
+  {
+    index: "04 —",
+    title: "Grow together.",
+    text: "We approach every relationship with a long-term mindset, learning what each business needs to move forward.",
+  },
+];
+
+const reasons = [
+  {
+    title: "Brand-name electronics",
+    text: "A focus on new electronics from recognized brands, with model and specification details that help you evaluate each opportunity.",
+  },
+  {
+    title: "Clear wholesale quotes",
+    text: "Product, quantity, pricing, and availability discussed upfront so you can plan your next purchase.",
+  },
+  {
+    title: "Practical order support",
+    text: "We work with you to clarify requirements and coordinate the details of your order.",
+  },
+  {
+    title: "A long-term approach",
+    text: "We take the time to understand your business and look for opportunities to work together again.",
+  },
+];
+
+/** Same booking destination the header and home page already use for Book a call. */
+const bookingHref = "/contact/?inquiry=booking";
 ---
-<Base title="About" description="CEB Wholesale Inc is a U.S. wholesaler of consumer electronics for retailers and resellers.">
-  <header class="page-hero"><div class="wrap"><h1>About CEB Wholesale Inc</h1>
-  <p class="intro">CEB Wholesale Inc sells consumer electronics wholesale to businesses in the United States. This site lists product lines and collects quote requests. It does not take payment.</p></div></header>
-  <section class="section"><div class="wrap panel">
-    <p><a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a></p>
-    <p>{company.hours}</p>
-    {company.emails.map((email) => <p><a href={`mailto:${email}`}>{email}</a></p>)}
-  </div></section>
+
+<Base
+  title="About Us"
+  description="Meet CEB Wholesale Inc. Discover our values, mission, and approach to building lasting wholesale electronics partnerships."
+>
+  <link slot="head" rel="preload" as="image" href="/images/about/ceb-warehouse.jpg" fetchpriority="high" />
+  <div class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-wrap">
+        <div class="about-intro">
+          <p class="about-eyebrow">About CEB Wholesale Inc.</p>
+          <div class="about-intro-grid">
+            <h1 id="about-title">Good business.<br />Built on trust.</h1>
+            <p>We connect businesses with brand-name electronics and a straightforward approach to wholesale. Clear communication. Practical sourcing. Partnerships built to last.</p>
+          </div>
+        </div>
+        <figure class="about-hero-figure">
+          <div class="about-hero-photo">
+            <img
+              src="/images/about/ceb-warehouse.jpg"
+              alt="CEB Wholesale Inc. brick warehouse with the company sign above three open loading bays and cartons stacked on pallets"
+              width="1024"
+              height="576"
+              fetchpriority="high"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="about-caption">
+            <span>CEB Wholesale Inc. / About us</span>
+            <span>Electronics wholesale · Business to business</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="about-values">
+      <div class="about-wrap">
+        <div class="about-section-head about-reveal">
+          <p class="about-eyebrow">01 / Core values</p>
+          <div>
+            <h2 id="about-values">The way we work.<br />The standards we keep.</h2>
+            <p>Strong partnerships start with shared expectations. These principles guide how we communicate, source, and work with our customers.</p>
+          </div>
+        </div>
+        <div class="about-values">
+          {values.map((value) => (
+            <article class="about-value about-reveal">
+              <span class="about-value-index">{value.index}</span>
+              <h3>{value.title}</h3>
+              <p>{value.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="about-purpose about-block" aria-labelledby="about-purpose">
+      <div class="about-wrap">
+        <div class="about-section-head about-reveal">
+          <p class="about-eyebrow">02 / Mission &amp; vision</p>
+          <div>
+            <h2 id="about-purpose">Here for the next order.<br />And the bigger picture.</h2>
+            <p>A clear purpose guides our day-to-day work and the relationships we want to build.</p>
+          </div>
+        </div>
+        <div class="about-purpose-grid">
+          <article class="about-purpose-card about-reveal">
+            <p class="about-purpose-label">Our mission</p>
+            <h3>Make wholesale sourcing clearer, simpler, and more dependable.</h3>
+            <p>To help businesses source new brand-name electronics through transparent pricing, attentive service, and clear order coordination.</p>
+          </article>
+          <article class="about-purpose-card about-reveal">
+            <p class="about-purpose-label">Our vision</p>
+            <h3>Be a wholesale partner businesses choose to grow with.</h3>
+            <p>To build lasting relationships where trust, product quality, and consistent communication support shared progress.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-block" aria-labelledby="about-why">
+      <div class="about-wrap">
+        <div class="about-why">
+          <div class="about-why-intro about-reveal">
+            <p class="about-eyebrow">03 / Why choose us</p>
+            <h2 id="about-why">More than products.<br />A business relationship.</h2>
+            <p>You need more than a product list. You need clear answers, the right specifications, and a team that understands your sourcing needs.</p>
+          </div>
+          <div class="about-why-list">
+            {reasons.map((reason) => (
+              <article class="about-why-item about-reveal">
+                <span class="about-why-mark" aria-hidden="true">↗</span>
+                <div>
+                  <h3>{reason.title}</h3>
+                  <p>{reason.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <Testimonials />
+
+    <section class="about-close-wrap" aria-labelledby="about-cta">
+      <div class="about-wrap about-close">
+        <div class="about-reveal">
+          <p class="about-eyebrow">Let’s work together</p>
+          <h2 id="about-cta">Your next partnership<br />starts here.</h2>
+          <p>Tell us what you’re sourcing. Let’s start a conversation.</p>
+        </div>
+        <a class="about-book" href={bookingHref}>Book a call <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </div>
 </Base>
+
+<script>
+  function mountAboutMotion() {
+    const root = document.querySelector<HTMLElement>(".about-page");
+    if (!root || root.hasAttribute("data-about-motion")) return;
+    if (!("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const nodes = [...root.querySelectorAll<HTMLElement>(".about-reveal")];
+    if (!nodes.length) return;
+    root.setAttribute("data-about-motion", "");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    document.documentElement.classList.add("about-motion");
+    for (const node of nodes) {
+      const box = node.getBoundingClientRect();
+      if (box.top < window.innerHeight * 0.92 && box.bottom > 0) node.classList.add("is-visible");
+      else observer.observe(node);
+    }
+  }
+
+  mountAboutMotion();
+  document.addEventListener("astro:page-load", mountAboutMotion);
+</script>

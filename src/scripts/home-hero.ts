@@ -74,7 +74,9 @@ export function mountCebHero(home: HTMLElement) {
   document.addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape") setMenu(false);
+      if (event.key !== "Escape" || toggle?.getAttribute("aria-expanded") !== "true") return;
+      setMenu(false);
+      toggle.focus();
     },
     options,
   );
