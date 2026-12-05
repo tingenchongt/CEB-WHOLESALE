@@ -206,6 +206,10 @@ function nameLength(name: string) {
     width: 74%;
     margin: 0;
     color: #91d8fa;
+    -webkit-text-fill-color: #91d8fa;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
     font-family: "CEB Ranchers", sans-serif;
     font-weight: 400;
     font-size: min(220px, 16vw);
@@ -215,6 +219,9 @@ function nameLength(name: string) {
     text-align: center;
     white-space: nowrap;
     filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
     opacity: 0;
     visibility: hidden;
   }
@@ -222,6 +229,7 @@ function nameLength(name: string) {
   .ceb-feature-scene__title.is-active {
     opacity: 1;
     visibility: visible;
+    filter: none;
   }
 
   .cp-product-motion {
@@ -245,6 +253,7 @@ function nameLength(name: string) {
     object-position: center bottom;
     opacity: 0;
     filter: none;
+    mix-blend-mode: normal;
     transform: scale(var(--cp-product-scale, 1));
     transform-origin: center bottom;
     transition: opacity 180ms linear;

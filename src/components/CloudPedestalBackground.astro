@@ -19,12 +19,16 @@ const ids = cloudPedestalIds(pedestalId);
 <section class:list={["cp-exit-viewport", "cp-sky", className]} data-cp-exit-stage {...rest}>
   <div class="cp-exit-sky" data-cp-exit-sky></div>
 
-  <div class="cp-exit-content" data-cp-exit-content>
-  <div class="cp-title">
-    <slot name="title" />
+  <div class="cp-clouds" data-cp-exit-clouds aria-hidden="true">
+    <div class="cp-cloud cp-cloud--back">
+      <img src="/images/featured/cloud-texture-b.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
+    <div class="cp-cloud cp-cloud--base">
+      <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
   </div>
 
-  <div class="cp-pedestal" aria-hidden="true">
+  <div class="cp-pedestal" data-cp-exit-move data-cp-exit-center aria-hidden="true">
     <svg class="cp-pedestal-svg" viewBox="0 0 760 1700" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id={ids.top} x1="0" y1="0" x2="1" y2="1">
@@ -53,29 +57,22 @@ const ids = cloudPedestalIds(pedestalId);
     </svg>
   </div>
 
-  <div class="cp-product">
+  <div class="cp-clouds cp-clouds--front" data-cp-exit-clouds aria-hidden="true">
+    <div class="cp-cloud cp-cloud--front">
+      <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
+    </div>
+  </div>
+
+  <div class="cp-title" data-cp-exit-move>
+    <slot name="title" />
+  </div>
+
+  <div class="cp-product" data-cp-exit-move data-cp-exit-center>
     <slot name="product" />
   </div>
 
-  <div class="cp-ui">
+  <div class="cp-ui" data-cp-exit-move data-cp-exit-ui>
     <slot />
-  </div>
-  </div>
-
-  <div class="cp-exit-clouds" data-cp-exit-clouds aria-hidden="true">
-    <div class="cp-clouds">
-      <div class="cp-cloud cp-cloud--back">
-        <img src="/images/featured/cloud-texture-b.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
-      </div>
-      <div class="cp-cloud">
-        <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
-      </div>
-    </div>
-    <div class="cp-clouds cp-clouds--front">
-      <div class="cp-cloud cp-cloud--front">
-        <img src="/images/featured/cloud-texture-a.webp" alt="" width="1600" height="560" decoding="async" draggable="false" />
-      </div>
-    </div>
   </div>
 </section>
 
@@ -98,22 +95,6 @@ const ids = cloudPedestalIds(pedestalId);
     background: linear-gradient(180deg, #dcecfa 0%, #e7f3fb 48%, #eef6fb 100%);
   }
 
-  .cp-exit-content,
-  .cp-exit-clouds {
-    position: absolute;
-    inset: 0;
-    overflow: visible;
-  }
-
-  .cp-exit-content {
-    z-index: 1;
-  }
-
-  .cp-exit-clouds {
-    z-index: 2;
-    pointer-events: none;
-  }
-
   .cp-sky :where(.cp-clouds, .cp-cloud, .cp-pedestal, .cp-title, .cp-product, .cp-ui) {
     box-sizing: border-box;
     margin: 0;
@@ -123,11 +104,12 @@ const ids = cloudPedestalIds(pedestalId);
     position: absolute;
     z-index: 0;
     inset: 0;
+    overflow: visible;
     pointer-events: none;
   }
 
   .cp-clouds--front {
-    z-index: 4;
+    z-index: 2;
   }
 
   .cp-cloud {
@@ -149,34 +131,49 @@ const ids = cloudPedestalIds(pedestalId);
   }
 
   .cp-cloud--back {
-    top: 48%;
-    bottom: auto;
-    height: 80%;
-    opacity: 0.55;
+    top: 76%;
+    height: 62%;
+    opacity: 0.5;
     animation-duration: 110s;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 24%, #000 72%, transparent 100%);
+  }
+
+  .cp-cloud--base {
+    top: 82%;
+    height: 56%;
+    opacity: 0.78;
+    animation-duration: 95s;
+    animation-direction: alternate-reverse;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%, #000 70%, transparent 100%);
   }
 
   .cp-cloud--front {
-    top: 62%;
-    bottom: auto;
-    height: 95%;
+    top: 74%;
+    height: 58%;
     opacity: 0.92;
     animation-duration: 85s;
     animation-direction: alternate-reverse;
-    -webkit-mask-image: linear-gradient(to top, #000 46%, transparent 100%);
-    mask-image: linear-gradient(to top, #000 46%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
   }
 
   .cp-title {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     inset: 0;
+    opacity: 1;
+    background: none;
+    filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
     pointer-events: none;
   }
 
   .cp-pedestal {
     position: absolute;
-    z-index: 2;
+    z-index: 1;
     top: 71%;
     bottom: auto;
     left: 50%;
@@ -211,7 +208,7 @@ const ids = cloudPedestalIds(pedestalId);
 
   .cp-product {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     top: 30%;
     bottom: auto;
     left: 50%;

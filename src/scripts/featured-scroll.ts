@@ -8,11 +8,12 @@ function fadeBetween(progress: number, start: number, end: number) {
 }
 
 export function createFeaturedExit(stage: HTMLElement) {
-  const content = stage.querySelector<HTMLElement>("[data-cp-exit-content]");
-  const clouds = stage.querySelector<HTMLElement>("[data-cp-exit-clouds]");
   const sky = stage.querySelector<HTMLElement>("[data-cp-exit-sky]");
+  const clouds = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-clouds]")];
+  const movers = [...stage.querySelectorAll<HTMLElement>("[data-cp-exit-move]")];
+  const ui = stage.querySelector<HTMLElement>("[data-cp-exit-ui]");
 
-  if (!content || !clouds || !sky) {
+  if (!sky || clouds.length === 0 || movers.length === 0) {
     throw new Error("Featured exit layers are missing.");
   }
 
@@ -33,6 +34,13 @@ export function createFeaturedExit(stage: HTMLElement) {
     travel = Math.max(height, columnTop + columnHeight * 0.9 - height * 0.15);
   }
 
+  function shift(element: HTMLElement, distance: number) {
+    const y = `${-distance}px`;
+    element.style.transform = element.hasAttribute("data-cp-exit-center")
+      ? `translate3d(-50%, ${y}, 0)`
+      : `translate3d(0, ${y}, 0)`;
+  }
+
   const resize = new ResizeObserver(measure);
   resize.observe(stage);
   measure();
@@ -42,24 +50,25 @@ export function createFeaturedExit(stage: HTMLElement) {
     const contentTravel = travel * p;
     const cloudTravel = contentTravel * 1.14;
 
-    content.style.transform = `translate3d(0, ${-contentTravel}px, 0)`;
-    clouds.style.transform = `translate3d(0, ${-cloudTravel}px, 0)`;
-    content.style.opacity = "1";
-
+    for (const layer of movers) shift(layer, contentTravel);
     const cloudFade = media.matches ? p : fadeBetween(p, 0.78, 1);
     const skyFade = fadeBetween(p, 0.62, 1);
-    clouds.style.opacity = String(1 - cloudFade);
+    const cloudOpacity = String(1 - cloudFade);
+    for (const layer of clouds) {
+      shift(layer, cloudTravel);
+      layer.style.opacity = cloudOpacity;
+    }
     sky.style.opacity = String(1 - skyFade);
-    content.inert = p > 0.02;
+    if (ui) ui.inert = p > 0.02;
   }
 
   function destroy() {
     resize.disconnect();
-    for (const element of [content, clouds, sky]) {
+    for (const element of [...movers, ...clouds, sky]) {
       element.style.removeProperty("transform");
       element.style.removeProperty("opacity");
     }
-    content.inert = false;
+    if (ui) ui.inert = false;
   }
 
   return {
