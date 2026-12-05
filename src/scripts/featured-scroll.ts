@@ -29,6 +29,7 @@ export function mountFeaturedScroll(root: HTMLElement) {
   root.dataset.mounted = "true";
 
   const sticky = root.querySelector<HTMLElement>("[data-feature-sticky]");
+  const runway = root.querySelector<HTMLElement>("[data-feature-runway]");
   const cards = [...root.querySelectorAll<HTMLElement>("[data-feature-card]")];
   if (!sticky || cards.length === 0) return () => {};
 
@@ -66,7 +67,13 @@ export function mountFeaturedScroll(root: HTMLElement) {
     const steps = Math.max(0, cards.length - 1);
     per = steps === 0 ? 0 : usable * STEP_RATIO;
     hold = steps === 0 ? 0 : usable * HOLD_RATIO;
-    root.style.height = `${sticky.offsetHeight + steps * per + hold}px`;
+    const distance = sticky.offsetHeight + steps * per + hold;
+    if (runway) {
+      runway.style.height = `${distance}px`;
+      root.style.height = "";
+    } else {
+      root.style.height = `${distance}px`;
+    }
   }
 
   function paint(active: number) {
