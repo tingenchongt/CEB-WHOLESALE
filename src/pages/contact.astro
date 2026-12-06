@@ -57,7 +57,7 @@ const hasAddress = company.addressLines.length > 0;
             </label>
             <div class="touch-actions">
               <button type="submit">Send message</button>
-              <button type="button" id="contact-whatsapp" data-whatsapp-phone={company.whatsappPhone}>Chat on WhatsApp</button>
+              <button type="button" id="contact-whatsapp" data-whatsapp-phone={company.whatsappPhone} data-whatsapp-message={company.whatsappMessage}>Chat on WhatsApp</button>
             </div>
             <p class="touch-note">Sending a message does not sign you up for marketing email. <a href="/privacy-policy/">Privacy Policy</a></p>
           </form>
@@ -130,7 +130,7 @@ const hasAddress = company.addressLines.length > 0;
     const companyName = String(data.get("company") ?? "").trim();
     const topicLabel = topic?.selectedOptions[0]?.text?.trim() ?? "";
     const message = String(data.get("message") ?? "").trim();
-    const lines = ["Hi CEB Wholesale, I'm interested in wholesale pricing."];
+    const lines = [whatsappButton.dataset.whatsappMessage || "Hi CEB Wholesale, I'm interested in wholesale pricing. I found you on your website, cebwholesaleinc.com."];
     if (name) lines.push(`Name: ${name}`);
     if (companyName) lines.push(`Company: ${companyName}`);
     if (topic?.value && topicLabel && topicLabel !== "Choose a topic") lines.push(`Topic: ${topicLabel}`);
