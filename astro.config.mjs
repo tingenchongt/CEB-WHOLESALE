@@ -9,7 +9,7 @@ export default defineConfig({
   trailingSlash: "always",
   integrations: [
     sitemap({
-      filter: (page) => !page.includes("/admin"),
+      filter: (page) => !page.includes("/admin") && !page.includes("/privacy-policy") && !page.includes("/terms-of-use"),
     }),
   ],
   vite: {

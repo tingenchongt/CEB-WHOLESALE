@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import LegalPage from "../components/LegalPage.astro";
+import { privacyPolicy } from "../data/legal";
+---
+<Base title="Privacy Policy" description="Draft privacy policy for CEB Wholesale Inc. This text is under review and is not a final published policy.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <LegalPage document={privacyPolicy} />
+</Base>

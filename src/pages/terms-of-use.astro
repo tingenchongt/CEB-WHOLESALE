@@ -1,0 +1,9 @@
+---
+import Base from "../layouts/Base.astro";
+import LegalPage from "../components/LegalPage.astro";
+import { termsOfUse } from "../data/legal";
+---
+<Base title="Terms of Use" description="Draft terms of use for CEB Wholesale Inc. This text is under review and is not a final published policy.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <LegalPage document={termsOfUse} />
+</Base>
