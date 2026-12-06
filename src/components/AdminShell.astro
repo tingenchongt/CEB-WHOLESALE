@@ -1,16 +1,19 @@
 ---
+import { countNewMessages } from "../lib/contact-messages";
 import { countNewQuotes } from "../lib/quote-requests";
 
 interface Props {
-  section: "dashboard" | "inventory" | "quotes" | "account";
+  section: "dashboard" | "inventory" | "quotes" | "messages" | "account";
 }
 
 const { section } = Astro.props;
 const newQuotes = await countNewQuotes().catch(() => 0);
+const newMessages = await countNewMessages().catch(() => 0);
 const links = [
   { id: "dashboard", href: "/admin/dashboard/", label: "Dashboard" },
   { id: "inventory", href: "/admin/inventory/", label: "Inventory" },
   { id: "quotes", href: "/admin/quotes/", label: "Quotes" },
+  { id: "messages", href: "/admin/messages/", label: "Messages" },
   { id: "account", href: "/admin/account/", label: "Account" },
 ] as const;
 ---
@@ -25,6 +28,7 @@ const links = [
         <a href={link.href} aria-current={section === link.id ? "page" : undefined}>
           {link.label}
           {link.id === "quotes" && newQuotes > 0 && <span class="admin-badge">{newQuotes}</span>}
+          {link.id === "messages" && newMessages > 0 && <span class="admin-badge">{newMessages}</span>}
         </a>
       ))}
     </nav>

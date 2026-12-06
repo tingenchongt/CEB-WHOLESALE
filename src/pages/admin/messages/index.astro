@@ -1,0 +1,97 @@
+---
+export const prerender = false;
+
+import Base from "../../../layouts/Base.astro";
+import AdminShell from "../../../components/AdminShell.astro";
+import { readSession } from "../../../lib/auth";
+import { CONTACT_STATUSES, CONTACT_TOPICS, listContactMessages } from "../../../lib/contact-messages";
+import { formatQuoteDate } from "../../../lib/quote-requests";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+const status = Astro.url.searchParams.get("status")?.trim() ?? "";
+const messages = await listContactMessages(status);
+const labels = { new: "New", read: "Read", replied: "Replied" };
+const topicLabel = (id: string) => CONTACT_TOPICS.find((topic) => topic.id === id)?.label ?? id;
+---
+<Base admin title="Contact messages" description="Messages sent from the CEB Wholesale contact page.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <AdminShell section="messages">
+    <header class="msg-head">
+      <div>
+        <p class="msg-kicker">Admin</p>
+        <h1>Contact messages</h1>
+      </div>
+    </header>
+    <form class="msg-filters" method="get">
+      <label>Status
+        <select name="status">
+          <option value="" selected={status === ""}>All messages</option>
+          {CONTACT_STATUSES.map((value) => <option value={value} selected={status === value}>{labels[value]}</option>)}
+        </select>
+      </label>
+      <button type="submit">Filter</button>
+    </form>
+    {messages.length === 0 ? (
+      <p class="msg-empty">No contact messages yet.</p>
+    ) : (
+      <div class="msg-list">
+        {messages.map((message) => (
+          <article class="msg-card">
+            <header>
+              <div>
+                <strong>{message.name}</strong>
+                <small>{message.email}{message.company ? ` · ${message.company}` : ""}</small>
+              </div>
+              <span class={`status status-${message.status}`}>{labels[message.status]}</span>
+            </header>
+            <p class="msg-meta">{topicLabel(message.topic)} · {formatQuoteDate(message.createdAt)}{message.orderReference ? ` · Order ${message.orderReference}` : ""}</p>
+            <p class="msg-body">{message.message}</p>
+            <label>Status
+              <select data-message-status={message.id}>
+                {CONTACT_STATUSES.map((value) => <option value={value} selected={value === message.status}>{labels[value]}</option>)}
+              </select>
+            </label>
+          </article>
+        ))}
+      </div>
+    )}
+    <p id="msg-status" role="status"></p>
+  </AdminShell>
+</Base>
+<script>
+  const statusNode = document.querySelector<HTMLElement>("#msg-status");
+  const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
+  document.querySelectorAll<HTMLSelectElement>("[data-message-status]").forEach((select) => {
+    select.addEventListener("change", async () => {
+      const response = await fetch(`/api/admin/messages/${select.dataset.messageStatus}/`, {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ csrf, status: select.value }),
+      });
+      const body = await response.json().catch(() => ({})) as { error?: string };
+      if (statusNode) statusNode.textContent = response.ok ? "Status saved." : body.error || "The status could not be saved.";
+    });
+  });
+</script>
+<style>
+  .msg-head { margin-bottom: 18px; }
+  .msg-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .msg-filters { display: flex; gap: 12px; align-items: end; margin-bottom: 16px; }
+  .msg-filters label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color: #627071; text-transform: uppercase; }
+  .msg-filters select, .msg-card select { height: 44px; border: 1px solid #d5d9d3; border-radius: 12px; padding: 0 12px; background: #fff; font: 15px/1.3 Manrope, Inter, sans-serif; }
+  .msg-filters button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 700; cursor: pointer; }
+  .msg-empty, #msg-status { color: #627071; }
+  .msg-list { display: grid; gap: 12px; }
+  .msg-card { padding: 16px; border: 1px solid #d9ddd6; border-radius: 16px; background: #fff; }
+  .msg-card header { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+  .msg-card small, .msg-meta { display: block; color: #627071; font-size: 13px; }
+  .msg-body { white-space: pre-wrap; }
+  .msg-card label { display: grid; gap: 6px; max-width: 220px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .status { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: #eef5ff; color: #0171e2; font-size: 12px; font-weight: 700; }
+  .status-read { background: #fff6e8; color: #8a5a12; }
+  .status-replied { background: #eef8ef; color: #1d6b38; }
+</style>
