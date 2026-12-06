@@ -195,6 +195,92 @@ export async function renderQuotePdf(data: QuotePdfData): Promise<Uint8Array> {
   return pdf.save();
 }
 
+export type QuotationPdfLine = {
+  name: string;
+  model: string | null;
+  offeredQuantity: number;
+  unitPrice: string;
+  lineTotal: string;
+  note: string;
+};
+
+export type QuotationPdfData = {
+  reference: string;
+  preparedAt: string;
+  recipient: string;
+  company: string;
+  greeting: string;
+  message: string;
+  validUntil: string;
+  lines: QuotationPdfLine[];
+  subtotal: string;
+  shipping: string | null;
+  tax: string | null;
+  total: string;
+  terms: string;
+  unconfirmed: string[];
+};
+
+export async function renderQuotationPdf(data: QuotationPdfData): Promise<Uint8Array> {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const pdf = await PDFDocument.create();
+  const regular = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const pageWidth = 612;
+  const pageHeight = 792;
+  const margin = 48;
+  const blue = rgb(8 / 255, 104 / 255, 217 / 255);
+  const ink = rgb(24 / 255, 36 / 255, 38 / 255);
+  const muted = rgb(98 / 255, 112 / 255, 113 / 255);
+  let page = pdf.addPage([pageWidth, pageHeight]);
+  let y = pageHeight - 36;
+  const next = (need: number) => {
+    if (y >= margin + need) return;
+    page = pdf.addPage([pageWidth, pageHeight]);
+    y = pageHeight - margin;
+  };
+  const line = (text: string, size = 11, font = regular, color = ink) => {
+    next(size + 6);
+    page.drawText(safe(text).slice(0, 110), { x: margin, y, size, font, color });
+    y -= size + 6;
+  };
+  page.drawRectangle({ x: 0, y: pageHeight - 64, width: pageWidth, height: 64, color: blue });
+  page.drawText("CEB WHOLESALE INC.", { x: margin, y: pageHeight - 28, size: 11, font: bold, color: rgb(1, 1, 1) });
+  page.drawText("Quotation", { x: margin, y: pageHeight - 48, size: 18, font: bold, color: rgb(1, 1, 1) });
+  y = pageHeight - 88;
+  line(`Reference ${data.reference}`, 12, bold);
+  line(data.preparedAt, 10, regular, muted);
+  line(data.company);
+  line(data.recipient);
+  y -= 8;
+  line(data.greeting);
+  for (const row of data.message.split(/\n+/)) line(row);
+  if (data.validUntil) line(`Valid through ${data.validUntil}`);
+  y -= 8;
+  data.lines.forEach((item, index) => {
+    line(`${index + 1}. ${item.name}`, 11, bold);
+    if (item.model) line(`Model ${item.model}`, 10, regular, muted);
+    line(`Offered ${item.offeredQuantity.toLocaleString("en-US")}  ·  ${item.unitPrice} each  ·  ${item.lineTotal}`, 10);
+    if (item.note) line(item.note, 10, regular, muted);
+  });
+  y -= 8;
+  line(`Subtotal ${data.subtotal}`, 12, bold);
+  line(data.shipping == null ? "Shipping: to be confirmed" : `Shipping ${data.shipping}`);
+  line(data.tax == null ? "Tax: to be confirmed" : `Tax ${data.tax}`);
+  line(`Total of confirmed amounts ${data.total}`, 12, bold);
+  for (const note of data.unconfirmed) line(note, 10, regular, muted);
+  if (data.terms) {
+    y -= 6;
+    line("Terms", 11, bold);
+    for (const row of data.terms.split(/\n+/)) line(row, 10);
+  }
+  line("This quotation is not an invoice and does not complete a sale.", 10, regular, muted);
+  pdf.getPages().forEach((entry, index, pages) => {
+    entry.drawText(`Quotation  ·  Page ${index + 1} of ${pages.length}`, { x: margin, y: 28, size: 9, font: regular, color: muted });
+  });
+  return pdf.save();
+}
+
 function safe(value: string): string {
   return value.replace(/[^\x20-\x7E]/g, " ").replace(/\s+/g, " ").trim();
 }

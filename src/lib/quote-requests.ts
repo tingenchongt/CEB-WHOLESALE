@@ -3,14 +3,19 @@ import { listPublicProducts } from "./inventory.ts";
 import type { QuoteSubmission } from "./quote-fields.ts";
 import { renderQuotePdf, type QuotePdfData } from "./quote-pdf.ts";
 
-export const QUOTE_STATUSES = ["new", "reviewing", "replied", "closed"] as const;
+export const QUOTE_STATUSES = ["new", "reviewing", "quoted", "closed"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+
+export type StoredQuoteLine = { name: string; model: string; quantity: number };
 
 export type StoredQuote = {
   id: string;
   reference: string;
   downloadToken: string;
   replay: boolean;
+  productCount: number;
+  unitCount: number;
+  items: StoredQuoteLine[];
 };
 
 type RequestRow = {
@@ -30,6 +35,14 @@ type RequestRow = {
   download_token: string | null;
   created_at: string;
   updated_at: string | null;
+  recipient_email: string | null;
+  quote_subject: string | null;
+  quote_greeting: string | null;
+  quote_message: string | null;
+  valid_until: string | null;
+  shipping_cents: number | null;
+  tax_cents: number | null;
+  customer_terms: string | null;
 };
 
 export function isUniqueViolation(error: unknown): boolean {
@@ -53,7 +66,7 @@ export function makeReference(now = new Date()): string {
 
 export async function submitQuoteRequest(value: QuoteSubmission): Promise<StoredQuote | { error: "unavailable"; unavailable: string[] }> {
   const existing = await findByIdempotency(value.idempotencyKey);
-  if (existing) return { ...existing, replay: true };
+  if (existing) return { ...existing, replay: true, ...(await requestSummary(existing.id)) };
 
   const catalog = await listPublicProducts();
   const byId = new Map(catalog.map((product) => [product.id, product]));
@@ -65,10 +78,10 @@ export async function submitQuoteRequest(value: QuoteSubmission): Promise<Stored
     const reference = makeReference();
     try {
       const id = await insertQuote(value, byId, reference, token);
-      return { id, reference, downloadToken: token, replay: false };
+      return { id, reference, downloadToken: token, replay: false, ...(await requestSummary(id)) };
     } catch (error) {
       const replay = await findByIdempotency(value.idempotencyKey);
-      if (replay) return { ...replay, replay: true };
+      if (replay) return { ...replay, replay: true, ...(await requestSummary(replay.id)) };
       if (!isUniqueViolation(error) || attempt === 4) throw error;
     }
   }
@@ -140,7 +153,20 @@ async function insertQuote(
   return id;
 }
 
-async function findByIdempotency(key: string): Promise<Omit<StoredQuote, "replay"> | null> {
+async function requestSummary(id: string): Promise<Pick<StoredQuote, "productCount" | "unitCount" | "items">> {
+  const rows = await sql<{ product_name: string; product_model: string | null; quantity: number }>(
+    "SELECT product_name, product_model, quantity FROM quote_request_items WHERE request_id = $1 ORDER BY sort_order, product_name",
+    [id],
+  );
+  const items = rows.map((row) => ({ name: row.product_name, model: row.product_model ?? "", quantity: row.quantity }));
+  return {
+    productCount: items.length,
+    unitCount: items.reduce((sum, item) => sum + item.quantity, 0),
+    items,
+  };
+}
+
+async function findByIdempotency(key: string): Promise<Omit<StoredQuote, "replay" | "productCount" | "unitCount" | "items"> | null> {
   const rows = await sql<{ id: string; reference: string; download_token: string | null }>(
     "SELECT id, reference, download_token FROM quote_requests WHERE idempotency_key = $1",
     [key],
@@ -167,6 +193,53 @@ export type QuoteListItem = {
   status: QuoteStatus;
 };
 
+export async function searchQuotes(options: { q?: string; status?: string; page?: number; pageSize?: number } = {}): Promise<{ items: QuoteListItem[]; total: number; page: number; pageSize: number }> {
+  const pageSize = Math.min(50, Math.max(1, options.pageSize ?? 20));
+  const page = Math.max(1, options.page ?? 1);
+  const params: unknown[] = [];
+  const where: string[] = [];
+  const queryText = options.q?.trim().toLowerCase() ?? "";
+  if (queryText) {
+    params.push(`%${queryText}%`);
+    where.push(`(lower(COALESCE(quote_requests.reference, '')) LIKE $${params.length} OR lower(quote_requests.email) LIKE $${params.length} OR lower(quote_requests.company) LIKE $${params.length} OR lower(quote_requests.first_name || ' ' || quote_requests.last_name) LIKE $${params.length})`);
+  }
+  if (options.status === "quoted") where.push(`(quote_requests.status = 'quoted' OR quote_requests.status = 'replied')`);
+  else if (options.status && QUOTE_STATUSES.includes(options.status as QuoteStatus)) {
+    params.push(options.status);
+    where.push(`quote_requests.status = $${params.length}`);
+  }
+  const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const totalRows = await sql<{ count: number | string }>(`SELECT COUNT(*) AS count FROM quote_requests ${whereSql}`, params);
+  const total = Number(totalRows[0]?.count ?? 0);
+  const limit = params.length + 1;
+  const offset = params.length + 2;
+  const rows = await sql<{
+    id: string;
+    reference: string | null;
+    created_at: string;
+    first_name: string;
+    last_name: string;
+    company: string;
+    email: string;
+    status: string | null;
+    product_count: number | string;
+    unit_count: number | string;
+  }>(
+    `SELECT quote_requests.id, quote_requests.reference, quote_requests.created_at, quote_requests.first_name,
+            quote_requests.last_name, quote_requests.company, quote_requests.email, quote_requests.status,
+            COUNT(quote_request_items.id) AS product_count,
+            COALESCE(SUM(quote_request_items.quantity), 0) AS unit_count
+     FROM quote_requests
+     LEFT JOIN quote_request_items ON quote_request_items.request_id = quote_requests.id
+     ${whereSql}
+     GROUP BY quote_requests.id
+     ORDER BY quote_requests.created_at DESC
+     LIMIT $${limit} OFFSET $${offset}`,
+    [...params, pageSize, (page - 1) * pageSize],
+  );
+  return { items: rows.map(mapQuoteListRow), total, page, pageSize };
+}
+
 export async function listQuotes(): Promise<QuoteListItem[]> {
   const rows = await sql<{
     id: string;
@@ -189,7 +262,22 @@ export async function listQuotes(): Promise<QuoteListItem[]> {
      GROUP BY quote_requests.id
      ORDER BY quote_requests.created_at DESC`,
   );
-  return rows.map((row) => ({
+  return rows.map(mapQuoteListRow);
+}
+
+function mapQuoteListRow(row: {
+  id: string;
+  reference: string | null;
+  created_at: string;
+  first_name: string;
+  last_name: string;
+  company: string;
+  email: string;
+  status: string | null;
+  product_count: number | string;
+  unit_count: number | string;
+}): QuoteListItem {
+  return {
     id: row.id,
     reference: row.reference || `QR-LEGACY-${row.id.slice(0, 8)}`,
     createdAt: row.created_at,
@@ -199,10 +287,11 @@ export async function listQuotes(): Promise<QuoteListItem[]> {
     productCount: Number(row.product_count),
     unitCount: Number(row.unit_count),
     status: normalizeStatus(row.status),
-  }));
+  };
 }
 
 export type AdminQuoteItem = {
+  id: string;
   productId: string | null;
   name: string;
   brand: string | null;
@@ -211,6 +300,12 @@ export type AdminQuoteItem = {
   upc: string | null;
   image: string | null;
   quantity: number;
+  offeredQuantity: number;
+  unitPriceCents: number | null;
+  customerNote: string;
+  excluded: boolean;
+  suggestedPriceCents: number | null;
+  priceFlag: "saved" | "suggested" | "missing" | "conflict";
   adminPriceUsd: string | null;
   adminStock: number | null;
   listed: boolean;
@@ -221,6 +316,14 @@ export type AdminQuote = QuotePdfData & {
   status: QuoteStatus;
   internalNote: string;
   phone: string;
+  recipientEmail: string;
+  quoteSubject: string;
+  quoteGreeting: string;
+  quoteMessage: string;
+  validUntil: string;
+  shippingCents: number | null;
+  taxCents: number | null;
+  customerTerms: string;
   items: AdminQuoteItem[];
 };
 
@@ -229,6 +332,7 @@ export async function getAdminQuote(id: string): Promise<AdminQuote | null> {
   const row = rows[0];
   if (!row) return null;
   const items = await sql<{
+    id: string;
     product_id: string | null;
     product_name: string;
     product_brand: string | null;
@@ -237,13 +341,18 @@ export async function getAdminQuote(id: string): Promise<AdminQuote | null> {
     product_upc: string | null;
     product_image: string | null;
     quantity: number;
+    offered_quantity: number | null;
+    unit_price_cents: number | null;
+    customer_note: string | null;
+    excluded: number | null;
     price_cents: number | null;
     stock_qty: number | null;
     visibility: string | null;
   }>(
-    `SELECT quote_request_items.product_id, quote_request_items.product_name, quote_request_items.product_brand,
+    `SELECT quote_request_items.id, quote_request_items.product_id, quote_request_items.product_name, quote_request_items.product_brand,
             quote_request_items.product_model, quote_request_items.product_sku, quote_request_items.product_upc,
-            quote_request_items.product_image, quote_request_items.quantity,
+            quote_request_items.product_image, quote_request_items.quantity, quote_request_items.offered_quantity,
+            quote_request_items.unit_price_cents, quote_request_items.customer_note, quote_request_items.excluded,
             products.price_cents, products.stock_qty, products.visibility
      FROM quote_request_items
      LEFT JOIN products ON products.id = quote_request_items.product_id
@@ -251,6 +360,22 @@ export async function getAdminQuote(id: string): Promise<AdminQuote | null> {
      ORDER BY quote_request_items.sort_order, quote_request_items.product_name`,
     [id],
   );
+  const productIds = items.map((item) => item.product_id).filter((value): value is string => Boolean(value));
+  const sourcePrices = new Map<string, number[]>();
+  if (productIds.length) {
+    const placeholders = productIds.map((_, index) => `$${index + 1}`).join(", ");
+    const sources = await sql<{ product_id: string; price_cents: number }>(
+      `SELECT product_sources.product_id, source_rows.price_cents
+       FROM product_sources JOIN source_rows ON source_rows.id = product_sources.source_id
+       WHERE product_sources.product_id IN (${placeholders})`,
+      productIds,
+    );
+    for (const source of sources) {
+      const list = sourcePrices.get(source.product_id) ?? [];
+      list.push(source.price_cents);
+      sourcePrices.set(source.product_id, list);
+    }
+  }
   return {
     id: row.id,
     reference: row.reference,
@@ -265,19 +390,37 @@ export async function getAdminQuote(id: string): Promise<AdminQuote | null> {
     cityPostal: row.city_postal ?? "",
     message: row.message ?? "",
     internalNote: row.internal_note ?? "",
-    items: items.map((item) => ({
-      productId: item.product_id,
-      name: item.product_name,
-      brand: item.product_brand,
-      model: item.product_model,
-      sku: item.product_sku,
-      upc: item.product_upc,
-      image: item.product_image,
-      quantity: item.quantity,
-      adminPriceUsd: centsToDollars(item.price_cents),
-      adminStock: item.stock_qty,
-      listed: item.visibility === "visible",
-    })),
+    recipientEmail: row.recipient_email || row.email,
+    quoteSubject: row.quote_subject || `Your CEB Wholesale Quote — ${row.reference}`,
+    quoteGreeting: row.quote_greeting || `Hello ${row.first_name},`,
+    quoteMessage: row.quote_message || "Thank you for your wholesale request. Here is the quotation we can offer.",
+    validUntil: row.valid_until ?? "",
+    shippingCents: row.shipping_cents,
+    taxCents: row.tax_cents,
+    customerTerms: row.customer_terms ?? "",
+    items: items.map((item) => {
+      const advice = priceAdvice(item.price_cents, item.product_id ? sourcePrices.get(item.product_id) ?? [] : []);
+      return {
+        id: item.id,
+        productId: item.product_id,
+        name: item.product_name,
+        brand: item.product_brand,
+        model: item.product_model,
+        sku: item.product_sku,
+        upc: item.product_upc,
+        image: item.product_image,
+        quantity: item.quantity,
+        offeredQuantity: item.offered_quantity ?? item.quantity,
+        unitPriceCents: item.unit_price_cents,
+        customerNote: item.customer_note ?? "",
+        excluded: item.excluded === 1,
+        suggestedPriceCents: advice.suggested,
+        priceFlag: item.unit_price_cents == null ? advice.flag : "saved",
+        adminPriceUsd: centsToDollars(item.price_cents),
+        adminStock: item.stock_qty,
+        listed: item.visibility === "visible",
+      };
+    }),
   };
 }
 
@@ -289,6 +432,10 @@ export async function updateQuoteAdmin(id: string, input: { status?: unknown; in
   if ("status" in input) {
     const status = typeof input.status === "string" ? input.status : "";
     if (!QUOTE_STATUSES.includes(status as QuoteStatus)) return { error: "Choose a valid status." };
+    if (status === "quoted") {
+      const sent = await sql<{ id: string }>("SELECT id FROM quote_sends WHERE request_id = $1 AND status = 'accepted' LIMIT 1", [id]);
+      if (!sent.length) return { error: "Quoted is set only after the email provider accepts a quotation." };
+    }
     params.push(status);
     sets.push(`status = $${params.length}`);
   }
@@ -349,7 +496,18 @@ export function formatQuoteDate(iso: string): string {
 }
 
 function normalizeStatus(status: string | null): QuoteStatus {
+  if (status === "replied") return "quoted";
   return QUOTE_STATUSES.includes(status as QuoteStatus) ? status as QuoteStatus : "new";
+}
+
+function priceAdvice(inventoryCents: number | null, sourcePrices: number[]): { suggested: number | null; flag: "suggested" | "missing" | "conflict" } {
+  const unique = [...new Set(sourcePrices)];
+  if (unique.length > 1 || (inventoryCents != null && unique.some((price) => price !== inventoryCents))) {
+    return { suggested: null, flag: "conflict" };
+  }
+  if (inventoryCents != null) return { suggested: inventoryCents, flag: "suggested" };
+  if (unique.length === 1) return { suggested: unique[0], flag: "suggested" };
+  return { suggested: null, flag: "missing" };
 }
 
 function centsToDollars(cents: number | null): string | null {

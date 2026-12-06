@@ -4,14 +4,20 @@ export const prerender = false;
 import Base from "../../../layouts/Base.astro";
 import AdminShell from "../../../components/AdminShell.astro";
 import { readSession } from "../../../lib/auth";
+import { emailConfiguration } from "../../../lib/quote-email";
+import { centsToDollars } from "../../../lib/money";
+import { listQuoteSends } from "../../../lib/quote-quotation";
 import { getAdminQuote, QUOTE_STATUSES } from "../../../lib/quote-requests";
 
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 const quote = await getAdminQuote(Astro.params.id ?? "");
 if (!quote) return Astro.redirect("/admin/quotes/");
-const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed: "Closed" };
+const sends = await listQuoteSends(quote.id);
+const email = emailConfiguration();
+const labels = { new: "New", reviewing: "Reviewing", quoted: "Quoted", closed: "Closed" };
 const units = quote.items.reduce((sum, item) => sum + item.quantity, 0);
+const money = (cents: number | null) => cents == null ? "" : centsToDollars(cents) ?? "";
 ---
 <Base admin title={quote.reference} description="Quote request detail.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
@@ -21,109 +27,143 @@ const units = quote.items.reduce((sum, item) => sum + item.quantity, 0);
       <div>
         <p class="detail-kicker"><a href="/admin/quotes/">Quotes</a></p>
         <h1>{quote.reference}</h1>
-        <p>{quote.submittedAt}</p>
+        <p>{quote.submittedAt} · <span class={`status status-${quote.status}`}>{labels[quote.status]}</span></p>
       </div>
-      <a class="detail-pdf" href={`/api/admin/quotes/${quote.id}/pdf/`}>Download PDF</a>
+      <a class="detail-secondary" href={`/api/admin/quotes/${quote.id}/pdf/`}>Download request PDF</a>
     </header>
-    <div class="detail-grid">
-      <section class="detail-card">
-        <h2>Customer</h2>
-        <p>{quote.firstName} {quote.lastName}</p>
-        <p>{quote.company}</p>
-        <p><a href={`mailto:${quote.email}`}>{quote.email}</a></p>
-        {quote.phone && <p>{quote.phone}</p>}
-        <h2>Delivery</h2>
-        <p>{[quote.cityPostal, quote.country].filter(Boolean).join(", ")}</p>
-        <h2>Additional requirements</h2>
-        <p>{quote.message || "None provided."}</p>
-      </section>
-      <section class="detail-card">
-        <h2>Admin</h2>
-        <form id="quote-admin-form">
-          <label>Status
-            <select name="status">
-              {QUOTE_STATUSES.map((status) => <option value={status} selected={status === quote.status}>{labels[status]}</option>)}
-            </select>
-          </label>
-          <label>Internal note
-            <textarea name="internalNote" rows="5">{quote.internalNote}</textarea>
-          </label>
-          <button type="submit">Save</button>
-          <p id="quote-admin-status" role="status"></p>
-        </form>
-      </section>
-    </div>
-    <section class="detail-card detail-items">
-      <h2>Requested products</h2>
-      <p>{quote.items.length} products · {units.toLocaleString("en-US")} requested units. Prices and stock below are current inventory values and are marked admin only.</p>
-      <div class="detail-table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Model</th>
-              <th>SKU / UPC</th>
-              <th>Requested</th>
-              <th>Admin only price</th>
-              <th>Admin only stock</th>
-            </tr>
-          </thead>
-          <tbody>
-            {quote.items.map((item) => (
-              <tr>
-                <td>
-                  {item.name}
-                  {!item.listed && <small>No longer in the public catalog. The submitted details are unchanged.</small>}
-                </td>
-                <td>{item.model || "—"}</td>
-                <td>{[item.sku && `SKU ${item.sku}`, item.upc && `UPC ${item.upc}`].filter(Boolean).join(" · ") || "—"}</td>
-                <td>{item.quantity.toLocaleString("en-US")}</td>
-                <td>{item.adminPriceUsd == null ? "Not on file" : `$${item.adminPriceUsd}`}</td>
-                <td>{item.adminStock == null ? "Not on file" : item.adminStock.toLocaleString("en-US")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <section class="detail-card">
+      <h2>Customer</h2>
+      <p>{quote.firstName} {quote.lastName} · {quote.company}</p>
+      <p>{quote.email}{quote.phone ? ` · ${quote.phone}` : ""}</p>
+      <p>{[quote.cityPostal, quote.country].filter(Boolean).join(", ")}</p>
+      <h2>Customer notes</h2>
+      <p>{quote.message || "None provided."}</p>
     </section>
+    <form id="quote-offer" data-quote-id={quote.id} data-email-ready={email.ready ? "true" : "false"} data-email-missing={email.ready ? "" : email.missing.join(", ")}>
+      <section class="detail-card">
+        <h2>Pricing</h2>
+        <p>{quote.items.length} products · {units.toLocaleString("en-US")} requested units. Requested quantities stay as submitted. Stock is admin only and is not included in the customer email.</p>
+        {!email.ready && <p class="detail-warn">Sending is unavailable until {email.missing.join(" and ")} are set on the server. Drafts can still be saved.</p>}
+        <div class="detail-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Requested</th>
+                <th>Offered</th>
+                <th>Unit price USD</th>
+                <th>Line total</th>
+                <th>Customer note</th>
+                <th>Admin only stock</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quote.items.map((item) => (
+                <tr data-offer-line data-item-id={item.id} data-requested={item.quantity} data-flag={item.priceFlag} data-suggested={item.suggestedPriceCents ?? ""}>
+                  <td>
+                    <div class="product-cell">
+                      {item.image && <img src={item.image} alt="" width="56" height="56" />}
+                      <div>
+                        <strong>{item.name}</strong>
+                        <small>{item.model || "Model unavailable"}</small>
+                        {item.priceFlag === "conflict" && <small class="warn">Conflicting inventory prices. Enter the price to offer.</small>}
+                        {item.priceFlag === "missing" && <small class="warn">No inventory price on file. Enter a price or exclude the line.</small>}
+                        {item.priceFlag === "suggested" && item.suggestedPriceCents != null && <small>Suggested ${centsToDollars(item.suggestedPriceCents)}. Review before sending.</small>}
+                      </div>
+                    </div>
+                    <label class="exclude"><input type="checkbox" data-exclude checked={item.excluded} /> Exclude from the priced offer</label>
+                  </td>
+                  <td>{item.quantity.toLocaleString("en-US")}</td>
+                  <td><input data-offered inputmode="numeric" value={item.offeredQuantity} aria-label={`Offered quantity for ${item.name}`} /></td>
+                  <td><input data-price inputmode="decimal" value={money(item.unitPriceCents)} placeholder={item.suggestedPriceCents == null ? "" : centsToDollars(item.suggestedPriceCents) ?? ""} aria-label={`Unit price for ${item.name}`} /></td>
+                  <td data-line-total>{item.unitPriceCents == null ? "—" : `$${centsToDollars(item.offeredQuantity * item.unitPriceCents)}`}</td>
+                  <td><textarea data-note rows="2" aria-label={`Note for ${item.name}`}>{item.customerNote}</textarea></td>
+                  <td>{item.adminStock == null ? "Not on file" : item.adminStock.toLocaleString("en-US")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="detail-card composer">
+        <h2>Quotation</h2>
+        <label>Recipient email <input name="recipient" type="email" value={quote.recipientEmail} /></label>
+        <label>Subject <input name="subject" value={quote.quoteSubject} /></label>
+        <label>Greeting <input name="greeting" value={quote.quoteGreeting} /></label>
+        <label>Message <textarea name="message" rows="4">{quote.quoteMessage}</textarea></label>
+        <div class="composer-grid">
+          <label>Valid through <input name="validUntil" type="date" value={quote.validUntil} /></label>
+          <label>Shipping USD <input name="shipping" inputmode="decimal" value={money(quote.shippingCents)} placeholder="Leave blank if not confirmed" /></label>
+          <label>Tax USD <input name="tax" inputmode="decimal" value={money(quote.taxCents)} placeholder="Leave blank if not confirmed" /></label>
+        </div>
+        <label>Customer-facing terms <textarea name="terms" rows="3">{quote.customerTerms}</textarea></label>
+        <label>Internal note <textarea name="internalNote" rows="3">{quote.internalNote}</textarea></label>
+        <label>Request status
+          <select name="status">
+            {QUOTE_STATUSES.filter((status) => status !== "quoted" || quote.status === "quoted").map((status) => <option value={status} selected={status === quote.status}>{labels[status]}</option>)}
+          </select>
+        </label>
+        <div class="composer-actions">
+          <button type="button" data-save-draft>Save draft</button>
+          <button type="button" data-preview>Preview email and PDF</button>
+          <button type="button" data-send>{quote.status === "quoted" ? "Resend quotation" : "Send quotation"}</button>
+        </div>
+        <p id="quote-admin-status" role="status"></p>
+        <pre id="quote-preview" hidden></pre>
+      </section>
+    </form>
+    {sends.length > 0 && (
+      <section class="detail-card">
+        <h2>Delivery history</h2>
+        <ul class="send-list">
+          {sends.map((send) => (
+            <li>
+              <strong>Revision {send.revision}</strong> · {send.status} · {send.recipient}
+              <small>{send.acceptedAt ? `Accepted ${send.acceptedAt}` : send.createdAt}{send.error ? ` · ${send.error}` : ""}</small>
+            </li>
+          ))}
+        </ul>
+        <p>Accepted means the email provider accepted the message. Delivery and bounce status are not shown unless the provider confirms them.</p>
+      </section>
+    )}
   </AdminShell>
 </Base>
 <script>
-  const form = document.querySelector<HTMLFormElement>("#quote-admin-form");
-  const status = document.querySelector<HTMLElement>("#quote-admin-status");
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
-    const response = await fetch(`/api/admin/quotes/${location.pathname.split("/").filter(Boolean).pop()}/update/`, {
-      method: "PATCH",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ csrf, status: data.get("status"), internalNote: data.get("internalNote") }),
-    });
-    const payload = await response.json() as { error?: string; ok?: boolean };
-    if (status) status.textContent = response.ok ? "Saved." : payload.error || "The quote could not be updated.";
-  });
+  import { mountAdminQuote } from "../../../scripts/admin-quote";
+  mountAdminQuote();
 </script>
 <style>
-  .detail-head, .detail-grid { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; }
-  .detail-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: start; margin-top: 16px; }
+  .detail-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; }
   .detail-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
   .detail-head p, .detail-card p { color: #627071; }
-  .detail-pdf, #quote-admin-form button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .detail-secondary, .composer-actions button { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
   .detail-card { margin-top: 16px; padding: 16px; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
   .detail-card h2 { margin: 16px 0 8px; font-size: 16px; }
   .detail-card h2:first-child { margin-top: 0; }
   .detail-card p { margin: 0 0 6px; }
-  #quote-admin-form { display: grid; gap: 10px; }
-  #quote-admin-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-  #quote-admin-form select, #quote-admin-form textarea { width: 100%; border: 1px solid #d5d9d3; border-radius: 12px; padding: 10px 12px; font: 15px/1.4 Manrope, Inter, sans-serif; }
-  #quote-admin-form select { height: 48px; }
+  .detail-warn, small.warn { color: #8a2b2b; }
   .detail-table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 10px 8px; border-bottom: 1px solid #eef1ec; text-align: left; vertical-align: top; }
   th { color: #627071; font-size: 12px; text-transform: uppercase; }
-  small { display: block; margin-top: 4px; color: #8a2b2b; }
-  @media (max-width: 800px) { .detail-grid, .detail-head { grid-template-columns: 1fr; display: grid; } }
+  .product-cell { display: flex; gap: 10px; }
+  .product-cell img { width: 56px; height: 56px; object-fit: contain; background: #fff; }
+  small { display: block; margin-top: 4px; color: #627071; }
+  .exclude { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  input, textarea, select { width: 100%; border: 1px solid #d5d9d3; border-radius: 10px; padding: 8px 10px; font: 15px/1.4 Manrope, Inter, sans-serif; }
+  .composer { display: grid; gap: 10px; }
+  .composer label, .composer-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+  .composer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .composer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #quote-preview { white-space: pre-wrap; background: #f5f3ed; padding: 12px; border-radius: 12px; }
+  .status { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: #eef5ff; color: #0171e2; font-size: 12px; font-weight: 700; }
+  .status-quoted { background: #eef8ef; color: #1d6b38; }
+  .status-closed { background: #f1f2ef; color: #627071; }
+  .status-reviewing { background: #fff6e8; color: #8a5a12; }
+  .send-list { margin: 0; padding-left: 18px; }
+  .send-list small { color: #627071; }
+  @media (max-width: 800px) {
+    .detail-head, .composer-grid { display: grid; grid-template-columns: 1fr; }
+  }
 </style>

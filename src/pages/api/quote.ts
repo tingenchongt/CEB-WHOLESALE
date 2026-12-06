@@ -37,6 +37,9 @@ export const POST: APIRoute = async ({ request }) => {
       reference: saved.reference,
       downloadToken: saved.downloadToken,
       replay: saved.replay,
+      productCount: saved.productCount,
+      unitCount: saved.unitCount,
+      items: saved.items,
     }), { status: saved.replay ? 200 : 201, headers });
   } catch (error) {
     console.error("quote submit failed", error);

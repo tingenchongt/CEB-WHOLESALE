@@ -23,7 +23,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
 
       <div class="quote-layout">
         <aside class="quote-side">
-          <article class="quote-card">
+          <article class="quote-card" data-quote-live>
             <p class="quote-card-label">Your quote cart</p>
             <h2>Selected products</h2>
             <p data-quote-totals>0 products · 0 requested units</p>
@@ -33,6 +33,12 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
               <button type="button" data-open-editor aria-haspopup="dialog" aria-controls="quote-editor">View all / Edit cart (0)</button>
               <button type="button" data-open-picker>Add products</button>
             </div>
+          </article>
+          <article class="quote-card" data-quote-submitted hidden>
+            <p class="quote-card-label">Request submitted</p>
+            <h2 data-submitted-reference></h2>
+            <p data-submitted-totals></p>
+            <ul class="quote-preview" data-submitted-lines></ul>
           </article>
           <article class="quote-card quote-next">
             <h2>What happens next</h2>
@@ -49,6 +55,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             <h2>Your request has been received.</h2>
             <p>Our team will follow up using the contact details you provided.</p>
             <p>Reference <strong data-reference></strong></p>
+            <p data-success-totals></p>
             <div class="quote-success-actions">
               <button class="quote-button" type="button" id="quote-download">Download quote request</button>
               <a class="quote-button quote-button-secondary" href="/products/">Back to products</a>
@@ -235,7 +242,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-line-actions, .quote-list-actions, .quote-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .quote-list-actions { flex-direction: column; }
   .quote-list-actions button { width: 100%; }
-  .quote-list-actions button[hidden], .quote-more[hidden], .quote-editor[hidden] { display: none; }
+  .quote-list-actions button[hidden], .quote-more[hidden], .quote-editor[hidden], .quote-card[hidden] { display: none; }
   :global(.quote-preview) { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
   :global(.quote-preview-line) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
   :global(.quote-preview-photo) { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; }

@@ -446,11 +446,17 @@ export function mountQuotePage(root: HTMLElement): void {
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(body),
       });
-      const payload = await response.json() as { ok?: boolean; error?: string; errors?: Record<string, string>; unavailable?: string[]; reference?: string; downloadToken?: string };
+      const payload = await response.json() as { ok?: boolean; error?: string; errors?: Record<string, string>; unavailable?: string[]; reference?: string; downloadToken?: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] };
       if (response.ok && payload.ok && payload.reference && payload.downloadToken) {
+        const saved = {
+          reference: payload.reference,
+          token: payload.downloadToken,
+          productCount: payload.productCount ?? lines.length,
+          unitCount: payload.unitCount ?? lines.reduce((sum, line) => sum + line.quantity, 0),
+          items: payload.items ?? lines.map((line) => ({ name: byId().get(line.id)?.name ?? "Product", model: byId().get(line.id)?.model ?? "", quantity: line.quantity })),
+        };
         if (mode() === "cart") clearCart();
         sessionStorage.removeItem(IDEM_KEY);
-        const saved = { reference: payload.reference, token: payload.downloadToken };
         sessionStorage.setItem(SUCCESS_KEY, JSON.stringify(saved));
         showSuccess(saved);
         return;
@@ -491,6 +497,9 @@ export function mountQuotePage(root: HTMLElement): void {
     root.dataset.mode = "cart";
     success.hidden = true;
     form.hidden = false;
+    root.querySelector<HTMLElement>("[data-quote-live]")?.removeAttribute("hidden");
+    const submitted = root.querySelector<HTMLElement>("[data-quote-submitted]");
+    if (submitted) submitted.hidden = true;
     form.querySelector<HTMLInputElement>('input[name="first-name"]')?.focus();
   });
 
@@ -519,11 +528,30 @@ export function mountQuotePage(root: HTMLElement): void {
     toast("The product list could not be loaded. Your saved quote list is still on this page.");
   });
 
-  function showSuccess(saved: { reference: string; token: string }) {
+  function showSuccess(saved: { reference: string; token: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] }) {
     form.hidden = true;
     success.hidden = false;
     const reference = success.querySelector<HTMLElement>("[data-reference]");
     if (reference) reference.textContent = saved.reference;
+    const successTotals = success.querySelector<HTMLElement>("[data-success-totals]");
+    const products = saved.productCount ?? 0;
+    const units = saved.unitCount ?? 0;
+    if (successTotals) successTotals.textContent = `${products} ${products === 1 ? "product" : "products"} · ${units.toLocaleString("en-US")} requested ${units === 1 ? "unit" : "units"}`;
+    root.querySelector<HTMLElement>("[data-quote-live]")?.setAttribute("hidden", "");
+    const submitted = root.querySelector<HTMLElement>("[data-quote-submitted]");
+    if (submitted) {
+      submitted.hidden = false;
+      const heading = submitted.querySelector<HTMLElement>("[data-submitted-reference]");
+      const totals = submitted.querySelector<HTMLElement>("[data-submitted-totals]");
+      const list = submitted.querySelector<HTMLElement>("[data-submitted-lines]");
+      if (heading) heading.textContent = saved.reference;
+      const products = saved.productCount ?? 0;
+      const units = saved.unitCount ?? 0;
+      if (totals) totals.textContent = `${products} ${products === 1 ? "product" : "products"} · ${units.toLocaleString("en-US")} requested ${units === 1 ? "unit" : "units"}`;
+      if (list) {
+        list.innerHTML = (saved.items ?? []).map((item) => `<li class="quote-preview-line"><div><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.model || "Model unavailable")}</span></div><span class="quote-preview-qty">Qty ${item.quantity.toLocaleString("en-US")}</span></li>`).join("");
+      }
+    }
     success.focus();
   }
 }
@@ -605,11 +633,11 @@ async function downloadPdf(token: string, reference: string) {
   URL.revokeObjectURL(url);
 }
 
-function readSuccess(): { reference: string; token: string } | null {
+function readSuccess(): { reference: string; token: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] } | null {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(SUCCESS_KEY) ?? "") as { reference?: string; token?: string };
+    const parsed = JSON.parse(sessionStorage.getItem(SUCCESS_KEY) ?? "") as { reference?: string; token?: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] };
     if (!parsed.reference || !parsed.token) return null;
-    return { reference: parsed.reference, token: parsed.token };
+    return parsed.reference && parsed.token ? { reference: parsed.reference, token: parsed.token, productCount: parsed.productCount, unitCount: parsed.unitCount, items: parsed.items } : null;
   } catch {
     return null;
   }

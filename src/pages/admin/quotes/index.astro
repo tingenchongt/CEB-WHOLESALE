@@ -4,12 +4,24 @@ export const prerender = false;
 import Base from "../../../layouts/Base.astro";
 import AdminShell from "../../../components/AdminShell.astro";
 import { readSession } from "../../../lib/auth";
-import { formatQuoteDate, listQuotes } from "../../../lib/quote-requests";
+import { formatQuoteDate, QUOTE_STATUSES, searchQuotes } from "../../../lib/quote-requests";
 
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
-const quotes = await listQuotes();
-const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed: "Closed" };
+const q = Astro.url.searchParams.get("q")?.trim() ?? "";
+const status = Astro.url.searchParams.get("status")?.trim() ?? "";
+const page = Number(Astro.url.searchParams.get("page") ?? "1");
+const result = await searchQuotes({ q, status, page: Number.isFinite(page) ? page : 1 });
+const quotes = result.items;
+const labels = { new: "New", reviewing: "Reviewing", quoted: "Quoted", closed: "Closed" };
+const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
+const pageLink = (next: number) => {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (status) params.set("status", status);
+  params.set("page", String(next));
+  return `/admin/quotes/?${params.toString()}`;
+};
 ---
 <Base admin title="Quotes" description="Quote requests received by CEB Wholesale Inc.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
@@ -21,6 +33,18 @@ const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed:
         <h1>Quotes received</h1>
       </div>
     </header>
+    <form class="quotes-filters" method="get">
+      <label>Search
+        <input name="q" type="search" value={q} placeholder="Reference, customer, company, or email" />
+      </label>
+      <label>Status
+        <select name="status">
+          <option value="" selected={status === ""}>All statuses</option>
+          {QUOTE_STATUSES.map((value) => <option value={value} selected={status === value}>{labels[value]}</option>)}
+        </select>
+      </label>
+      <button type="submit">Filter</button>
+    </form>
     {quotes.length === 0 ? (
       <p class="quotes-empty">No quote requests yet.</p>
     ) : (
@@ -48,12 +72,17 @@ const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed:
                 <td>{quote.productCount}</td>
                 <td>{quote.unitCount.toLocaleString("en-US")}</td>
                 <td><span class={`status status-${quote.status}`}>{labels[quote.status]}</span></td>
-                <td><a href={`/admin/quotes/${quote.id}/`}>View</a></td>
+                <td><a href={`/admin/quotes/${quote.id}/`}>View request</a></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <nav class="quotes-pager" aria-label="Quote pages">
+        {result.page > 1 ? <a href={pageLink(result.page - 1)}>Previous</a> : <span>Previous</span>}
+        <span>Page {result.page} of {pages}</span>
+        {result.page < pages ? <a href={pageLink(result.page + 1)}>Next</a> : <span>Next</span>}
+      </nav>
     )}
   </AdminShell>
 </Base>
@@ -62,6 +91,12 @@ const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed:
   .quotes-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
   .quotes-empty { color: #627071; }
+  .quotes-filters { display: grid; grid-template-columns: 1.4fr 0.6fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+  .quotes-filters label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color: #627071; text-transform: uppercase; letter-spacing: 0.04em; }
+  .quotes-filters input, .quotes-filters select { height: 44px; border: 1px solid #d5d9d3; border-radius: 12px; padding: 0 12px; font: 15px/1.3 Manrope, Inter, sans-serif; background: #fff; }
+  .quotes-filters button, .quotes-pager a { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  .quotes-pager { display: flex; gap: 12px; align-items: center; margin-top: 14px; color: #627071; }
+  .quotes-pager span { color: #627071; }
   .quotes-table-wrap { overflow-x: auto; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
   .quotes-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .quotes-table th, .quotes-table td { padding: 12px 14px; border-bottom: 1px solid #eef1ec; text-align: left; vertical-align: top; }
@@ -69,7 +104,8 @@ const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed:
   .quotes-table small { display: block; color: #627071; }
   .quotes-table a { font-weight: 700; }
   .status { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: #eef5ff; color: #0171e2; font-size: 12px; font-weight: 700; }
-  .status-replied { background: #eef8ef; color: #1d6b38; }
+  .status-quoted { background: #eef8ef; color: #1d6b38; }
+  @media (max-width: 800px) { .quotes-filters { grid-template-columns: 1fr; } }
   .status-closed { background: #f1f2ef; color: #627071; }
   .status-reviewing { background: #fff6e8; color: #8a5a12; }
 </style>

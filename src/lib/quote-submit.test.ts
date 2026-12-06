@@ -122,4 +122,40 @@ describe("quote requests", () => {
     const document = await PDFDocument.load(pdf);
     assert.ok(document.getPageCount() > 1);
   });
+
+  it("saves a priced draft and refuses to pretend an email was sent", async () => {
+    const saved = await submitQuoteRequest({ ...contact, idempotencyKey: "44444444-4444-4444-8444-444444444444" });
+    assert.equal("error" in saved, false);
+    if ("error" in saved) return;
+    const detail = await getAdminQuote(saved.id);
+    assert.ok(detail);
+    const { saveQuoteDraft, sendQuotation } = await import("./quote-quotation.ts");
+    const draft = await saveQuoteDraft(saved.id, {
+      lines: detail!.items.map((item) => ({ id: item.id, offeredQuantity: String(item.quantity), unitPrice: item.id === detail!.items[0].id ? "12.50" : "", customerNote: "", excluded: item.id !== detail!.items[0].id })),
+      shipping: "",
+      tax: "1.25",
+      message: "Priced offer",
+    }, true);
+    assert.equal("error" in draft, false);
+    if ("error" in draft) return;
+    assert.equal(draft.snapshot.lines.length, 1);
+    assert.equal(draft.snapshot.lines[0].lineTotalCents, 12_50 * detail!.items[0].quantity);
+    assert.equal(draft.snapshot.shippingCents, null);
+    assert.equal(draft.snapshot.taxCents, 125);
+    assert.equal(draft.snapshot.unconfirmed.includes("Shipping is to be confirmed."), true);
+    const previousKey = process.env.RESEND_API_KEY;
+    const previousFrom = process.env.QUOTE_FROM_EMAIL;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.QUOTE_FROM_EMAIL;
+    const blocked = await sendQuotation(saved.id, { idempotencyKey: "55555555-5555-4555-8555-555555555555" }, { id: "admin", email: "admin@cebwholesale.test" });
+    assert.equal("error" in blocked, true);
+    if (!("error" in blocked)) return;
+    assert.equal(blocked.status, 503);
+    const still = await getAdminQuote(saved.id);
+    assert.notEqual(still?.status, "quoted");
+    if (previousKey == null) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = previousKey;
+    if (previousFrom == null) delete process.env.QUOTE_FROM_EMAIL;
+    else process.env.QUOTE_FROM_EMAIL = previousFrom;
+  });
 });
