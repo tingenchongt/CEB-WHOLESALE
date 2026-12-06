@@ -55,7 +55,10 @@ const hasAddress = company.addressLines.length > 0;
               <textarea name="message" rows="4" required></textarea>
               <span class="contact-error" data-error="message" hidden></span>
             </label>
-            <button type="submit">Send message</button>
+            <div class="touch-actions">
+              <button type="submit">Send message</button>
+              <button type="button" id="contact-whatsapp" data-whatsapp-phone={company.whatsappPhone}>Chat on WhatsApp</button>
+            </div>
             <p class="touch-note">Sending a message does not sign you up for marketing email. <a href="/privacy-policy/">Privacy Policy</a></p>
           </form>
         </div>
@@ -119,6 +122,23 @@ const hasAddress = company.addressLines.length > 0;
   }
   topic?.addEventListener("change", syncTopic);
   syncTopic();
+  const whatsappButton = document.querySelector<HTMLButtonElement>("#contact-whatsapp");
+  whatsappButton?.addEventListener("click", () => {
+    if (!form) return;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const companyName = String(data.get("company") ?? "").trim();
+    const topicLabel = topic?.selectedOptions[0]?.text?.trim() ?? "";
+    const message = String(data.get("message") ?? "").trim();
+    const lines = ["Hi CEB Wholesale, I'm interested in wholesale pricing."];
+    if (name) lines.push(`Name: ${name}`);
+    if (companyName) lines.push(`Company: ${companyName}`);
+    if (topic?.value && topicLabel && topicLabel !== "Choose a topic") lines.push(`Topic: ${topicLabel}`);
+    if (message) lines.push("", message);
+    const phone = whatsappButton.dataset.whatsappPhone ?? "";
+    const url = `https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(lines.join("\n"))}&type=phone_number&app_absent=0`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  });
   const showErrors = (errors: Record<string, string>) => {
     let first: HTMLElement | null = null;
     form?.querySelectorAll<HTMLElement>("[data-error]").forEach((node) => {
@@ -274,6 +294,7 @@ const hasAddress = company.addressLines.length > 0;
     outline: none;
     border-bottom-color: #0a0a0a;
   }
+  .touch-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .touch-form button,
   #contact-another {
     justify-self: start;
@@ -289,6 +310,11 @@ const hasAddress = company.addressLines.length > 0;
   #contact-another { margin-top: 18px; }
   .touch-form button:hover,
   #contact-another:hover { filter: none; text-decoration: none; }
+  #contact-whatsapp {
+    background: #fff;
+    color: #0a0a0a;
+    box-shadow: inset 0 0 0 1px #0a0a0a;
+  }
   .touch-form button:disabled { opacity: 0.7; cursor: wait; }
   .touch-note { margin: 14px 0 0; color: rgba(10, 10, 10, 0.6); font-size: 13px; line-height: 1.45; }
   .touch-note a { color: #17803d; }

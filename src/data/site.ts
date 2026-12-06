@@ -6,8 +6,9 @@ export const company = {
   addressLines: ["574 Cherry Lane", "Floral Park, NY 11001"] as const,
   hours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
   /** Opens WhatsApp with a prefilled message. The visitor still has to press send. */
-  whatsappHref: "https://api.whatsapp.com/send/?phone=17186666499&text=Hi+CEB+Wholesale%2C+I%27m+interested+in+wholesale+pricing.&type=phone_number&app_absent=0",
-  whatsappDisplay: "+1 (718) 666-6499",
+  whatsappPhone: "13028982408",
+  whatsappHref: "https://api.whatsapp.com/send/?phone=13028982408&text=Hi+CEB+Wholesale%2C+I%27m+interested+in+wholesale+pricing.&type=phone_number&app_absent=0",
+  whatsappDisplay: "+1 (302) 898-2408",
 };
 
 export const nav = [

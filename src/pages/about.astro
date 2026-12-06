@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { company } from "../data/site";
 import Testimonials from "../components/Testimonials.astro";
 import "../styles/about.css";
 
@@ -45,8 +46,8 @@ const reasons = [
   },
 ];
 
-/** Same booking destination the header and home page already use for Book a call. */
-const bookingHref = "/contact/?inquiry=booking";
+/** Same WhatsApp destination the header and home page use for Book a call. */
+const bookingHref = company.whatsappHref;
 ---
 
 <Base
@@ -161,7 +162,7 @@ const bookingHref = "/contact/?inquiry=booking";
           <h2 id="about-cta">Your next partnership<br />starts here.</h2>
           <p>Tell us what you’re sourcing. Let’s start a conversation.</p>
         </div>
-        <a class="about-book" href={bookingHref}>Book a call <span aria-hidden="true">↗</span></a>
+        <a class="about-book" href={bookingHref} target="_blank" rel="noopener noreferrer">Book a call <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </div>
