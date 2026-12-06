@@ -1,0 +1,57 @@
+{
+  "cardRows": 105,
+  "stockRows": 105,
+  "matchedRows": 105,
+  "unmatchedCards": [],
+  "unmatchedStock": [],
+  "uniqueIdentities": 104,
+  "duplicateGroups": [
+    [
+      "ceb-044",
+      "ceb-045"
+    ]
+  ],
+  "extractedImages": 105,
+  "reviewRows": [
+    {
+      "id": "ceb-044",
+      "sourceTitle": "Apple MacBook Pro 14-inch M6 - Space Black Model: MHWT4LL/A SKU: 6565882 UPC: 195951080291",
+      "sourceCardPage": 44,
+      "reviewFlags": [
+        "Duplicate identity appears on card pages 44, 45. Quantities and prices retained as separate source rows; not summed or selected."
+      ]
+    },
+    {
+      "id": "ceb-045",
+      "sourceTitle": "Apple MacBook Pro 14-inch M6 - Space Black Model: MHWT4LL/A SKU: 6565882 UPC: 195951080291",
+      "sourceCardPage": 45,
+      "reviewFlags": [
+        "Duplicate identity appears on card pages 44, 45. Quantities and prices retained as separate source rows; not summed or selected."
+      ]
+    },
+    {
+      "id": "ceb-053",
+      "sourceTitle": "Apple Watch Series 12 (GPS) 42mm S/M - Dark Bronze Model: MJEF4LS/A SKU: 6572732 U195951374055",
+      "sourceCardPage": 53,
+      "reviewFlags": [
+        "Source prints U195951374055 without UPC label; retained as raw identifier only."
+      ]
+    },
+    {
+      "id": "ceb-054",
+      "sourceTitle": "Apple Watch Series 12 (GPS) 42mm S/M - Light Gold Model: MJED4LS/A SKU: 6572730 UPC: 19595137403",
+      "sourceCardPage": 54,
+      "reviewFlags": [
+        "UPC length is 11 in source; verify before publishing identifier."
+      ]
+    },
+    {
+      "id": "ceb-057",
+      "sourceTitle": "Apple Watch Series 12 (GPS) 46mm M/L - Light Gold MJEP4LS/A SKU: 6572739 UPC: 195951374123",
+      "sourceCardPage": 57,
+      "reviewFlags": [
+        "Model-like code MJEP4LS/A lacks Model label in source; verify."
+      ]
+    }
+  ]
+}

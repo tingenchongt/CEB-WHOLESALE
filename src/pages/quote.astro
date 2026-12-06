@@ -18,6 +18,7 @@ import { products } from "../data/site";
       <label>Product line
         <select id="product-interest" name="product-interest" required>
           <option value="">Select a product line</option>
+          <option value="catalog-item">Specific catalog item</option>
           {products.map((product) => <option value={product.slug}>{product.name}</option>)}
         </select>
       </label>

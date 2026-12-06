@@ -2,680 +2,346 @@
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
-import CatalogOptions from "../../components/CatalogOptions.astro";
 import Base from "../../layouts/Base.astro";
-import {
-  availabilityLabel,
-  categoryId,
-  categoryLabel,
-  categoryRank,
-  stockOf,
-} from "../../scripts/catalog-filter";
-import { heroBrands } from "../../data/hero";
-import { products } from "../../data/site";
+import rows from "../../data/stock-products.json";
+import { SNAPSHOT_LABEL, inquiryHref, publicCards, type StockRow } from "../../lib/stock-catalog";
 
-const photos: Record<string, string> = {
-  laptops: "/images/featured/transparent/laptops.png",
-  "echo-dot": "/images/featured/transparent/echo-dot.png",
-  "echo-show-5": "/images/featured/transparent/echo-show-5.png",
-  playstation: "/images/featured/transparent/playstation.png",
-  xbox: "/images/featured/transparent/xbox.png",
-  "fire-tv-stick": "/images/featured/transparent/fire-tv-stick.png",
-  "roku-streaming-stick": "/images/featured/transparent/roku-streaming-stick.png",
-};
+const cards = publicCards(rows as StockRow[]);
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const brands = [...new Set(cards.map((card) => card.brand))].sort((a, b) => a.localeCompare(b));
+const categories = [...new Set(cards.map((card) => card.category))].sort((a, b) => a.localeCompare(b));
 
-const brandArt = new Map(heroBrands.map((brand) => [brand.name.toLowerCase(), brand]));
+function stockLabel(card: (typeof cards)[number]): string {
+  if (card.needsStockConfirmation || card.stock == null) return "Confirm available quantity";
+  return `Listed stock: ${card.stock.toLocaleString("en-US")}`;
+}
 
-const catalogProducts = products.filter((product) => product.category.toLowerCase() !== "printers");
-
-const categoryOptions = [...new Set(catalogProducts.map((product) => product.category))]
-  .sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b))
-  .map((value) => ({
-    id: categoryId(value),
-    label: categoryLabel(value),
-    count: catalogProducts.filter((product) => product.category === value).length,
-  }));
-
-const brandOptions = [...new Set(catalogProducts.flatMap((product) => product.brands))]
-  .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }))
-  .map((name) => ({
-    id: name,
-    label: name,
-    count: catalogProducts.filter((product) => product.brands.includes(name)).length,
-    logo: brandArt.has(name.toLowerCase()) ? `/brands/color/${name.toLowerCase()}.png` : undefined,
-    slot: brandArt.get(name.toLowerCase())?.slot,
-  }));
-
-const stockOptions = (["in", "out", "inquiry"] as const)
-  .map((id) => ({
-    id,
-    label: id === "in" ? "In stock" : id === "out" ? "Out of stock" : "Availability on inquiry",
-    count: catalogProducts.filter((product) => stockOf(product.quantity) === id).length,
-  }))
-  .filter((option) => option.id !== "inquiry" || option.count > 0);
-
-const rows = catalogProducts.map((product, index) => ({
-  ...product,
-  photo: photos[product.slug] ?? product.image,
-  order: index,
-  categoryKey: categoryId(product.category),
-  categoryText: categoryLabel(product.category),
-  availability: availabilityLabel(stockOf(product.quantity), product.quantity),
-  search: [product.name, product.model, product.sku, product.category, categoryLabel(product.category), ...product.brands, product.summary]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase(),
-}));
+function priceLabel(card: (typeof cards)[number]): string {
+  if (card.priceUSD == null) return "Request pricing";
+  return money.format(card.priceUSD);
+}
 ---
 <Base
   title="Products"
-  description="Wholesale product lines from CEB Wholesale Inc. Search by name, brand, or model and request a quote."
+  description="Browse the CEB Wholesale Inc. inventory snapshot from December 5, 2026. Search by product, model, SKU, or UPC."
 >
-  <section class="ceb-catalog-page">
-    <div class="catalog-container">
-      <header class="catalog-intro">
-        <h1>Product catalog.</h1>
-        <p>Explore brand-name electronics for your next wholesale order.</p>
+  <section class="stock-catalog" data-stock-catalog>
+    <div class="stock-wrap">
+      <header class="stock-intro">
+        <p class="stock-eyebrow">The wholesale collection</p>
+        <h1>Find your next order.</h1>
+        <p>Browse the listed electronics. Search by product, model, SKU, or UPC to find the exact item.</p>
+        <p class="stock-notice">{SNAPSHOT_LABEL}. Prices and quantities are from the supplied stock documents and need confirmation before an order.</p>
       </header>
 
-      <div class="catalog-panel">
-        <div class="catalog-toolbar" data-filter-surface="toolbar">
-          <div class="catalog-toolbar-primary">
-            <label class="catalog-search">
-              <span class="visually-hidden">Search products, brands, SKU or model</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="M20 20l-3.5-3.5"></path>
-              </svg>
-              <input id="catalog-search" type="search" placeholder="Search products, brands, SKU or model" autocomplete="off" />
-            </label>
-            <button class="catalog-filters-btn" id="catalog-filters" type="button" aria-haspopup="dialog" aria-controls="catalog-drawer" aria-expanded="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M4 7h16M4 12h16M4 17h16"></path>
-                <circle cx="8" cy="7" r="2.2"></circle>
-                <circle cx="15" cy="12" r="2.2"></circle>
-                <circle cx="10" cy="17" r="2.2"></circle>
-              </svg>
-              Filters
-              <span class="catalog-filters-count" data-filter-count hidden>0</span>
-            </button>
-          </div>
+      <form class="stock-toolbar" id="stock-filters" role="search">
+        <label>
+          Search inventory
+          <input id="stock-search" type="search" placeholder="Product, model, SKU, UPC…" autocomplete="off" />
+        </label>
+        <label>
+          Brand
+          <select id="stock-brand">
+            <option value="">All brands</option>
+            {brands.map((brand) => <option value={brand}>{brand}</option>)}
+          </select>
+        </label>
+        <label>
+          Category
+          <select id="stock-category">
+            <option value="">All categories</option>
+            {categories.map((category) => <option value={category}>{category}</option>)}
+          </select>
+        </label>
+        <label>
+          Sort by
+          <select id="stock-sort">
+            <option value="source">Source order</option>
+            <option value="name">Product name</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+          </select>
+        </label>
+      </form>
 
-          <div class="catalog-toolbar-filters">
-            <div class="catalog-select" data-filter-root="category">
-              <button class="catalog-select-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="catalog-category-popover">
-                <span data-trigger-label data-title="Categories">Categories</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"></path></svg>
-              </button>
-              <div id="catalog-category-popover" class="catalog-popover" role="dialog" aria-label="Categories" hidden>
-                <input class="catalog-popover-search" type="search" placeholder="Search categories" aria-label="Search categories" autocomplete="off" />
-                <CatalogOptions options={categoryOptions} />
-                <p class="catalog-options-empty" data-options-empty hidden>No matches</p>
-              </div>
-            </div>
-
-            <div class="catalog-select" data-filter-root="brand">
-              <button class="catalog-select-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="catalog-brand-popover">
-                <span data-trigger-label data-title="Brands">Brands</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"></path></svg>
-              </button>
-              <div id="catalog-brand-popover" class="catalog-popover catalog-popover--brands" role="dialog" aria-label="Brands" hidden>
-                <input class="catalog-popover-search" type="search" placeholder="Search brands" aria-label="Search brands" autocomplete="off" />
-                <CatalogOptions options={brandOptions} columns />
-                <p class="catalog-options-empty" data-options-empty hidden>No matches</p>
-              </div>
-            </div>
-
-            <div class="catalog-select" data-filter-root="stock">
-              <button class="catalog-select-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="catalog-stock-popover">
-                <span data-trigger-label data-title="Stock">Stock</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6l4 4 4-4"></path></svg>
-              </button>
-              <div id="catalog-stock-popover" class="catalog-popover" role="dialog" aria-label="Stock" hidden>
-                <CatalogOptions options={stockOptions} />
-              </div>
-            </div>
-
-            <label class="catalog-sort">
-              <span class="visually-hidden">Sort</span>
-              <select id="catalog-sort" aria-label="Sort">
-                <option value="featured">Featured</option>
-                <option value="name-asc">Name A–Z</option>
-                <option value="name-desc">Name Z–A</option>
-                <option value="brand">Brand</option>
-                <option value="category">Category</option>
-              </select>
-            </label>
-            <button class="catalog-clear" id="catalog-clear" type="button" hidden>Clear all</button>
-          </div>
-        </div>
-
-        <div class="catalog-meta">
-          <ul class="catalog-chips" id="catalog-chips" hidden></ul>
-          <p id="catalog-count" aria-live="polite">{rows.length} products</p>
-          <p class="catalog-note">Availability and terms are confirmed with the sales team.</p>
-        </div>
-
-        <table class="catalog-table" id="catalog-table">
-          <caption class="visually-hidden">Wholesale product catalog</caption>
-          <colgroup>
-            <col style="width:42%" />
-            <col style="width:17%" />
-            <col style="width:15%" />
-            <col style="width:8%" />
-            <col style="width:18%" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Model / SKU</th>
-              <th scope="col">Availability</th>
-              <th scope="col">MOQ</th>
-              <th scope="col">Wholesale pricing</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((product) => (
-              <tr
-                data-catalog-row
-                data-slug={product.slug}
-                data-order={product.order}
-                data-name={product.name}
-                data-brand={product.brands[0]}
-                data-brands={product.brands.join("|")}
-                data-category-id={product.categoryKey}
-                data-category-label={product.categoryText}
-                data-quantity={typeof product.quantity === "number" ? String(product.quantity) : undefined}
-                data-moq-value={typeof product.moq === "number" ? String(product.moq) : undefined}
-                data-price-value={typeof product.price === "number" ? String(product.price) : undefined}
-                data-search={product.search}
-              >
-                <td>
-                  <div class="catalog-product">
-                    <div class="catalog-product-image">
-                      <img src={product.photo} alt={product.alt} width="80" height="80" />
-                    </div>
-                    <div>
-                      <span class="catalog-product-brand">
-                        {product.brands.map((brand) => {
-                          const art = brandArt.get(brand.toLowerCase());
-                          return art ? (
-                            <img
-                              class:list={["catalog-brand-logo", art.slot === "icon" && "is-icon"]}
-                              src={`/brands/color/${brand.toLowerCase()}.png`}
-                              alt={brand}
-                            />
-                          ) : (
-                            <span>{brand}</span>
-                          );
-                        })}
-                      </span>
-                      <a class="catalog-product-name" href={`/products/${product.slug}/`}>{product.name}</a>
-                      <p class="catalog-product-description">{product.summary}</p>
-                    </div>
-                  </div>
-                </td>
-                <td data-label="Model / SKU">
-                  <span class="catalog-model">{product.model}</span>
-                  {product.sku && <span class="catalog-sku">SKU {product.sku}</span>}
-                </td>
-                <td data-label="Availability" data-availability>{product.availability}</td>
-                <td data-label="MOQ" data-moq>
-                  {typeof product.moq === "number" ? product.moq : <span class="catalog-quantity" aria-label="Not listed">—</span>}
-                </td>
-                <td data-label="Wholesale pricing">
-                  <span class="catalog-price" data-price hidden></span>
-                  <a class="catalog-quote" href={`/quote/?interest=${product.slug}`}>Request quote</a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p id="catalog-empty" class="catalog-empty" hidden>No products match those filters.</p>
+      <div class="stock-results">
+        <p id="stock-count" role="status" aria-live="polite">{cards.length} products</p>
+        <button id="stock-clear" type="button">Clear filters</button>
       </div>
-    </div>
 
-    <div class="catalog-drawer" id="catalog-drawer" data-filter-surface="drawer" aria-hidden="true" inert>
-      <div class="catalog-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="catalog-drawer-title" tabindex="-1">
-        <header class="catalog-drawer-header">
-          <h2 id="catalog-drawer-title">Filters</h2>
-          <button class="catalog-drawer-close" type="button" data-drawer-close aria-label="Close filters">
-            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
-          </button>
-        </header>
-        <div class="catalog-drawer-body">
-          <section class="catalog-drawer-group" data-filter-root="category">
-            <h3>Categories</h3>
-            <input class="catalog-popover-search" type="search" placeholder="Search categories" aria-label="Search categories" autocomplete="off" />
-            <CatalogOptions options={categoryOptions} />
-            <p class="catalog-options-empty" data-options-empty hidden>No matches</p>
-          </section>
-          <section class="catalog-drawer-group" data-filter-root="brand">
-            <h3>Brands</h3>
-            <input class="catalog-popover-search" type="search" placeholder="Search brands" aria-label="Search brands" autocomplete="off" />
-            <CatalogOptions options={brandOptions} />
-            <p class="catalog-options-empty" data-options-empty hidden>No matches</p>
-          </section>
-          <section class="catalog-drawer-group" data-filter-root="stock">
-            <h3>Stock</h3>
-            <CatalogOptions options={stockOptions} />
-          </section>
-        </div>
-        <footer class="catalog-drawer-footer">
-          <p class="catalog-drawer-count" data-draft-count>{rows.length} products</p>
-          <div class="catalog-drawer-actions">
-            <button class="catalog-clear" type="button" data-drawer-clear>Clear all</button>
-            <button class="catalog-drawer-apply" type="button" data-drawer-apply>Show results</button>
-          </div>
-        </footer>
+      <div class="stock-grid" data-stock-grid>
+        {cards.map((card) => (
+          <article
+            class="stock-card"
+            data-stock-card
+            data-order={card.order}
+            data-brand={card.brand}
+            data-category={card.category}
+            data-title={card.sourceTitle}
+            data-search={card.search}
+            data-price={card.priceUSD ?? undefined}
+          >
+            <div class="stock-picture">
+              <img
+                src={card.image}
+                alt={card.model ? `${card.name} — ${card.model}` : card.name}
+                width="300"
+                height="220"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="stock-info">
+              <p class="stock-brand">{card.brand} / {card.category}</p>
+              <h2>{card.name}</h2>
+              <div class="stock-specs">
+                {card.model && <p>Model: {card.model}</p>}
+                {card.sku && <p>SKU: {card.sku}</p>}
+                {card.upc && <p>UPC: {card.upc}</p>}
+                {card.item && <p>Item: {card.item}</p>}
+              </div>
+              <p class:list={["stock-qty", card.needsStockConfirmation && "is-confirm"]}>{stockLabel(card)}</p>
+              <p class="stock-price">
+                {priceLabel(card)}
+                <small>Document price · subject to confirmation</small>
+              </p>
+              <a class="stock-inquire" href={inquiryHref(card)}>Inquire about this item</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p id="stock-empty" class="stock-empty" hidden>No products match. Try another model, SKU, or UPC, or clear the filters.</p>
+
+      <div class="stock-pager">
+        <button id="stock-prev" type="button">Previous</button>
+        <span id="stock-page">Page 1 of {Math.ceil(cards.length / 24)}</span>
+        <button id="stock-next" type="button">Next</button>
       </div>
     </div>
   </section>
 </Base>
 <script>
-  import { mountCatalog } from "../../scripts/catalog";
-  mountCatalog(document.querySelector<HTMLElement>(".ceb-catalog-page"));
+  import { mountStockCatalog } from "../../scripts/stock-catalog-page";
+
+  const root = document.querySelector<HTMLElement>("[data-stock-catalog]");
+  const cleanup = mountStockCatalog(root);
+  document.addEventListener("astro:before-swap", () => cleanup(), { once: true });
 </script>
 
 <style>
-  :global(body:has(.ceb-catalog-page)) { background: #fff; }
-
-  .ceb-catalog-page {
-    --catalog-blue: #0171e2;
-    --catalog-ink: #182534;
-    --catalog-muted: #667382;
-    --catalog-border: #e6ebf0;
-    --catalog-tint: #eef5ff;
-    background: #fff;
-    color: var(--catalog-ink);
-    font-family: Manrope, sans-serif;
-    padding: 16px clamp(18px, 4vw, 64px) 64px;
+  .stock-catalog {
+    --paper: #f5f3ed;
+    --ink: #182426;
+    --muted: #627071;
+    --line: #d9ddd6;
+    --blue: #0171e2;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+    overflow-x: clip;
   }
-  .ceb-catalog-page *,
-  .ceb-catalog-page *::before,
-  .ceb-catalog-page *::after { box-sizing: border-box; }
-  .catalog-container { width: 100%; max-width: 1440px; margin-inline: auto; }
-  .catalog-intro { margin: 0 0 24px; }
-  .catalog-intro h1 {
+  .stock-wrap {
+    width: min(1440px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 12px 0 72px;
+  }
+  .stock-eyebrow {
     margin: 0;
-    color: var(--catalog-ink);
-    font-size: clamp(40px, 3vw, 48px);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.05em;
-  }
-  .catalog-intro p {
-    margin: 8px 0 0;
-    color: var(--catalog-muted);
-    font-size: 15px;
-    line-height: 1.5;
-  }
-  .catalog-panel {
-    border: 1px solid var(--catalog-border);
-    border-radius: 20px;
-    background: #fff;
-  }
-  .catalog-toolbar { padding: 16px 20px 14px; }
-  .catalog-toolbar-primary,
-  .catalog-toolbar-filters { display: flex; align-items: center; gap: 10px; }
-  .catalog-toolbar-filters { flex-wrap: wrap; margin-top: 12px; }
-  .catalog-search { position: relative; display: block; flex: 1; min-width: 0; font-size: 14px; font-weight: 400; }
-  .catalog-search svg {
-    position: absolute;
-    top: 50%;
-    left: 14px;
-    width: 18px;
-    height: 18px;
-    color: var(--catalog-muted);
-    transform: translateY(-50%);
-    pointer-events: none;
-  }
-  .catalog-search input,
-  .catalog-popover-search,
-  .catalog-sort select,
-  .catalog-select-trigger,
-  .catalog-filters-btn {
-    border: 1px solid #dce3e9;
-    border-radius: 12px;
-    background: #fff;
-    color: var(--catalog-ink);
-    font: inherit;
-    font-size: 14px;
-  }
-  .catalog-search input {
-    width: 100%;
-    height: 44px;
-    padding: 0 14px 0 42px;
-  }
-  .catalog-filters-btn,
-  .catalog-select-trigger,
-  .catalog-sort select,
-  .catalog-clear,
-  .catalog-drawer-apply,
-  .catalog-drawer-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    cursor: pointer;
-  }
-  .catalog-filters-btn {
-    flex: none;
-    padding: 0 14px;
-    font-weight: 600;
-  }
-  .catalog-filters-btn svg { width: 16px; height: 16px; }
-  .catalog-filters-btn circle { fill: #fff; }
-  .catalog-filters-count {
-    min-width: 20px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--catalog-blue);
-    color: #fff;
+    color: var(--blue);
     font-size: 12px;
     font-weight: 700;
-    line-height: 20px;
-    text-align: center;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
-  .catalog-select { position: relative; }
-  .catalog-select-trigger {
-    justify-content: space-between;
-    min-width: 148px;
-    height: 44px;
-    padding: 0 12px 0 14px;
+  .stock-intro h1 {
+    margin: 14px 0 0;
+    font-size: clamp(40px, 5vw, 64px);
     font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
   }
-  .catalog-select-trigger svg { width: 16px; height: 16px; flex: none; }
-  .catalog-select-trigger[data-active="true"],
-  .catalog-select-trigger[aria-expanded="true"] {
-    border-color: var(--catalog-blue);
-    background: var(--catalog-tint);
-    color: var(--catalog-blue);
+  .stock-intro p {
+    max-width: 62ch;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.5;
   }
-  .catalog-popover {
-    z-index: 40;
-    width: min(340px, calc(100vw - 24px));
-    padding: 12px;
-    border: 1px solid var(--catalog-border);
-    border-radius: 16px;
+  .stock-notice { font-size: 13px; }
+  .stock-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 28px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .stock-toolbar label {
+    display: block;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stock-toolbar input,
+  .stock-toolbar select,
+  .stock-pager button,
+  .stock-results button {
+    border: 1px solid #d5d9d3;
     background: #fff;
-    box-shadow: 0 16px 40px rgba(24, 37, 52, 0.12);
+    color: var(--ink);
+    font: 15px/1.3 Manrope, Inter, sans-serif;
   }
-  .catalog-popover--brands { width: min(560px, calc(100vw - 24px)); }
-  .catalog-popover[hidden],
-  .catalog-chips[hidden],
-  .catalog-clear[hidden],
-  .catalog-filters-count[hidden],
-  .catalog-price[hidden],
-  .catalog-empty[hidden],
-  .catalog-options-empty[hidden] { display: none; }
-  .catalog-popover-search {
+  .stock-toolbar input,
+  .stock-toolbar select {
+    display: block;
     width: 100%;
-    height: 42px;
-    margin-bottom: 8px;
+    height: 46px;
+    margin-top: 7px;
     padding: 0 12px;
-    background: #fafbfc;
-    font-weight: 400;
+    border-radius: 10px;
   }
-  .catalog-options-empty { margin: 8px; color: var(--catalog-muted); font-size: 13px; }
-  .catalog-sort { display: block; margin-left: auto; }
-  .catalog-sort select {
-    width: auto;
-    min-width: 150px;
-    height: 44px;
-    padding: 0 36px 0 14px;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23667382' stroke-width='1.6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    background-size: 16px;
-    font-weight: 500;
-  }
-  .catalog-clear {
-    min-height: 44px;
-    padding: 0 8px;
-    border: 0;
-    background: transparent;
-    color: var(--catalog-blue);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .catalog-meta {
+  .stock-results {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-    padding: 12px 20px;
-    border-top: 1px solid var(--catalog-border);
+    justify-content: space-between;
+    gap: 16px;
+    margin: 18px 0;
   }
-  .catalog-chips {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .catalog-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 10px;
-    border: 0;
+  .stock-results p { margin: 0; color: var(--muted); font-size: 13px; }
+  .stock-results button,
+  .stock-pager button {
+    min-height: 40px;
+    padding: 8px 16px;
     border-radius: 999px;
-    background: var(--catalog-tint);
-    color: var(--catalog-blue);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
   }
-  .catalog-chip:hover { background: #dceaff; }
-  .catalog-count { margin: 0 0 0 auto; color: var(--catalog-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .catalog-note { flex: 1 0 100%; margin: 0; color: var(--catalog-muted); font-size: 12px; line-height: 1.5; }
-  .catalog-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
-  .catalog-table[hidden] { display: none; }
-  .catalog-table th {
-    padding: 14px 16px 12px;
-    border-bottom: 1px solid var(--catalog-border);
-    background: #fff;
-    color: var(--catalog-muted);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-  .catalog-table th:nth-child(1) { width: 42%; }
-  .catalog-table td {
-    padding: 18px 16px;
-    border-bottom: 1px solid #edf0f3;
-    color: #435363;
-    font-size: 13px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    vertical-align: middle;
-  }
-  .catalog-table :is(th, td):first-child { padding-left: 20px; }
-  .catalog-table :is(th, td):last-child { padding-right: 20px; }
-  .catalog-table tbody tr { transition: background 180ms ease; }
-  .catalog-table tbody tr:hover { background: #f8fbff; }
-  .catalog-table tbody tr:last-child td { border-bottom: 0; }
-  .catalog-product { display: flex; align-items: center; gap: 16px; }
-  .catalog-product-image {
+  .stock-results button:hover,
+  .stock-pager button:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
+  .stock-pager button:disabled { opacity: 0.45; cursor: default; }
+  .stock-grid {
     display: grid;
-    place-items: center;
-    flex: 0 0 80px;
-    width: 80px;
-    height: 80px;
-    padding: 8px;
-    overflow: hidden;
-    border-radius: 14px;
-    background: #f4f6f8;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
   }
-  .catalog-product-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .catalog-product-brand {
+  .stock-card {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-    margin-bottom: 6px;
-    color: var(--catalog-muted);
-    font-size: 11px;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e3e6e0;
+    border-radius: 16px;
+    background: #fff;
   }
-  .catalog-brand-logo {
-    display: block;
-    width: auto;
-    height: 20px;
-    max-width: 92px;
+  .stock-card[hidden] { display: none; }
+  .stock-picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    padding: 16px;
+    border-bottom: 1px solid #f0f1ed;
+    background: #fff;
+  }
+  .stock-picture img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
   }
-  .catalog-brand-logo.is-icon { height: 28px; max-width: 28px; }
-  .catalog-product-name {
-    color: var(--catalog-ink);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.02em;
-    text-decoration: none;
+  .stock-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px 18px 20px;
   }
-  .catalog-product-name:hover { color: var(--catalog-blue); text-decoration: none; }
-  .catalog-product-description { max-width: 46ch; margin: 4px 0 0; color: var(--catalog-muted); font-size: 13px; line-height: 1.45; }
-  .catalog-model { display: block; }
-  .catalog-sku { display: block; margin-top: 2px; color: var(--catalog-muted); font-size: 12px; }
-  .catalog-price, .catalog-quantity { font-variant-numeric: tabular-nums; }
-  .catalog-price { display: block; margin-bottom: 8px; color: var(--catalog-ink); font-weight: 600; }
-  .catalog-quote {
+  .stock-brand {
+    margin: 0;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stock-info h2 {
+    margin: 10px 0 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .stock-specs { margin-top: 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .stock-specs p { margin: 0 0 4px; }
+  .stock-qty { margin: 14px 0 0; color: #2f6b3a; font-size: 13px; font-weight: 600; }
+  .stock-qty.is-confirm { color: #8a5a12; }
+  .stock-price {
+    margin: auto 0 0;
+    padding-top: 12px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  .stock-price small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+  .stock-inquire {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 42px;
+    margin-top: 16px;
     padding: 8px 14px;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--catalog-tint);
-    color: var(--catalog-blue);
+    color: var(--ink);
     font-size: 13px;
     font-weight: 600;
-    white-space: nowrap;
+    text-align: center;
     text-decoration: none;
   }
-  .catalog-quote:hover { background: var(--catalog-blue); color: #fff; text-decoration: none; }
-  .catalog-empty { margin: 0; padding: 48px 24px; color: var(--catalog-muted); text-align: center; }
-  .catalog-drawer {
-    position: fixed;
-    z-index: 200;
-    inset: 0;
-    visibility: hidden;
-    background: rgba(24, 37, 52, 0);
-    transition: background 250ms ease, visibility 0s linear 250ms;
+  .stock-inquire:hover { background: var(--blue); border-color: var(--blue); color: #fff; text-decoration: none; }
+  .stock-empty { margin: 0; padding: 48px 0; color: var(--muted); }
+  .stock-empty[hidden] { display: none; }
+  .stock-pager {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 28px;
+    color: var(--muted);
+    font-size: 13px;
   }
-  .catalog-drawer.is-open {
-    visibility: visible;
-    background: rgba(24, 37, 52, 0.45);
-    transition: background 250ms ease, visibility 0s;
-  }
-  .catalog-drawer-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    width: min(420px, 100%);
-    height: 100%;
-    background: #fff;
-    box-shadow: -16px 0 40px rgba(24, 37, 52, 0.12);
-    transform: translateX(100%);
-    transition: transform 250ms ease;
-  }
-  .catalog-drawer.is-open .catalog-drawer-panel { transform: translateX(0); }
-  .catalog-drawer-header,
-  .catalog-drawer-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
-  .catalog-drawer-header { border-bottom: 1px solid var(--catalog-border); }
-  .catalog-drawer-footer { align-items: stretch; flex-direction: column; border-top: 1px solid var(--catalog-border); }
-  .catalog-drawer-header h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
-  .catalog-drawer-close {
-    width: 40px;
-    min-height: 40px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--catalog-ink);
-  }
-  .catalog-drawer-close svg { width: 16px; height: 16px; }
-  .catalog-drawer-body { flex: 1; overflow: auto; padding: 8px 20px 20px; }
-  .catalog-drawer-group h3 { margin: 18px 0 8px; font-size: 13px; font-weight: 600; }
-  .catalog-drawer-group:first-child h3 { margin-top: 4px; }
-  .catalog-drawer-count { margin: 0; color: var(--catalog-muted); font-size: 13px; }
-  .catalog-drawer-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .catalog-drawer-apply {
-    min-height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--catalog-blue);
-    color: #fff;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .catalog-drawer-apply:hover { background: #005fc3; }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-  }
-  .ceb-catalog-page :is(a, button, input, select):focus-visible {
-    outline: 3px solid var(--catalog-blue);
+  .stock-catalog.is-ready .stock-pager { display: flex; }
+  .stock-catalog :is(a, button, input, select):focus-visible {
+    outline: 3px solid var(--blue);
     outline-offset: 3px;
   }
-  @media (max-width: 799px) {
-    .ceb-catalog-page { padding-top: 24px; }
+  @media (max-width: 1100px) {
+    .stock-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 760px) {
-    .catalog-toolbar { padding: 14px 14px 12px; }
-    .catalog-sort { margin-left: 0; }
-    .catalog-toolbar-filters .catalog-select,
-    .catalog-sort { flex: 1 1 160px; }
-    .catalog-select-trigger,
-    .catalog-sort select { width: 100%; }
-    .catalog-meta { padding-inline: 14px; }
-    .catalog-table,
-    .catalog-table tbody { display: block; }
-    .catalog-table thead { display: none; }
-    .catalog-table tbody tr {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      padding: 16px 14px;
-      border-bottom: 1px solid var(--catalog-border);
-    }
-    .catalog-table td,
-    .catalog-table td:first-child,
-    .catalog-table td:last-child { display: block; padding: 0; border: 0; }
-    .catalog-table td:first-child,
-    .catalog-table td:last-child { grid-column: 1 / -1; }
-    .catalog-table td[data-label]::before {
-      content: attr(data-label);
-      display: block;
-      margin-bottom: 4px;
-      color: var(--catalog-muted);
-      font-size: 11px;
-    }
-    .catalog-table tbody tr[hidden] { display: none; }
+  @media (max-width: 800px) {
+    .stock-wrap { width: calc(100% - 32px); }
+    .stock-toolbar { grid-template-columns: 1fr 1fr; }
+    .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .stock-picture { height: 180px; padding: 12px; }
+    .stock-info { padding: 14px; }
+  }
+  @media (max-width: 520px) {
+    .stock-toolbar { grid-template-columns: 1fr; }
+    .stock-grid { grid-template-columns: 1fr; }
+    .stock-picture { height: 220px; }
+    .stock-results { align-items: flex-start; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ceb-catalog-page *,
-    .catalog-drawer,
-    .catalog-drawer-panel { transition: none; }
+    .stock-catalog * { scroll-behavior: auto; }
   }
 </style>
