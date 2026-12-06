@@ -1,4 +1,7 @@
 import { listPublicProducts } from "./inventory.ts";
+import type { CatalogProof } from "./proof-format.ts";
+
+export type { CatalogProof } from "./proof-format.ts";
 
 export type FigureProduct = {
   id: string;
@@ -8,12 +11,6 @@ export type FigureProduct = {
   sourceTitle?: string | null;
   /** Omitted products are already customer-visible. Archived or private rows are skipped. */
   visibility?: string | null;
-};
-
-export type CatalogProof = {
-  products: number;
-  brands: number;
-  categories: number;
 };
 
 /** Same identity the public catalog uses: a verified UPC, otherwise the normalized title. */

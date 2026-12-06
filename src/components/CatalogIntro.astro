@@ -1,32 +1,25 @@
 ---
+import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
+import { loadCatalogProof, type CatalogProof } from "../lib/catalog-figures";
+import { formatProof } from "../lib/proof-format";
 import { ownerPortrait } from "../data/why";
 import { company } from "../data/site";
 
-const figures = [
-  {
-    key: "products",
-    label: "Products to explore.",
-    icon: "box",
-  },
-  {
-    key: "brands",
-    label: "Recognized brands in our catalog.",
-    icon: "tag",
-  },
-  {
-    key: "categories",
-    label: "Categories for your sourcing needs.",
-    icon: "grid",
-  },
-  {
-    key: "quote",
-    label: "Request to bring your selected products together.",
-    icon: "note",
-    value: "1",
-  },
-] as const;
+let proof: CatalogProof | null = null;
+try {
+  proof = await loadCatalogProof();
+} catch {
+  proof = null;
+}
+
+const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" | "note"; value: number | null }> = [
+  { key: "products", label: "Products to explore.", icon: "box", value: proof?.products ?? null },
+  { key: "brands", label: "Recognized brands in our catalog.", icon: "tag", value: proof?.brands ?? null },
+  { key: "categories", label: "Categories for your sourcing needs.", icon: "grid", value: proof?.categories ?? null },
+  { key: "quote", label: "Request to bring your selected products together.", icon: "note", value: 1 },
+];
 ---
 
 <section class="ceb-proof" id="catalog-intro" aria-labelledby="ceb-proof-heading" data-catalog-proof>
@@ -49,15 +42,15 @@ const figures = [
               <svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="3.5" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 3.8h6M9 10h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             )}
           </span>
-          {"value" in figure ? (
-            <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value}>
-              <span class="ceb-proof-sr" data-proof-live>{figure.value}</span>
-              <span data-proof-number aria-hidden="true">{figure.value}</span>
-            </p>
-          ) : (
+          {figure.value == null ? (
             <p class="ceb-proof-value" data-proof={figure.key} data-pending aria-busy="true">
               <span class="ceb-proof-sr" data-proof-live>Loading</span>
               <span data-proof-number aria-hidden="true"></span>
+            </p>
+          ) : (
+            <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value}>
+              <span class="ceb-proof-sr" data-proof-live>{formatProof(figure.value)}</span>
+              <span data-proof-number aria-hidden="true" style={`--ceb-proof-width:${formatProof(figure.value).length}ch`}>{formatProof(figure.value)}</span>
             </p>
           )}
           <p class="ceb-proof-label">{figure.label}</p>
@@ -148,16 +141,20 @@ const figures = [
     background: transparent;
   }
   .ceb-proof-stat {
-    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-rows: 36px auto auto;
+    column-gap: 12px;
+    align-items: start;
     min-width: 0;
     padding: 28px 24px 32px;
     border-right: 1px solid var(--line);
   }
   .ceb-proof-stat:last-child { border-right: 0; }
   .ceb-proof-icon {
-    position: absolute;
-    top: 22px;
-    right: 22px;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
     display: grid;
     place-items: center;
     width: 36px;
@@ -167,36 +164,53 @@ const figures = [
     color: var(--ink);
   }
   .ceb-proof-value {
+    grid-column: 1 / -1;
+    grid-row: 2;
     min-height: 1em;
-    margin: 42px 48px 0 0;
+    margin: 18px 0 0;
     color: var(--ink);
-    font-size: clamp(56px, 5vw, 76px);
+    font-size: clamp(56px, 4.6vw, 72px);
     font-weight: 500;
     letter-spacing: -0.045em;
-    line-height: 0.95;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .ceb-proof-value [data-proof-number] {
+    display: inline-block;
+    min-width: var(--ceb-proof-width, 2ch);
     font-variant-numeric: tabular-nums;
   }
   .ceb-proof-value[data-pending] [data-proof-number] {
     display: block;
-    width: 1.7ch;
+    width: var(--ceb-proof-width, 2.4ch);
     height: 0.62em;
     margin-top: 0.16em;
     border-radius: 8px;
     background: #e6e4dc;
   }
+  .ceb-proof.is-motion:not(.is-quote-shown) [data-proof="quote"] [data-proof-number] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .ceb-proof.is-motion.is-quote-shown [data-proof="quote"] [data-proof-number] {
+    opacity: 1;
+    transform: none;
+    transition: opacity 480ms ease-out, transform 480ms ease-out;
+  }
   .ceb-proof-label {
-    margin: 18px 8px 0 0;
-    max-width: 24ch;
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 16px 0 0;
     color: var(--muted);
     font-size: 15px;
     line-height: 1.4;
   }
   .ceb-proof-intro {
     display: grid;
-    grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.45fr);
-    gap: 48px 72px;
-    align-items: end;
-    margin-top: 72px;
+    grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.35fr);
+    gap: 40px 64px;
+    align-items: start;
+    margin-top: 64px;
   }
   .ceb-proof-brand img {
     display: block;
@@ -211,14 +225,15 @@ const figures = [
     line-height: 1.45;
   }
   .ceb-proof-statement {
+    max-width: 22em;
     margin: 0;
     color: var(--ink);
-    font-size: clamp(32px, 3.3vw, 48px);
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1.12;
+    font-size: clamp(32px, 2.4vw, 40px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
   }
-  .ceb-proof-statement span { display: block; }
+  .ceb-proof-statement span { display: block; text-wrap: balance; }
   .ceb-proof-row {
     display: flex;
     align-items: center;
@@ -266,13 +281,17 @@ const figures = [
   }
   @media (max-width: 640px) {
     .ceb-proof-wrap { width: min(100% - 32px, 720px); padding-bottom: 64px; }
-    .ceb-proof-stats { grid-template-columns: 1fr; }
-    .ceb-proof-stat { border-right: 0; border-bottom: 1px solid var(--line); }
-    .ceb-proof-stat:last-child { border-bottom: 0; }
+    .ceb-proof-stat { padding: 22px 16px 24px; }
+    .ceb-proof-value { font-size: clamp(40px, 11vw, 56px); }
     .ceb-proof-row { align-items: flex-start; flex-direction: column; }
-    .ceb-proof-statement { font-size: clamp(30px, 8vw, 40px); }
+    .ceb-proof-statement { font-size: clamp(28px, 7vw, 34px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ceb-proof-cta { transition: none; }
+    .ceb-proof-cta,
+    .ceb-proof.is-motion.is-quote-shown [data-proof="quote"] [data-proof-number] { transition: none; }
+    .ceb-proof.is-motion:not(.is-quote-shown) [data-proof="quote"] [data-proof-number] {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { catalogProofFromProducts, type FigureProduct } from "./catalog-figures.ts";
+import { formatProof, parseProofPayload, proofChanged } from "./proof-format.ts";
 import type { StockRow } from "./stock-catalog.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -44,5 +45,16 @@ describe("catalog proof", () => {
     assert.equal(proof.products, 4);
     assert.equal(proof.brands, 2);
     assert.equal(proof.categories, 2);
+  });
+
+  it("formats counts and rejects a payload that is not the public counts", () => {
+    assert.equal(formatProof(1040), "1,040");
+    assert.equal(formatProof(21), "21");
+    const proof = parseProofPayload({ products: 104, brands: 21, categories: 10, priceUSD: 12, stock: 4 });
+    assert.deepEqual(proof, { products: 104, brands: 21, categories: 10 });
+    assert.equal(parseProofPayload({ products: 1.5, brands: 2, categories: 3 }), null);
+    assert.equal(parseProofPayload({ products: -1, brands: 2, categories: 3 }), null);
+    assert.equal(proofChanged(proof, { products: 104, brands: 21, categories: 10 }), false);
+    assert.equal(proofChanged(proof, { products: 105, brands: 21, categories: 10 }), true);
   });
 });
