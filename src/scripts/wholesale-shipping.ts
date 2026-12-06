@@ -1,54 +1,56 @@
-/** Scroll progress centered on the resting composition, from -1 to 1. */
-export function shippingProgress(top: number, height: number, viewport: number) {
-  const span = viewport + height;
-  if (span <= 0) return 0;
-  const progress = Math.max(0, Math.min(1, (viewport - top) / span));
-  return progress * 2 - 1;
-}
-
+/** Play the shipping entrance once, the first time the scene is about 20% visible. */
 export function mountWholesaleShipping(section: HTMLElement) {
   if (section.dataset.mounted === "true") return () => {};
   section.dataset.mounted = "true";
 
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const ac = new AbortController();
-  const { signal } = ac;
-  let frame = 0;
-  let visible = false;
+  const scene = section.querySelector<HTMLElement>(".ceb-shipping__scene") ?? section;
+  let played = false;
 
-  function paint() {
-    frame = 0;
-    if (media.matches) {
-      section.style.setProperty("--shipping-progress", "0");
+  const settle = () => {
+    section.classList.remove("is-armed");
+    section.classList.add("is-entered");
+  };
+
+  if (media.matches) {
+    settle();
+    return () => {
+      delete section.dataset.mounted;
+    };
+  }
+
+  const play = () => {
+    if (played || media.matches) {
+      if (media.matches) settle();
       return;
     }
-    const bounds = section.getBoundingClientRect();
-    const progress = shippingProgress(bounds.top, bounds.height, window.innerHeight);
-    section.style.setProperty("--shipping-progress", String(progress));
-  }
+    played = true;
+    observer.disconnect();
+    const freshlyArmed = !section.classList.contains("is-armed");
+    section.classList.add("is-armed");
+    if (freshlyArmed) void section.offsetWidth;
+    requestAnimationFrame(() => {
+      if (media.matches) {
+        settle();
+        return;
+      }
+      section.classList.add("is-entered");
+    });
+  };
 
-  function schedule() {
-    if (!frame && visible) frame = requestAnimationFrame(paint);
-  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.2)) play();
+    },
+    { threshold: [0.2] },
+  );
 
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible) schedule();
-  }, { rootMargin: "100px" });
-  const resize = new ResizeObserver(paint);
-
-  observer.observe(section);
-  resize.observe(section);
-  window.addEventListener("scroll", schedule, { passive: true, signal });
-  window.addEventListener("resize", paint, { signal });
-  media.addEventListener("change", paint, { signal });
-  paint();
+  observer.observe(scene);
+  media.addEventListener("change", play);
 
   return () => {
-    cancelAnimationFrame(frame);
-    ac.abort();
     observer.disconnect();
-    resize.disconnect();
+    media.removeEventListener("change", play);
     delete section.dataset.mounted;
   };
 }

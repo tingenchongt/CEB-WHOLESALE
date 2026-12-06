@@ -14,9 +14,9 @@ const objects = [
     y: 46,
     size: 11,
     rotation: 7,
-    moveX: -12,
-    moveY: -24,
-    turn: 5,
+    enterX: 42,
+    enterY: 128,
+    enterTurn: 8,
   },
   {
     id: "laptop-one",
@@ -27,9 +27,9 @@ const objects = [
     y: 42,
     size: 16,
     rotation: -8,
-    moveX: 8,
-    moveY: -38,
-    turn: -4,
+    enterX: 70,
+    enterY: 156,
+    enterTurn: -7,
   },
   {
     id: "carton-two",
@@ -40,9 +40,9 @@ const objects = [
     y: 48,
     size: 11,
     rotation: -9,
-    moveX: 16,
-    moveY: -20,
-    turn: -5,
+    enterX: 96,
+    enterY: 112,
+    enterTurn: 10,
   },
   {
     id: "laptop-two",
@@ -53,9 +53,9 @@ const objects = [
     y: 68,
     size: 16,
     rotation: -10,
-    moveX: -8,
-    moveY: -30,
-    turn: 6,
+    enterX: 54,
+    enterY: 172,
+    enterTurn: -9,
   },
   {
     id: "carton-three",
@@ -66,9 +66,9 @@ const objects = [
     y: 72,
     size: 11,
     rotation: 11,
-    moveX: 12,
-    moveY: -42,
-    turn: -7,
+    enterX: 84,
+    enterY: 148,
+    enterTurn: 8,
   },
 ];
 ---
@@ -98,15 +98,22 @@ const objects = [
       decoding="async"
       draggable="false"
     />
-    {objects.map((object) => (
+    {objects.map((object, index) => (
       <div
         class="ceb-shipping__object"
-        style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--object-move-x:${object.moveX}px;--object-move-y:${object.moveY}px;--object-turn:${object.turn}deg;`}
+        style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--box-enter-x:${object.enterX}px;--box-enter-y:${object.enterY}px;--box-enter-turn:${object.enterTurn}deg;--box-index:${index};`}
       >
         <img src={object.src} alt="" width={object.width} height={object.height} loading="eager" decoding="async" draggable="false" />
       </div>
     ))}
   </div>
+  <script is:inline>
+    (() => {
+      const section = document.currentScript && document.currentScript.parentElement;
+      if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      section.classList.add("is-armed");
+    })();
+  </script>
 </section>
 
 <script>
@@ -121,8 +128,10 @@ const objects = [
 
 <style>
   .ceb-shipping {
-    --shipping-progress: 0;
-    --shipping-motion: 1;
+    --plane-enter-x: 340px;
+    --plane-enter-y: 60px;
+    --box-travel: 1;
+    --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     padding: clamp(56px, 7vw, 110px) 0 36px;
     overflow-x: clip;
@@ -199,25 +208,44 @@ const objects = [
     max-height: 72%;
     object-fit: contain;
     object-position: left center;
-    transform: translate3d(
-      calc(var(--shipping-progress) * var(--shipping-motion) * -28px),
-      calc(var(--shipping-progress) * var(--shipping-motion) * -20px),
-      0
-    );
+    transform: translate3d(0, 0, 0);
+  }
+  .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__plane {
+    opacity: 0.72;
+    transform: translate3d(var(--plane-enter-x), var(--plane-enter-y), 0);
+  }
+  .ceb-shipping.is-armed.is-entered .ceb-shipping__plane {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 1.45s var(--enter-ease),
+      opacity 0.4s ease-out;
   }
   .ceb-shipping__object {
     position: absolute;
     top: var(--object-y);
     left: var(--object-x);
     width: var(--object-width);
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(var(--object-rotation));
+  }
+  .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__object {
+    opacity: 0.78;
     transform:
       translate(-50%, -50%)
       translate3d(
-        calc(var(--shipping-progress) * var(--shipping-motion) * var(--object-move-x)),
-        calc(var(--shipping-progress) * var(--shipping-motion) * var(--object-move-y)),
+        calc(var(--box-enter-x) * var(--box-travel)),
+        calc(var(--box-enter-y) * var(--box-travel)),
         0
       )
-      rotate(calc(var(--object-rotation) + var(--shipping-progress) * var(--shipping-motion) * var(--object-turn)));
+      rotate(calc(var(--object-rotation) + var(--box-enter-turn)));
+  }
+  .ceb-shipping.is-armed.is-entered .ceb-shipping__object {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(var(--object-rotation));
+    transition:
+      transform 1.05s var(--enter-ease),
+      opacity 0.4s ease-out;
+    transition-delay: calc(250ms + (var(--box-index) * 120ms));
   }
   .ceb-shipping__object img {
     display: block;
@@ -227,7 +255,9 @@ const objects = [
 
   @media (max-width: 700px) {
     .ceb-shipping {
-      --shipping-motion: 0.45;
+      --plane-enter-x: 130px;
+      --plane-enter-y: 28px;
+      --box-travel: 0.5;
       padding-top: 48px;
     }
     .ceb-shipping__copy { max-width: 440px; }
@@ -249,7 +279,20 @@ const objects = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ceb-shipping { --shipping-motion: 0; }
+    .ceb-shipping__plane,
+    .ceb-shipping.is-armed .ceb-shipping__plane,
+    .ceb-shipping.is-armed.is-entered .ceb-shipping__plane {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: none;
+    }
+    .ceb-shipping__object,
+    .ceb-shipping.is-armed .ceb-shipping__object,
+    .ceb-shipping.is-armed.is-entered .ceb-shipping__object {
+      opacity: 1;
+      transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(var(--object-rotation));
+      transition: none;
+    }
     .ceb-shipping__cta,
     .ceb-shipping__cta span { transition: none; }
   }
