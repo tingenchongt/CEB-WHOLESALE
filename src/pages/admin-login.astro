@@ -1,0 +1,128 @@
+---
+export const prerender = false;
+
+import Base from "../layouts/Base.astro";
+import { randomToken, readSession, setCsrfCookie } from "../lib/auth";
+
+const existing = await readSession(Astro.cookies);
+if (existing) return Astro.redirect("/admin/products/");
+const csrf = randomToken();
+setCsrfCookie(Astro.cookies, csrf);
+---
+<Base title="Admin sign in" description="Sign in to the CEB Wholesale admin.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <section class="admin-login">
+    <form id="admin-login-form" class="admin-login-card" novalidate>
+      <h1>Admin sign in</h1>
+      <p>For CEB Wholesale staff. Customer accounts are not created here.</p>
+      <input type="hidden" name="csrf" value={csrf} />
+      <label>
+        Email
+        <input name="email" type="email" autocomplete="username" required />
+      </label>
+      <label>
+        Password
+        <span class="admin-password">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" id="admin-password-toggle">Show</button>
+        </span>
+      </label>
+      <p id="admin-login-error" role="alert" hidden></p>
+      <button type="submit" id="admin-login-submit">Sign in</button>
+    </form>
+  </section>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#admin-login-form");
+  const error = document.querySelector<HTMLElement>("#admin-login-error");
+  const submit = document.querySelector<HTMLButtonElement>("#admin-login-submit");
+  const toggle = document.querySelector<HTMLButtonElement>("#admin-password-toggle");
+  const password = form?.querySelector<HTMLInputElement>('input[name="password"]');
+  toggle?.addEventListener("click", () => {
+    if (!password || !toggle) return;
+    const show = password.type === "password";
+    password.type = show ? "text" : "password";
+    toggle.textContent = show ? "Hide" : "Show";
+  });
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form || !submit || !error) return;
+    error.hidden = true;
+    submit.disabled = true;
+    submit.textContent = "Signing in…";
+    const data = new FormData(form);
+    try {
+      const response = await fetch("/api/admin/login/", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          email: data.get("email"),
+          password: data.get("password"),
+          csrf: data.get("csrf"),
+        }),
+      });
+      const body = await response.json() as { error?: string; csrf?: string };
+      if (response.ok) {
+        window.location.assign("/admin/products/");
+        return;
+      }
+      if (body.csrf) {
+        const field = form.querySelector<HTMLInputElement>('input[name="csrf"]');
+        if (field) field.value = body.csrf;
+      }
+      error.textContent = body.error || "Invalid email or password.";
+      error.hidden = false;
+    } catch {
+      error.textContent = "Invalid email or password.";
+      error.hidden = false;
+    }
+    submit.disabled = false;
+    submit.textContent = "Sign in";
+  });
+</script>
+<style>
+  .admin-login {
+    display: grid;
+    place-items: center;
+    min-height: 60vh;
+    padding: 24px 16px 64px;
+    background: #f5f3ed;
+    color: #182426;
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .admin-login-card {
+    width: min(420px, 100%);
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+    border: 1px solid #d9ddd6;
+    border-radius: 16px;
+    background: #fff;
+  }
+  .admin-login h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; }
+  .admin-login p { margin: 0; color: #627071; font-size: 14px; }
+  .admin-login label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+  .admin-login input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #d5d9d3;
+    border-radius: 10px;
+    padding: 0 12px;
+    font: 16px/1.3 Manrope, Inter, sans-serif;
+  }
+  .admin-password { display: flex; gap: 8px; }
+  .admin-password button, #admin-login-submit {
+    border: 0;
+    border-radius: 999px;
+    background: #0171e2;
+    color: #fff;
+    font: 600 14px/1 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
+  .admin-password button { padding: 0 14px; background: #eef5ff; color: #0171e2; }
+  #admin-login-submit { height: 44px; }
+  #admin-login-submit:disabled { opacity: 0.7; cursor: wait; }
+  #admin-login-error { color: #8a2b2b; }
+  .admin-login :focus-visible { outline: 3px solid #0171e2; outline-offset: 3px; }
+</style>

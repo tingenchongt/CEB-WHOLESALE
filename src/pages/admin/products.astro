@@ -1,0 +1,175 @@
+---
+export const prerender = false;
+
+import Base from "../../layouts/Base.astro";
+import { readSession } from "../../lib/auth";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+---
+<Base title="Inventory" description="CEB Wholesale inventory administration.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <section class="admin-products" data-admin-products>
+    <div class="admin-bar">
+      <div>
+        <p class="admin-kicker">CEB Wholesale admin</p>
+        <h1>Inventory</h1>
+      </div>
+      <div class="admin-bar-actions">
+        <span>{admin.email}</span>
+        <button type="button" id="admin-add">Add product</button>
+        <button type="button" id="admin-logout">Log out</button>
+      </div>
+    </div>
+    <p id="admin-notice" role="status" hidden></p>
+    <div class="admin-filters">
+      <label>Search<input id="admin-search" type="search" placeholder="Name, model, SKU, or UPC" autocomplete="off" /></label>
+      <label>Brand<select id="admin-brand"><option value="">All brands</option></select></label>
+      <label>Category<select id="admin-category"><option value="">All categories</option></select></label>
+      <label>Visibility
+        <select id="admin-visibility">
+          <option value="">All statuses</option>
+          <option value="visible">Visible</option>
+          <option value="archived">Archived</option>
+        </select>
+      </label>
+      <label>Stock
+        <select id="admin-stock">
+          <option value="">Any stock</option>
+          <option value="needs">Needs confirmation</option>
+          <option value="in">In stock</option>
+          <option value="out">Out of stock</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="admin-sort">
+          <option value="name-asc">Name A–Z</option>
+          <option value="name-desc">Name Z–A</option>
+          <option value="price-asc">Price low–high</option>
+          <option value="price-desc">Price high–low</option>
+          <option value="quantity-desc">Quantity high–low</option>
+          <option value="quantity-asc">Quantity low–high</option>
+          <option value="updated-desc">Updated newest</option>
+          <option value="updated-asc">Updated oldest</option>
+        </select>
+      </label>
+    </div>
+    <p id="admin-count">Loading inventory…</p>
+    <div class="admin-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Product</th>
+            <th>Brand</th>
+            <th>Category</th>
+            <th>Model</th>
+            <th>SKU</th>
+            <th>UPC</th>
+            <th>Price (USD)</th>
+            <th>Current stock</th>
+            <th>Inventory updated</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="admin-rows"></tbody>
+      </table>
+    </div>
+    <div class="admin-pager">
+      <button type="button" id="admin-prev">Previous</button>
+      <span id="admin-page"></span>
+      <button type="button" id="admin-next">Next</button>
+    </div>
+
+    <dialog id="admin-dialog">
+      <form id="admin-form">
+        <h2>Edit product</h2>
+        <div class="admin-form-grid">
+          <label>Name<input name="name" required /></label>
+          <label>Brand<input name="brand" required /></label>
+          <label>Category<input name="category" required /></label>
+          <label>Model<input name="model" autocomplete="off" /></label>
+          <label>SKU<input name="sku" autocomplete="off" inputmode="text" /></label>
+          <label>UPC<input name="upc" autocomplete="off" inputmode="text" /></label>
+          <label>Item<input name="item" autocomplete="off" /></label>
+          <label>Image path<input name="image" required /></label>
+          <label>Upload image<input id="admin-file" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <label>Current price USD<input name="priceUsd" inputmode="decimal" placeholder="Needs confirmation" /></label>
+          <label>Current stock<input name="stockQty" inputmode="numeric" placeholder="Needs confirmation" /></label>
+          <label>Status
+            <select name="visibility">
+              <option value="visible">Visible</option>
+              <option value="archived">Archived</option>
+            </select>
+          </label>
+        </div>
+        <div id="admin-sources" class="admin-notes"></div>
+        <div id="admin-history" class="admin-notes"></div>
+        <p id="admin-form-error" role="alert" hidden></p>
+        <div class="admin-form-actions">
+          <button type="button" id="admin-cancel">Cancel</button>
+          <button type="submit" id="admin-save">Save</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+</Base>
+<script>
+  import { mountAdminProducts } from "../../scripts/admin-products";
+  mountAdminProducts(document.querySelector<HTMLElement>("[data-admin-products]"));
+</script>
+<style>
+  .admin-products {
+    padding: 8px clamp(16px, 3vw, 36px) 48px;
+    color: #182426;
+    background: #f5f3ed;
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .admin-bar, .admin-bar-actions, .admin-filters, .admin-pager, .admin-form-actions { display: flex; align-items: center; gap: 10px; }
+  .admin-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+  .admin-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .admin-products h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .admin-bar-actions span { color: #627071; font-size: 13px; }
+  .admin-products button, .admin-products input, .admin-products select {
+    border: 1px solid #d5d9d3;
+    border-radius: 8px;
+    background: #fff;
+    color: #182426;
+    font: 13px/1.3 Manrope, Inter, sans-serif;
+  }
+  .admin-products button { min-height: 34px; padding: 0 12px; cursor: pointer; }
+  #admin-add, #admin-save { background: #0171e2; border-color: #0171e2; color: #fff; }
+  #admin-logout { background: transparent; }
+  .admin-filters { flex-wrap: wrap; margin: 8px 0; }
+  .admin-filters label { display: grid; gap: 4px; color: #627071; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .admin-filters input, .admin-filters select { height: 36px; min-width: 140px; padding: 0 8px; }
+  #admin-search { min-width: 240px; }
+  #admin-count, #admin-notice { margin: 8px 0; color: #627071; font-size: 13px; }
+  #admin-notice[data-tone="bad"] { color: #8a2b2b; }
+  #admin-notice[data-tone="ok"] { color: #1f6b3a; }
+  .admin-scroll { overflow: auto; max-height: calc(100svh - 280px); border: 1px solid #d9ddd6; border-radius: 12px; background: #fff; }
+  table { width: 100%; min-width: 1180px; border-collapse: collapse; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eef1ec; text-align: left; font-size: 13px; white-space: nowrap; }
+  th { position: sticky; top: 0; z-index: 1; background: #f7f8f6; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #627071; }
+  td img { display: block; width: 48px; height: 48px; object-fit: contain; background: #fff; }
+  td:nth-child(2) { white-space: normal; min-width: 180px; }
+  td button + button { margin-left: 6px; }
+  .admin-pager { justify-content: flex-end; margin-top: 12px; }
+  dialog { width: min(760px, calc(100% - 24px)); border: 1px solid #d9ddd6; border-radius: 16px; padding: 20px; }
+  dialog::backdrop { background: rgba(24, 36, 38, 0.45); }
+  dialog h2 { margin: 0 0 12px; font-size: 22px; }
+  .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  dialog label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: #627071; }
+  dialog input, dialog select { height: 38px; padding: 0 8px; }
+  .admin-notes { margin-top: 12px; color: #627071; font-size: 12px; }
+  .admin-notes p { margin: 0 0 4px; }
+  #admin-form-error { color: #8a2b2b; }
+  .admin-form-actions { justify-content: flex-end; margin-top: 12px; }
+  .admin-products :focus-visible { outline: 3px solid #0171e2; outline-offset: 2px; }
+  @media (max-width: 720px) {
+    .admin-bar, .admin-form-grid { display: grid; }
+    .admin-filters input, .admin-filters select, #admin-search { width: 100%; min-width: 0; }
+  }
+</style>

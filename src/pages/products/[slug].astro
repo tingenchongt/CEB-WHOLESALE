@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { products } from "../../data/site";
-import { availabilityLabel, categoryLabel, formatPrice, stockOf } from "../../scripts/catalog-filter";
+import { categoryLabel } from "../../scripts/catalog-filter";
 
 export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -19,14 +19,8 @@ const { product } = Astro.props;
         <p><strong>Brand:</strong> {product.brands.join(", ")}</p>
         <p><strong>Model:</strong> {product.model}</p>
         {product.sku && <p><strong>SKU:</strong> {product.sku}</p>}
-        <p><strong>Availability:</strong> {availabilityLabel(stockOf(product.quantity), product.quantity)}</p>
-        {typeof product.moq === "number" && <p><strong>MOQ:</strong> {product.moq}</p>}
         {product.condition && <p><strong>Condition:</strong> {product.condition}</p>}
-        {typeof product.price === "number" ? (
-          <p><strong>Pricing:</strong> {formatPrice(product.price)}</p>
-        ) : (
-          <p><strong>Pricing:</strong> Request wholesale pricing</p>
-        )}
+        <p><strong>Pricing and availability:</strong> Contact for pricing and availability.</p>
         <div class="actions">
           <a class="button dark" href={`/quote/?interest=${product.slug}`}>Request a quote</a>
           <a href="/products/">Back to catalog</a>

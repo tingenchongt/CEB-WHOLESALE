@@ -1,24 +1,32 @@
 ---
+export const prerender = false;
+
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../../layouts/Base.astro";
-import rows from "../../data/stock-products.json";
-import { SNAPSHOT_LABEL, inquiryHref, publicCards, type StockRow } from "../../lib/stock-catalog";
+import { listPublicProducts } from "../../lib/inventory";
 
-const cards = publicCards(rows as StockRow[]);
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const cards = await listPublicProducts();
 const brands = [...new Set(cards.map((card) => card.brand))].sort((a, b) => a.localeCompare(b));
 const categories = [...new Set(cards.map((card) => card.category))].sort((a, b) => a.localeCompare(b));
 
-function stockLabel(card: (typeof cards)[number]): string {
-  if (card.needsStockConfirmation || card.stock == null) return "Confirm available quantity";
-  return `Listed stock: ${card.stock.toLocaleString("en-US")}`;
+function searchText(card: (typeof cards)[number]): string {
+  return [card.sourceTitle, card.name, card.brand, card.category, card.model, card.sku, card.upc, card.item]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 }
 
-function priceLabel(card: (typeof cards)[number]): string {
-  if (card.priceUSD == null) return "Request pricing";
-  return money.format(card.priceUSD);
+function inquiryHref(card: (typeof cards)[number]): string {
+  const lines = ["Inquiry about this item", `Product: ${card.name}`];
+  if (card.model) lines.push(`Model: ${card.model}`);
+  if (card.sku) lines.push(`SKU: ${card.sku}`);
+  if (card.upc) lines.push(`UPC: ${card.upc}`);
+  if (card.item) lines.push(`Item: ${card.item}`);
+  lines.push("Contact for pricing and availability.");
+  lines.push("Desired quantity: ");
+  return `/quote/?${new URLSearchParams({ interest: "catalog-item", inquiry: lines.join("\n") }).toString()}`;
 }
 ---
 <Base
@@ -31,7 +39,7 @@ function priceLabel(card: (typeof cards)[number]): string {
         <p class="stock-eyebrow">The wholesale collection</p>
         <h1>Find your next order.</h1>
         <p>Browse the listed electronics. Search by product, model, SKU, or UPC to find the exact item.</p>
-        <p class="stock-notice">{SNAPSHOT_LABEL}. Prices and quantities are from the supplied stock documents and need confirmation before an order.</p>
+        <p class="stock-notice">Contact for pricing and availability.</p>
       </header>
 
       <form class="stock-toolbar" id="stock-filters" role="search">
@@ -58,8 +66,6 @@ function priceLabel(card: (typeof cards)[number]): string {
           <select id="stock-sort">
             <option value="source">Source order</option>
             <option value="name">Product name</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
           </select>
         </label>
       </form>
@@ -77,9 +83,8 @@ function priceLabel(card: (typeof cards)[number]): string {
             data-order={card.order}
             data-brand={card.brand}
             data-category={card.category}
-            data-title={card.sourceTitle}
-            data-search={card.search}
-            data-price={card.priceUSD ?? undefined}
+            data-title={card.name}
+            data-search={searchText(card)}
           >
             <div class="stock-picture">
               <img
@@ -100,11 +105,7 @@ function priceLabel(card: (typeof cards)[number]): string {
                 {card.upc && <p>UPC: {card.upc}</p>}
                 {card.item && <p>Item: {card.item}</p>}
               </div>
-              <p class:list={["stock-qty", card.needsStockConfirmation && "is-confirm"]}>{stockLabel(card)}</p>
-              <p class="stock-price">
-                {priceLabel(card)}
-                <small>Document price · subject to confirmation</small>
-              </p>
+              <p class="stock-availability">Contact for pricing and availability.</p>
               <a class="stock-inquire" href={inquiryHref(card)}>Inquire about this item</a>
             </div>
           </article>
@@ -276,23 +277,7 @@ function priceLabel(card: (typeof cards)[number]): string {
   }
   .stock-specs { margin-top: 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .stock-specs p { margin: 0 0 4px; }
-  .stock-qty { margin: 14px 0 0; color: #2f6b3a; font-size: 13px; font-weight: 600; }
-  .stock-qty.is-confirm { color: #8a5a12; }
-  .stock-price {
-    margin: auto 0 0;
-    padding-top: 12px;
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: -0.04em;
-  }
-  .stock-price small {
-    display: block;
-    margin-top: 4px;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0;
-  }
+  .stock-availability { margin: auto 0 0; padding-top: 14px; color: var(--muted); font-size: 13px; }
   .stock-inquire {
     display: inline-flex;
     align-items: center;

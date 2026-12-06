@@ -1,12 +1,5 @@
 import { PAGE_SIZE } from "../lib/stock-catalog";
 
-function priceOf(card: HTMLElement): number | null {
-  const raw = card.dataset.price;
-  if (!raw) return null;
-  const value = Number(raw);
-  return Number.isFinite(value) ? value : null;
-}
-
 /** Filter, sort, and page the server-rendered stock cards. */
 export function mountStockCatalog(root: HTMLElement | null): () => void {
   if (!root || root.dataset.mounted === "true") return () => {};
@@ -42,16 +35,6 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
     });
     if (sort.value === "name") {
       matches.sort((a, b) => (a.dataset.title || "").localeCompare(b.dataset.title || ""));
-    } else if (sort.value === "price-asc" || sort.value === "price-desc") {
-      const direction = sort.value === "price-asc" ? 1 : -1;
-      matches.sort((a, b) => {
-        const left = priceOf(a);
-        const right = priceOf(b);
-        if (left == null && right == null) return Number(a.dataset.order) - Number(b.dataset.order);
-        if (left == null) return 1;
-        if (right == null) return -1;
-        return (left - right) * direction;
-      });
     } else {
       matches.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
     }

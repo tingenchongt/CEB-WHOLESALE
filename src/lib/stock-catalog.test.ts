@@ -16,8 +16,8 @@ import {
 } from "./stock-catalog.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const rows = JSON.parse(fs.readFileSync(path.join(root, "src/data/stock-products.json"), "utf8")) as StockRow[];
-const report = JSON.parse(fs.readFileSync(path.join(root, "src/data/stock-reconciliation.json"), "utf8")) as {
+const rows = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
+const report = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-reconciliation.json"), "utf8")) as {
   matchedRows: number;
   stockRows: number;
 };
@@ -50,9 +50,8 @@ describe("stock catalog", () => {
     assert.equal(card.stock, null);
     assert.equal(card.priceUSD, null);
     assert.equal(card.upc, "195951080291");
-    assert.match(inquiryMessage(card), /Confirm available quantity/);
-    assert.match(inquiryMessage(card), /Request pricing/);
-    assert.doesNotMatch(inquiryMessage(card), /1,750|1,779|1750|1779/);
+    assert.match(inquiryMessage(card), /Contact for pricing and availability/);
+    assert.doesNotMatch(inquiryMessage(card), /1,750|1,779|1750|1779|Listed stock|Confirm available quantity/);
     assert.equal("reviewFlags" in card, false);
   });
 
@@ -71,6 +70,7 @@ describe("stock catalog", () => {
     assert.equal(unlabeledModel.model, null);
     assert.match(unlabeledModel.name, /MJEP4LS\/A/);
     assert.equal(inquiryMessage(invalid).includes("UPC:"), false);
+    assert.doesNotMatch(inquiryMessage(invalid), /304|Listed stock/);
   });
 
   it("searches, filters, sorts, and pages without dropping a product", () => {

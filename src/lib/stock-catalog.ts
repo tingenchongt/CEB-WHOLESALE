@@ -149,19 +149,13 @@ export function matchExistingSlug(row: StockRow, existing: ExistingIdentity[]): 
   return null;
 }
 
-export function inquiryMessage(card: PublicCard): string {
+export function inquiryMessage(card: Pick<PublicCard, "name" | "model" | "sku" | "upc" | "item">): string {
   const lines = ["Inquiry about this item", `Product: ${card.name}`];
   if (card.model) lines.push(`Model: ${card.model}`);
   if (card.sku) lines.push(`SKU: ${card.sku}`);
   if (card.upc) lines.push(`UPC: ${card.upc}`);
   if (card.item) lines.push(`Item: ${card.item}`);
-  lines.push(card.needsStockConfirmation || card.stock == null
-    ? "Listed stock: Confirm available quantity"
-    : `Listed stock: ${card.stock.toLocaleString("en-US")}`);
-  lines.push(card.priceUSD == null
-    ? "Document price: Request pricing"
-    : `Document price: ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(card.priceUSD)} (subject to confirmation)`);
-  lines.push(SNAPSHOT_LABEL);
+  lines.push("Contact for pricing and availability.");
   lines.push("Desired quantity: ");
   return lines.join("\n");
 }
