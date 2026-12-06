@@ -1,6 +1,23 @@
-function quote(topic: string) {
-  return `/quote/?inquiry=${encodeURIComponent(topic)}`;
-}
+export type WhyIcon = "box" | "list" | "clipboard" | "people";
+
+export type WhyCard = {
+  number: string;
+  category: string;
+  icon: WhyIcon;
+  heading: string;
+  description: string;
+  tags: readonly string[];
+  href: string;
+  cta: string;
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  position: string;
+  /** Proposed wording. Not an approved quotation until ownerApproved is true. */
+  ownerMessage: string;
+  ownerApproved: boolean;
+};
 
 export const whyIntro = {
   kicker: "Why businesses choose CEB",
@@ -9,91 +26,82 @@ export const whyIntro = {
     "Brand-name electronics and straightforward purchasing for retailers, resellers, and business buyers.",
 };
 
-export const whyCards = [
+export const ownerPortrait = {
+  src: "/images/team-portrait.webp",
+  width: 1200,
+  height: 1200,
+  /** Name and title are not verified in company data, so they stay unpublished. */
+  name: "",
+  title: "",
+};
+
+export const whyCards: readonly WhyCard[] = [
   {
     number: "01",
-    category: "Business verification",
-    heading: "Know your wholesale partner.",
-    description:
-      "CEB Wholesale Inc is a registered U.S. wholesale company. Business documentation and trade references are available on request.",
-    link: "About CEB",
-    href: "/about/",
-    image: "/images/why/verification.webp",
+    category: "Wholesale sourcing",
+    icon: "box",
+    heading: "The right products for your next order.",
+    description: "Explore brand-name electronics and share the models and quantities your business needs.",
+    tags: ["Laptops", "Gaming consoles", "Smart home", "Accessories", "Exact model details", "Bulk inquiries"],
+    href: "/quote/",
+    cta: "Get a quote",
+    image: "/images/why/sourcing.webp",
     width: 864,
     height: 1152,
-    alt: "Wholesale office lobby with business documents and a view into a stocked warehouse",
-    position: "center",
+    alt: "Illustrative photo of three adults looking at a phone. Not a picture of CEB staff or customers.",
+    position: "center 18%",
+    ownerMessage: "Our focus is simple: understand what your business needs and help you identify the right products.",
+    ownerApproved: false,
   },
   {
     number: "02",
-    category: "Authentic merchandise",
-    heading: "Recognizable brands for your shelves.",
-    description:
-      "Source genuine electronics from brands including HP, Dell, ASUS, Sony, Microsoft, Amazon, Nintendo, and Meta.",
-    link: "Explore brands",
-    href: "/brands/",
-    image: "/images/why/merchandise.webp",
+    category: "Product selection",
+    icon: "list",
+    heading: "Clear details. Better buying decisions.",
+    description: "Compare product configurations and build a sourcing list around your business requirements.",
+    tags: ["Model numbers", "Product specifications", "Configuration matching", "Quote cart", "Quantity planning", "Product inquiries"],
+    href: "/quote/",
+    cta: "Get a quote",
+    image: "/images/why/selection.webp",
     width: 864,
     height: 1152,
-    alt: "Laptop, game controller, smart speaker, headset, and streaming remote on a table",
+    alt: "Illustrative photo of hands typing on a laptop. Not a picture of CEB staff or customers.",
     position: "center",
+    ownerMessage: "Clear product details make it easier to have a productive wholesale conversation.",
+    ownerApproved: false,
   },
   {
     number: "03",
-    category: "Wholesale quotes",
-    heading: "Pricing shaped around your order.",
-    description:
-      "Request a quote based on your selected products, specifications, and quantities. Discuss volume pricing with our team.",
-    link: "Request a quote",
-    href: quote("Wholesale quote for selected products, specifications, and quantities."),
-    image: "/images/why/quote.webp",
+    category: "Order coordination",
+    icon: "clipboard",
+    heading: "Keep your next purchase organized.",
+    description: "Bring your selected products, quantities, and delivery requirements together in one wholesale quote request.",
+    tags: ["Multi-product requests", "Requested quantities", "Delivery details", "Quotation review", "Order inquiries", "Clear communication"],
+    href: "/quote/",
+    cta: "Get a quote",
+    image: "/images/why/coordination.webp",
     width: 864,
     height: 1152,
-    alt: "Laptop with a pricing sheet beside stacked product boxes",
-    position: "center",
+    alt: "Illustrative photo of a person in a warehouse safety vest. Not a picture of CEB staff or a CEB facility.",
+    position: "center 12%",
+    ownerMessage: "A well-prepared request helps us review the details that matter to your order.",
+    ownerApproved: false,
   },
   {
     number: "04",
-    category: "Stock and fulfillment",
-    heading: "Plan your purchase with clear details.",
-    description:
-      "Confirm product availability and expected dispatch timelines with our team before placing your order.",
-    link: "Discuss your order",
-    href: "/contact/?inquiry=order",
-    image: "/images/why/fulfillment.webp",
-    width: 864,
-    height: 1152,
-    alt: "Sealed cartons on a pallet at an open warehouse loading door",
-    position: "center",
-  },
-  {
-    number: "05",
     category: "Trade partnerships",
+    icon: "people",
     heading: "Build a lasting supply relationship.",
-    description:
-      "Work with a responsive wholesale team for repeat purchases, product inquiries, and your changing inventory needs.",
-    link: "Book a call",
-    href: "/contact/?inquiry=booking",
-    image: "/images/why/partnership.webp",
-    srcset: "/images/why/partnership-720.webp 720w, /images/why/partnership.webp 864w",
-    sizes: "(max-width: 799px) 92vw, 46vw",
+    description: "Talk with our team about repeat purchases, product requirements, and your changing inventory needs.",
+    tags: ["Retailers", "Resellers", "Business buyers", "Repeat inquiries", "Supplier relationships", "Ongoing communication"],
+    href: "/quote/",
+    cta: "Get a quote",
+    image: "/images/why/partnership-window.webp",
     width: 864,
     height: 1152,
-    alt: "People meeting around laptops in a modest office",
-    position: "center",
+    alt: "Illustrative photo of two adults talking beside a window. Not a picture of CEB staff or customers.",
+    position: "center 30%",
+    ownerMessage: "We value relationships built through honest communication and continued collaboration.",
+    ownerApproved: false,
   },
-  {
-    number: "06",
-    category: "Clear communication",
-    heading: "Understand every step of your order.",
-    description:
-      "Review pricing, payment terms, and fulfillment details before confirming your purchase. Our team stays available for questions throughout the process.",
-    link: "Contact our team",
-    href: "/contact/?inquiry=communication",
-    image: "/images/why/communication.webp",
-    width: 864,
-    height: 1152,
-    alt: "A video call on a laptop beside a sealed shipping carton",
-    position: "center",
-  },
-] as const;
+];
