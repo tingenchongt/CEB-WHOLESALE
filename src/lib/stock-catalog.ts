@@ -160,10 +160,6 @@ export function inquiryMessage(card: Pick<PublicCard, "name" | "model" | "sku" |
   return lines.join("\n");
 }
 
-export function inquiryHref(card: PublicCard): string {
-  const params = new URLSearchParams({
-    interest: "catalog-item",
-    inquiry: inquiryMessage(card),
-  });
-  return `/quote/?${params.toString()}`;
+export function inquiryHref(card: Pick<PublicCard, "id">): string {
+  return `/quote/?product=${encodeURIComponent(card.id)}`;
 }

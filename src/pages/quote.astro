@@ -1,30 +1,409 @@
 ---
+export const prerender = false;
+
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
 import Base from "../layouts/Base.astro";
-import { products } from "../data/site";
+import { countries, dialCodes } from "../data/countries";
+import { resolveQuoteSelection, starterMessage } from "../lib/quote";
+
+const productId = Astro.url.searchParams.get("product")?.trim() ?? "";
+const interest = Astro.url.searchParams.get("interest")?.trim() ?? "";
+const inquiry = Astro.url.searchParams.get("inquiry")?.trim() ?? "";
+const selected = await resolveQuoteSelection(productId, interest);
+const note = starterMessage(inquiry);
+const selection = selected
+  ? { id: selected.id, name: selected.name, model: selected.model, upc: selected.upc, sku: selected.sku, image: selected.image, alt: selected.alt }
+  : null;
 ---
-<Base title="Request a quote" description="Send a wholesale quote request to CEB Wholesale Inc. No shopping cart.">
-  <header class="page-hero"><div class="wrap"><h1>Request a quote</h1>
-  <p class="intro">This form does not place an order or show a price. It asks CEB Wholesale Inc to reply.</p></div></header>
-  <section class="section"><div class="wrap panel">
-    <form class="form" name="wholesale-quote" method="POST" action="/quote/received/" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="wholesale-quote" />
-      <p hidden><label>Leave empty<input name="bot-field" /></label></p>
-      <div class="form-row">
-        <label>First name<input name="first-name" required /></label>
-        <label>Last name<input name="last-name" required /></label>
+<Base title="Request a quote" description="Tell CEB Wholesale Inc what you are sourcing. This form requests a quote and does not place an order.">
+  <section class="quote-page" data-quote-page data-selection={selection ? JSON.stringify(selection) : ""} data-note={note}>
+    <div class="quote-wrap">
+      <header class="quote-intro">
+        <p class="quote-eyebrow">Wholesale inquiries</p>
+        <h1>Let’s build your next order.</h1>
+        <p>Tell us what you’re sourcing. Our team will confirm pricing, availability, and order details.</p>
+      </header>
+
+      <div class="quote-layout">
+        <aside class="quote-side">
+          {selection ? (
+            <article class="quote-card">
+              <p class="quote-card-label">Your selected product</p>
+              <div class="quote-photo">
+                <img src={selection.image} alt={selection.alt} width="320" height="200" />
+              </div>
+              <h2>{selection.name}</h2>
+              {selection.model && <p>Model: {selection.model}</p>}
+              {selection.sku && <p>SKU: {selection.sku}</p>}
+              {selection.upc && <p>UPC: {selection.upc}</p>}
+              <a href="/products/">Change product</a>
+            </article>
+          ) : (
+            <article class="quote-card">
+              <p class="quote-card-label">Tell us what you need</p>
+              <h2>General sourcing</h2>
+              <p>Request a specific model, or describe a broader assortment. We’ll follow up with the right options for your business.</p>
+              <a href="/products/">Browse products</a>
+            </article>
+          )}
+          <article class="quote-card quote-next">
+            <h2>What happens next</h2>
+            <ol>
+              <li>Share your requirements.</li>
+              <li>We review your request.</li>
+              <li>We follow up with pricing and availability.</li>
+            </ol>
+          </article>
+        </aside>
+
+        <div class="quote-form-card">
+          <div id="quote-success" tabindex="-1" role="status" hidden>
+            <h2>Your request has been received.</h2>
+            <p>Our team will follow up using the contact details you provided.</p>
+            <div class="quote-success-actions">
+              <a class="quote-button" href="/products/">Back to products</a>
+              <button type="button" id="quote-another">Send another inquiry</button>
+            </div>
+          </div>
+
+          <form id="quote-form" novalidate>
+            <h2>Your inquiry</h2>
+            <p class="quote-required-note">Fields marked * are required.</p>
+            <p id="quote-form-error" class="quote-form-error" role="alert" aria-live="assertive" hidden></p>
+            <p hidden><label>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+            <input type="hidden" name="product-id" value={selection?.id ?? ""} />
+
+            <fieldset>
+              <legend>Contact details</legend>
+              <div class="quote-grid">
+                <label>First name *
+                  <input name="first-name" autocomplete="given-name" required />
+                  <span class="quote-error" data-error="firstName" hidden></span>
+                </label>
+                <label>Last name *
+                  <input name="last-name" autocomplete="family-name" required />
+                  <span class="quote-error" data-error="lastName" hidden></span>
+                </label>
+              </div>
+              <label>Company name *
+                <input name="company" autocomplete="organization" required />
+                <span class="quote-error" data-error="company" hidden></span>
+              </label>
+              <label>Business email *
+                <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.com" required />
+                <span class="quote-error" data-error="email" hidden></span>
+              </label>
+              <div class="quote-phone">
+                <label>Code
+                  <select name="phone-code" autocomplete="tel-country-code" aria-label="Country code">
+                    {dialCodes.map((code) => <option value={code} selected={code === "+1"}>{code}</option>)}
+                  </select>
+                </label>
+                <label>Phone / WhatsApp
+                  <input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="555 010 0142" />
+                  <span class="quote-error" data-error="phone" hidden></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Order requirements</legend>
+              <fieldset class="quote-type">
+                <legend>Inquiry type *</legend>
+                <div class="quote-choices">
+                  <label class="quote-choice"><input type="radio" name="inquiry-type" value="selected" checked={Boolean(selection)} /> Selected product</label>
+                  <label class="quote-choice"><input type="radio" name="inquiry-type" value="general" checked={!selection} /> General sourcing</label>
+                </div>
+                <span class="quote-error" data-error="inquiryType" hidden></span>
+              </fieldset>
+              <p class="quote-selected-line" data-selected-line hidden={selection == null}>
+                {selection ? `${selection.name}${selection.model ? ` · ${selection.model}` : ""}` : ""}
+              </p>
+              <span class="quote-error" data-error="productId" hidden></span>
+              <div class="quote-grid">
+                <label data-quantity-label>
+                  <span class="quote-label-text">Requested quantity <span data-quantity-mark hidden={selection == null}>*</span></span>
+                  <input name="quantity" inputmode="numeric" autocomplete="off" placeholder="24" />
+                  <span class="quote-error" data-error="quantity" hidden></span>
+                </label>
+                <label>Delivery country *
+                  <select name="country" autocomplete="country-name" required>
+                    <option value="">Choose a country</option>
+                    {countries.map((country) => <option value={country}>{country}</option>)}
+                  </select>
+                  <span class="quote-error" data-error="country" hidden></span>
+                </label>
+              </div>
+              <label>City / postal code
+                <input name="city-postal" autocomplete="postal-code" placeholder="New York 10001" />
+                <span class="quote-error" data-error="cityPostal" hidden></span>
+              </label>
+              <label>
+                <span class="quote-label-text">Message <span data-message-mark hidden={selection != null}>*</span></span>
+                <textarea name="message" rows="5" placeholder="Volumes, timing, or the models you want to source.">{note}</textarea>
+                <span class="quote-error" data-error="message" hidden></span>
+              </label>
+            </fieldset>
+
+            <div class="quote-submit">
+              <button class="quote-button" type="submit">Send quote request <span aria-hidden="true">→</span></button>
+              <p>Submitting this form requests a quote and does not place an order.</p>
+            </div>
+          </form>
+        </div>
       </div>
-      <label>Company<input name="company" required /></label>
-      <label>Email<input name="email" type="email" required /></label>
-      <label>Product line
-        <select id="product-interest" name="product-interest" required>
-          <option value="">Select a product line</option>
-          <option value="catalog-item">Specific catalog item</option>
-          {products.map((product) => <option value={product.slug}>{product.name}</option>)}
-        </select>
-      </label>
-      <label>Message<textarea name="message" required></textarea></label>
-      <button class="button" type="submit">Submit quote request</button>
-    </form>
-  </div></section>
+    </div>
+  </section>
 </Base>
-<script is:inline src="/quote-interest.js"></script>
+<script>
+  import { validateQuote } from "../lib/quote-fields";
+
+  const page = document.querySelector<HTMLElement>("[data-quote-page]");
+  const form = document.querySelector<HTMLFormElement>("#quote-form");
+  const success = document.querySelector<HTMLElement>("#quote-success");
+  const formError = document.querySelector<HTMLElement>("#quote-form-error");
+  const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (page && form && success && formError && submit) {
+    const quantityMark = form.querySelector<HTMLElement>("[data-quantity-mark]");
+    const messageMark = form.querySelector<HTMLElement>("[data-message-mark]");
+    const selectedLine = form.querySelector<HTMLElement>("[data-selected-line]");
+    const quantityInput = form.querySelector<HTMLInputElement>('input[name="quantity"]');
+    const messageInput = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    const productInput = form.querySelector<HTMLInputElement>('input[name="product-id"]');
+    let sending = false;
+
+    const typeValue = () => form.querySelector<HTMLInputElement>('input[name="inquiry-type"]:checked')?.value ?? "general";
+    const syncType = () => {
+      const selectedType = typeValue() === "selected";
+      const hasProduct = Boolean(productInput?.value);
+      if (quantityMark) quantityMark.hidden = !selectedType;
+      if (messageMark) messageMark.hidden = selectedType;
+      if (quantityInput) quantityInput.required = selectedType;
+      if (messageInput) messageInput.required = !selectedType;
+      if (selectedLine) selectedLine.hidden = !selectedType || !hasProduct;
+    };
+    form.querySelectorAll('input[name="inquiry-type"]').forEach((input) => input.addEventListener("change", syncType));
+    syncType();
+
+    const fieldName: Record<string, string> = {
+      firstName: "first-name",
+      lastName: "last-name",
+      company: "company",
+      email: "email",
+      phone: "phone",
+      inquiryType: "inquiry-type",
+      productId: "inquiry-type",
+      quantity: "quantity",
+      country: "country",
+      cityPostal: "city-postal",
+      message: "message",
+    };
+    const showErrors = (errors: Record<string, string>) => {
+      let firstInvalid: HTMLElement | null = null;
+      form.querySelectorAll<HTMLElement>("[data-error]").forEach((node) => {
+        const key = node.dataset.error ?? "";
+        const message = errors[key];
+        node.hidden = !message;
+        node.textContent = message ?? "";
+        const field = form.querySelector<HTMLElement>(`[name="${fieldName[key] ?? ""}"]`);
+        if (!field) return;
+        if (message) {
+          field.setAttribute("aria-invalid", "true");
+          if (!node.id) node.id = `quote-error-${key}`;
+          const described = new Set((field.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean));
+          described.add(node.id);
+          field.setAttribute("aria-describedby", [...described].join(" "));
+          firstInvalid ??= field;
+        } else if (node.id) {
+          const described = (field.getAttribute("aria-describedby") ?? "").split(" ").filter((id) => id && id !== node.id);
+          if (described.length) field.setAttribute("aria-describedby", described.join(" "));
+          else {
+            field.removeAttribute("aria-describedby");
+            field.setAttribute("aria-invalid", "false");
+          }
+        }
+      });
+      const summary = Object.values(errors).filter(Boolean);
+      formError.hidden = summary.length === 0;
+      formError.textContent = summary.length ? "Please correct the highlighted fields." : "";
+      return firstInvalid;
+    };
+
+    const readBody = () => {
+      const data = new FormData(form);
+      return {
+        botField: data.get("bot-field"),
+        firstName: data.get("first-name"),
+        lastName: data.get("last-name"),
+        company: data.get("company"),
+        email: data.get("email"),
+        phoneCode: data.get("phone-code"),
+        phone: data.get("phone"),
+        inquiryType: data.get("inquiry-type"),
+        productId: data.get("product-id"),
+        quantity: data.get("quantity"),
+        country: data.get("country"),
+        cityPostal: data.get("city-postal"),
+        message: data.get("message"),
+      };
+    };
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      const body = readBody();
+      const checked = validateQuote(body, Boolean(String(body.productId ?? "").trim()));
+      if (!checked.ok) {
+        const field = showErrors(checked.errors);
+        field?.focus();
+        return;
+      }
+      sending = true;
+      submit.disabled = true;
+      const label = submit.innerHTML;
+      submit.textContent = "Sending…";
+      showErrors({});
+      try {
+        const response = await fetch("/api/quote/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(body),
+        });
+        const payload = await response.json() as { ok?: boolean; error?: string; errors?: Record<string, string> };
+        if (response.ok && payload.ok) {
+          form.hidden = true;
+          success.hidden = false;
+          success.focus();
+          return;
+        }
+        if (payload.errors) showErrors(payload.errors)?.focus();
+        else {
+          formError.hidden = false;
+          formError.textContent = payload.error || "We couldn't send your request. Your details are still here. Please try again.";
+        }
+      } catch {
+        formError.hidden = false;
+        formError.textContent = "We couldn't send your request. Your details are still here. Please try again.";
+      }
+      sending = false;
+      submit.disabled = false;
+      submit.innerHTML = label;
+    });
+
+    document.querySelector("#quote-another")?.addEventListener("click", () => {
+      form.reset();
+      const product = form.querySelector<HTMLInputElement>('input[name="product-id"]');
+      if (product?.value) {
+        const selectedRadio = form.querySelector<HTMLInputElement>('input[value="selected"]');
+        if (selectedRadio) selectedRadio.checked = true;
+      }
+      syncType();
+      showErrors({});
+      success.hidden = true;
+      form.hidden = false;
+      sending = false;
+      submit.disabled = false;
+      submit.innerHTML = 'Send quote request <span aria-hidden="true">→</span>';
+      form.querySelector<HTMLInputElement>('input[name="first-name"]')?.focus();
+    });
+  }
+</script>
+<style>
+  .quote-page {
+    --paper: #f5f3ed;
+    --ink: #182426;
+    --muted: #627071;
+    --line: #d9ddd6;
+    --blue: #0868d9;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+    padding: 12px 20px 72px;
+  }
+  :global(html:has(.quote-page)),
+  :global(body:has(.quote-page)),
+  :global(#main:has(.quote-page)) { background: #f5f3ed; }
+  .quote-wrap { width: min(1160px, 100%); margin: 0 auto; }
+  .quote-eyebrow { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .quote-intro h1 { margin: 8px 0 0; font-size: clamp(36px, 4vw, 52px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
+  .quote-intro p { max-width: 62ch; margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .quote-layout { display: grid; grid-template-columns: minmax(260px, 0.35fr) minmax(0, 0.65fr); gap: 22px; margin-top: 22px; align-items: start; }
+  .quote-card, .quote-form-card { border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(24, 36, 38, 0.04); }
+  .quote-card { padding: 18px; }
+  .quote-card + .quote-card { margin-top: 14px; }
+  .quote-card-label, .quote-card h2, .quote-form-card h2, .quote-next h2 { margin: 0; }
+  .quote-card-label { color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .quote-photo { display: flex; align-items: center; justify-content: center; height: 168px; margin: 12px 0; padding: 12px; border: 1px solid #eef1ec; border-radius: 16px; background: #fff; }
+  .quote-photo img { width: 100%; height: 100%; object-fit: contain; }
+  .quote-card h2, .quote-form-card h2 { margin-top: 8px; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .quote-card p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .quote-card a { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 14px; font-weight: 600; }
+  .quote-next ol { margin: 12px 0 0; padding-left: 18px; color: var(--ink); font-size: 14px; line-height: 1.55; }
+  .quote-next li + li { margin-top: 6px; }
+  .quote-form-card { padding: 22px; }
+  .quote-required-note, .quote-submit p, .quote-selected-line { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+  .quote-form-error { margin: 10px 0 0; color: #8a2b2b; font-size: 14px; }
+  .quote-form-card fieldset { margin: 18px 0 0; padding: 0; border: 0; }
+  .quote-form-card legend { margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .quote-form-card label { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-label-text { display: block; }
+  .quote-form-card input, .quote-form-card select, .quote-form-card textarea, #quote-form-error, #quote-success { scroll-margin-top: 140px; }
+  .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quote-grid label { margin-top: 12px; }
+  .quote-phone { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .quote-type { display: grid; gap: 8px; }
+  .quote-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quote-choice {
+    display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0; padding: 0 14px;
+    border: 1px solid #d5d9d3; border-radius: 12px; background: #fff; font-weight: 600;
+  }
+  .quote-choice:has(input:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .quote-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+  .quote-form-card input:not([type="radio"]), .quote-form-card select, .quote-form-card textarea {
+    width: 100%;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 16px/1.4 Manrope, Inter, sans-serif;
+  }
+  .quote-form-card input:not([type="radio"]), .quote-form-card select { height: 50px; padding: 0 12px; }
+  .quote-form-card textarea { min-height: 120px; padding: 12px; resize: vertical; }
+  .quote-form-card input:not([type="radio"]):focus,
+  .quote-form-card select:focus,
+  .quote-form-card textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16);
+    outline: none;
+  }
+  .quote-error { color: #8a2b2b; font-size: 12px; font-weight: 600; }
+  .quote-error[hidden] { display: none; }
+  .quote-form-card :focus-visible, .quote-card a:focus-visible, .quote-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .quote-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 18px; }
+  .quote-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 50px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--blue); color: #fff; font: 600 15px/1 Manrope, Inter, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .quote-button:hover { background: #0657b8; text-decoration: none; }
+  .quote-button:disabled { opacity: 0.7; cursor: wait; }
+  #quote-another { min-height: 50px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: 600 15px/1 Manrope, Inter, sans-serif; cursor: pointer; }
+  .quote-success-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  #quote-success h2 { margin-top: 0; }
+  :global(body:has(.quote-page) .site-footer) { margin-top: 48px; }
+  @media (max-width: 860px) {
+    .quote-layout, .quote-grid, .quote-phone, .quote-choices { grid-template-columns: 1fr; }
+    .quote-page { padding-inline: 16px; }
+    .quote-wrap { width: min(1160px, calc(100% - 0px)); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-choice, .quote-button {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quote-page * { transition: none; }
+  }
+</style>

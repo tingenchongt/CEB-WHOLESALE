@@ -19,14 +19,7 @@ function searchText(card: (typeof cards)[number]): string {
 }
 
 function inquiryHref(card: (typeof cards)[number]): string {
-  const lines = ["Inquiry about this item", `Product: ${card.name}`];
-  if (card.model) lines.push(`Model: ${card.model}`);
-  if (card.sku) lines.push(`SKU: ${card.sku}`);
-  if (card.upc) lines.push(`UPC: ${card.upc}`);
-  if (card.item) lines.push(`Item: ${card.item}`);
-  lines.push("Contact for pricing and availability.");
-  lines.push("Desired quantity: ");
-  return `/quote/?${new URLSearchParams({ interest: "catalog-item", inquiry: lines.join("\n") }).toString()}`;
+  return `/quote/?product=${encodeURIComponent(card.id)}`;
 }
 ---
 <Base
