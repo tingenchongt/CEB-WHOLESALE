@@ -24,8 +24,9 @@ const isCurrent = (href: string) => pathname === href || pathname.startsWith(hre
   </nav>
   <button class="ceb-quote-cart" type="button" data-quote-cart-open aria-label="Quote cart">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 7z" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <path d="M9 7V6a3 3 0 0 1 6 0v1" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="9" cy="19" r="1.35" fill="currentColor" />
+      <circle cx="17" cy="19" r="1.35" fill="currentColor" />
+      <path d="M3 5h2.2l2.1 9.2a1.6 1.6 0 0 0 1.6 1.2H17a1.6 1.6 0 0 0 1.55-1.2L20 8H7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
     </svg>
     <span data-quote-cart-count hidden>0</span>
   </button>
@@ -72,15 +73,15 @@ const isCurrent = (href: string) => pathname === href || pathname.startsWith(hre
 </script>
 
 <style>
-  :global(body > header.ceb-header-layer + #main) {
+  :global(body > header.ceb-header-layer ~ #main) {
     padding-top: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px) + 28px);
   }
-  :global(body > header.ceb-header-layer + #main > .section:first-child),
-  :global(body > header.ceb-header-layer + #main > .page-hero:first-child) {
+  :global(body > header.ceb-header-layer ~ #main > .section:first-child),
+  :global(body > header.ceb-header-layer ~ #main > .page-hero:first-child) {
     padding-top: 8px;
   }
   @media (max-width: 799px) {
-    :global(body > header.ceb-header-layer + #main) {
+    :global(body > header.ceb-header-layer ~ #main) {
       padding-top: calc(clamp(12px, 1.5vw, 24px) + 10px + 50px + 20px);
     }
   }
