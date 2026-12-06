@@ -24,11 +24,13 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
       <div class="quote-layout">
         <aside class="quote-side">
           <article class="quote-card">
-            <p class="quote-card-label">Your quote list</p>
+            <p class="quote-card-label">Your quote cart</p>
             <h2>Selected products</h2>
             <p data-quote-totals>0 products · 0 requested units</p>
             <div data-quote-lines></div>
+            <p class="quote-more" data-quote-more hidden></p>
             <div class="quote-list-actions">
+              <button type="button" data-open-editor aria-haspopup="dialog" aria-controls="quote-editor">View all / Edit cart (0)</button>
               <button type="button" data-open-picker>Add products</button>
             </div>
           </article>
@@ -165,6 +167,19 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
         <div class="quote-picker-body" data-picker-scroller tabindex="0"></div>
       </div>
     </div>
+
+    <div id="quote-editor" class="quote-editor" role="dialog" aria-modal="true" aria-labelledby="quote-editor-title" hidden>
+      <div class="quote-editor-panel">
+        <header class="quote-editor-head">
+          <div>
+            <p class="quote-card-label">Your quote cart</p>
+            <h2 id="quote-editor-title">Selected products</h2>
+          </div>
+          <button type="button" data-editor-close>Done</button>
+        </header>
+        <div class="quote-editor-body" data-editor-lines tabindex="0"></div>
+      </div>
+    </div>
   </section>
 </Base>
 <script>
@@ -218,6 +233,17 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-line label), :global(.picker-card label) { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 700; }
   :global(.quote-line input), :global(.picker-card input) { width: 100%; height: 42px; border: 1px solid #d5d9d3; border-radius: 10px; padding: 0 10px; font: 16px/1.3 Manrope, Inter, sans-serif; }
   .quote-line-actions, .quote-list-actions, .quote-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .quote-list-actions { flex-direction: column; }
+  .quote-list-actions button { width: 100%; }
+  .quote-list-actions button[hidden], .quote-more[hidden], .quote-editor[hidden] { display: none; }
+  :global(.quote-preview) { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  :global(.quote-preview-line) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  :global(.quote-preview-photo) { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; }
+  :global(.quote-preview-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-preview-line strong) { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  :global(.quote-preview-line span) { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+  :global(.quote-preview-qty) { color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .quote-more { margin: 10px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
   :global(.quote-line-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   :global(.quote-line-actions) button, .quote-list-actions button, #quote-another, .quote-picker-head button, .quote-picker-tools button, :global(.quote-picker .picker-card) button {
     min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 14px/1.25 Manrope, Inter, sans-serif; cursor: pointer;
@@ -487,11 +513,56 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   @media (max-width: 560px) {
     :global(.quote-picker-grid) { grid-template-columns: 1fr; }
   }
+  .quote-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 170;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(24, 36, 38, 0.4);
+  }
+  .quote-editor-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: 90dvh;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--paper);
+  }
+  .quote-editor-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; }
+  .quote-editor-head h2 { margin: 4px 0 0; font-size: 28px; }
+  .quote-editor-head button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 600 14px/1.25 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
+  .quote-editor-body { flex: 1 1 auto; min-height: 0; margin-top: 16px; overflow: auto; }
+  :global(.quote-editor-line) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+  :global(.quote-editor-photo) { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 10px; background: #fff; }
+  :global(.quote-editor-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-editor-line h3) { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+  :global(.quote-editor-line p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  :global(.quote-editor-line label) { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  :global(.quote-editor-line input) { width: 100%; height: 40px; border: 1px solid #d5d9d3; border-radius: 10px; padding: 0 10px; font: 16px/1.3 Manrope, Inter, sans-serif; }
+  :global(.quote-editor-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  :global(.quote-editor-actions button) { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1.2 Manrope, Inter, sans-serif; cursor: pointer; }
+  @media (max-width: 700px) {
+    .quote-editor { padding: 0; }
+    .quote-editor-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-choice, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
-    .quote-picker { transition: background-color 180ms ease; }
+    .quote-picker, .quote-editor { transition: background-color 180ms ease; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .quote-page *, .quote-picker, .quote-picker * { transition: none; scroll-behavior: auto; }
+    .quote-page *, .quote-picker, .quote-editor, .quote-picker *, .quote-editor * { transition: none; scroll-behavior: auto; }
   }
 </style>

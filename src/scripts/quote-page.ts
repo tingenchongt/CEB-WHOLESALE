@@ -22,12 +22,14 @@ export function mountQuotePage(root: HTMLElement): void {
   const form = root.querySelector<HTMLFormElement>("#quote-form");
   const success = root.querySelector<HTMLElement>("#quote-success");
   const picker = root.querySelector<HTMLElement>("#quote-picker");
-  if (!form || !success || !picker) return;
+  const editor = root.querySelector<HTMLElement>("#quote-editor");
+  if (!form || !success || !picker || !editor) return;
 
   let catalog: PublicCard[] = [];
   let catalogState: "loading" | "ready" | "error" = "loading";
   let replaceId = "";
   let pickerTrigger: HTMLElement | null = null;
+  let editorTrigger: HTMLElement | null = null;
   let sending = false;
   let pickerMatches: PublicCard[] = [];
   let pickerFadeFrame = 0;
@@ -54,19 +56,72 @@ export function mountQuotePage(root: HTMLElement): void {
     sessionStorage.setItem(`ceb-quote-prefill:${productId}`, "1");
   };
 
+  const renderEditor = (lines: CartLine[], products: Map<string, PublicCard>) => {
+    const body = editor.querySelector<HTMLElement>("[data-editor-lines]");
+    if (!body) return;
+    if (!lines.length) {
+      body.innerHTML = `<p class="quote-empty">Your quote cart is empty. Add the products you want priced.</p>`;
+      return;
+    }
+    body.innerHTML = lines.map((line) => editorLine(line, products.get(line.id))).join("");
+  };
+
   const renderList = () => {
     const lines = readCart();
     const list = root.querySelector<HTMLElement>("[data-quote-lines]");
     const totals = root.querySelector<HTMLElement>("[data-quote-totals]");
+    const more = root.querySelector<HTMLElement>("[data-quote-more]");
+    const edit = root.querySelector<HTMLButtonElement>("[data-open-editor]");
     if (!list || !totals) return;
     const products = byId();
-    if (!lines.length) {
-      list.innerHTML = `<p class="quote-empty">Your quote list is empty. Add the products you want priced.</p>`;
-    } else {
-      list.innerHTML = lines.map((line) => lineCard(line, products.get(line.id))).join("");
-    }
     const summary = cartTotals(lines);
-    totals.textContent = `${summary.products} ${summary.products === 1 ? "product" : "products"} · ${summary.units.toLocaleString("en-US")} requested ${summary.units === 1 ? "unit" : "units"}`;
+    const productLabel = summary.products === 1 ? "product" : "products";
+    const unitLabel = summary.units === 1 ? "unit" : "units";
+    totals.textContent = `${summary.products} ${productLabel} · ${summary.units.toLocaleString("en-US")} requested ${unitLabel}`;
+    if (!lines.length) {
+      list.innerHTML = `<p class="quote-empty">Your quote cart is empty. Add the products you want priced.</p>`;
+    } else {
+      list.innerHTML = `<ul class="quote-preview">${lines.slice(0, 3).map((line) => previewLine(line, products.get(line.id))).join("")}</ul>`;
+    }
+    if (more) {
+      const extra = lines.length - 3;
+      more.hidden = extra <= 0;
+      more.textContent = extra > 0 ? `+ ${extra.toLocaleString("en-US")} more ${extra === 1 ? "product" : "products"}` : "";
+    }
+    if (edit) edit.textContent = `View all / Edit cart (${summary.products.toLocaleString("en-US")})`;
+    if (editor.hidden) return;
+    const editingQuantity = editor.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement && document.activeElement.matches("[data-line-qty]");
+    if (editingQuantity) syncEditorQuantities(lines);
+    else renderEditor(lines, products);
+  };
+
+  const syncEditorQuantities = (lines: CartLine[]) => {
+    const body = editor.querySelector<HTMLElement>("[data-editor-lines]");
+    if (!body) return;
+    const rendered = [...body.querySelectorAll<HTMLInputElement>("[data-line-qty]")].map((input) => input.dataset.lineQty ?? "");
+    if (rendered.join("\n") !== lines.map((line) => line.id).join("\n")) {
+      renderEditor(lines, byId());
+      return;
+    }
+    for (const line of lines) {
+      const input = body.querySelector<HTMLInputElement>(`[data-line-qty="${CSS.escape(line.id)}"]`);
+      if (input && document.activeElement !== input) input.value = String(line.quantity);
+    }
+  };
+
+  const openEditor = (trigger: HTMLElement) => {
+    editorTrigger = trigger;
+    editor.hidden = false;
+    if (!pageLocked) lockPage();
+    renderEditor(readCart(), byId());
+    editor.querySelector<HTMLElement>("[data-editor-close]")?.focus({ preventScroll: true });
+  };
+
+  const closeEditor = () => {
+    editor.hidden = true;
+    if (picker.hidden) unlockPage();
+    editorTrigger?.focus({ preventScroll: true });
+    editorTrigger = null;
   };
 
   const showErrors = (errors: Record<string, string>) => {
@@ -219,7 +274,7 @@ export function mountQuotePage(root: HTMLElement): void {
     picker.classList.remove("is-open");
     picker.hidden = true;
     replaceId = "";
-    unlockPage();
+    if (editor.hidden) unlockPage();
     pickerTrigger?.focus({ preventScroll: true });
     pickerTrigger = null;
   };
@@ -239,6 +294,11 @@ export function mountQuotePage(root: HTMLElement): void {
 
   root.addEventListener("click", (event) => {
     const target = event.target as Element | null;
+    const editCart = target?.closest<HTMLButtonElement>("[data-open-editor]");
+    if (editCart) {
+      openEditor(editCart);
+      return;
+    }
     const open = target?.closest<HTMLButtonElement>("[data-open-picker]");
     if (open) {
       const line = open.dataset.changeLine ?? "";
@@ -326,6 +386,17 @@ export function mountQuotePage(root: HTMLElement): void {
       closePicker();
     }
     if (event.key === "Tab") trap(picker, event);
+  });
+  editor.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (target === editor || target?.closest("[data-editor-close]")) closeEditor();
+  });
+  editor.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeEditor();
+    }
+    if (event.key === "Tab") trap(editor, event);
   });
 
   form.addEventListener("submit", async (event) => {
@@ -457,22 +528,33 @@ export function mountQuotePage(root: HTMLElement): void {
   }
 }
 
-function lineCard(line: CartLine, product: PublicCard | undefined): string {
+function previewLine(line: CartLine, product: PublicCard | undefined): string {
+  const name = product?.name ?? "This product is no longer listed";
+  const model = product?.model ? escapeHtml(product.model) : "Model unavailable";
+  const image = product?.image ? `<img src="${escapeHtml(product.image)}" alt="" />` : "";
+  return `<li class="quote-preview-line">
+    <div class="quote-preview-photo">${image}</div>
+    <div>
+      <strong>${escapeHtml(name)}</strong>
+      <span>${model}</span>
+    </div>
+    <span class="quote-preview-qty">Qty ${line.quantity.toLocaleString("en-US")}</span>
+  </li>`;
+}
+
+function editorLine(line: CartLine, product: PublicCard | undefined): string {
   const missing = !product;
   const name = product?.name ?? "This product is no longer listed";
-  const model = product?.model ? `Model: ${escapeHtml(product.model)}` : "";
-  const sku = product?.sku ? `<p>SKU: ${escapeHtml(product.sku)}</p>` : "";
-  const upc = product?.upc ? `<p>UPC: ${escapeHtml(product.upc)}</p>` : "";
+  const model = product?.model ? `Model: ${escapeHtml(product.model)}` : "Model unavailable";
   const image = product?.image ? `<img src="${escapeHtml(product.image)}" alt="" />` : "";
-  return `<article class="quote-line${missing ? " is-missing" : ""}">
-    <div class="quote-line-photo">${image}</div>
+  return `<article class="quote-editor-line">
+    <div class="quote-editor-photo">${image}</div>
     <div>
       <h3>${escapeHtml(name)}</h3>
-      ${model ? `<p>${model}</p>` : ""}
-      ${sku}${upc}
+      <p>${model}</p>
       ${missing ? `<p class="quote-missing">Remove this product before submitting. It is no longer in the catalog.</p>` : ""}
       <label>Quantity <input data-line-qty="${escapeHtml(line.id)}" inputmode="numeric" value="${line.quantity}" aria-label="Quantity for ${escapeHtml(name)}" /></label>
-      <div class="quote-line-actions">
+      <div class="quote-editor-actions">
         ${missing ? "" : `<button type="button" data-open-picker data-change-line="${escapeHtml(line.id)}">Change product</button>`}
         <button type="button" data-remove-line="${escapeHtml(line.id)}">Remove</button>
       </div>
