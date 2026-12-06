@@ -42,7 +42,7 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
     id: "sample-retail",
     quote: "Clear communication made it easy to organize our product requirements and prepare a bulk inquiry.",
     detail: "We could line up the model numbers and quantities before sending one wholesale request.",
-    displayName: "Elena Brooks",
+    displayName: "Johnny Moris",
     role: "Retail buyer",
     portrait: "1",
     origin: "ai_sample",
