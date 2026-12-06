@@ -1,4 +1,5 @@
-import { phoneCountries } from "../data/countries";
+import { countries, phoneCountries } from "../data/countries";
+import { mountCountryPicker } from "./country-picker";
 import { validateQuoteSubmission } from "../lib/quote-fields";
 import { addLine, CART_EVENT, cartTotals, clearCart, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
 import { loadPublicCatalog } from "./quote-cart-ui";
@@ -89,7 +90,10 @@ export function mountQuotePage(root: HTMLElement): void {
         items: "inquiry-type",
         inquiryType: "inquiry-type",
       } as Record<string, string>)[key];
-      const field = fieldName ? form.querySelector<HTMLElement>(`[name="${fieldName}"]`) : null;
+      const named = fieldName ? form.querySelector<HTMLElement>(`[name="${fieldName}"]`) : null;
+      const field = named instanceof HTMLInputElement && named.type === "hidden"
+        ? form.querySelector<HTMLElement>(`[data-field-for="${fieldName}"]`) ?? named
+        : named;
       if (!field) return;
       if (message) {
         field.setAttribute("aria-invalid", "true");
@@ -235,6 +239,12 @@ export function mountQuotePage(root: HTMLElement): void {
   };
 
   mountPhoneCode(form);
+  mountCountryPicker({
+    form,
+    button: form.querySelector<HTMLButtonElement>("#quote-country-button"),
+    input: form.querySelector<HTMLInputElement>('input[name="country"]'),
+    countries,
+  });
   form.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
     if (input.name === "inquiry-type") root.dataset.mode = mode();

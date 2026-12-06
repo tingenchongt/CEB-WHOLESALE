@@ -5,7 +5,6 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../layouts/Base.astro";
-import { countries } from "../data/countries";
 import { starterMessage } from "../lib/quote";
 
 const productId = Astro.url.searchParams.get("product")?.trim() ?? "";
@@ -106,13 +105,15 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
                 <span class="quote-error" data-error="items" hidden></span>
               </fieldset>
               <p class="quote-selected-line">A product quote uses the list on the left. General sourcing does not require a product and leaves that list in this browser.</p>
-              <label>Delivery country *
-                <select name="country" autocomplete="country-name" required>
-                  <option value="">Choose a country</option>
-                  {countries.map((country) => <option value={country}>{country}</option>)}
-                </select>
+              <div class="quote-country">
+                <span id="quote-country-label">Delivery country *</span>
+                <input type="hidden" name="country" value="" />
+                <button type="button" id="quote-country-button" class="quote-country-button is-placeholder" data-field-for="country" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="quote-country-list" aria-autocomplete="list" aria-required="true" aria-labelledby="quote-country-label">
+                  <span data-country-label>Select delivery country</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
                 <span class="quote-error" data-error="country" hidden></span>
-              </label>
+              </div>
               <label>City / postal code
                 <input name="city-postal" autocomplete="postal-code" placeholder="New York 10001" />
                 <span class="quote-error" data-error="cityPostal" hidden></span>
@@ -247,6 +248,71 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     cursor: pointer;
   }
   .quote-code button:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
+  .quote-country { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-country-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 16px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .quote-country-button.is-placeholder { color: var(--muted); }
+  .quote-country-button svg { flex: none; }
+  .quote-country-button:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
+  .quote-country-button[aria-invalid="true"] { border-color: #8a2b2b; }
+  :global(.quote-country-panel) {
+    position: fixed;
+    z-index: 400;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: 280px;
+    overflow: hidden;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: #182426;
+    box-shadow: 0 12px 32px rgba(24, 36, 38, 0.16);
+  }
+  :global(.quote-country-panel[hidden]) { display: none; }
+  :global(.quote-country-panel input) {
+    height: 42px;
+    margin: 8px;
+    padding: 0 10px;
+    border: 1px solid #d5d9d3;
+    border-radius: 10px;
+    background: #fff;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+  }
+  :global(.quote-country-list) { min-height: 0; margin: 0; padding: 0 0 6px; overflow: auto; overscroll-behavior: contain; list-style: none; }
+  :global(.quote-country-list button) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.quote-country-mark) { flex: none; width: 16px; color: #0868d9; font-weight: 700; }
+  :global(.quote-country-list button.is-active),
+  :global(.quote-country-list button:hover) { background: #eef5ff; }
+  :global(.quote-country-list button:focus-visible) { outline: 2px solid #0868d9; outline-offset: -2px; }
+  :global(.quote-country-empty) { margin: 0; padding: 12px 14px 14px; color: #627071; font-size: 14px; }
   :global(.quote-code-panel) {
     position: fixed;
     z-index: 400;
