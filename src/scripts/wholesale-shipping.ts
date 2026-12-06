@@ -1,3 +1,11 @@
+/** Scroll progress from -1 as the section enters to 1 as it leaves, 0 at center. */
+export function shippingProgress(top: number, height: number, viewport: number) {
+  const span = viewport + height;
+  if (span <= 0) return 0;
+  const ratio = Math.max(0, Math.min(1, (viewport - top) / span));
+  return ratio * 2 - 1;
+}
+
 /** Replay the shipping entrance each time the scene comes back into view. */
 export function mountWholesaleShipping(section: HTMLElement) {
   if (section.dataset.mounted === "true") return () => {};
@@ -67,8 +75,10 @@ export function mountWholesaleShipping(section: HTMLElement) {
     if (media.matches) {
       inside = false;
       settle();
+      section.style.setProperty("--shipping-progress", "0");
       return;
     }
+    syncDrift();
     const bounds = scene.getBoundingClientRect();
     const visible = Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
     const ratio = bounds.height > 0 ? Math.max(0, visible) / bounds.height : 0;
@@ -91,10 +101,47 @@ export function mountWholesaleShipping(section: HTMLElement) {
   observer.observe(scene);
   media.addEventListener("change", onMotion);
 
+  let current = 0;
+  let target = 0;
+  let driftFrame = 0;
+
+  const stepDrift = () => {
+    driftFrame = 0;
+    if (media.matches) {
+      current = 0;
+      target = 0;
+      section.style.setProperty("--shipping-progress", "0");
+      return;
+    }
+    current += (target - current) * 0.34;
+    if (Math.abs(target - current) < 0.0008) current = target;
+    section.style.setProperty("--shipping-progress", current.toFixed(4));
+    if (current !== target) driftFrame = requestAnimationFrame(stepDrift);
+  };
+
+  const syncDrift = () => {
+    if (media.matches) {
+      current = 0;
+      target = 0;
+      section.style.setProperty("--shipping-progress", "0");
+      return;
+    }
+    const bounds = section.getBoundingClientRect();
+    target = shippingProgress(bounds.top, bounds.height, window.innerHeight);
+    if (!driftFrame) driftFrame = requestAnimationFrame(stepDrift);
+  };
+
+  window.addEventListener("scroll", syncDrift, { passive: true });
+  window.addEventListener("resize", syncDrift);
+  syncDrift();
+
   return () => {
     ticket += 1;
+    cancelAnimationFrame(driftFrame);
     observer.disconnect();
     media.removeEventListener("change", onMotion);
+    window.removeEventListener("scroll", syncDrift);
+    window.removeEventListener("resize", syncDrift);
     delete section.dataset.mounted;
   };
 }
