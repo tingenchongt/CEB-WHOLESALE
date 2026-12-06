@@ -154,7 +154,7 @@ export function mountCatalogProof(root: HTMLElement) {
     : null;
   if (stats && observer) observer.observe(stats);
 
-  fetch("/api/catalog-figures/", { headers: { Accept: "application/json" } })
+  fetch("/api/catalog-figures", { headers: { Accept: "application/json" } })
     .then(async (response) => {
       if (!response.ok) throw new Error("unavailable");
       const next = parseProofPayload(await response.json());

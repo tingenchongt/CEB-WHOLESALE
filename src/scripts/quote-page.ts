@@ -1,6 +1,6 @@
 import { countries, phoneCountries } from "../data/countries";
 import { mountCountryPicker } from "./country-picker";
-import { validateQuoteSubmission } from "../lib/quote-fields";
+import { starterMessage, validateQuoteSubmission } from "../lib/quote-fields";
 import { addLine, CART_EVENT, cartTotals, clearCart, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
 import { loadPublicCatalog } from "./quote-cart-ui";
 
@@ -18,7 +18,20 @@ type PublicCard = {
 const SUCCESS_KEY = "ceb-quote-success";
 const IDEM_KEY = "ceb-quote-idem";
 
+function applyQuoteLink(root: HTMLElement): void {
+  const params = new URLSearchParams(window.location.search);
+  const product = params.get("product")?.trim() ?? "";
+  const query = params.get("q")?.trim() ?? "";
+  if (product && !root.dataset.product) root.dataset.product = product;
+  if (params.get("browse") === "1" && !root.dataset.browse) root.dataset.browse = "1";
+  if (query && !root.dataset.query) root.dataset.query = query;
+  const seeded = starterMessage(params.get("inquiry")?.trim() ?? "");
+  const message = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+  if (seeded && message && !message.value.trim()) message.value = seeded;
+}
+
 export function mountQuotePage(root: HTMLElement): void {
+  applyQuoteLink(root);
   const form = root.querySelector<HTMLFormElement>("#quote-form");
   const success = root.querySelector<HTMLElement>("#quote-success");
   const picker = root.querySelector<HTMLElement>("#quote-picker");

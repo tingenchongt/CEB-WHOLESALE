@@ -1,12 +1,17 @@
 ---
-export const prerender = false;
-
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../../layouts/Base.astro";
 import { products as marketingProducts } from "../../data/site";
+import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, type PublicDetail } from "../../lib/product-content";
+
+export async function getStaticPaths() {
+  const ids = new Set((await listPublicProducts()).map((card) => card.id));
+  for (const product of marketingProducts) ids.add(product.slug);
+  return [...ids].map((slug) => ({ params: { slug } }));
+}
 
 const slug = Astro.params.slug?.trim() ?? "";
 const inventory = slug ? await getPublicProduct(slug) : null;

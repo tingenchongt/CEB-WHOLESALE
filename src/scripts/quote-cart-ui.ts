@@ -15,7 +15,7 @@ let catalogPromise: Promise<PublicCard[]> | undefined;
 let opener: HTMLElement | null = null;
 
 export function loadPublicCatalog(): Promise<PublicCard[]> {
-  catalogPromise ??= fetch("/api/products/", { headers: { Accept: "application/json" } })
+  catalogPromise ??= fetch("/api/products", { headers: { Accept: "application/json" } })
     .then((response) => response.json())
     .then((payload: { products?: PublicCard[] }) => Array.isArray(payload.products) ? payload.products : []);
   return catalogPromise;
