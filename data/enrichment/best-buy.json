@@ -1,0 +1,24 @@
+[
+  {
+    "productId": "ceb-001",
+    "description": "Acer Nitro V 16 laptop, model ANV16-I31-70WA, in Obsidian Black. The matching Best Buy listing specifies an Intel Core 7 240H processor, 16 GB of memory, 512 GB of storage, NVIDIA GeForce RTX 5060 graphics, a 16-inch 1920 x 1200 display at 165 Hz, and Windows 11.",
+    "specs": [
+      { "label": "Processor", "value": "Intel Core 7 240H" },
+      { "label": "Memory", "value": "16 GB" },
+      { "label": "Storage", "value": "512 GB" },
+      { "label": "Graphics", "value": "NVIDIA GeForce RTX 5060" },
+      { "label": "Display", "value": "16-inch 1920 x 1200, 165 Hz" },
+      { "label": "Operating system", "value": "Windows 11" },
+      { "label": "Color", "value": "Obsidian Black" }
+    ],
+    "included": [],
+    "gallery": [],
+    "sourceUrl": "https://www.bestbuy.com/product/acer-nitro-v-16-wuxga-165hz-gaming-laptop-intel-core-7-240h-2024-nvidia-geforce-rtx-5060-16gb-memory-512gb-storage-obsidian-black/JJ8V8QFPT8/sku/6675842",
+    "sourceSku": "6675842",
+    "sourceModel": "ANV16-I31-70WA",
+    "sourceUpc": "195133178556",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-06",
+    "publishStatus": "draft"
+  }
+]

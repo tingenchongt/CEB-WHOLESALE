@@ -122,6 +122,8 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
   prev.addEventListener("click", () => turn(-1), listen);
   next.addEventListener("click", () => turn(1), listen);
 
+  const initialCategory = new URLSearchParams(location.search).get("category") ?? "";
+  if (initialCategory && [...category.options].some((option) => option.value === initialCategory)) category.value = initialCategory;
   root.classList.add("is-ready");
   render();
 

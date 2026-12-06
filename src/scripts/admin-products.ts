@@ -271,6 +271,29 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       }
     }
     if (formError) formError.hidden = true;
+    const contentPanel = root.querySelector<HTMLElement>("#admin-content");
+    const matchLine = root.querySelector<HTMLElement>("#admin-match");
+    if (contentPanel) contentPanel.hidden = !product;
+    const description = field("contentDescription");
+    const publish = field("contentPublish");
+    if (description) description.value = "";
+    if (publish) publish.value = "draft";
+    if (product && matchLine) {
+      matchLine.textContent = "Loading catalog content…";
+      void fetch(`/api/admin/products/${encodeURIComponent(product.id)}/content/`, { headers: { Accept: "application/json" } })
+        .then((response) => response.json())
+        .then((payload: { content?: { description: string; matchStatus: string; publishStatus: string; sourceUrl: string | null; specs: { label: string; value: string }[] } }) => {
+          const content = payload.content;
+          if (!content || editing?.id !== product.id) return;
+          if (description) description.value = content.description;
+          if (publish) publish.value = content.publishStatus;
+          const specText = content.specs.length ? content.specs.map((spec) => `${spec.label}: ${spec.value}`).join(" · ") : "No verified specifications stored.";
+          matchLine.textContent = `Match: ${content.matchStatus}. ${content.sourceUrl ? `Source saved. ` : ""}${specText}`;
+        })
+        .catch(() => {
+          if (editing?.id === product.id) matchLine.textContent = "Catalog content could not be loaded.";
+        });
+    }
     dialog.showModal();
   };
 
@@ -298,6 +321,20 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       showNotice(error instanceof Error ? error.message : "The product could not be saved.", true);
     }
   };
+
+  root.querySelector("#admin-content-save")?.addEventListener("click", async () => {
+    if (!editing) return;
+    const description = field("contentDescription")?.value ?? "";
+    const publishStatus = field("contentPublish")?.value ?? "draft";
+    const response = await fetch(`/api/admin/products/${encodeURIComponent(editing.id)}/content/`, {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ csrf, description, publishStatus }),
+    });
+    const payload = await response.json() as { error?: string };
+    showNotice(response.ok ? "Catalog content saved." : payload.error || "The catalog content could not be saved.", !response.ok);
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

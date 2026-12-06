@@ -1,36 +1,278 @@
 ---
-import Base from "../../layouts/Base.astro";
-import { products } from "../../data/site";
-import { categoryLabel } from "../../scripts/catalog-filter";
+export const prerender = false;
 
-export function getStaticPaths() {
-  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
-}
-const { product } = Astro.props;
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import Base from "../../layouts/Base.astro";
+import { products as marketingProducts } from "../../data/site";
+import { getPublicProduct, type PublicDetail } from "../../lib/product-content";
+
+const slug = Astro.params.slug?.trim() ?? "";
+const inventory = slug ? await getPublicProduct(slug) : null;
+const marketing = inventory ? null : marketingProducts.find((product) => product.slug === slug) ?? null;
+
+type View = PublicDetail & { quoteId: string | null; search: string | null };
+const product: View | null = inventory
+  ? { ...inventory, quoteId: inventory.id, search: null }
+  : marketing
+    ? {
+        id: marketing.slug,
+        name: marketing.name,
+        brand: marketing.brands.join(", "),
+        category: marketing.category,
+        model: marketing.model,
+        sku: null,
+        upc: null,
+        item: null,
+        images: [{ src: marketing.image, alt: marketing.alt }],
+        description: marketing.summary,
+        highlights: [],
+        specs: [],
+        included: [],
+        mixed: false,
+        quoteId: null,
+        search: marketing.name,
+      }
+    : null;
+
+if (!product) Astro.response.status = 404;
+
+const identifiers = product
+  ? [
+      product.model ? `Model ${product.model}` : "",
+      product.sku ? `SKU ${product.sku}` : "",
+      product.upc ? `UPC ${product.upc}` : "",
+      product.item ? `Item ${product.item}` : "",
+    ].filter(Boolean)
+  : [];
 ---
-<Base title={product.name} description={product.summary}>
-  <section class="section">
-    <div class="wrap detail">
-      <img src={product.image} alt={product.alt} />
-      <div>
-        <p class="kicker">{categoryLabel(product.category)}</p>
-        <h1>{product.name}</h1>
-        <p>{product.details}</p>
-        <p><strong>Brand:</strong> {product.brands.join(", ")}</p>
-        <p><strong>Model:</strong> {product.model}</p>
-        {product.sku && <p><strong>SKU:</strong> {product.sku}</p>}
-        {product.condition && <p><strong>Condition:</strong> {product.condition}</p>}
-        <p><strong>Pricing and availability:</strong> Contact for pricing and availability.</p>
-        <div class="actions">
-          <label>
-            Quantity
-            <input data-quote-qty="detail" inputmode="numeric" value="1" aria-label={`Quantity for ${product.name}`} />
-          </label>
-          <button class="button dark" type="button" data-quote-search={product.name}>Add to quote</button>
-          <a href={`/quote/?browse=1&q=${encodeURIComponent(product.name)}`}>Request a quote</a>
-          <a href="/products/">Back to catalog</a>
+{product ? (
+  <Base title={product.name} description={product.description}>
+    <section class="pdp" data-product-detail>
+      <div class="pdp-wrap">
+        <nav class="pdp-crumb" aria-label="Breadcrumb">
+          <a href="/products/">Products</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/products/?category=${encodeURIComponent(product.category)}`}>{product.category}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
+        <div class="pdp-grid">
+          <div class="pdp-gallery">
+            {product.images.length > 1 && (
+              <div class="pdp-thumbs" role="list">
+                {product.images.map((image, index) => (
+                  <button
+                    type="button"
+                    class:list={["pdp-thumb", { "is-selected": index === 0 }]}
+                    data-product-thumb
+                    data-src={image.src}
+                    data-alt={image.alt}
+                    aria-pressed={index === 0 ? "true" : "false"}
+                    aria-label={`Show image ${index + 1} of ${product.images.length}`}
+                  >
+                    <img src={image.src} alt="" width="72" height="72" />
+                  </button>
+                ))}
+              </div>
+            )}
+            <div class="pdp-stage">
+              <img
+                data-product-photo
+                src={product.images[0]?.src}
+                alt={product.images[0]?.alt ?? product.name}
+                width="900"
+                height="900"
+              />
+              <button type="button" class="pdp-zoom" data-product-zoom>View larger</button>
+            </div>
+          </div>
+          <div class="pdp-info">
+            <p class="pdp-eyebrow">{product.brand} / {product.category}</p>
+            <h1>{product.name}</h1>
+            {identifiers.length > 0 && <p class="pdp-ids">{identifiers.join(" · ")}</p>}
+            <p class="pdp-copy">{product.description}</p>
+            {product.highlights.length > 0 && (
+              <dl class="pdp-highlights">
+                {product.highlights.map((spec) => (
+                  <div>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <p class="pdp-price">Wholesale pricing available on request.</p>
+            <div class="pdp-actions stock-cart">
+              <div class="pdp-qty">
+                <button type="button" data-qty-dec aria-label="Decrease quantity">−</button>
+                <input data-quote-qty={product.quoteId ?? "detail"} inputmode="numeric" value="1" aria-label={`Quantity for ${product.name}`} />
+                <button type="button" data-qty-inc aria-label="Increase quantity">+</button>
+              </div>
+              {product.quoteId ? (
+                <button class="pdp-primary" type="button" data-quote-add={product.quoteId}>Add to quote</button>
+              ) : (
+                <button class="pdp-primary" type="button" data-quote-search={product.search ?? product.name}>Add to quote</button>
+              )}
+              {product.quoteId ? (
+                <button class="pdp-secondary" type="button" data-quote-open={product.quoteId}>Request a quote</button>
+              ) : (
+                <a class="pdp-secondary" href="/quote/">Request a quote</a>
+              )}
+            </div>
+            <div class="pdp-accordions">
+              <section>
+                <button type="button" data-accordion aria-expanded="false">Product overview <span aria-hidden="true">+</span></button>
+                <div data-accordion-panel hidden><p>{product.description}</p></div>
+              </section>
+              <section>
+                <button type="button" data-accordion aria-expanded="false">Technical specifications <span aria-hidden="true">+</span></button>
+                <div data-accordion-panel hidden>
+                  {product.specs.length ? (
+                    <dl>
+                      {product.specs.map((spec) => (
+                        <div>
+                          <dt>{spec.label}</dt>
+                          <dd>{spec.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
+                  )}
+                </div>
+              </section>
+              {product.included.length > 0 && (
+                <section>
+                  <button type="button" data-accordion aria-expanded="false">What’s included <span aria-hidden="true">+</span></button>
+                  <div data-accordion-panel hidden>
+                    <ul>{product.included.map((item) => <li>{item}</li>)}</ul>
+                  </div>
+                </section>
+              )}
+              <section>
+                <button type="button" data-accordion aria-expanded="false">Wholesale inquiries <span aria-hidden="true">+</span></button>
+                <div data-accordion-panel hidden>
+                  <p>Wholesale pricing is available on request. Add this product to a quote and CEB will confirm pricing and availability. This page does not place an order.</p>
+                </div>
+              </section>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-</Base>
+      <dialog class="pdp-lightbox" data-product-lightbox aria-label="Larger product image">
+        <button type="button" data-lightbox-close>Close</button>
+        <img data-lightbox-photo alt="" width="1200" height="1200" />
+      </dialog>
+    </section>
+  </Base>
+) : (
+  <Base title="Product not found" description="This product is not in the CEB Wholesale catalog.">
+    <section class="pdp">
+      <div class="pdp-wrap">
+        <h1>This product is not in the catalog.</h1>
+        <p><a href="/products/">Back to products</a></p>
+      </div>
+    </section>
+  </Base>
+)}
+<script>
+  import { mountProductDetail } from "../../scripts/product-detail";
+  const root = document.querySelector<HTMLElement>("[data-product-detail]");
+  if (root) mountProductDetail(root);
+</script>
+<style>
+  :global(html:has(.pdp)),
+  :global(body:has(.pdp)),
+  :global(#main:has(.pdp)) { background: #f5f3ed; }
+  :global(body:has(.pdp)) {
+    --catalog-edge: clamp(12px, 1.5vw, 24px);
+    --catalog-nav: clamp(58px, 4.55vw, 84px);
+    --catalog-header: calc(var(--catalog-edge) + 8px + var(--catalog-nav) + 12px);
+  }
+  :global(body:has(.pdp) > header.site-header.ceb-header-layer) {
+    top: 0; left: 0; right: 0; inset-inline: 0; width: auto; transform: none;
+    align-items: center;
+    padding: calc(var(--catalog-edge) + 8px) max(24px, calc((100% - 1440px) / 2)) 12px;
+    background: #f5f3ed;
+  }
+  :global(#main:has(.pdp)) { padding-top: var(--catalog-header); }
+  .pdp {
+    --ink: #182426;
+    --muted: #627071;
+    --line: #d9ddd6;
+    --blue: #0171e2;
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+    padding: 12px 20px 72px;
+  }
+  .pdp-wrap { width: min(1160px, 100%); margin: 0 auto; }
+  .pdp-crumb { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+  .pdp-crumb a { color: inherit; text-decoration: none; }
+  .pdp-crumb a:hover { color: var(--blue); }
+  .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr); gap: 36px; align-items: start; }
+  .pdp-gallery { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; min-width: 0; }
+  .pdp-gallery:not(:has(.pdp-thumbs)) { grid-template-columns: 1fr; }
+  .pdp-thumbs { display: grid; align-content: start; gap: 10px; }
+  .pdp-thumb {
+    width: 72px; height: 72px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
+    background: #fff; cursor: pointer;
+  }
+  .pdp-thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .pdp-thumb.is-selected { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .pdp-stage {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1;
+    border-radius: 18px; background: #fff; overflow: hidden;
+  }
+  .pdp-stage img { width: 100%; height: 100%; object-fit: contain; }
+  .pdp-zoom {
+    position: absolute; right: 12px; bottom: 12px; min-height: 36px; padding: 0 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+    font: 600 13px/1 Manrope, Inter, sans-serif; cursor: pointer;
+  }
+  .pdp-eyebrow { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
+  .pdp-ids { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  .pdp-copy { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
+  .pdp-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 18px 0 0; }
+  .pdp-highlights div, .pdp-accordions dl div { display: grid; gap: 2px; }
+  .pdp-highlights dt, .pdp-accordions dt { color: var(--muted); font-size: 12px; }
+  .pdp-highlights dd, .pdp-accordions dd { margin: 0; font-size: 14px; font-weight: 600; }
+  .pdp-price { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+  .pdp-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 16px; }
+  .pdp-qty { display: flex; align-items: center; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .pdp-qty button, .pdp-qty input { height: 46px; border: 0; background: transparent; color: var(--ink); font: 600 16px/1 Manrope, Inter, sans-serif; }
+  .pdp-qty button { width: 40px; cursor: pointer; }
+  .pdp-qty input { width: 48px; text-align: center; }
+  .pdp-primary, .pdp-secondary {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px;
+    border-radius: 12px; font: 600 15px/1 Manrope, Inter, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .pdp-primary { grid-column: 2; border: 0; background: var(--blue); color: #fff; }
+  .pdp-secondary { grid-column: 1 / -1; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .pdp-primary:hover { background: #005fc3; text-decoration: none; }
+  .pdp-secondary:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
+  .pdp-accordions { margin-top: 22px; border-top: 1px solid var(--line); }
+  .pdp-accordions section { border-bottom: 1px solid var(--line); }
+  .pdp-accordions button {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 52px;
+    padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 15px/1.3 Manrope, Inter, sans-serif; cursor: pointer;
+  }
+  .pdp-accordions p, .pdp-accordions li { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .pdp-accordions [data-accordion-panel] { padding-bottom: 14px; }
+  .pdp-lightbox { width: min(920px, calc(100% - 32px)); border: 0; border-radius: 18px; background: #fff; padding: 16px; }
+  .pdp-lightbox::backdrop { background: rgba(24, 36, 38, 0.55); }
+  .pdp-lightbox img { width: 100%; height: min(70vh, 720px); object-fit: contain; background: #fff; }
+  .pdp-lightbox button { margin-bottom: 8px; border: 0; background: transparent; color: var(--ink); font: 600 14px/1 Manrope, Inter, sans-serif; cursor: pointer; }
+  .pdp :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  @media (max-width: 860px) {
+    .pdp { padding-inline: 16px; }
+    .pdp-grid, .pdp-highlights { grid-template-columns: 1fr; }
+    .pdp-gallery { grid-template-columns: 1fr; }
+    .pdp-thumbs { display: flex; overflow-x: auto; }
+    .pdp-stage { order: -1; }
+    .pdp-actions { grid-template-columns: 1fr; }
+    .pdp-primary { grid-column: auto; }
+  }
+</style>
