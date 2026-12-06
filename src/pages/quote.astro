@@ -139,10 +139,10 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
           <div>
             <p class="quote-card-label">Catalog</p>
             <h2 id="quote-picker-title">Add products</h2>
+            <p class="quote-replace" data-picker-replace hidden></p>
           </div>
           <button type="button" data-picker-close>Close</button>
         </header>
-        <p class="quote-replace" data-picker-replace hidden></p>
         <div class="quote-picker-filters">
           <label>Search
             <input data-picker-search type="search" placeholder="Name, brand, model, SKU, UPC" autocomplete="off" />
@@ -161,8 +161,10 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             <button type="button" data-picker-scroll="1" aria-label="Next products">↓</button>
           </div>
         </div>
-        <div class="quote-picker-scroller" data-picker-scroller tabindex="0"></div>
-        <p class="quote-empty" data-picker-empty hidden>No products match. Try another model, SKU, or UPC.</p>
+        <div class="quote-picker-browse">
+          <div class="quote-picker-scroller" data-picker-scroller tabindex="0"></div>
+          <p class="quote-empty" data-picker-empty hidden>No products match. Try another model, SKU, or UPC.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -210,8 +212,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-empty) { margin: 12px 0 0; color: var(--muted); }
   :global(.quote-line) { display: grid; grid-template-columns: 92px 1fr; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
   :global(.quote-line.is-missing) { border-color: #e3c1c1; }
-  :global(.quote-line-photo), :global(.picker-photo) { display: flex; align-items: center; justify-content: center; height: 92px; border-radius: 12px; background: #fff; }
-  :global(.quote-line img), :global(.picker-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-line-photo) { display: flex; align-items: center; justify-content: center; height: 92px; border-radius: 12px; background: #fff; }
+  :global(.quote-line img) { width: 100%; height: 100%; object-fit: contain; }
   :global(.quote-line h3), :global(.picker-card h3) { margin: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
   :global(.quote-line p), :global(.picker-card p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
   :global(.quote-missing) { color: #8a2b2b; }
@@ -219,10 +221,10 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-line input), :global(.picker-card input) { width: 100%; height: 42px; border: 1px solid #d5d9d3; border-radius: 10px; padding: 0 10px; font: 16px/1.3 Manrope, Inter, sans-serif; }
   .quote-line-actions, .quote-list-actions, .quote-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   :global(.quote-line-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  :global(.quote-line-actions) button, .quote-list-actions button, #quote-another, .quote-picker-head button, .quote-picker-tools button, :global(.picker-card) button {
+  :global(.quote-line-actions) button, .quote-list-actions button, #quote-another, .quote-picker-head button, .quote-picker-tools button, :global(.quote-picker .picker-card) button {
     min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 14px/1.25 Manrope, Inter, sans-serif; cursor: pointer;
   }
-  .quote-list-actions button, :global(.picker-card) button { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .quote-list-actions button, :global(.quote-picker .picker-card) button { background: var(--blue); border-color: var(--blue); color: #fff; }
   .quote-next ol { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
   .quote-next li + li { margin-top: 6px; }
   .quote-form-error { margin: 10px 0 0; color: #8a2b2b; font-size: 14px; }
@@ -316,22 +318,81 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-button-secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
   .quote-button:disabled { opacity: 0.7; cursor: wait; }
   #quote-success h2 { margin-top: 0; }
-  .quote-picker { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; padding: 20px; background: rgba(24, 36, 38, 0.4); }
-  .quote-picker-panel { display: flex; flex-direction: column; width: min(1080px, 100%); max-height: min(760px, calc(100svh - 40px)); overflow: hidden; padding: 20px; border-radius: 24px; background: var(--paper); }
+  .quote-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background-color: transparent;
+  }
+  .quote-picker.is-open { background-color: rgba(24, 36, 38, 0.4); }
+  .quote-picker-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    width: min(1080px, 100%);
+    height: min(760px, calc(100svh - 40px));
+    max-height: min(760px, calc(100svh - 40px));
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--paper);
+  }
   .quote-picker-head, .quote-picker-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .quote-picker-head h2 { margin: 4px 0 0; font-size: 28px; }
-  .quote-replace { margin: 12px 0 0; color: var(--ink); font-size: 14px; }
+  .quote-replace { margin: 8px 0 0; color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
   .quote-picker-filters { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 12px; margin-top: 16px; }
   .quote-picker-filters label, .quote-picker-tools p { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .quote-picker-tools { margin: 14px 0; }
   .quote-picker-tools p { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
-  .quote-picker-scroller { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; max-height: min(460px, 48vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding-bottom: 8px; }
-  :global(.picker-card) { display: flex; flex-direction: column; width: auto; min-width: 0; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; scroll-snap-align: start; }
-  :global(.picker-card h3) { min-height: 2.6em; }
-  :global(.picker-model) { min-height: 2.8em; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-  :global(.picker-card label),
-  :global(.picker-use) { margin-top: auto; }
-  :global(.picker-use) {
+  .quote-picker-browse { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .quote-picker-browse > .quote-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 24px;
+  }
+  .quote-picker-scroller {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(280px, max-content);
+    align-content: start;
+    align-items: stretch;
+    gap: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 8px;
+  }
+  :global(.quote-picker .picker-card) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    flex-shrink: 0;
+    align-self: stretch;
+    width: auto;
+    min-width: 0;
+    min-height: 280px;
+    height: auto;
+    padding: 12px;
+    overflow: visible;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    animation: none;
+  }
+  :global(.quote-picker .picker-card h3) { min-height: 2.6em; }
+  :global(.quote-picker .picker-model) { min-height: 2.8em; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  :global(.quote-picker .picker-card label),
+  :global(.quote-picker .picker-use) { margin-top: auto; }
+  :global(.quote-picker .picker-use) {
     width: 100%;
     min-height: 42px;
     margin-top: 12px;
@@ -342,7 +403,32 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     font: 600 14px/1.2 Manrope, Inter, sans-serif;
     cursor: pointer;
   }
-  :global(.picker-photo) { height: 140px; }
+  :global(.quote-picker .picker-photo) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 140px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f3f4f0;
+  }
+  :global(.quote-picker .picker-photo img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+  :global(.quote-picker .picker-skel) {
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 7px;
+    background: #eceee8;
+  }
+  :global(.quote-picker .picker-skel-short) { width: 60%; }
   :global(body:has(.quote-page) .site-footer) { margin-top: 48px; }
   @media (max-width: 860px) {
     .quote-layout, .quote-grid, .quote-phone, .quote-choices, .quote-picker-filters { grid-template-columns: 1fr; }
@@ -350,12 +436,13 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     .quote-page { padding-inline: 16px; }
     .quote-picker { padding: 0; }
     .quote-picker-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
-    .quote-picker-scroller { grid-template-columns: 1fr; max-height: none; flex: 1; }
+    .quote-picker-scroller { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-choice, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+    .quote-picker { transition: background-color 180ms ease; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .quote-page *, .quote-picker * { transition: none; scroll-behavior: auto; }
+    .quote-page *, .quote-picker, .quote-picker * { transition: none; scroll-behavior: auto; }
   }
 </style>
