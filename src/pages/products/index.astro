@@ -144,8 +144,27 @@ function inquiryHref(card: (typeof cards)[number]): string {
   :global(#main:has(.stock-catalog)) {
     background: #f5f3ed;
   }
+  :global(body:has(.stock-catalog)) {
+    --catalog-edge: clamp(12px, 1.5vw, 24px);
+    --catalog-nav: clamp(58px, 4.55vw, 84px);
+    --catalog-header: calc(var(--catalog-edge) + 8px + var(--catalog-nav) + 12px);
+  }
+  :global(html:has(.stock-catalog)) {
+    scroll-padding-top: var(--catalog-header);
+  }
+  :global(body:has(.stock-catalog) > header.site-header.ceb-header-layer) {
+    top: 0;
+    left: 0;
+    right: 0;
+    inset-inline: 0;
+    width: auto;
+    transform: none;
+    align-items: center;
+    padding: calc(var(--catalog-edge) + 8px) max(24px, calc((100% - 1440px) / 2)) 12px;
+    background: #f5f3ed;
+  }
   :global(#main:has(.stock-catalog)) {
-    padding-top: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px) + 12px);
+    padding-top: var(--catalog-header);
   }
   .stock-catalog {
     --paper: #f5f3ed;
@@ -186,13 +205,9 @@ function inquiryHref(card: (typeof cards)[number]): string {
     line-height: 1.4;
   }
   .stock-controls {
-    position: sticky;
-    top: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px) + 8px);
-    z-index: 4;
+    position: static;
     margin-top: 28px;
-    padding-bottom: 0;
-    background: var(--paper);
-    scroll-margin-top: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px) + 8px);
+    background: transparent;
   }
   .stock-toolbar {
     display: grid;
@@ -244,7 +259,7 @@ function inquiryHref(card: (typeof cards)[number]): string {
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 12px;
-    margin: 14px 0 22px;
+    margin: 14px 0 24px;
   }
   .stock-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .stock-chips[hidden] { display: none; }
@@ -382,10 +397,15 @@ function inquiryHref(card: (typeof cards)[number]): string {
     .stock-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 800px) {
-    :global(#main:has(.stock-catalog)) { padding-top: calc(12px + 10px + 50px + 12px); }
+    :global(body:has(.stock-catalog)) {
+      --catalog-nav: 50px;
+      --catalog-edge: 12px;
+    }
+    :global(body:has(.stock-catalog) > header.site-header.ceb-header-layer) {
+      padding-inline: 16px;
+    }
     .stock-wrap { width: min(1440px, calc(100% - 32px)); }
     .stock-intro h1 { font-size: clamp(32px, 9vw, 40px); }
-    .stock-controls { top: calc(12px + 10px + 50px + 8px); }
     .stock-toolbar { grid-template-columns: 1fr 1fr; }
     .stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .stock-picture { height: 180px; padding: 12px; }
