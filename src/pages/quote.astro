@@ -5,7 +5,7 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../layouts/Base.astro";
-import { countries, dialCodes } from "../data/countries";
+import { countries } from "../data/countries";
 import { starterMessage } from "../lib/quote";
 
 const productId = Astro.url.searchParams.get("product")?.trim() ?? "";
@@ -31,7 +31,6 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             <div data-quote-lines></div>
             <div class="quote-list-actions">
               <button type="button" data-open-picker>Add products</button>
-              <button type="button" data-open-picker>Browse products</button>
             </div>
           </article>
           <article class="quote-card quote-next">
@@ -83,11 +82,11 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
                 <span class="quote-error" data-error="email" hidden></span>
               </label>
               <div class="quote-phone">
-                <label>Code
-                  <select name="phone-code" autocomplete="tel-country-code" aria-label="Country code">
-                    {dialCodes.map((code) => <option value={code} selected={code === "+1"}>{code}</option>)}
-                  </select>
-                </label>
+                <div class="quote-code">
+                  <span id="quote-code-label">Country code</span>
+                  <input type="hidden" name="phone-code" value="+1" />
+                  <button type="button" id="quote-code-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quote-code-list" aria-labelledby="quote-code-label">United States (+1)</button>
+                </div>
                 <label>Phone / WhatsApp
                   <input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="555 010 0142" />
                   <span class="quote-error" data-error="phone" hidden></span>
@@ -232,7 +231,68 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-form-card label { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
   .quote-label-text { display: block; }
   .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .quote-phone { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+  .quote-phone { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 12px; align-items: end; }
+  .quote-code { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-code button {
+    height: 50px;
+    padding: 0 12px;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .quote-code button:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
+  :global(.quote-code-panel) {
+    position: fixed;
+    z-index: 400;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(24, 36, 38, 0.16);
+  }
+  :global(.quote-code-panel[hidden]) { display: none; }
+  :global(.quote-code-panel input) {
+    height: 42px;
+    margin: 8px;
+    padding: 0 10px;
+    border: 1px solid #d5d9d3;
+    border-radius: 10px;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+  }
+  :global(.quote-code-list) { overflow: auto; margin: 0; padding: 0 0 8px; list-style: none; }
+  :global(.quote-code-list button) {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.quote-code-list button[aria-selected="true"]),
+  :global(.quote-code-list button:hover) { background: #eef5ff; }
+  :global(body:has(.quote-page) > header.site-header.ceb-header-layer) {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    inset: auto;
+    z-index: auto;
+    transform: none;
+    width: min(1160px, calc(100% - 40px));
+    margin: 12px auto 0;
+    background: transparent;
+  }
+  :global(body:has(.quote-page) > header.site-header.ceb-header-layer ~ #main) { padding-top: 8px; }
   .quote-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .quote-choice { display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0; padding: 0 14px; border: 1px solid #d5d9d3; border-radius: 12px; font-weight: 600; }
   .quote-choice:has(input:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
@@ -286,6 +346,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(body:has(.quote-page) .site-footer) { margin-top: 48px; }
   @media (max-width: 860px) {
     .quote-layout, .quote-grid, .quote-phone, .quote-choices, .quote-picker-filters { grid-template-columns: 1fr; }
+    :global(body:has(.quote-page) > header.site-header.ceb-header-layer) { width: min(1160px, calc(100% - 32px)); }
     .quote-page { padding-inline: 16px; }
     .quote-picker { padding: 0; }
     .quote-picker-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }

@@ -1,3 +1,4 @@
+import { phoneCountries } from "../data/countries";
 import { validateQuoteSubmission } from "../lib/quote-fields";
 import { addLine, CART_EVENT, cartTotals, clearCart, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
 import { loadPublicCatalog } from "./quote-cart-ui";
@@ -146,6 +147,7 @@ export function mountQuotePage(root: HTMLElement): void {
     pickerTrigger = null;
   };
 
+  mountPhoneCode(form);
   form.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
     if (input.name === "inquiry-type") root.dataset.mode = mode();
@@ -469,4 +471,126 @@ function toast(message: string) {
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character] ?? character);
+}
+
+function mountPhoneCode(form: HTMLFormElement): void {
+  const button = form.querySelector<HTMLButtonElement>("#quote-code-button");
+  const hidden = form.querySelector<HTMLInputElement>('input[name="phone-code"]');
+  if (!button || !hidden || button.dataset.ready === "true") return;
+  button.dataset.ready = "true";
+  const panel = document.createElement("div");
+  panel.className = "quote-code-panel";
+  panel.hidden = true;
+  panel.innerHTML = `<input type="search" aria-label="Search countries" placeholder="Search country or code" autocomplete="off" /><ul id="quote-code-list" class="quote-code-list" role="listbox"></ul>`;
+  document.body.append(panel);
+  const search = panel.querySelector<HTMLInputElement>("input")!;
+  const list = panel.querySelector<HTMLUListElement>("ul")!;
+  let active = 0;
+  let open = false;
+  const labelFor = (country: { name: string; dial: string }) => `${country.name} (${country.dial})`;
+  const current = () => phoneCountries.find((country) => labelFor(country) === button.dataset.country) ?? phoneCountries[0];
+  const matches = () => {
+    const query = search.value.trim().toLowerCase();
+    return phoneCountries.filter((country) => !query || country.name.toLowerCase().includes(query) || country.dial.includes(query));
+  };
+  const paint = () => {
+    const items = matches();
+    active = Math.min(active, Math.max(items.length - 1, 0));
+    list.replaceChildren(...items.map((country, index) => {
+      const item = document.createElement("li");
+      const option = document.createElement("button");
+      option.type = "button";
+      option.role = "option";
+      option.dataset.dial = country.dial;
+      option.dataset.country = country.name;
+      option.textContent = labelFor(country);
+      option.setAttribute("aria-selected", index === active ? "true" : "false");
+      option.id = `quote-code-option-${index}`;
+      item.append(option);
+      return item;
+    }));
+    const selected = list.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    if (selected) button.setAttribute("aria-activedescendant", selected.id);
+  };
+  const place = () => {
+    const rect = button.getBoundingClientRect();
+    const below = window.innerHeight - rect.bottom;
+    const above = rect.top;
+    const upward = below < 200 && above > below;
+    const room = Math.max(120, Math.min(280, (upward ? above : below) - 16));
+    panel.style.width = `${Math.max(rect.width, 260)}px`;
+    panel.style.left = `${Math.min(rect.left, window.innerWidth - Math.max(rect.width, 260) - 8)}px`;
+    panel.style.maxHeight = `${room}px`;
+    if (upward) {
+      panel.style.top = "auto";
+      panel.style.bottom = `${window.innerHeight - rect.top + 6}px`;
+    } else {
+      panel.style.bottom = "auto";
+      panel.style.top = `${rect.bottom + 6}px`;
+    }
+  };
+  const choose = (name: string, dial: string) => {
+    hidden.value = dial;
+    button.dataset.country = labelFor({ name, dial });
+    button.textContent = button.dataset.country;
+    close();
+    button.focus();
+  };
+  const close = () => {
+    open = false;
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.removeAttribute("aria-activedescendant");
+  };
+  const show = () => {
+    open = true;
+    search.value = "";
+    active = Math.max(0, matches().findIndex((country) => labelFor(country) === button.dataset.country));
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    paint();
+    place();
+    search.focus();
+  };
+  button.dataset.country = "United States (+1)";
+  button.addEventListener("click", () => open ? close() : show());
+  button.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      show();
+    }
+  });
+  search.addEventListener("input", () => { active = 0; paint(); });
+  search.addEventListener("keydown", (event) => {
+    const items = matches();
+    if (event.key === "ArrowDown") { event.preventDefault(); active = Math.min(active + 1, items.length - 1); paint(); }
+    if (event.key === "ArrowUp") { event.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const country = items[active];
+      if (country) choose(country.name, country.dial);
+    }
+    if (event.key === "Escape") { event.preventDefault(); close(); button.focus(); }
+  });
+  list.addEventListener("click", (event) => {
+    const option = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-dial]");
+    if (!option) return;
+    choose(option.dataset.country ?? "", option.dataset.dial ?? "+1");
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!open) return;
+    const target = event.target as Node;
+    if (button.contains(target) || panel.contains(target)) return;
+    close();
+  });
+  window.addEventListener("scroll", (event) => {
+    if (!open || panel.contains(event.target as Node)) return;
+    close();
+  }, true);
+  form.addEventListener("reset", () => {
+    hidden.value = "+1";
+    button.dataset.country = "United States (+1)";
+    button.textContent = button.dataset.country;
+    close();
+  });
 }

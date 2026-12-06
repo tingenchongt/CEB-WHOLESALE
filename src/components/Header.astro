@@ -157,16 +157,18 @@ const isCurrent = (href: string) => pathname === href || pathname.startsWith(hre
   .ceb-cart__primary { border-color: #0868d9; background: #0868d9; color: #fff; }
   :global([data-quote-toast]) {
     position: fixed;
-    left: 50%;
-    bottom: 20px;
+    left: 16px;
+    right: auto;
+    bottom: 16px;
     z-index: 220;
-    max-width: min(420px, calc(100% - 32px));
-    padding: 12px 16px;
+    max-width: min(320px, calc(100% - 32px));
+    padding: 12px 14px;
     border-radius: 14px;
     background: #182426;
     color: #fff;
     font: 600 14px/1.4 Manrope, Inter, sans-serif;
-    transform: translateX(-50%);
+    white-space: normal;
+    overflow-wrap: anywhere;
     opacity: 0;
     pointer-events: none;
   }
