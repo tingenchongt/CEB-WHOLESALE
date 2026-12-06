@@ -30,9 +30,8 @@ export const ownerPortrait = {
   src: "/images/team-portrait.webp",
   width: 1200,
   height: 1200,
-  /** Name and title are not verified in company data, so they stay unpublished. */
-  name: "",
-  title: "",
+  name: "Yuan Zhao",
+  title: "CEO, CEB Wholesale Inc.",
 };
 
 export const whyCards: readonly WhyCard[] = [
