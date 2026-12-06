@@ -488,6 +488,10 @@ export function mountQuotePage(root: HTMLElement): void {
     const saved = readSuccess();
     if (saved) void downloadPdf(saved.token, saved.reference);
   });
+  root.querySelector("#quote-print")?.addEventListener("click", () => {
+    const saved = readSuccess();
+    if (saved) void printPdf(saved.token);
+  });
   root.querySelector("#quote-another")?.addEventListener("click", () => {
     sessionStorage.removeItem(SUCCESS_KEY);
     sessionStorage.removeItem(IDEM_KEY);
@@ -614,23 +618,49 @@ function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
-async function downloadPdf(token: string, reference: string) {
+async function fetchQuotePdf(token: string): Promise<Blob | null> {
   const response = await fetch("/api/quote/pdf/", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/pdf" },
     body: JSON.stringify({ token }),
   });
-  if (!response.ok) {
+  if (!response.ok) return null;
+  return response.blob();
+}
+
+async function downloadPdf(token: string, reference: string) {
+  const blob = await fetchQuotePdf(token);
+  if (!blob) {
     toast("The PDF could not be downloaded. Your request was still received.");
     return;
   }
-  const blob = await response.blob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = `${reference}.pdf`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+async function printPdf(token: string) {
+  const blob = await fetchQuotePdf(token);
+  if (!blob) {
+    toast("The PDF could not be opened for printing. Your request was still received.");
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const frame = document.createElement("iframe");
+  frame.setAttribute("title", "Quotation request");
+  frame.style.position = "fixed";
+  frame.style.width = "0";
+  frame.style.height = "0";
+  frame.style.border = "0";
+  frame.src = url;
+  frame.onload = () => {
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+  };
+  document.body.append(frame);
 }
 
 function readSuccess(): { reference: string; token: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] } | null {

@@ -3,6 +3,7 @@ export const company = {
   phoneDisplay: "718-666-6499",
   phoneTel: "+17186666499",
   emails: ["cebwholesaleinc@gmail.com", "yuanzhao@cebwholesale.com"] as const,
+  addressLines: ["574 Cherry Lane", "Floral Park, NY 11001"] as const,
   hours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
   /** Set this to CEB’s verified WhatsApp chat URL (https://wa.me/… or https://whatsapp.com/…). The footer hides WhatsApp until it is a real link. */
   whatsappHref: "",

@@ -8,6 +8,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json() as { token?: unknown };
     token = typeof body.token === "string" ? body.token.trim() : "";
+    // This copy is always the unpriced request. Price flags are ignored.
   } catch {
     token = "";
   }

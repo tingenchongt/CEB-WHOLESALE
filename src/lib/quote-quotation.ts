@@ -166,7 +166,7 @@ export async function quotationPdfForDraft(id: string): Promise<{ error: string 
   const included = quote.items.filter((item) => !item.excluded && item.unitPriceCents != null && item.offeredQuantity > 0);
   if (!included.length) return { error: "Save at least one priced item before previewing the quotation." };
   const snapshot = snapshotFromSaved(quote);
-  const pdf = await renderQuotationPdf(pdfData(snapshot));
+  const pdf = await renderQuotationPdf(pdfData(snapshot, quote, "Draft"));
   return { pdf, filename: `${quote.reference}-quotation.pdf` };
 }
 
@@ -202,10 +202,10 @@ export async function sendQuotation(
   const quote = await getAdminQuote(id);
   if (!quote) return { error: "Quote request not found.", status: 404 };
   const snapshot = snapshotFromSaved(quote);
-  const pdf = await renderQuotationPdf(pdfData(snapshot));
-  const pdfBase64 = Buffer.from(pdf).toString("base64");
   const revisions = await sql<{ revision: number | null }>("SELECT MAX(revision) AS revision FROM quote_sends WHERE request_id = $1", [id]);
-  const revision = Number(revisions[0]?.revision ?? 0) + (prior ? 0 : 1);
+  const revision = prior?.revision ?? Number(revisions[0]?.revision ?? 0) + 1;
+  const pdf = await renderQuotationPdf(pdfData(snapshot, quote, String(revision)));
+  const pdfBase64 = Buffer.from(pdf).toString("base64");
   const sendId = prior?.id ?? crypto.randomUUID();
   const now = new Date().toISOString();
   const snapshotJson = JSON.stringify(snapshot);
@@ -335,19 +335,28 @@ function finishSnapshot(quote: AdminQuote, parsed: Omit<ParsedDraft, "lines">, l
   };
 }
 
-function pdfData(snapshot: QuotationSnapshot): QuotationPdfData {
+function pdfData(snapshot: QuotationSnapshot, quote: AdminQuote, revision: string): QuotationPdfData {
   const money = (cents: number | null) => cents == null ? null : `$${centsToDollars(cents)}`;
   return {
     reference: snapshot.reference,
+    revision,
     preparedAt: snapshot.preparedAt,
-    recipient: snapshot.recipient,
-    company: snapshot.company,
+    validUntil: snapshot.validUntil ?? "",
+    firstName: quote.firstName,
+    lastName: quote.lastName,
+    company: quote.company,
+    email: quote.email,
+    phone: quote.phone,
+    country: quote.country,
+    cityPostal: quote.cityPostal,
     greeting: snapshot.greeting,
     message: snapshot.message,
-    validUntil: snapshot.validUntil ?? "",
+    terms: snapshot.terms,
     lines: snapshot.lines.map((line) => ({
       name: line.name,
       model: line.model,
+      sku: line.sku,
+      upc: line.upc,
       offeredQuantity: line.offeredQuantity,
       unitPrice: `$${centsToDollars(line.unitPriceCents)}`,
       lineTotal: `$${centsToDollars(line.lineTotalCents)}`,
@@ -357,7 +366,6 @@ function pdfData(snapshot: QuotationSnapshot): QuotationPdfData {
     shipping: money(snapshot.shippingCents),
     tax: money(snapshot.taxCents),
     total: `$${centsToDollars(snapshot.totalKnownCents)}`,
-    terms: snapshot.terms,
     unconfirmed: snapshot.unconfirmed,
   };
 }

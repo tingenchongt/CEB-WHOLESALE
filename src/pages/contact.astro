@@ -31,7 +31,7 @@ import { company } from "../data/site";
         </div>
         <div>
           <p class="contact-label">Address</p>
-          <p>574 Cherry Lane<br />Floral Park, NY 11001</p>
+          <p>{company.addressLines.map((line) => <span>{line}<br /></span>)}</p>
         </div>
         <div>
           <p class="contact-label">Office Hours</p>

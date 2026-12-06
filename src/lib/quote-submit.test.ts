@@ -80,8 +80,12 @@ describe("quote requests", () => {
       message: detail!.message,
       items: detail!.items.map((item) => ({ name: item.name, model: item.model, sku: item.sku, upc: item.upc, quantity: item.quantity })),
     }).join("\n");
-    assert.match(text, /Wholesale Quote Request/);
-    assert.doesNotMatch(text, /Invoice|\$|stock/i);
+    assert.match(text, /Quotation Request/);
+    assert.match(text, /Pending pricing/);
+    assert.match(text, /Pricing to be provided by CEB Wholesale Inc/);
+    assert.match(text, /\u2014/);
+    assert.match(text, /not an invoice/i);
+    assert.doesNotMatch(text, /\$\d|stock quantity|Purchase Order/i);
     assert.match(text, new RegExp(detail!.items[0].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), "%PDF-");
     assert.ok((await countNewQuotes()) >= 1);

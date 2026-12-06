@@ -57,7 +57,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             <p>Reference <strong data-reference></strong></p>
             <p data-success-totals></p>
             <div class="quote-success-actions">
-              <button class="quote-button" type="button" id="quote-download">Download quote request</button>
+              <button class="quote-button" type="button" id="quote-download">Download PDF</button>
+              <button class="quote-button quote-button-secondary" type="button" id="quote-print">Print</button>
               <a class="quote-button quote-button-secondary" href="/products/">Back to products</a>
               <button type="button" id="quote-another">Send another inquiry</button>
             </div>
