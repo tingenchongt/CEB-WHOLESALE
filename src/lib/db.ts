@@ -88,7 +88,36 @@ async function ensureReady(): Promise<void> {
   await ready;
 }
 
+function unquote(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length >= 2 && ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+/** Fill admin sign-in settings from .env when the process was started without them. */
+async function loadLocalEnv(): Promise<void> {
+  if (process.env.ADMIN_EMAIL?.trim() && (process.env.ADMIN_PASSWORD ?? "").trim().length >= 12) return;
+  let text = "";
+  try {
+    text = await readFile(path.join(process.cwd(), ".env"), "utf8");
+  } catch {
+    return;
+  }
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    if (process.env[key]) continue;
+    process.env[key] = unquote(trimmed.slice(eq + 1));
+  }
+}
+
 async function prepare(): Promise<void> {
+  await loadLocalEnv();
   await query(`CREATE TABLE IF NOT EXISTS schema_migrations (
     id TEXT PRIMARY KEY,
     applied_at TEXT NOT NULL

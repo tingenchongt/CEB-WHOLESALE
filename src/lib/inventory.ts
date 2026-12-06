@@ -225,7 +225,8 @@ export async function seedAdmin(run: Query = sql): Promise<void> {
   const existing = await run<{ count: number | string }>("SELECT COUNT(*) AS count FROM admins");
   if (Number(existing[0]?.count ?? 0) > 0) return;
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase() ?? "";
-  const password = process.env.ADMIN_PASSWORD ?? "";
+  const rawPassword = process.env.ADMIN_PASSWORD ?? "";
+  const password = rawPassword.trim().replace(/^["']|["']$/g, "");
   if (!email || password.length < 12) return;
   await run(
     "INSERT INTO admins (id, email, display_name, password_hash, role, created_at) VALUES ($1, $2, $3, $4, 'admin', $5)",
