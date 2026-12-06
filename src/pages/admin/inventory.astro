@@ -8,7 +8,7 @@ import { readSession } from "../../lib/auth";
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 ---
-<Base title="Inventory" description="CEB Wholesale inventory administration.">
+<Base admin title="Inventory" description="CEB Wholesale inventory administration.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <meta slot="head" name="csrf-token" content={admin.csrf} />
   <AdminShell section="inventory">
