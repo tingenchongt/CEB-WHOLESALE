@@ -34,7 +34,7 @@ const hasAddress = company.addressLines.length > 0;
             {whatsapp && (
               <li>
                 <span>WhatsApp</span>
-                <a href={whatsapp}>WhatsApp</a>
+                <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with CEB Wholesale on WhatsApp">{company.whatsappDisplay}</a>
               </li>
             )}
             {hasAddress && (

@@ -5,8 +5,9 @@ export const company = {
   emails: ["cebwholesaleinc@gmail.com", "yuanzhao@cebwholesale.com"] as const,
   addressLines: ["574 Cherry Lane", "Floral Park, NY 11001"] as const,
   hours: "Monday–Friday, 9:00 AM–5:00 PM Eastern Time",
-  /** Set this to CEB’s verified WhatsApp chat URL (https://wa.me/… or https://whatsapp.com/…). The footer hides WhatsApp until it is a real link. */
-  whatsappHref: "",
+  /** Opens WhatsApp with a prefilled message. The visitor still has to press send. */
+  whatsappHref: "https://api.whatsapp.com/send/?phone=17186666499&text=Hi+CEB+Wholesale%2C+I%27m+interested+in+wholesale+pricing.&type=phone_number&app_absent=0",
+  whatsappDisplay: "+1 (718) 666-6499",
 };
 
 export const nav = [

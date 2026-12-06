@@ -2,6 +2,7 @@
 import "@fontsource/figtree/latin-400.css";
 import "@fontsource/figtree/latin-600.css";
 import "@fontsource/figtree/latin-900.css";
+import { company } from "../data/site";
 ---
 
 <footer class="site-footer" data-ceb-footer aria-label="Footer">
@@ -20,6 +21,7 @@ import "@fontsource/figtree/latin-900.css";
         <div class="site-footer__spacer"></div>
         <ul>
           <li><a href="/contact/">Contact</a></li>
+          <li><a href={company.whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Chat with CEB Wholesale on WhatsApp">{company.whatsappDisplay}</a></li>
           <li><a href="/#why-ceb">Why Choose Us</a></li>
           <li><a href="/quote/">Get Quote</a></li>
         </ul>

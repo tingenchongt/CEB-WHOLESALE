@@ -1,6 +1,7 @@
 ---
 import "../styles/home-hero.css";
 import { featuredDeal, heroBrands } from "../data/hero";
+import { company } from "../data/site";
 
 const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
 const price = featuredDeal.price.trim();
@@ -25,10 +26,10 @@ const deal = featuredDeal.slug
   }
 </script>
 <section class="ceb-scroll-story" id="ceb-scroll-story">
-  <a href="/contact/?inquiry=booking" class="ceb-book ceb-motion-book">
+  <a href={company.whatsappHref} class="ceb-book ceb-motion-book" target="_blank" rel="noopener noreferrer" aria-label="Chat with CEB Wholesale on WhatsApp">
     <span class="ceb-roll">
-      <span class="ceb-roll-out">Book a call</span>
-      <span class="ceb-roll-in" aria-hidden="true">Book a call</span>
+      <span class="ceb-roll-out">Chat on WhatsApp</span>
+      <span class="ceb-roll-in" aria-hidden="true">Chat on WhatsApp</span>
     </span>
     <span class="ceb-motion-avatar" aria-hidden="true">
       <img src="/images/team-portrait.webp" alt="" width="1200" height="1200" />
