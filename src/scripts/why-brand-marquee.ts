@@ -43,8 +43,6 @@ function mountOne(marquee: HTMLElement) {
   const windowEl = marquee.querySelector<HTMLElement>(".ceb-why-marquee-window");
   const track = marquee.querySelector<HTMLElement>(".ceb-why-marquee-track");
   const set = marquee.querySelector<HTMLElement>(".ceb-why-marquee-set:not([data-clone])");
-  const toggle = marquee.parentElement?.querySelector<HTMLButtonElement>("[data-why-marquee-toggle]")
-    ?? marquee.querySelector<HTMLButtonElement>("[data-why-marquee-toggle]");
   if (!windowEl || !track || !set) return () => {};
 
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -179,13 +177,6 @@ function mountOne(marquee: HTMLElement) {
     if (shift > 0 && duration > 0) track.style.animationDelay = `${-(hold / shift) * duration}ms`;
   }, { signal });
 
-  toggle?.addEventListener("click", () => {
-    const paused = marquee.toggleAttribute("data-paused");
-    toggle.setAttribute("aria-pressed", String(paused));
-    toggle.textContent = paused ? "Play" : "Pause";
-    toggle.setAttribute("aria-label", paused ? "Play brand logos" : "Pause brand logos");
-  }, { signal });
-
   media.addEventListener("change", schedule, { signal });
   const resize = new ResizeObserver(schedule);
   resize.observe(windowEl);
@@ -196,6 +187,5 @@ function mountOne(marquee: HTMLElement) {
     resize.disconnect();
     cancelAnimationFrame(frame);
     clearMotion();
-    delete marquee.dataset.paused;
   };
 }

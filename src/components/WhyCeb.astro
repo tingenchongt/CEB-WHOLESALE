@@ -34,10 +34,7 @@ const icons = {
               <div class="ceb-why-offer">
                 {card.offer === "brands" ? (
                   <>
-                    <div class="ceb-why-offer-head">
-                      <p id="why-brand-logos-label">What we offer</p>
-                      <button type="button" class="ceb-why-marquee-toggle" data-why-marquee-toggle aria-pressed="false" aria-controls="why-brand-logos" aria-label="Pause brand logos">Pause</button>
-                    </div>
+                    <p id="why-brand-logos-label">What we offer</p>
                     <div class="ceb-why-marquee" data-why-marquee>
                       <div class="ceb-why-marquee-window" id="why-brand-logos" role="region" aria-labelledby="why-brand-logos-label">
                         <div class="ceb-why-marquee-track">
@@ -190,21 +187,7 @@ const icons = {
   .ceb-why-copy h3 { margin-top: 28px; max-width: 16ch; font-size: clamp(30px, 3vw, 46px); }
   .ceb-why-copy > p { margin: 14px 0 0; max-width: 38ch; color: var(--muted); font-size: 16px; line-height: 1.45; }
   .ceb-why-offer { margin-top: auto; padding-top: 28px; min-width: 0; }
-  .ceb-why-offer > p,
-  .ceb-why-offer-head p { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
-  .ceb-why-offer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .ceb-why-offer-head p { margin: 0; }
-  .ceb-why-marquee-toggle {
-    flex: none;
-    border: 1px solid #e4e4de;
-    border-radius: 999px;
-    background: #f0f0ea;
-    padding: 4px 10px;
-    color: var(--ink);
-    font: 600 12px/1.2 Manrope, Inter, sans-serif;
-    cursor: pointer;
-  }
-  .ceb-why-marquee-toggle:hover { background: #e7e7e0; }
+  .ceb-why-offer > p { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
   .ceb-why-marquee { --ceb-logo-gap: 10px; min-width: 0; max-width: 100%; }
   .ceb-why-marquee-window {
     min-width: 0;
@@ -246,15 +229,14 @@ const icons = {
     width: 104px;
     height: 56px;
     flex: none;
-    padding: 8px 10px;
-    border: 1px solid #e4e4de;
-    border-radius: 12px;
-    background: #f7f6f1;
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--ink);
     text-decoration: none;
   }
-  .ceb-why-logo:hover { background: #f0f0ea; text-decoration: none; }
-  .ceb-why-logo:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+  .ceb-why-logo:hover { background: transparent; text-decoration: none; }
+  .ceb-why-logo:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
   .ceb-why-logo img {
     display: block;
     width: 84px;
@@ -306,7 +288,6 @@ const icons = {
       animation: none;
       transform: translate3d(calc(var(--ceb-marquee-hold) * -1), 0, 0);
     }
-    .ceb-why-marquee[data-ready][data-paused]:not([data-hold]) .ceb-why-marquee-track,
     .ceb-why-marquee[data-ready]:not([data-hold]) .ceb-why-marquee-window:hover .ceb-why-marquee-track,
     .ceb-why-marquee[data-ready]:not([data-hold]) .ceb-why-marquee-window:focus-within .ceb-why-marquee-track {
       animation-play-state: paused;
@@ -415,7 +396,6 @@ const icons = {
     .ceb-why-marquee[data-ready] .ceb-why-marquee-track,
     .ceb-why-marquee[data-hold] .ceb-why-marquee-track,
     .ceb-why-marquee-track { animation: none; transform: none; }
-    .ceb-why-marquee-toggle { display: none; }
     .ceb-why-marquee-set[data-clone] { display: none !important; }
   }
 </style>
