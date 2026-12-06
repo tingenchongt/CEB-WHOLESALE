@@ -131,6 +131,11 @@ function inquiryHref(card: (typeof cards)[number]): string {
 </script>
 
 <style>
+  :global(html:has(.stock-catalog)),
+  :global(body:has(.stock-catalog)),
+  :global(#main:has(.stock-catalog)) {
+    background: #f5f3ed;
+  }
   .stock-catalog {
     --paper: #f5f3ed;
     --ink: #182426;
