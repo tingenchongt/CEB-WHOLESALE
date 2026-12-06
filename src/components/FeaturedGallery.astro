@@ -57,7 +57,7 @@ const cards = items.map((item, index) => {
                 <h3 tabindex="-1" data-title>{item.title}</h3>
                 <p>{item.description}</p>
                 <div class="featured-actions">
-                  <a class="button" href="/contact/">Request wholesale pricing</a>
+                  <a class="button" href={`/quote/?interest=${item.slug}`}>Request wholesale pricing</a>
                   <a class="featured-view" href={`/products/${item.slug}/`}>View product</a>
                 </div>
               </div>

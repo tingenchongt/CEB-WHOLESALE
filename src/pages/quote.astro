@@ -1,0 +1,553 @@
+---
+export const prerender = false;
+
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import Base from "../layouts/Base.astro";
+import { starterMessage } from "../lib/quote";
+
+const productId = Astro.url.searchParams.get("product")?.trim() ?? "";
+const browse = Astro.url.searchParams.get("browse") === "1" ? "1" : "";
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "");
+---
+<Base title="Request a quote" description="Tell CEB Wholesale Inc what you are sourcing. This form requests a quote and does not place an order.">
+  <section class="quote-page" data-quote-page data-product={productId} data-browse={browse} data-query={query} data-note={note}>
+    <div class="quote-wrap">
+      <header class="quote-intro">
+        <p class="quote-eyebrow">Wholesale inquiries</p>
+        <h1>Let’s build your next order.</h1>
+        <p>Tell us what you’re sourcing. Our team will confirm pricing, availability, and order details.</p>
+      </header>
+
+      <div class="quote-layout">
+        <aside class="quote-side">
+          <article class="quote-card" data-quote-live>
+            <p class="quote-card-label">Your quote cart</p>
+            <h2>Selected products</h2>
+            <p data-quote-totals>0 products · 0 requested units</p>
+            <div data-quote-lines></div>
+            <p class="quote-more" data-quote-more hidden></p>
+            <div class="quote-list-actions">
+              <button type="button" data-open-editor aria-haspopup="dialog" aria-controls="quote-editor">View all / Edit cart (0)</button>
+              <button type="button" data-open-picker>Add products</button>
+            </div>
+          </article>
+          <article class="quote-card" data-quote-submitted hidden>
+            <p class="quote-card-label">Request submitted</p>
+            <h2 data-submitted-reference></h2>
+            <p data-submitted-totals></p>
+            <ul class="quote-preview" data-submitted-lines></ul>
+          </article>
+          <article class="quote-card quote-next">
+            <h2>What happens next</h2>
+            <ol>
+              <li>Share your requirements.</li>
+              <li>We review your request.</li>
+              <li>We follow up with pricing and availability.</li>
+            </ol>
+          </article>
+        </aside>
+
+        <div class="quote-form-card">
+          <div id="quote-success" tabindex="-1" role="status" hidden>
+            <h2>Your request has been received.</h2>
+            <p>Our team will follow up using the contact details you provided.</p>
+            <p>Reference <strong data-reference></strong></p>
+            <p data-success-totals></p>
+            <div class="quote-success-actions">
+              <button class="quote-button" type="button" id="quote-download">Download PDF</button>
+              <button class="quote-button quote-button-secondary" type="button" id="quote-print">Print</button>
+              <a class="quote-button quote-button-secondary" href="/products/">Back to products</a>
+              <button type="button" id="quote-another">Send another inquiry</button>
+            </div>
+          </div>
+
+          <form id="quote-form" novalidate>
+            <h2>Your inquiry</h2>
+            <p class="quote-required-note">Fields marked * are required. Add at least one product from the list.</p>
+            <p id="quote-form-error" class="quote-form-error" role="alert" aria-live="assertive" hidden></p>
+            <p hidden><label>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+
+            <fieldset>
+              <legend>Contact details</legend>
+              <div class="quote-grid">
+                <label>First name *
+                  <input name="first-name" autocomplete="given-name" required />
+                  <span class="quote-error" data-error="firstName" hidden></span>
+                </label>
+                <label>Last name *
+                  <input name="last-name" autocomplete="family-name" required />
+                  <span class="quote-error" data-error="lastName" hidden></span>
+                </label>
+              </div>
+              <label>Company name *
+                <input name="company" autocomplete="organization" required />
+                <span class="quote-error" data-error="company" hidden></span>
+              </label>
+              <label>Business email *
+                <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@company.com" required />
+                <span class="quote-error" data-error="email" hidden></span>
+              </label>
+              <div class="quote-phone">
+                <div class="quote-code">
+                  <span id="quote-code-label">Country code</span>
+                  <input type="hidden" name="phone-code" value="+1" />
+                  <button type="button" id="quote-code-button" aria-haspopup="listbox" aria-expanded="false" aria-controls="quote-code-list" aria-labelledby="quote-code-label">United States (+1)</button>
+                </div>
+                <label>Phone / WhatsApp
+                  <input name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="555 010 0142" />
+                  <span class="quote-error" data-error="phone" hidden></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Order requirements</legend>
+              <span class="quote-error" data-error="items" hidden></span>
+              <div class="quote-country">
+                <span id="quote-country-label">Delivery country *</span>
+                <input type="hidden" name="country" value="" />
+                <button type="button" id="quote-country-button" class="quote-country-button is-placeholder" data-field-for="country" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="quote-country-list" aria-autocomplete="list" aria-required="true" aria-labelledby="quote-country-label">
+                  <span data-country-label>Select delivery country</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </button>
+                <span class="quote-error" data-error="country" hidden></span>
+              </div>
+              <label>City / postal code
+                <input name="city-postal" autocomplete="postal-code" placeholder="New York 10001" />
+                <span class="quote-error" data-error="cityPostal" hidden></span>
+              </label>
+              <label>
+                <span class="quote-label-text">Additional requirements</span>
+                <textarea name="message" rows="5" placeholder="Volumes, timing, or anything else we should know.">{note}</textarea>
+                <span class="quote-error" data-error="message" hidden></span>
+              </label>
+            </fieldset>
+
+            <div class="quote-submit">
+              <button class="quote-button" type="submit">Submit quote request <span aria-hidden="true">→</span></button>
+              <p>Submitting this form requests a quote and does not place an order. <a href="/privacy-policy/">Privacy Policy</a></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div id="quote-picker" class="quote-picker" role="dialog" aria-modal="true" aria-labelledby="quote-picker-title" hidden>
+      <div class="quote-picker-panel">
+        <header class="quote-picker-head">
+          <div>
+            <p class="quote-card-label">Catalog</p>
+            <h2 id="quote-picker-title">Add products</h2>
+            <p class="quote-replace" data-picker-replace hidden></p>
+          </div>
+          <button type="button" data-picker-close>Close</button>
+        </header>
+        <div class="quote-picker-filters">
+          <label>Search
+            <input data-picker-search type="search" placeholder="Name, brand, model, SKU, UPC" autocomplete="off" />
+          </label>
+          <label>Brand
+            <select data-picker-brand><option value="">All brands</option></select>
+          </label>
+          <label>Category
+            <select data-picker-category><option value="">All categories</option></select>
+          </label>
+        </div>
+        <div class="quote-picker-tools">
+          <p data-picker-count role="status">Loading products…</p>
+          <div>
+            <button type="button" data-picker-scroll="-1" aria-label="Previous products">↑</button>
+            <button type="button" data-picker-scroll="1" aria-label="Next products">↓</button>
+          </div>
+        </div>
+        <div class="quote-picker-body" data-picker-scroller tabindex="0"></div>
+      </div>
+    </div>
+
+    <div id="quote-editor" class="quote-editor" role="dialog" aria-modal="true" aria-labelledby="quote-editor-title" hidden>
+      <div class="quote-editor-panel">
+        <header class="quote-editor-head">
+          <div>
+            <p class="quote-card-label">Your quote cart</p>
+            <h2 id="quote-editor-title">Selected products</h2>
+          </div>
+          <button type="button" data-editor-close>Done</button>
+        </header>
+        <div class="quote-editor-body" data-editor-lines tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { mountQuotePage } from "../scripts/quote-page";
+  const root = document.querySelector<HTMLElement>("[data-quote-page]");
+  if (root) mountQuotePage(root);
+</script>
+<style>
+  .quote-page {
+    --paper: #f5f3ed;
+    --ink: #182426;
+    --muted: #627071;
+    --line: #d9ddd6;
+    --blue: #0868d9;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+    padding: 12px 20px 72px;
+  }
+  :global(html:has(.quote-page)),
+  :global(body:has(.quote-page)),
+  :global(#main:has(.quote-page)) { background: #f5f3ed; }
+  .quote-wrap { width: min(1160px, 100%); margin: 0 auto; }
+  .quote-eyebrow, .quote-card-label { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .quote-intro h1 { margin: 8px 0 0; font-size: clamp(36px, 4vw, 52px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
+  .quote-intro p { max-width: 62ch; margin: 10px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .quote-layout { display: grid; grid-template-columns: minmax(280px, 0.38fr) minmax(0, 0.62fr); gap: 22px; margin-top: 22px; align-items: start; }
+  .quote-card, .quote-form-card { border: 1px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 8px 24px rgba(24, 36, 38, 0.04); }
+  .quote-card, .quote-form-card { padding: 22px; }
+  .quote-card + .quote-card { margin-top: 14px; }
+  .quote-card h2, .quote-form-card h2 { margin: 8px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .quote-card p, .quote-required-note, .quote-submit p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  :global(.quote-empty) { margin: 12px 0 0; color: var(--muted); }
+  :global(.quote-line) { display: grid; grid-template-columns: 92px 1fr; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+  :global(.quote-line.is-missing) { border-color: #e3c1c1; }
+  :global(.quote-line-photo) { display: flex; align-items: center; justify-content: center; height: 92px; border-radius: 12px; background: #fff; }
+  :global(.quote-line img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-line h3), :global(.picker-card h3) { margin: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+  :global(.quote-line p), :global(.picker-card p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  :global(.quote-missing) { color: #8a2b2b; }
+  :global(.quote-line label), :global(.picker-card label) { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  :global(.quote-line input), :global(.picker-card input) { width: 100%; height: 42px; border: 1px solid #d5d9d3; border-radius: 10px; padding: 0 10px; font: 16px/1.3 Manrope, Inter, sans-serif; }
+  .quote-line-actions, .quote-list-actions, .quote-success-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .quote-list-actions { flex-direction: column; }
+  .quote-list-actions button { width: 100%; }
+  .quote-list-actions button[hidden], .quote-more[hidden], .quote-editor[hidden], .quote-card[hidden] { display: none; }
+  :global(.quote-preview) { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+  :global(.quote-preview-line) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  :global(.quote-preview-photo) { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; }
+  :global(.quote-preview-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-preview-line strong) { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  :global(.quote-preview-line span) { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+  :global(.quote-preview-qty) { color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .quote-more { margin: 10px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
+  :global(.quote-line-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  :global(.quote-line-actions) button, .quote-list-actions button, #quote-another, .quote-picker-head button, .quote-picker-tools button, :global(.quote-picker .picker-card) button {
+    min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 14px/1.25 Manrope, Inter, sans-serif; cursor: pointer;
+  }
+  .quote-list-actions button, :global(.quote-picker .picker-card) button { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .quote-next ol { margin: 12px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  .quote-next li + li { margin-top: 6px; }
+  .quote-form-error { margin: 10px 0 0; color: #8a2b2b; font-size: 14px; }
+  .quote-form-card fieldset { margin: 18px 0 0; padding: 0; border: 0; }
+  .quote-form-card legend { margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .quote-form-card label { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-label-text { display: block; }
+  .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quote-phone { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 12px; align-items: end; }
+  .quote-code { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-code button {
+    height: 50px;
+    padding: 0 12px;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .quote-code button:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
+  .quote-country { display: grid; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+  .quote-country-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    height: 50px;
+    padding: 0 14px;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 16px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  .quote-country-button.is-placeholder { color: var(--muted); }
+  .quote-country-button svg { flex: none; }
+  .quote-country-button:focus-visible { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
+  .quote-country-button[aria-invalid="true"] { border-color: #8a2b2b; }
+  :global(.quote-country-panel) {
+    position: fixed;
+    z-index: 400;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: 280px;
+    overflow: hidden;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    color: #182426;
+    box-shadow: 0 12px 32px rgba(24, 36, 38, 0.16);
+  }
+  :global(.quote-country-panel[hidden]) { display: none; }
+  :global(.quote-country-panel input) {
+    height: 42px;
+    margin: 8px;
+    padding: 0 10px;
+    border: 1px solid #d5d9d3;
+    border-radius: 10px;
+    background: #fff;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+  }
+  :global(.quote-country-list) { min-height: 0; margin: 0; padding: 0 0 6px; overflow: auto; overscroll-behavior: contain; list-style: none; }
+  :global(.quote-country-list button) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.quote-country-mark) { flex: none; width: 16px; color: #0868d9; font-weight: 700; }
+  :global(.quote-country-list button.is-active),
+  :global(.quote-country-list button:hover) { background: #eef5ff; }
+  :global(.quote-country-list button:focus-visible) { outline: 2px solid #0868d9; outline-offset: -2px; }
+  :global(.quote-country-empty) { margin: 0; padding: 12px 14px 14px; color: #627071; font-size: 14px; }
+  :global(.quote-code-panel) {
+    position: fixed;
+    z-index: 400;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid #d5d9d3;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(24, 36, 38, 0.16);
+  }
+  :global(.quote-code-panel[hidden]) { display: none; }
+  :global(.quote-code-panel input) {
+    height: 42px;
+    margin: 8px;
+    padding: 0 10px;
+    border: 1px solid #d5d9d3;
+    border-radius: 10px;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+  }
+  :global(.quote-code-list) { overflow: auto; margin: 0; padding: 0 0 8px; list-style: none; }
+  :global(.quote-code-list button) {
+    display: block;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: #182426;
+    font: 15px/1.3 Manrope, Inter, sans-serif;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.quote-code-list button[aria-selected="true"]),
+  :global(.quote-code-list button:hover) { background: #eef5ff; }
+  :global(body:has(.quote-page) > header.site-header.ceb-header-layer) {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    inset: auto;
+    z-index: auto;
+    transform: none;
+    width: min(1160px, calc(100% - 40px));
+    margin: 12px auto 0;
+    background: transparent;
+  }
+  :global(body:has(.quote-page) > header.site-header.ceb-header-layer ~ #main) { padding-top: 8px; }
+  .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-picker-filters input, .quote-picker-filters select {
+    width: 100%; border: 1px solid #d5d9d3; border-radius: 12px; background: #fff; color: var(--ink); font: 16px/1.4 Manrope, Inter, sans-serif;
+  }
+  .quote-form-card input, .quote-form-card select, .quote-picker-filters input, .quote-picker-filters select { height: 50px; padding: 0 12px; }
+  .quote-form-card textarea { min-height: 120px; padding: 12px; resize: vertical; }
+  .quote-form-card input:focus, .quote-form-card select:focus, .quote-form-card textarea:focus, .quote-picker-filters input:focus, .quote-picker-filters select:focus {
+    border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none;
+  }
+  .quote-error { color: #8a2b2b; font-size: 12px; font-weight: 600; }
+  .quote-error[hidden], .quote-picker[hidden], .quote-replace[hidden] { display: none; }
+  .quote-page :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .quote-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 18px; }
+  .quote-button, .quote-button-secondary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--blue); color: #fff; font: 600 15px/1 Manrope, Inter, sans-serif; text-decoration: none; cursor: pointer;
+  }
+  .quote-button-secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .quote-button:disabled { opacity: 0.7; cursor: wait; }
+  #quote-success h2 { margin-top: 0; }
+  .quote-picker {
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background-color: transparent;
+  }
+  .quote-picker.is-open { background-color: rgba(24, 36, 38, 0.4); }
+  .quote-picker-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(1080px, 100%);
+    max-height: 90dvh;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--paper);
+  }
+  .quote-picker-head, .quote-picker-filters, .quote-picker-tools { flex-shrink: 0; }
+  .quote-picker-head, .quote-picker-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .quote-picker-head h2 { margin: 4px 0 0; font-size: 28px; }
+  .quote-replace { margin: 8px 0 0; color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .quote-picker-filters { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: 12px; margin-top: 16px; }
+  .quote-picker-filters label, .quote-picker-tools p { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .quote-picker-tools { margin: 14px 0; }
+  .quote-picker-tools p { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
+  .quote-picker-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :global(.quote-picker-grid) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-items: stretch;
+    gap: 18px;
+  }
+  :global(.quote-picker-status) { margin: 0; padding: 28px 4px; color: var(--muted); }
+  :global(.quote-picker .picker-card) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: auto;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+  }
+  :global(.quote-picker .picker-model) { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  :global(.quote-picker .picker-actions) { margin-top: auto; }
+  :global(.quote-picker .picker-use) {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 600 14px/1.2 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
+  :global(.quote-picker .picker-photo) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 160px;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  :global(.quote-picker .picker-photo img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    background: #ffffff;
+  }
+  :global(.quote-picker .picker-skel) {
+    height: 14px;
+    margin-top: 12px;
+    border-radius: 7px;
+    background: #eceee8;
+  }
+  :global(.quote-picker .picker-skel-short) { width: 60%; }
+  :global(body:has(.quote-page) .site-footer) { margin-top: 48px; }
+  @media (max-width: 1020px) {
+    :global(.quote-picker-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .quote-layout, .quote-grid, .quote-phone, .quote-picker-filters { grid-template-columns: 1fr; }
+    :global(body:has(.quote-page) > header.site-header.ceb-header-layer) { width: min(1160px, calc(100% - 32px)); }
+    .quote-page { padding-inline: 16px; }
+    .quote-picker { padding: 12px; }
+    .quote-picker-panel { width: 100%; max-height: 90dvh; }
+    :global(.quote-picker-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    :global(.quote-picker-grid) { grid-template-columns: 1fr; }
+  }
+  .quote-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 170;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(24, 36, 38, 0.4);
+  }
+  .quote-editor-panel {
+    display: flex;
+    flex-direction: column;
+    width: min(640px, 100%);
+    max-height: 90dvh;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 24px;
+    background: var(--paper);
+  }
+  .quote-editor-head { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px; }
+  .quote-editor-head h2 { margin: 4px 0 0; font-size: 28px; }
+  .quote-editor-head button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 600 14px/1.25 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
+  .quote-editor-body { flex: 1 1 auto; min-height: 0; margin-top: 16px; overflow: auto; }
+  :global(.quote-editor-line) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+  :global(.quote-editor-photo) { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 10px; background: #fff; }
+  :global(.quote-editor-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-editor-line h3) { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+  :global(.quote-editor-line p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  :global(.quote-editor-line label) { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  :global(.quote-editor-line input) { width: 100%; height: 40px; border: 1px solid #d5d9d3; border-radius: 10px; padding: 0 10px; font: 16px/1.3 Manrope, Inter, sans-serif; }
+  :global(.quote-editor-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  :global(.quote-editor-actions button) { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1.2 Manrope, Inter, sans-serif; cursor: pointer; }
+  @media (max-width: 700px) {
+    .quote-editor { padding: 0; }
+    .quote-editor-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+    .quote-picker, .quote-editor { transition: background-color 180ms ease; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quote-page *, .quote-picker, .quote-editor, .quote-picker *, .quote-editor * { transition: none; scroll-behavior: auto; }
+  }
+</style>

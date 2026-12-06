@@ -161,5 +161,5 @@ export function inquiryMessage(card: Pick<PublicCard, "name" | "model" | "sku" |
 }
 
 export function inquiryHref(card: Pick<PublicCard, "id">): string {
-  return "/contact/";
+  return `/quote/?product=${encodeURIComponent(card.id)}`;
 }

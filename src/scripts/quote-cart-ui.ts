@@ -138,7 +138,7 @@ async function onAddClick(event: Event) {
     const saved = await addFromControl(openQuote, openQuote.dataset.quoteOpen ?? "");
     if (!saved) return;
     toast(saved.merged ? `${saved.name} is now ${saved.quantity.toLocaleString("en-US")} units in your quote.` : `Added ${saved.name}. Quantity: ${saved.quantity.toLocaleString("en-US")}.`);
-    window.location.assign("/contact/");
+    window.location.assign("/quote/");
     return;
   }
   const add = target?.closest<HTMLButtonElement>("[data-quote-add]");
@@ -170,7 +170,7 @@ async function onAddClick(event: Event) {
     toast(`${matches[0].name} is now ${result.quantity.toLocaleString("en-US")} units in your quote.`);
     return;
   }
-  window.location.assign(`/products/?q=${encodeURIComponent(query)}`);
+  window.location.assign(`/quote/?browse=1&q=${encodeURIComponent(query)}`);
 }
 
 function matchesQuery(product: PublicCard, query: string): boolean {
