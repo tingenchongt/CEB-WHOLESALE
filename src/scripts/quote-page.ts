@@ -124,12 +124,13 @@ export function mountQuotePage(root: HTMLElement): void {
     replaceId = nextReplaceId;
     pickerTrigger = trigger;
     const banner = picker.querySelector<HTMLElement>("[data-picker-replace]");
+    const title = picker.querySelector<HTMLElement>("#quote-picker-title");
     const product = byId().get(replaceId);
+    const kept = readCart().find((line) => line.id === replaceId)?.quantity;
+    if (title) title.textContent = product ? `Change ${product.name}` : "Add products";
     if (banner) {
-      banner.hidden = !replaceId;
-      banner.textContent = product
-        ? `Choose a replacement for ${product.name}. The requested quantity stays ${readCart().find((line) => line.id === replaceId)?.quantity ?? ""}.`
-        : "";
+      banner.hidden = !product || kept == null;
+      banner.textContent = product && kept != null ? `The requested quantity stays ${kept.toLocaleString("en-US")}.` : "";
     }
     picker.hidden = false;
     document.body.style.overflow = "hidden";
@@ -192,15 +193,24 @@ export function mountQuotePage(root: HTMLElement): void {
     if (!choose) return;
     const productId = choose.dataset.pickerChoose ?? "";
     const scope = choose.closest("article");
-    const quantity = normalizeQuantity(scope?.querySelector<HTMLInputElement>("[data-picker-qty]")?.value ?? "1");
-    if (quantity == null) return;
     if (replaceId) {
-      const current = readCart().find((line) => line.id === replaceId)?.quantity ?? quantity;
       const result = replaceLine(readCart(), replaceId, productId);
+      if (!readCart().some((line) => line.id === replaceId)) {
+        toast("That item is no longer in your quote.");
+        closePicker();
+        return;
+      }
       writeCart(result.lines);
       const name = byId().get(productId)?.name ?? "That product";
-      toast(result.merged ? `Combined with ${name}, which was already in your quote. New quantity: ${result.quantity.toLocaleString("en-US")}.` : `${name} replaced the selected product. Quantity remains ${current.toLocaleString("en-US")}.`);
+      toast(result.merged
+        ? `Combined with ${name}. The quantity is now ${result.quantity.toLocaleString("en-US")}.`
+        : `${name} replaced the selected product. The requested quantity stays ${result.quantity.toLocaleString("en-US")}.`);
       closePicker();
+      return;
+    }
+    const quantity = normalizeQuantity(scope?.querySelector<HTMLInputElement>("[data-picker-qty]")?.value ?? "1");
+    if (quantity == null) {
+      toast("Enter a whole number of at least 1.");
       return;
     }
     const result = addLine(readCart(), productId, quantity);
@@ -371,14 +381,12 @@ function lineCard(line: CartLine, product: PublicCard | undefined): string {
 }
 
 function pickerCard(product: PublicCard, replaceId: string): string {
-  const action = replaceId ? "Use this product" : "Add to quote";
-  return `<article class="picker-card">
-    <div class="picker-photo"><img src="${escapeHtml(product.image)}" alt="" /></div>
-    <h3>${escapeHtml(product.name)}</h3>
-    ${product.model ? `<p>Model: ${escapeHtml(product.model)}</p>` : ""}
-    <label>Quantity <input data-picker-qty inputmode="numeric" value="1" aria-label="Quantity for ${escapeHtml(product.name)}" /></label>
-    <button type="button" data-picker-choose="${escapeHtml(product.id)}">${action}</button>
-  </article>`;
+  const model = product.model ? `Model: ${escapeHtml(product.model)}` : "";
+  const photo = `<div class="picker-photo"><img src="${escapeHtml(product.image)}" alt="" /></div><h3>${escapeHtml(product.name)}</h3><p class="picker-model">${model}</p>`;
+  if (replaceId) {
+    return `<article class="picker-card is-replace">${photo}<button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Use this product</button></article>`;
+  }
+  return `<article class="picker-card">${photo}<label>Quantity <input data-picker-qty inputmode="numeric" value="1" aria-label="Quantity for ${escapeHtml(product.name)}" /></label><button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Add to quote</button></article>`;
 }
 
 function fillFilters(picker: HTMLElement, products: PublicCard[]) {

@@ -266,10 +266,22 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-picker-tools { margin: 14px 0; }
   .quote-picker-tools p { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
   .quote-picker-scroller { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: none; padding-bottom: 8px; }
-  :global(.picker-card) { display: flex; flex-direction: column; flex: 0 0 230px; width: 230px; min-width: 230px; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
-  :global(.picker-card) p { min-height: 2.7em; }
-  :global(.picker-card) label { margin-top: auto; }
-  :global(.picker-card) button { width: 100%; margin-top: 8px; }
+  :global(.picker-card) { display: flex; flex-direction: column; align-self: stretch; flex: 0 0 230px; width: 230px; min-width: 230px; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+  :global(.picker-card h3) { min-height: 2.6em; }
+  :global(.picker-model) { min-height: 2.8em; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  :global(.picker-card label),
+  :global(.picker-use) { margin-top: auto; }
+  :global(.picker-use) {
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font: 600 14px/1.2 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
   :global(.picker-photo) { height: 140px; }
   :global(body:has(.quote-page) .site-footer) { margin-top: 48px; }
   @media (max-width: 860px) {
