@@ -170,9 +170,15 @@ export function mountFeaturedScroll(track: HTMLElement) {
     const target = stage.clientWidth * (desktop ? 0.5 : 0.86);
     const probe = desktop ? 120 : 64;
     title.style.fontSize = `${probe}px`;
-    const rendered = title.getBoundingClientRect().width;
-    if (rendered > 1) {
-      title.style.fontSize = `${(probe * target) / rendered}px`;
+    const rendered = title.getBoundingClientRect();
+    if (rendered.width <= 1) return;
+    let size = (probe * target) / rendered.width;
+    title.style.fontSize = `${size}px`;
+    const height = title.getBoundingClientRect().height;
+    const maxHeight = stage.clientHeight * (desktop ? 0.14 : 0.12);
+    if (height > maxHeight && height > 1) {
+      size *= maxHeight / height;
+      title.style.fontSize = `${size}px`;
     }
   }
 
