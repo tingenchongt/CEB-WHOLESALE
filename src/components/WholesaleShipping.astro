@@ -10,14 +10,14 @@ const objects = [
     src: "/images/shipping/carton-one.webp",
     width: 834,
     height: 793,
-    x: 70,
-    y: 46,
-    size: 11,
+    x: 72,
+    y: 42,
+    size: 13,
     rotation: 7,
-    enterX: 42,
-    enterY: 128,
+    enterX: 4,
+    enterY: 9,
     enterTurn: 8,
-    driftY: -9,
+    driftY: -0.85,
     driftTurn: 1.2,
   },
   {
@@ -25,14 +25,14 @@ const objects = [
     src: "/images/products/laptop-hp-victus-transparent.webp",
     width: 1031,
     height: 883,
-    x: 82,
-    y: 42,
+    x: 84,
+    y: 36,
     size: 16,
     rotation: -8,
-    enterX: 70,
-    enterY: 156,
+    enterX: 6,
+    enterY: 13,
     enterTurn: -7,
-    driftY: -16,
+    driftY: -1.45,
     driftTurn: -1.8,
   },
   {
@@ -40,14 +40,14 @@ const objects = [
     src: "/images/shipping/carton-two.webp",
     width: 797,
     height: 788,
-    x: 94,
-    y: 48,
-    size: 11,
+    x: 90,
+    y: 46,
+    size: 12,
     rotation: -9,
-    enterX: 96,
-    enterY: 112,
+    enterX: 8,
+    enterY: 10,
     enterTurn: 10,
-    driftY: -11,
+    driftY: -1.05,
     driftTurn: 1.5,
   },
   {
@@ -55,14 +55,14 @@ const objects = [
     src: "/images/products/laptop-asus-tuf-transparent.webp",
     width: 578,
     height: 373,
-    x: 76,
+    x: 74,
     y: 68,
-    size: 16,
+    size: 17,
     rotation: -10,
-    enterX: 54,
-    enterY: 172,
+    enterX: 5,
+    enterY: 15,
     enterTurn: -9,
-    driftY: -14,
+    driftY: -1.25,
     driftTurn: 2,
   },
   {
@@ -70,14 +70,14 @@ const objects = [
     src: "/images/shipping/carton-three.webp",
     width: 872,
     height: 730,
-    x: 91,
-    y: 72,
-    size: 11,
+    x: 88,
+    y: 70,
+    size: 13,
     rotation: 11,
-    enterX: 84,
-    enterY: 148,
+    enterX: 7,
+    enterY: 12,
     enterTurn: 8,
-    driftY: -12,
+    driftY: -1.15,
     driftTurn: -1.2,
   },
 ];
@@ -97,9 +97,10 @@ const objects = [
     </a>
   </div>
 
+  <div class="ceb-shipping__stage">
   <div class="ceb-shipping__scene" aria-hidden="true">
     <div class="ceb-shipping__plane-enter">
-      <div class="ceb-shipping__drift" style="--drift-x:-26px;--drift-y:-10px;--drift-turn:0deg;">
+      <div class="ceb-shipping__drift" style="--drift-x:-2.4cqw;--drift-y:-1cqw;--drift-turn:0deg;">
         <img
           class="ceb-shipping__plane"
           src="/images/shipping/cargo-plane-transparent.webp"
@@ -115,13 +116,14 @@ const objects = [
     {objects.map((object, index) => (
       <div
         class="ceb-shipping__object"
-        style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--box-enter-x:${object.enterX}px;--box-enter-y:${object.enterY}px;--box-enter-turn:${object.enterTurn}deg;--box-index:${index};`}
+        style={`--object-x:${object.x}%;--object-y:${object.y}%;--object-width:${object.size}%;--object-rotation:${object.rotation}deg;--box-enter-x:${object.enterX}cqw;--box-enter-y:${object.enterY}cqw;--box-enter-turn:${object.enterTurn}deg;--box-index:${index};`}
       >
-        <div class="ceb-shipping__drift" style={`--drift-x:0px;--drift-y:${object.driftY}px;--drift-turn:${object.driftTurn}deg;`}>
+        <div class="ceb-shipping__drift" style={`--drift-x:0cqw;--drift-y:${object.driftY}cqw;--drift-turn:${object.driftTurn}deg;`}>
           <img src={object.src} alt="" width={object.width} height={object.height} loading="eager" decoding="async" draggable="false" />
         </div>
       </div>
     ))}
+  </div>
   </div>
   <script is:inline>
     (() => {
@@ -144,15 +146,19 @@ const objects = [
 
 <style>
   .ceb-shipping {
-    --plane-enter-x: 340px;
-    --plane-enter-y: 60px;
+    --header-height: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px));
     --box-travel: 1;
     --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
     --shipping-progress: 0;
     --scroll-scale: 1;
+    --composition: 2.2;
     position: relative;
-    padding: clamp(56px, 7vw, 110px) 0 36px;
-    overflow-x: clip;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100svh - var(--header-height));
+    max-height: calc(100svh - var(--header-height));
+    padding: 8px 28px 12px;
+    overflow: visible;
     background: #fff;
     color: #182534;
     font-family: Manrope, sans-serif;
@@ -171,25 +177,25 @@ const objects = [
   }
   .ceb-shipping__copy h2 {
     margin: 0;
-    font-size: clamp(36px, 4.8vw, 68px);
+    font-size: clamp(32px, 3.6vw, 56px);
     font-weight: 500;
     line-height: 1.06;
     letter-spacing: -0.055em;
   }
   .ceb-shipping__copy p {
-    max-width: 41ch;
-    margin: 20px auto 0;
+    max-width: 42ch;
+    margin: 10px auto 0;
     color: #667382;
-    font-size: clamp(14px, 1.2vw, 17px);
-    line-height: 1.65;
+    font-size: clamp(14px, 1.15vw, 17px);
+    line-height: 1.5;
   }
   .ceb-shipping__cta {
     display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: 16px;
-    min-height: 46px;
-    margin-top: 24px;
+    min-height: 44px;
+    margin-top: 14px;
     padding: 12px 22px;
     border-radius: 999px;
     background: #0171e2;
@@ -207,20 +213,31 @@ const objects = [
     outline-offset: 5px;
   }
 
+  .ceb-shipping__stage {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    place-items: start center;
+    container-type: size;
+    padding: 2.5% 3.2% 3%;
+    pointer-events: none;
+  }
   .ceb-shipping__scene {
     position: relative;
-    width: 100%;
-    max-width: 1800px;
-    height: clamp(340px, 36vw, 570px);
-    margin: 28px auto 0;
-    overflow: hidden;
+    container-type: inline-size;
+    width: min(100cqw, calc(100cqh * var(--composition)));
+    aspect-ratio: var(--composition);
+    max-height: 100%;
+    overflow: visible;
     pointer-events: none;
   }
   .ceb-shipping__plane-enter {
+    --plane-enter-x: 20cqw;
+    --plane-enter-y: 5cqw;
     position: absolute;
-    top: 12%;
-    left: -6%;
-    width: 80%;
+    top: 10%;
+    left: 2%;
+    width: 64%;
     transform: translate3d(0, 0, 0);
   }
   .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__plane-enter {
@@ -248,7 +265,6 @@ const objects = [
     display: block;
     width: 100%;
     height: auto;
-    max-height: 72%;
     object-fit: contain;
     object-position: left center;
   }
@@ -282,32 +298,40 @@ const objects = [
     display: block;
     width: 100%;
     height: auto;
+    object-fit: contain;
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 800px) {
     .ceb-shipping {
-      --plane-enter-x: 130px;
-      --plane-enter-y: 28px;
-      --box-travel: 0.5;
-      --scroll-scale: 0.45;
-      padding-top: 48px;
+      --header-height: calc(clamp(12px, 1.5vw, 24px) + 10px + 50px);
+      --box-travel: 0.75;
+      --scroll-scale: 0.5;
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      max-height: none;
+      padding: 28px 16px 24px;
     }
     .ceb-shipping__copy { max-width: 440px; }
+    .ceb-shipping__stage {
+      display: block;
+      container-type: normal;
+      flex: none;
+      padding: 18px 0 0;
+    }
     .ceb-shipping__scene {
-      height: 280px;
-      margin-top: 24px;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      margin-inline: auto;
+      aspect-ratio: 1.75 / 1;
     }
-    .ceb-shipping__plane-enter {
-      top: 2%;
-      left: -28%;
-      width: 118%;
-    }
-    .ceb-shipping__plane { max-height: 58%; }
-    .ceb-shipping__object {
-      top: calc(var(--object-y) + 8%);
-      left: calc(var(--object-x) - 4%);
-      width: calc(var(--object-width) * 1.15);
-    }
+  }
+  @media (max-height: 820px) and (min-width: 801px) {
+    .ceb-shipping { padding-top: 4px; }
+    .ceb-shipping__copy h2 { font-size: clamp(28px, 3.2vw, 42px); }
+    .ceb-shipping__copy p { margin-top: 6px; font-size: 14px; }
+    .ceb-shipping__cta { margin-top: 10px; min-height: 40px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
