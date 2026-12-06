@@ -100,7 +100,7 @@ const objects = [
   <div class="ceb-shipping__stage">
   <div class="ceb-shipping__scene" aria-hidden="true">
     <div class="ceb-shipping__plane-enter">
-      <div class="ceb-shipping__drift" style="--drift-x:-2.4cqw;--drift-y:-1cqw;--drift-turn:0deg;">
+      <div class="ceb-shipping__drift" style="--drift-x:-1.6cqw;--drift-y:-0.7cqw;--drift-turn:0deg;">
         <img
           class="ceb-shipping__plane"
           src="/images/shipping/cargo-plane-transparent.webp"
@@ -151,13 +151,12 @@ const objects = [
     --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
     --shipping-progress: 0;
     --scroll-scale: 1;
-    --composition: 2.2;
     position: relative;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     height: calc(100svh - var(--header-height));
     max-height: calc(100svh - var(--header-height));
-    padding: 8px 28px 12px;
+    padding: 8px 12px 8px;
     overflow: visible;
     background: #fff;
     color: #182534;
@@ -217,27 +216,27 @@ const objects = [
     min-width: 0;
     min-height: 0;
     display: grid;
-    place-items: start center;
+    place-items: stretch;
     container-type: size;
-    padding: 2.5% 3.2% 3%;
+    padding: 4px 1.6% 10px;
     pointer-events: none;
   }
   .ceb-shipping__scene {
     position: relative;
     container-type: inline-size;
-    width: min(100cqw, calc(100cqh * var(--composition)));
-    aspect-ratio: var(--composition);
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
     overflow: visible;
     pointer-events: none;
   }
   .ceb-shipping__plane-enter {
-    --plane-enter-x: 20cqw;
-    --plane-enter-y: 5cqw;
+    --plane-enter-x: 16cqw;
+    --plane-enter-y: 4cqw;
     position: absolute;
-    top: 10%;
-    left: 2%;
-    width: 64%;
+    top: 8%;
+    left: 0;
+    width: 100%;
     transform: translate3d(0, 0, 0);
   }
   .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__plane-enter {
