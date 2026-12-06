@@ -8,86 +8,88 @@ const hasPhone = Boolean(company.phoneDisplay && company.phoneTel);
 const hasAddress = company.addressLines.length > 0;
 ---
 <Base title="Contact" description="Contact CEB Wholesale Inc about a question, partnership, supplier inquiry, or existing order.">
-  <section class="contact-page">
-    <div class="contact-wrap">
-      <header class="contact-intro">
-        <p class="contact-eyebrow">Contact CEB</p>
-        <h1>Let’s talk business.</h1>
-        <p>Have a question, partnership opportunity, or need help with an existing order? Send our team a message.</p>
-      </header>
-      <div class="contact-layout">
-        <div class="contact-info">
-          <p class="contact-copy">Have a question, partnership opportunity, or need help with an existing order? Send our team a message.</p>
-          <ul class="contact-options">
-            {company.emails.map((email) => (
-              <li>
-                <span>Email</span>
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-            ))}
-            {hasPhone && (
-              <li>
-                <span>Phone</span>
-                <a href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
-              </li>
-            )}
-            {whatsapp && (
-              <li>
-                <span>WhatsApp</span>
-                <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with CEB Wholesale on WhatsApp">{company.whatsappDisplay}</a>
-              </li>
-            )}
-            {hasAddress && (
-              <li>
-                <span>Business location</span>
-                <p>{company.addressLines.map((line) => <span>{line}<br /></span>)}</p>
-              </li>
-            )}
-          </ul>
-          <aside class="contact-quote">
-            <h2>Looking for product pricing?</h2>
-            <p>Build your product list and request a wholesale quote.</p>
-            <a href="/quote/">Get a quote →</a>
-          </aside>
-        </div>
-        <div class="contact-card">
+  <section class="contact">
+    <div class="contact-inner">
+      <p class="contact-kicker">Contact CEB</p>
+      <h1>Let’s talk business.</h1>
+      <div class="touch">
+        <p class="touch-lead">Have a question, partnership opportunity, or need help with an existing order? Send our team a message.</p>
+        <div class="touch-panel">
           <div id="contact-success" role="status" tabindex="-1" hidden>
             <h2>Message received.</h2>
             <p>Our team will follow up using the email you provided.</p>
             <button type="button" id="contact-another">Send another message</button>
           </div>
-          <form id="contact-form" novalidate>
-            <h2>Send us a message</h2>
+          <form id="contact-form" class="touch-form" novalidate>
             <p id="contact-form-error" class="contact-error" role="alert" hidden></p>
-            <label>Full name
+            <label>
+              <span>Full name</span>
               <input name="name" autocomplete="name" required />
               <span class="contact-error" data-error="name" hidden></span>
             </label>
-            <label>Email
+            <label>
+              <span>Email</span>
               <input name="email" type="email" autocomplete="email" inputmode="email" required />
               <span class="contact-error" data-error="email" hidden></span>
             </label>
-            <label>Company
+            <label>
+              <span>Company</span>
               <input name="company" autocomplete="organization" />
               <span class="contact-error" data-error="company" hidden></span>
             </label>
-            <label>Inquiry topic
+            <label>
+              <span>Inquiry topic</span>
               <select name="topic" required>
                 <option value="">Choose a topic</option>
                 {CONTACT_TOPICS.map((topic) => <option value={topic.id}>{topic.label}</option>)}
               </select>
               <span class="contact-error" data-error="topic" hidden></span>
             </label>
-            <label id="contact-order" hidden>Order reference
+            <label id="contact-order" hidden>
+              <span>Order reference</span>
               <input name="order-reference" autocomplete="off" />
               <span class="contact-error" data-error="orderReference" hidden></span>
             </label>
-            <label>Message
-              <textarea name="message" rows="6" required></textarea>
+            <label>
+              <span>Message</span>
+              <textarea name="message" rows="4" required></textarea>
               <span class="contact-error" data-error="message" hidden></span>
             </label>
-            <button class="contact-submit" type="submit">Send message →</button>
+            <button type="submit">Send message</button>
           </form>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-reach">
+          {company.emails.map((email) => (
+            <div>
+              <p class="contact-label">Email</p>
+              <a class="contact-copy" href={`mailto:${email}`}>{email}</a>
+            </div>
+          ))}
+          {hasPhone && (
+            <div>
+              <p class="contact-label">Phone</p>
+              <a class="contact-copy" href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>
+            </div>
+          )}
+          {whatsapp && (
+            <div>
+              <p class="contact-label">WhatsApp</p>
+              <a class="contact-copy" href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat with CEB Wholesale on WhatsApp">{company.whatsappDisplay}</a>
+            </div>
+          )}
+        </div>
+        {hasAddress && (
+          <div>
+            <p class="contact-label">Business location</p>
+            <p>{company.addressLines.map((line) => <span>{line}<br /></span>)}</p>
+          </div>
+        )}
+        <div>
+          <p class="contact-label">Looking for product pricing?</p>
+          <p>Build your product list and request a wholesale quote.</p>
+          <a class="contact-copy" href="/quote/">Get a quote</a>
         </div>
       </div>
     </div>
@@ -190,50 +192,146 @@ const hasAddress = company.addressLines.length > 0;
   });
 </script>
 <style>
-  .contact-page {
-    --paper: #f5f3ed;
-    --ink: #182426;
-    --muted: #627071;
-    --line: #d9ddd6;
-    --blue: #0868d9;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: Manrope, Inter, sans-serif;
-    padding: 8px 20px 72px;
+  .contact {
+    padding: 8px 0 clamp(80px, 9vw, 140px);
+    color: #0a0a0a;
+    background: transparent;
   }
-  :global(html:has(.contact-page)),
-  :global(body:has(.contact-page)),
-  :global(#main:has(.contact-page)) { background: #f5f3ed; }
-  .contact-wrap { width: min(1160px, 100%); margin: 0 auto; }
-  .contact-eyebrow { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-  .contact-intro h1 { margin: 8px 0 0; font-size: clamp(48px, 4.4vw, 64px); font-weight: 500; letter-spacing: -0.045em; line-height: 1.05; }
-  .contact-intro p, .contact-copy { max-width: 46ch; margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.5; }
-  .contact-layout { display: grid; grid-template-columns: minmax(260px, 0.38fr) minmax(0, 0.62fr); gap: 22px; align-items: start; margin-top: 28px; }
-  .contact-options { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; }
-  .contact-options span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-  .contact-options a, .contact-options p { margin: 2px 0 0; color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
-  .contact-options a:hover { color: var(--blue); }
-  .contact-quote { margin-top: 22px; padding: 18px; border-radius: 20px; background: #edf5ff; }
-  .contact-quote h2 { margin: 0; font-size: 18px; }
-  .contact-quote p { margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-  .contact-quote a { display: inline-flex; margin-top: 12px; color: var(--blue); font-weight: 700; text-decoration: none; }
-  .contact-card { padding: 22px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
-  .contact-card h2 { margin: 0; font-size: 22px; }
-  .contact-card label { display: grid; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 600; }
-  .contact-card input, .contact-card select, .contact-card textarea {
-    width: 100%; height: 50px; border: 1px solid #d5d9d3; border-radius: 12px; background: #fff; color: var(--ink); padding: 0 12px; font: 16px/1.4 Manrope, Inter, sans-serif;
+  .contact-inner {
+    width: min(1360px, calc(100% - 72px));
+    margin-inline: auto;
   }
-  .contact-card textarea { height: auto; min-height: 140px; padding: 12px; resize: vertical; }
-  .contact-card input:focus, .contact-card select:focus, .contact-card textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none; }
-  .contact-error { color: #8a2b2b; font-size: 12px; font-weight: 600; }
-  .contact-error[hidden], #contact-order[hidden], #contact-success[hidden], #contact-form[hidden] { display: none; }
-  .contact-submit { display: inline-flex; align-items: center; min-height: 50px; margin-top: 18px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font: 600 15px/1 Manrope, Inter, sans-serif; cursor: pointer; }
-  .contact-submit:disabled { opacity: 0.7; cursor: wait; }
-  #contact-success button { min-height: 44px; margin-top: 16px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: 600 14px/1 Manrope, Inter, sans-serif; cursor: pointer; }
-  .contact-page :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  @media (max-width: 860px) {
-    .contact-layout { grid-template-columns: 1fr; }
-    .contact-intro h1 { font-size: clamp(34px, 9vw, 40px); }
-    .contact-page { padding-inline: 16px; }
+  .contact-kicker {
+    margin: 0 0 12px;
+    color: #6e6e73;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .contact h1 {
+    margin: 0;
+    color: #0a0a0a;
+    font-size: clamp(64px, 10.2vw, 148px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+  }
+  .touch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.92fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+    margin-top: clamp(56px, 7vw, 96px);
+  }
+  .touch-lead {
+    max-width: 34rem;
+    margin: 8px 0 0;
+    color: rgba(10, 10, 10, 0.6);
+    font-size: clamp(22px, 2.1vw, 30px);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .touch-form { display: grid; gap: 8px; }
+  .touch-form label { display: grid; gap: 4px; margin: 0; }
+  .touch-form label > span:first-child {
+    color: rgba(10, 10, 10, 0.45);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .touch-form input,
+  .touch-form select,
+  .touch-form textarea {
+    width: 100%;
+    height: auto;
+    border: 0;
+    border-bottom: 1px solid rgba(10, 10, 10, 0.22);
+    border-radius: 0;
+    background: transparent;
+    padding: 8px 0 14px;
+    color: #0a0a0a;
+    font: 500 18px/1.4 Inter, sans-serif;
+    box-shadow: none;
+    resize: vertical;
+  }
+  .touch-form select {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #0a0a0a 50%), linear-gradient(135deg, #0a0a0a 50%, transparent 50%);
+    background-position: calc(100% - 12px) 55%, calc(100% - 6px) 55%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 24px;
+  }
+  .touch-form textarea { min-height: 120px; }
+  .touch-form input:focus,
+  .touch-form select:focus,
+  .touch-form textarea:focus {
+    outline: none;
+    border-bottom-color: #0a0a0a;
+  }
+  .touch-form button,
+  #contact-another {
+    justify-self: start;
+    margin-top: 28px;
+    border: 0;
+    border-radius: 50px;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 12px 22px;
+    font: 600 14px/1 Inter, sans-serif;
+    cursor: pointer;
+  }
+  #contact-another { margin-top: 18px; }
+  .touch-form button:hover,
+  #contact-another:hover { filter: none; text-decoration: none; }
+  .touch-form button:disabled { opacity: 0.7; cursor: wait; }
+  #contact-success h2 { margin: 0; font-size: 28px; }
+  #contact-success p { margin: 10px 0 0; color: rgba(10, 10, 10, 0.6); font-size: 18px; line-height: 1.4; }
+  .contact-error { color: #8a2b2b; font-size: 13px; font-weight: 600; }
+  .contact-error[hidden],
+  #contact-order[hidden],
+  #contact-success[hidden],
+  #contact-form[hidden] { display: none; }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.9fr 1.1fr;
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+    margin-top: clamp(88px, 12vw, 160px);
+  }
+  .contact-reach { display: grid; gap: 18px; }
+  .contact-copy {
+    display: inline-block;
+    margin-top: 4px;
+    color: #17803d;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+  .contact-copy:hover { color: #17803d; text-decoration: underline; }
+  .contact-grid p {
+    margin: 0;
+    color: #0a0a0a;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  .contact-grid .contact-label {
+    margin-bottom: 0;
+    color: #6e6e73;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .contact-page :focus-visible,
+  .contact :focus-visible { outline: 3px solid #3d7eff; outline-offset: 2px; }
+  @media (max-width: 800px) {
+    .contact-inner { width: min(1360px, calc(100% - 40px)); }
+    .contact h1 { font-size: 56px; }
+    .touch { grid-template-columns: 1fr; gap: 36px; }
+    .touch-lead { font-size: 20px; }
+    .contact-grid { grid-template-columns: 1fr; gap: 32px; margin-top: 64px; }
+    .contact-copy,
+    .contact-grid p { font-size: 17px; }
   }
 </style>
