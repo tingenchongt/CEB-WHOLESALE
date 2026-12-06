@@ -113,26 +113,40 @@ function onDrawerChange(event: Event) {
   writeCart(setLineQuantity(readCart(), input.dataset.quoteLineQty, quantity));
 }
 
+async function addFromControl(control: HTMLElement, id: string): Promise<{ name: string; quantity: number; merged: boolean } | null> {
+  const quantity = readQuantity(control);
+  if (quantity == null) {
+    toast("Enter a whole number of at least 1.");
+    return null;
+  }
+  const result = addLine(readCart(), id, quantity);
+  if (!result.quantity) {
+    toast("Your quote list is full. Remove a product before adding another.");
+    return null;
+  }
+  writeCart(result.lines);
+  const catalog = await loadPublicCatalog().catch(() => [] as PublicCard[]);
+  const name = catalog.find((product) => product.id === id)?.name ?? "This product";
+  return { name, quantity: result.quantity, merged: result.merged };
+}
+
 async function onAddClick(event: Event) {
   const target = event.target as Element | null;
+  const openQuote = target?.closest<HTMLButtonElement>("[data-quote-open]");
+  if (openQuote) {
+    event.preventDefault();
+    const saved = await addFromControl(openQuote, openQuote.dataset.quoteOpen ?? "");
+    if (!saved) return;
+    toast(saved.merged ? `${saved.name} is now ${saved.quantity.toLocaleString("en-US")} units in your quote.` : `Added ${saved.name}. Quantity: ${saved.quantity.toLocaleString("en-US")}.`);
+    window.location.assign("/quote/");
+    return;
+  }
   const add = target?.closest<HTMLButtonElement>("[data-quote-add]");
   if (add) {
     event.preventDefault();
-    const id = add.dataset.quoteAdd ?? "";
-    const quantity = readQuantity(add);
-    if (quantity == null) {
-      toast("Enter a whole number of at least 1.");
-      return;
-    }
-    const result = addLine(readCart(), id, quantity);
-    if (!result.quantity) {
-      toast("Your quote list is full. Remove a product before adding another.");
-      return;
-    }
-    writeCart(result.lines);
-    const catalog = await loadPublicCatalog().catch(() => [] as PublicCard[]);
-    const name = catalog.find((product) => product.id === id)?.name ?? "This product";
-    toast(result.merged ? `${name} is now ${result.quantity.toLocaleString("en-US")} units in your quote.` : `Added ${name}. Quantity: ${result.quantity.toLocaleString("en-US")}.`);
+    const saved = await addFromControl(add, add.dataset.quoteAdd ?? "");
+    if (!saved) return;
+    toast(saved.merged ? `${saved.name} is now ${saved.quantity.toLocaleString("en-US")} units in your quote.` : `Added ${saved.name}. Quantity: ${saved.quantity.toLocaleString("en-US")}.`);
     return;
   }
   const search = target?.closest<HTMLButtonElement>("[data-quote-search]");

@@ -18,8 +18,8 @@ function searchText(card: (typeof cards)[number]): string {
     .toLowerCase();
 }
 
-function inquiryHref(card: (typeof cards)[number]): string {
-  return `/quote/?product=${encodeURIComponent(card.id)}`;
+function representative(card: (typeof cards)[number]): boolean {
+  return card.name.toLowerCase().includes("mixed models");
 }
 ---
 <Base
@@ -91,7 +91,7 @@ function inquiryHref(card: (typeof cards)[number]): string {
             <div class="stock-picture">
               <img
                 src={card.image}
-                alt={card.model ? `${card.name} — ${card.model}` : card.name}
+                alt={representative(card) ? `Representative image of ${card.name}` : card.model ? `${card.name} — ${card.model}` : card.name}
                 width="300"
                 height="220"
                 loading="lazy"
@@ -106,15 +106,18 @@ function inquiryHref(card: (typeof cards)[number]): string {
                 {card.sku && <p>SKU: {card.sku}</p>}
                 {card.upc && <p>UPC: {card.upc}</p>}
                 {card.item && <p>Item: {card.item}</p>}
+                {representative(card) && <p class="stock-representative">Representative image</p>}
               </div>
-              <div class="stock-cart">
-                <label>
-                  <span>Qty</span>
-                  <input data-quote-qty={card.id} inputmode="numeric" value="1" aria-label={`Quantity for ${card.name}`} />
-                </label>
-                <button type="button" data-quote-add={card.id}>Add to quote</button>
+              <div class="stock-actions">
+                <div class="stock-cart">
+                  <label>
+                    <span>Qty</span>
+                    <input data-quote-qty={card.id} inputmode="numeric" value="1" aria-label={`Quantity for ${card.name}`} />
+                  </label>
+                  <button type="button" data-quote-add={card.id}>Add to quote</button>
+                </div>
+                <button type="button" class="stock-inquire" data-quote-open={card.id}>Request a quote</button>
               </div>
-              <a class="stock-inquire" href={inquiryHref(card)}>Request a quote</a>
             </div>
           </article>
         ))}
@@ -309,7 +312,7 @@ function inquiryHref(card: (typeof cards)[number]): string {
     border-radius: 18px;
     background: #fff;
   }
-  .stock-card:hover { border-color: #c5d0e4; box-shadow: 0 6px 16px rgba(24, 36, 38, 0.05); }
+  .stock-card:hover { border-color: #c8cdc8; box-shadow: 0 6px 16px rgba(24, 36, 38, 0.05); }
   .stock-card[hidden] { display: none; }
   .stock-picture {
     display: flex;
@@ -321,8 +324,10 @@ function inquiryHref(card: (typeof cards)[number]): string {
     background: #fff;
   }
   .stock-picture img {
-    width: 100%;
-    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
     object-fit: contain;
   }
   .stock-info {
@@ -347,9 +352,12 @@ function inquiryHref(card: (typeof cards)[number]): string {
     line-height: 1.3;
     overflow-wrap: anywhere;
   }
-  .stock-specs { margin-top: 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .stock-specs { min-height: 3.4em; margin-top: 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .stock-specs p { margin: 0 0 4px; }
-  .stock-cart { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: end; margin-top: auto; padding-top: 14px; }
+  .stock-representative { color: var(--muted); font-style: italic; }
+  .stock-actions { margin-top: auto; padding-top: 14px; }
+  .stock-card :is(a, button, input) { scroll-margin-top: var(--catalog-header, 120px); }
+  .stock-cart { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: end; }
   .stock-cart button { width: 100%; }
   .stock-cart label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .stock-cart input, .stock-cart button {
@@ -362,19 +370,20 @@ function inquiryHref(card: (typeof cards)[number]): string {
   .stock-cart input { padding: 0 12px; border-radius: 12px; font-weight: 500; }
   .stock-cart button { color: #fff; background: var(--blue); border-color: var(--blue); cursor: pointer; }
   .stock-inquire {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
     min-height: 42px;
-    margin-top: 16px;
+    margin-top: 10px;
     padding: 8px 14px;
     border: 1px solid var(--line);
     border-radius: 999px;
+    background: #fff;
     color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
+    font: 600 13px/1 Manrope, Inter, sans-serif;
     text-align: center;
-    text-decoration: none;
+    cursor: pointer;
   }
   .stock-inquire:hover { background: var(--blue); border-color: var(--blue); color: #fff; text-decoration: none; }
   .stock-empty { margin: 0; padding: 48px 0; color: var(--muted); }
