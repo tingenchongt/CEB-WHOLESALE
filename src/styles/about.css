@@ -207,11 +207,9 @@ body:has(.about-page),
   line-height: 1.6;
 }
 
-.about-why {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: clamp(40px, 7vw, 100px);
-  align-items: start;
+.about-why-intro {
+  max-width: 720px;
+  margin-bottom: clamp(36px, 5vw, 56px);
 }
 
 .about-why-intro .about-eyebrow { margin-bottom: 26px; }
@@ -224,14 +222,23 @@ body:has(.about-page),
   line-height: 1.6;
 }
 
-.about-why-list { border-top: 1px solid var(--line); }
+.about-why-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
 
 .about-why-item {
   display: grid;
   grid-template-columns: 28px minmax(0, 1fr);
   gap: 14px;
   border-bottom: 1px solid var(--line);
-  padding: 24px 0;
+  padding: 28px 32px 28px 0;
+}
+
+.about-why-item:nth-child(even) {
+  border-left: 1px solid var(--line);
+  padding-left: 32px;
 }
 
 .about-why-mark {
@@ -329,12 +336,16 @@ body:has(.about-page),
   line-height: 1.5;
 }
 
+.about-close-wrap {
+  border-top: 1px solid var(--line);
+}
+
 .about-close {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  padding: 75px 0 48px;
+  padding: 56px 0 72px;
 }
 
 .about-close .about-eyebrow { margin-bottom: 20px; }
@@ -392,6 +403,18 @@ body:has(.about-page),
   .about-wrap { width: min(1400px, calc(100% - 120px)); }
 }
 
+body:has(.about-page) > header.site-header.ceb-header-layer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * (var(--edge, 24px) + 10px));
+  right: calc(-1 * (var(--edge, 24px) + 10px));
+  bottom: -10px;
+  left: calc(-1 * (var(--edge, 24px) + 10px));
+  background: #f5f3ed;
+  pointer-events: none;
+}
+
 @media (max-width: 900px) {
   .about-wrap { width: calc(100% - 40px); }
   .about-section-head {
@@ -412,7 +435,7 @@ body:has(.about-page),
     padding-left: 24px;
   }
   .about-value-index { margin-bottom: 30px; }
-  .about-why { gap: 40px; }
+  .about-why-intro { margin-bottom: 32px; }
   .about-quote-grid { grid-template-columns: 1fr; }
   .about-quote,
   .about-quote--placeholder { min-height: 0; }
@@ -421,9 +444,14 @@ body:has(.about-page),
 }
 
 @media (max-width: 760px) {
-  .about-why,
-  .about-purpose-grid { grid-template-columns: 1fr; }
+  .about-purpose-grid,
+  .about-why-list { grid-template-columns: 1fr; }
   .about-purpose-grid { gap: 32px; }
+  .about-why-item,
+  .about-why-item:nth-child(even) {
+    border-left: 0;
+    padding: 24px 0;
+  }
 }
 
 @media (max-width: 640px) {
