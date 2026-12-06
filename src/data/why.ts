@@ -7,6 +7,8 @@ export type WhyCard = {
   heading: string;
   description: string;
   tags: readonly string[];
+  /** Card 02 replaces tag pills with the published brand-logo marquee. */
+  offer?: "brands";
   ctaLabel: string;
   ctaHref: string;
   image: string;
@@ -58,7 +60,8 @@ export const whyCards: readonly WhyCard[] = [
     icon: "list",
     heading: "Recognized brands. More possibilities.",
     description: "Explore the electronics brands in our catalog and find products that fit your business.",
-    tags: ["Apple", "Amazon", "HP", "Dell", "Lenovo", "Acer", "Sony", "Nintendo"],
+    tags: [],
+    offer: "brands",
     ctaLabel: "Browse brands",
     ctaHref: "/brands/",
     image: "/images/why/selection.webp",

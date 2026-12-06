@@ -3,6 +3,22 @@ export interface GalleryBrand {
   id: string;
   href: string;
   logo: string;
+  /** False hides a brand from published surfaces. Omitted brands stay published. */
+  published?: boolean;
+}
+
+/** One entry per published brand, in Brands-page order. Duplicate names are ignored. */
+export function uniquePublishedBrands(brands: readonly GalleryBrand[]): GalleryBrand[] {
+  const seen = new Set<string>();
+  const unique: GalleryBrand[] = [];
+  for (const brand of brands) {
+    if (brand.published === false) continue;
+    const key = brand.name.trim().toLowerCase() || brand.id.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(brand);
+  }
+  return unique;
 }
 
 /** Colored versions of the supplied brand artwork, so the marks read on white cards. */
