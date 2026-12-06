@@ -36,7 +36,7 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
             {testimonials.map((item, index) => (
               <article class:list={["ceb-testimonial-slide", index === 0 && "is-active"]} data-testimonial aria-hidden={index === 0 ? undefined : "true"}>
                 {item.origin === "ai_sample" && <p class="ceb-testimonial-sample">Sample testimonial — fictional example</p>}
-                <blockquote>{item.quote}</blockquote>
+                <blockquote>“{item.quote}”</blockquote>
                 {item.detail && (
                   <>
                     <hr />
@@ -204,11 +204,12 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
     left: 40px;
     width: min(400px, calc(100% - 80px));
     padding: 28px;
-    border: 1px solid rgba(255, 255, 255, 0.38);
-    border-radius: 30px;
-    background: rgba(58, 64, 70, 0.72);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 32px;
+    background: rgba(154, 162, 170, 0.78);
+    box-shadow: 0 12px 36px rgba(16, 24, 28, 0.06);
+    -webkit-backdrop-filter: blur(40px) saturate(1.25);
+    backdrop-filter: blur(40px) saturate(1.25);
     color: #fff;
   }
   .ceb-testimonial-slides { display: grid; }
