@@ -5,7 +5,7 @@ import Base from "../layouts/Base.astro";
 import { randomToken, readSession, setCsrfCookie } from "../lib/auth";
 
 const existing = await readSession(Astro.cookies);
-if (existing) return Astro.redirect("/admin/products/");
+if (existing) return Astro.redirect("/admin/dashboard/");
 const csrf = randomToken();
 setCsrfCookie(Astro.cookies, csrf);
 ---
@@ -64,7 +64,7 @@ setCsrfCookie(Astro.cookies, csrf);
       });
       const body = await response.json() as { error?: string; csrf?: string };
       if (response.ok) {
-        window.location.assign("/admin/products/");
+        window.location.assign("/admin/dashboard/");
         return;
       }
       if (body.csrf) {

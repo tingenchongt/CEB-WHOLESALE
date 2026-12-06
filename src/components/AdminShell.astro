@@ -1,0 +1,106 @@
+---
+interface Props {
+  section: "dashboard" | "inventory" | "account";
+}
+
+const { section } = Astro.props;
+const links = [
+  { id: "dashboard", href: "/admin/dashboard/", label: "Dashboard" },
+  { id: "inventory", href: "/admin/inventory/", label: "Inventory" },
+  { id: "account", href: "/admin/account/", label: "Account" },
+] as const;
+---
+<div class="admin-app">
+  <button class="admin-nav-toggle" type="button" aria-expanded="false" aria-controls="admin-side">Menu</button>
+  <aside id="admin-side" class="admin-side">
+    <p class="admin-brand">CEB Wholesale</p>
+    <nav aria-label="Admin">
+      {links.map((link) => (
+        <a href={link.href} aria-current={section === link.id ? "page" : undefined}>{link.label}</a>
+      ))}
+    </nav>
+    <button id="admin-logout" type="button">Log out</button>
+  </aside>
+  <div class="admin-main">
+    <slot />
+  </div>
+</div>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".admin-nav-toggle");
+  const side = document.querySelector<HTMLElement>("#admin-side");
+  toggle?.addEventListener("click", () => {
+    const open = side?.classList.toggle("is-open") ?? false;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.querySelector("#admin-logout")?.addEventListener("click", async () => {
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
+    await fetch("/api/admin/logout/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ csrf }),
+    });
+    window.location.assign("/admin-login/");
+  });
+</script>
+<style>
+  .admin-app {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    min-height: calc(100svh - 140px);
+    background: #f5f3ed;
+    color: #182426;
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .admin-nav-toggle { display: none; }
+  .admin-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 16px;
+    border-right: 1px solid #d9ddd6;
+    background: #fff;
+  }
+  .admin-brand { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #0171e2; }
+  .admin-side nav { display: grid; gap: 4px; }
+  .admin-side a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #182426;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .admin-side a[aria-current="page"] { background: #eef5ff; color: #0171e2; }
+  .admin-side a:hover { text-decoration: none; background: #f7f8f6; }
+  #admin-logout {
+    margin-top: auto;
+    min-height: 40px;
+    border: 1px solid #d5d9d3;
+    border-radius: 999px;
+    background: #fff;
+    color: #182426;
+    font: 600 14px/1 Manrope, Inter, sans-serif;
+    cursor: pointer;
+  }
+  .admin-main { min-width: 0; padding: 20px clamp(16px, 3vw, 36px) 48px; }
+  .admin-app :focus-visible { outline: 3px solid #0171e2; outline-offset: 2px; }
+  @media (max-width: 800px) {
+    .admin-app { display: block; }
+    .admin-nav-toggle {
+      display: inline-flex;
+      align-items: center;
+      margin: 12px 16px 0;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid #d5d9d3;
+      border-radius: 999px;
+      background: #fff;
+      font: 600 14px/1 Manrope, Inter, sans-serif;
+      cursor: pointer;
+    }
+    .admin-side { display: none; border-right: 0; border-bottom: 1px solid #d9ddd6; }
+    .admin-side.is-open { display: flex; }
+  }
+</style>

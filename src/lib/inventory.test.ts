@@ -13,8 +13,8 @@ process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
 process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
-const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys } = await import("./inventory.ts");
-const { authenticate } = await import("./auth.ts");
+const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys, dashboardSummary } = await import("./inventory.ts");
+const { authenticate, changeAdminPassword, updateAdminProfile } = await import("./auth.ts");
 
 describe("admin inventory", () => {
   before(async () => {
@@ -112,5 +112,23 @@ describe("admin inventory", () => {
     assert.equal(missing.status, "invalid");
     const ok = await authenticate("admin@cebwholesale.test", password, "127.0.0.1");
     assert.equal(ok.status, "ok");
+  });
+
+  it("counts confirmed stock separately and refuses role changes", async () => {
+    const before = await dashboardSummary();
+    assert.equal(before.totalProducts, 104);
+    assert.equal(before.confirmedUnits, 0);
+    assert.equal(before.needsConfirmation, 104);
+    const staff = await sql<{ id: string }>("SELECT id FROM admins LIMIT 1");
+    const id = staff[0]?.id ?? "";
+    const blocked = await updateAdminProfile(id, { name: "CEB Admin", role: "owner" });
+    assert.equal("status" in blocked && blocked.status, 403);
+    const saved = await updateAdminProfile(id, { name: "CEB Admin", email: "admin@cebwholesale.test" });
+    assert.equal("name" in saved && saved.name, "CEB Admin");
+    assert.equal("role" in saved && saved.role, "admin");
+    const wrong = await changeAdminPassword(id, "not-the-password", `${password}-next-value`);
+    assert.equal("status" in wrong && wrong.status, 403);
+    const changed = await changeAdminPassword(id, password, `${password}-next-value`);
+    assert.equal("ok" in changed, true);
   });
 });

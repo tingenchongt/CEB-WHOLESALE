@@ -1,0 +1,91 @@
+---
+export const prerender = false;
+
+import Base from "../../layouts/Base.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import { readSession } from "../../lib/auth";
+import { dashboardSummary } from "../../lib/inventory";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+const summary = await dashboardSummary();
+const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
+---
+<Base title="Dashboard" description="CEB Wholesale admin dashboard.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <AdminShell section="dashboard">
+    <header class="dash-head">
+      <div>
+        <p class="dash-kicker">Admin</p>
+        <h1>Dashboard</h1>
+      </div>
+      <a class="dash-link" href="/admin/inventory/">View inventory</a>
+    </header>
+    <div class="dash-cards">
+      <article>
+        <p>Total products</p>
+        <strong>{summary.totalProducts.toLocaleString("en-US")}</strong>
+      </article>
+      <article>
+        <p>Active products</p>
+        <strong>{summary.activeProducts.toLocaleString("en-US")}</strong>
+      </article>
+      <article>
+        <p>Confirmed units in stock</p>
+        <strong>{summary.confirmedUnits.toLocaleString("en-US")}</strong>
+        <span>Unknown quantities are not included.</span>
+      </article>
+      <article>
+        <p>Needs confirmation</p>
+        <strong>{summary.needsConfirmation.toLocaleString("en-US")}</strong>
+        <span>Products still missing a confirmed price or stock quantity.</span>
+      </article>
+    </div>
+    <section class="dash-recent">
+      <h2>Recently updated inventory</h2>
+      {summary.recent.length === 0 ? (
+        <p class="dash-empty">No confirmed inventory updates yet. Snapshot quantities stay unconfirmed until an admin saves them.</p>
+      ) : (
+        <ul>
+          {summary.recent.map((item) => (
+            <li>
+              <span>
+                <strong>{item.name}</strong>
+                <small>{item.brand}</small>
+              </span>
+              <span>{item.priceUsd == null ? "Needs confirmation" : `$${item.priceUsd}`}</span>
+              <span>{item.stockQty == null ? "Needs confirmation" : item.stockQty.toLocaleString("en-US")}</span>
+              <span>
+                {when.format(new Date(item.inventoryUpdatedAt))}
+                {item.snapshotDate && <small>Snapshot {item.snapshotDate}</small>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </AdminShell>
+</Base>
+<style>
+  .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+  .dash-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .dash-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 600; text-decoration: none; }
+  .dash-link:hover { text-decoration: none; background: #005fc3; }
+  .dash-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .dash-cards article { padding: 16px; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
+  .dash-cards p { margin: 0; color: #627071; font-size: 13px; }
+  .dash-cards strong { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }
+  .dash-cards span, .dash-empty { display: block; margin-top: 6px; color: #627071; font-size: 12px; }
+  .dash-recent { margin-top: 22px; }
+  .dash-recent h2 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
+  .dash-recent ul { list-style: none; margin: 0; padding: 0; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
+  .dash-recent li { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eef1ec; }
+  .dash-recent li:last-child { border-bottom: 0; }
+  .dash-recent small { display: block; color: #627071; font-size: 12px; }
+  @media (max-width: 900px) {
+    .dash-cards, .dash-recent li { grid-template-columns: 1fr 1fr; }
+    .dash-head { align-items: flex-start; flex-direction: column; }
+  }
+</style>

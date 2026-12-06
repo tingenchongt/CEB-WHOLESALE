@@ -5,6 +5,7 @@ declare namespace App {
     admin?: {
       id: string;
       email: string;
+      name: string;
       role: string;
       csrf: string;
       sessionId: string;

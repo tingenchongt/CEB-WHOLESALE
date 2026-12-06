@@ -228,8 +228,8 @@ export async function seedAdmin(run: Query = sql): Promise<void> {
   const password = process.env.ADMIN_PASSWORD ?? "";
   if (!email || password.length < 12) return;
   await run(
-    "INSERT INTO admins (id, email, password_hash, role, created_at) VALUES ($1, $2, $3, 'admin', $4)",
-    [crypto.randomUUID(), email, await hashPassword(password), new Date().toISOString()],
+    "INSERT INTO admins (id, email, display_name, password_hash, role, created_at) VALUES ($1, $2, $3, $4, 'admin', $5)",
+    [crypto.randomUUID(), email, email.split("@")[0] || email, await hashPassword(password), new Date().toISOString()],
   );
 }
 
@@ -483,4 +483,67 @@ export async function updateProduct(id: string, input: ProductInput, admin: { id
   const product = (await listAdminProducts()).find((item) => item.id === id);
   if (!product) return { error: "The product could not be saved." };
   return { product };
+}
+
+export type DashboardSummary = {
+  totalProducts: number;
+  activeProducts: number;
+  confirmedUnits: number;
+  needsConfirmation: number;
+  recent: Array<{
+    id: string;
+    name: string;
+    brand: string;
+    priceUsd: string | null;
+    stockQty: number | null;
+    inventoryUpdatedAt: string;
+    snapshotDate: string | null;
+  }>;
+};
+
+export async function dashboardSummary(): Promise<DashboardSummary> {
+  const totals = await sql<{
+    total: number | string;
+    active: number | string;
+    needs_confirmation: number | string;
+    confirmed_units: number | string;
+  }>(
+    `SELECT
+       COUNT(*) AS total,
+       COUNT(*) FILTER (WHERE visibility = 'visible') AS active,
+       COUNT(*) FILTER (WHERE price_cents IS NULL OR stock_qty IS NULL) AS needs_confirmation,
+       COALESCE(SUM(stock_qty) FILTER (WHERE stock_qty IS NOT NULL AND visibility = 'visible'), 0) AS confirmed_units
+     FROM products`,
+  );
+  const row = totals[0];
+  const recent = await sql<{
+    id: string;
+    name: string;
+    brand: string;
+    price_cents: number | null;
+    stock_qty: number | null;
+    inventory_updated_at: string;
+    snapshot_date: string | null;
+  }>(
+    `SELECT id, name, brand, price_cents, stock_qty, inventory_updated_at, snapshot_date
+     FROM products
+     WHERE inventory_updated_at IS NOT NULL
+     ORDER BY inventory_updated_at DESC
+     LIMIT 6`,
+  );
+  return {
+    totalProducts: Number(row?.total ?? 0),
+    activeProducts: Number(row?.active ?? 0),
+    confirmedUnits: Number(row?.confirmed_units ?? 0),
+    needsConfirmation: Number(row?.needs_confirmation ?? 0),
+    recent: recent.map((item) => ({
+      id: item.id,
+      name: item.name,
+      brand: item.brand,
+      priceUsd: centsToDollars(item.price_cents),
+      stockQty: item.stock_qty,
+      inventoryUpdatedAt: item.inventory_updated_at,
+      snapshotDate: item.snapshot_date,
+    })),
+  };
 }

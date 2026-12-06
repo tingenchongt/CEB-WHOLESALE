@@ -1,0 +1,109 @@
+---
+export const prerender = false;
+
+import Base from "../../layouts/Base.astro";
+import AdminShell from "../../components/AdminShell.astro";
+import { readSession } from "../../lib/auth";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
+---
+<Base title="Account" description="CEB Wholesale admin account.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <AdminShell section="account">
+    <p class="acct-kicker">Admin</p>
+    <h1>Account</h1>
+    <p id="acct-notice" role="status" hidden></p>
+    <section class="acct-card">
+      <h2>Profile</h2>
+      <form id="acct-profile">
+        <label>Name<input name="name" value={admin.name} autocomplete="name" required /></label>
+        <label>Email<input name="email" type="email" value={admin.email} autocomplete="username" required /></label>
+        <label>Role<input value={roleLabel} readonly /></label>
+        <label>Current password
+          <input name="currentPassword" type="password" autocomplete="current-password" />
+          <small>Required only when you change the email.</small>
+        </label>
+        <button type="submit">Save profile</button>
+      </form>
+    </section>
+    <section class="acct-card">
+      <h2>Password</h2>
+      <form id="acct-password">
+        <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+        <label>New password<input name="newPassword" type="password" autocomplete="new-password" required /></label>
+        <button type="submit">Change password</button>
+      </form>
+    </section>
+  </AdminShell>
+</Base>
+<script>
+  const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
+  const notice = document.querySelector<HTMLElement>("#acct-notice");
+  const show = (message: string, bad = false) => {
+    if (!notice) return;
+    notice.hidden = false;
+    notice.textContent = message;
+    notice.dataset.tone = bad ? "bad" : "ok";
+  };
+  document.querySelector("#acct-profile")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+    const response = await fetch("/api/admin/account/", {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        csrf,
+        name: data.get("name"),
+        email: data.get("email"),
+        currentPassword: data.get("currentPassword"),
+      }),
+    });
+    const body = await response.json() as { error?: string; name?: string };
+    show(response.ok ? "Profile saved." : (body.error || "The profile could not be saved."), !response.ok);
+    if (button) button.disabled = false;
+  });
+  document.querySelector("#acct-password")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+    const response = await fetch("/api/admin/account/password/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        csrf,
+        currentPassword: data.get("currentPassword"),
+        newPassword: data.get("newPassword"),
+      }),
+    });
+    const body = await response.json() as { error?: string };
+    show(response.ok ? "Password changed." : (body.error || "The password could not be changed."), !response.ok);
+    if (response.ok) form.reset();
+    if (button) button.disabled = false;
+  });
+</script>
+<style>
+  .acct-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { margin: 2px 0 12px; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  #acct-notice { margin: 0 0 12px; font-size: 14px; }
+  #acct-notice[data-tone="ok"] { color: #1f6b3a; }
+  #acct-notice[data-tone="bad"] { color: #8a2b2b; }
+  .acct-card { max-width: 520px; margin-bottom: 16px; padding: 18px; border: 1px solid #d9ddd6; border-radius: 16px; background: #fff; }
+  .acct-card h2 { margin: 0 0 12px; font-size: 18px; }
+  .acct-card form { display: grid; gap: 12px; }
+  .acct-card label { display: grid; gap: 4px; color: #627071; font-size: 12px; font-weight: 700; }
+  .acct-card input { height: 40px; padding: 0 10px; border: 1px solid #d5d9d3; border-radius: 8px; font: 15px/1.3 Manrope, Inter, sans-serif; }
+  .acct-card input[readonly] { background: #f7f8f6; color: #627071; }
+  .acct-card small { font-weight: 500; }
+  .acct-card button { justify-self: start; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font: 600 14px/1 Manrope, Inter, sans-serif; cursor: pointer; }
+  .acct-card button:disabled { opacity: 0.7; }
+</style>

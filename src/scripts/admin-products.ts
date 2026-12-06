@@ -131,14 +131,11 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       const cells = [
         product.name,
         product.brand,
-        product.category,
         text(product.model),
         text(product.sku),
         text(product.upc),
         money(product.priceUsd),
         quantity(product),
-        updated(product.inventoryUpdatedAt),
-        product.visibility === "archived" ? "Archived" : "Visible",
       ];
       const thumb = document.createElement("td");
       const img = document.createElement("img");
@@ -148,11 +145,26 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       img.height = 48;
       thumb.append(img);
       tr.append(thumb);
-      for (const value of cells) {
+      for (const [index, value] of cells.entries()) {
         const td = document.createElement("td");
         td.textContent = value;
+        if (index >= cells.length - 2) td.className = "admin-figure";
         tr.append(td);
       }
+      const updatedCell = document.createElement("td");
+      const confirmed = document.createElement("div");
+      confirmed.textContent = updated(product.inventoryUpdatedAt);
+      updatedCell.append(confirmed);
+      if (product.snapshotDate) {
+        const snapshot = document.createElement("div");
+        snapshot.className = "admin-snapshot";
+        snapshot.textContent = `Snapshot ${product.snapshotDate}`;
+        updatedCell.append(snapshot);
+      }
+      tr.append(updatedCell);
+      const status = document.createElement("td");
+      status.textContent = product.visibility === "archived" ? "Archived" : "Visible";
+      tr.append(status);
       const actions = document.createElement("td");
       const edit = document.createElement("button");
       edit.type = "button";
@@ -315,15 +327,6 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
   });
   root.querySelector("#admin-add")?.addEventListener("click", () => openEditor(null));
   root.querySelector("#admin-cancel")?.addEventListener("click", () => dialog.close());
-  root.querySelector("#admin-logout")?.addEventListener("click", async () => {
-    await fetch("/api/admin/logout/", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ csrf }),
-    });
-    window.location.assign("/admin-login/");
-  });
   for (const control of [search, brand, category, visibility, stock, sort]) {
     control.addEventListener(control === search ? "input" : "change", () => {
       page = 1;
