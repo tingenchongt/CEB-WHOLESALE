@@ -3,12 +3,21 @@ import { company } from "./site.ts";
 export type HomepageTestimonial = {
   id: string;
   quote: string;
+  /** Short supporting paragraph under the quotation. */
+  detail?: string;
   displayName: string;
   role: string;
   portrait: "1" | "2" | "3";
   origin: "ai_sample" | "customer";
   approvedForPublication: boolean;
 };
+
+/** No verified rating, review count, or review source is on file. */
+export const verifiedRating: {
+  score: number;
+  reviewCount: number;
+  source: string;
+} | null = null;
 
 export type InsightGuide = {
   id: string;
@@ -32,6 +41,7 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-retail",
     quote: "Clear communication made it easy to organize our product requirements and prepare a bulk inquiry.",
+    detail: "We could line up the model numbers and quantities before sending one wholesale request.",
     displayName: "Elena Brooks",
     role: "Retail buyer",
     portrait: "1",
@@ -41,6 +51,7 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-procurement",
     quote: "Being able to collect several products in one quote request simplified our purchasing process.",
+    detail: "The quote list kept each product and quantity together while we prepared the inquiry.",
     displayName: "Daniel Okonkwo",
     role: "Procurement manager",
     portrait: "2",
@@ -50,6 +61,7 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-reseller",
     quote: "The detailed model information helped us explain exactly which configurations our business needed.",
+    detail: "Specification details made it easier to match each configuration to the products we wanted to source.",
     displayName: "Sofia Alvarez",
     role: "Reseller",
     portrait: "3",

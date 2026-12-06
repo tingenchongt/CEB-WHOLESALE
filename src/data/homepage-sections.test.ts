@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { customerTestimonials, insightGuides, sampleTestimonials, visibleInsights, visibleTestimonials } from "./homepage-sections.ts";
+import { customerTestimonials, insightGuides, sampleTestimonials, verifiedRating, visibleInsights, visibleTestimonials } from "./homepage-sections.ts";
 
 describe("homepage section publication", () => {
   it("shows labeled samples only in a preview and never treats them as approved reviews", () => {
@@ -10,6 +10,7 @@ describe("homepage section publication", () => {
     assert.equal(preview.length, 3);
     assert.equal(preview.every((item) => item.origin === "ai_sample"), true);
     assert.equal(production.length, 0);
+    assert.equal(verifiedRating, null);
   });
 
   it("publishes a customer quote only when that entry is marked as real and approved", () => {
