@@ -158,8 +158,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
         <div class="quote-picker-tools">
           <p data-picker-count role="status">Loading products…</p>
           <div>
-            <button type="button" data-picker-scroll="-1" aria-label="Scroll products left">←</button>
-            <button type="button" data-picker-scroll="1" aria-label="Scroll products right">→</button>
+            <button type="button" data-picker-scroll="-1" aria-label="Previous products">↑</button>
+            <button type="button" data-picker-scroll="1" aria-label="Next products">↓</button>
           </div>
         </div>
         <div class="quote-picker-scroller" data-picker-scroller tabindex="0"></div>
@@ -257,7 +257,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-button:disabled { opacity: 0.7; cursor: wait; }
   #quote-success h2 { margin-top: 0; }
   .quote-picker { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; padding: 20px; background: rgba(24, 36, 38, 0.4); }
-  .quote-picker-panel { width: min(1080px, 100%); max-height: min(760px, calc(100svh - 40px)); overflow: auto; padding: 20px; border-radius: 24px; background: var(--paper); }
+  .quote-picker-panel { display: flex; flex-direction: column; width: min(1080px, 100%); max-height: min(760px, calc(100svh - 40px)); overflow: hidden; padding: 20px; border-radius: 24px; background: var(--paper); }
   .quote-picker-head, .quote-picker-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .quote-picker-head h2 { margin: 4px 0 0; font-size: 28px; }
   .quote-replace { margin: 12px 0 0; color: var(--ink); font-size: 14px; }
@@ -265,8 +265,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-picker-filters label, .quote-picker-tools p { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   .quote-picker-tools { margin: 14px 0; }
   .quote-picker-tools p { margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; }
-  .quote-picker-scroller { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: none; padding-bottom: 8px; }
-  :global(.picker-card) { display: flex; flex-direction: column; align-self: stretch; flex: 0 0 230px; width: 230px; min-width: 230px; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+  .quote-picker-scroller { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; max-height: min(460px, 48vh); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y proximity; padding-bottom: 8px; }
+  :global(.picker-card) { display: flex; flex-direction: column; width: auto; min-width: 0; padding: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: #fff; scroll-snap-align: start; }
   :global(.picker-card h3) { min-height: 2.6em; }
   :global(.picker-model) { min-height: 2.8em; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
   :global(.picker-card label),
@@ -289,7 +289,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     .quote-page { padding-inline: 16px; }
     .quote-picker { padding: 0; }
     .quote-picker-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
-    .picker-card { flex-basis: min(78vw, 280px); }
+    .quote-picker-scroller { grid-template-columns: 1fr; max-height: none; flex: 1; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-choice, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }

@@ -178,6 +178,14 @@ export function mountQuotePage(root: HTMLElement): void {
     writeCart(setLineQuantity(readCart(), input.dataset.lineQty, quantity));
   });
 
+  picker.addEventListener("wheel", (event) => {
+    const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
+    const target = event.target as Element | null;
+    if (!scroller || target?.closest("input, select, textarea")) return;
+    if (scroller.scrollHeight <= scroller.clientHeight) return;
+    event.preventDefault();
+    scroller.scrollBy({ top: event.deltaY });
+  }, { passive: false });
   picker.addEventListener("input", renderPicker);
   picker.addEventListener("click", (event) => {
     const target = event.target as Element | null;
@@ -185,9 +193,9 @@ export function mountQuotePage(root: HTMLElement): void {
     const scroll = target?.closest<HTMLButtonElement>("[data-picker-scroll]");
     if (scroll) {
       const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
-      const amount = (scroller?.querySelector("article")?.getBoundingClientRect().width ?? 240) + 12;
+      const amount = (scroller?.querySelector("article")?.getBoundingClientRect().height ?? 280) + 12;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      scroller?.scrollBy({ left: Number(scroll.dataset.pickerScroll) * amount, behavior: reduced ? "auto" : "smooth" });
+      scroller?.scrollBy({ top: Number(scroll.dataset.pickerScroll) * amount, behavior: reduced ? "auto" : "smooth" });
     }
     const choose = target?.closest<HTMLButtonElement>("[data-picker-choose]");
     if (!choose) return;
