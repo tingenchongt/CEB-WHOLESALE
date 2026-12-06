@@ -113,6 +113,10 @@ const hasAddress = company.addressLines.length > 0;
     if (!order || !topic) return;
     order.hidden = topic.value !== "order";
   };
+  const requestedTopic = new URLSearchParams(location.search).get("topic");
+  if (topic && requestedTopic && [...topic.options].some((option) => option.value === requestedTopic)) {
+    topic.value = requestedTopic;
+  }
   topic?.addEventListener("change", syncTopic);
   syncTopic();
   const showErrors = (errors: Record<string, string>) => {

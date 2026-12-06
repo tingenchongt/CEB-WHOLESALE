@@ -7,8 +7,8 @@ export type WhyCard = {
   heading: string;
   description: string;
   tags: readonly string[];
-  href: string;
-  cta: string;
+  ctaLabel: string;
+  ctaHref: string;
   image: string;
   width: number;
   height: number;
@@ -42,8 +42,8 @@ export const whyCards: readonly WhyCard[] = [
     heading: "The right products for your next order.",
     description: "Explore brand-name electronics and share the models and quantities your business needs.",
     tags: ["Laptops", "Gaming consoles", "Smart home", "Accessories", "Exact model details", "Bulk inquiries"],
-    href: "/quote/",
-    cta: "Get a quote",
+    ctaLabel: "Explore products",
+    ctaHref: "/products/",
     image: "/images/why/sourcing.webp",
     width: 864,
     height: 1152,
@@ -59,8 +59,8 @@ export const whyCards: readonly WhyCard[] = [
     heading: "Clear details. Better buying decisions.",
     description: "Compare product configurations and build a sourcing list around your business requirements.",
     tags: ["Model numbers", "Product specifications", "Configuration matching", "Quote cart", "Quantity planning", "Product inquiries"],
-    href: "/quote/",
-    cta: "Get a quote",
+    ctaLabel: "Browse the catalog",
+    ctaHref: "/products/",
     image: "/images/why/selection.webp",
     width: 864,
     height: 1152,
@@ -76,8 +76,8 @@ export const whyCards: readonly WhyCard[] = [
     heading: "Keep your next purchase organized.",
     description: "Bring your selected products, quantities, and delivery requirements together in one wholesale quote request.",
     tags: ["Multi-product requests", "Requested quantities", "Delivery details", "Quotation review", "Order inquiries", "Clear communication"],
-    href: "/quote/",
-    cta: "Get a quote",
+    ctaLabel: "Build your quote",
+    ctaHref: "/quote/",
     image: "/images/why/coordination.webp",
     width: 864,
     height: 1152,
@@ -93,8 +93,8 @@ export const whyCards: readonly WhyCard[] = [
     heading: "Build a lasting supply relationship.",
     description: "Talk with our team about repeat purchases, product requirements, and your changing inventory needs.",
     tags: ["Retailers", "Resellers", "Business buyers", "Repeat inquiries", "Supplier relationships", "Ongoing communication"],
-    href: "/quote/",
-    cta: "Get a quote",
+    ctaLabel: "Discuss a partnership",
+    ctaHref: "/contact/?topic=partnership",
     image: "/images/why/partnership-window.webp",
     width: 864,
     height: 1152,
