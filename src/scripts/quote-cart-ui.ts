@@ -53,7 +53,7 @@ export function mountQuoteCart(): void {
 function refreshBadge() {
   const count = readCart().length;
   document.querySelectorAll<HTMLElement>("[data-quote-cart-count]").forEach((badge) => {
-    badge.hidden = count === 0;
+    badge.hidden = false;
     badge.textContent = String(count);
   });
   document.querySelectorAll<HTMLElement>("[data-quote-cart-open]").forEach((button) => {

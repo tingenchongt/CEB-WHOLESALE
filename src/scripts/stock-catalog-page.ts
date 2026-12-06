@@ -15,7 +15,8 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
   const prev = root.querySelector<HTMLButtonElement>("#stock-prev");
   const next = root.querySelector<HTMLButtonElement>("#stock-next");
   const clear = root.querySelector<HTMLButtonElement>("#stock-clear");
-  if (!grid || !search || !brand || !category || !sort || !count || !empty || !pageLabel || !prev || !next || !clear) {
+  const chips = root.querySelector<HTMLElement>("#stock-chips");
+  if (!grid || !search || !brand || !category || !sort || !count || !empty || !pageLabel || !prev || !next || !clear || !chips) {
     return () => {};
   }
 
@@ -35,6 +36,8 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
     });
     if (sort.value === "name") {
       matches.sort((a, b) => (a.dataset.title || "").localeCompare(b.dataset.title || ""));
+    } else if (sort.value === "name-desc") {
+      matches.sort((a, b) => (b.dataset.title || "").localeCompare(a.dataset.title || ""));
     } else {
       matches.sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
     }
@@ -55,10 +58,34 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
     count.textContent = matches.length
       ? `${matches.length} ${noun} · Showing ${from}–${to}`
       : `0 ${noun}`;
+    paintChips();
     empty.hidden = matches.length !== 0;
     pageLabel.textContent = `Page ${page} of ${pages}`;
     prev.disabled = page === 1;
     next.disabled = page === pages;
+  };
+
+  const paintChips = () => {
+    const items: { key: string; label: string }[] = [];
+    const query = search.value.trim();
+    if (query) items.push({ key: "search", label: `Search: ${query}` });
+    if (brand.value) items.push({ key: "brand", label: brand.value });
+    if (category.value) items.push({ key: "category", label: category.value });
+    chips.replaceChildren(...items.map((item) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.chip = item.key;
+      button.textContent = item.label;
+      const mark = document.createElement("span");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "×";
+      button.append(mark);
+      button.setAttribute("aria-label", `Remove ${item.label}`);
+      return button;
+    }));
+    const active = items.length > 0;
+    clear.hidden = !active;
+    chips.hidden = !active;
   };
 
   const reset = () => {
@@ -77,6 +104,14 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
     sort.value = "source";
     reset();
     search.focus();
+  }, listen);
+  chips.addEventListener("click", (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-chip]");
+    if (!button) return;
+    if (button.dataset.chip === "search") search.value = "";
+    if (button.dataset.chip === "brand") brand.value = "";
+    if (button.dataset.chip === "category") category.value = "";
+    reset();
   }, listen);
   const turn = (delta: number) => {
     page += delta;
