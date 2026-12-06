@@ -22,11 +22,9 @@ import { whyCards, whyIntro } from "../data/why";
             <p>{card.description}</p>
             <a class="ceb-why-link" href={card.href}>{card.link}<span class="ceb-arrow" aria-hidden="true">→</span></a>
           </div>
-          {index === 1 ? null : (
-            <div class="ceb-why-photo">
-              <p>Under development</p>
-            </div>
-          )}
+          <div class="ceb-why-photo">
+            <img src={card.image} alt={card.alt} width={card.width} height={card.height} style={`object-position:${card.position}`} />
+          </div>
         </div>
       </article>
     ))}
@@ -155,20 +153,19 @@ import { whyCards, whyIntro } from "../data/why";
     text-decoration: none;
   }
   .ceb-why-link:hover { text-decoration: none; }
-  .ceb-why-card:nth-child(2) .ceb-why-panel { grid-template-columns: 1fr; }
   .ceb-why-photo {
-    display: grid;
-    place-items: center;
+    position: relative;
     min-height: 280px;
+    overflow: hidden;
     border-radius: 22px;
     background: #eceae4;
   }
-  .ceb-why-photo p {
-    margin: 0;
-    color: #6e6e73;
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0.01em;
+  .ceb-why-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   @media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
     .ceb-why-card {
