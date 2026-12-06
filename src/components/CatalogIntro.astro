@@ -1,0 +1,278 @@
+---
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import { ownerPortrait } from "../data/why";
+import { company } from "../data/site";
+
+const figures = [
+  {
+    key: "products",
+    label: "Products to explore.",
+    icon: "box",
+  },
+  {
+    key: "brands",
+    label: "Recognized brands in our catalog.",
+    icon: "tag",
+  },
+  {
+    key: "categories",
+    label: "Categories for your sourcing needs.",
+    icon: "grid",
+  },
+  {
+    key: "quote",
+    label: "Request to bring your selected products together.",
+    icon: "note",
+    value: "1",
+  },
+] as const;
+---
+
+<section class="ceb-proof" id="catalog-intro" aria-labelledby="ceb-proof-heading" data-catalog-proof>
+  <div class="ceb-proof-wrap">
+    <h2 id="ceb-proof-heading" class="ceb-proof-sr">The catalog, and a conversation with CEB</h2>
+    <div class="ceb-proof-stats">
+      {figures.map((figure) => (
+        <article class="ceb-proof-stat">
+          <span class="ceb-proof-icon" aria-hidden="true">
+            {figure.icon === "box" && (
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 8.5 12 5l8 3.5v8L12 20l-8-3.5v-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 8.5 12 12l8-3.5M12 12v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            )}
+            {figure.icon === "tag" && (
+              <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4.5 12.2V5.5H12L19.5 13 13 19.5 4.5 12.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.4" cy="8.6" r="1.05" fill="currentColor"/></svg>
+            )}
+            {figure.icon === "grid" && (
+              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            )}
+            {figure.icon === "note" && (
+              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="3.5" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 3.8h6M9 10h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            )}
+          </span>
+          {"value" in figure ? (
+            <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value}>
+              <span class="ceb-proof-sr" data-proof-live>{figure.value}</span>
+              <span data-proof-number aria-hidden="true">{figure.value}</span>
+            </p>
+          ) : (
+            <p class="ceb-proof-value" data-proof={figure.key} data-pending aria-busy="true">
+              <span class="ceb-proof-sr" data-proof-live>Loading</span>
+              <span data-proof-number aria-hidden="true"></span>
+            </p>
+          )}
+          <p class="ceb-proof-label">{figure.label}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="ceb-proof-intro">
+      <div class="ceb-proof-brand">
+        <img src="/images/ceb-mark.webp" alt="CEB Wholesale" width="406" height="220" />
+        <p>Brand-name electronics. Clear communication. A practical approach to wholesale.</p>
+      </div>
+      <div class="ceb-proof-invite">
+        <p class="ceb-proof-statement">
+          <span>Your next business relationship starts with a conversation.</span>
+          <span>Let’s talk about what your business needs.</span>
+        </p>
+        <div class="ceb-proof-row">
+          <div class="ceb-proof-owner">
+            <img src={ownerPortrait.src} alt="" width={ownerPortrait.width} height={ownerPortrait.height} />
+            <div>
+              <strong>{ownerPortrait.name}</strong>
+              <span>{ownerPortrait.title}</span>
+            </div>
+          </div>
+          <a class="ceb-proof-cta" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">
+            Chat on WhatsApp <span aria-hidden="true">→</span>
+            <span class="ceb-proof-sr">opens in a new tab</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountCatalogProof } from "../scripts/catalog-proof";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-catalog-proof]").forEach((root) => {
+      if (cleanups.has(root)) return;
+      cleanups.set(root, mountCatalogProof(root));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  .ceb-proof {
+    --ink: #182426;
+    --muted: #5c6a6c;
+    --line: #e4e2da;
+    --blue: #0868d9;
+    --paper: #f5f3ed;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .ceb-proof-wrap {
+    width: min(1180px, calc(100% - 48px));
+    margin-inline: auto;
+    padding: 12px 0 88px;
+  }
+  .ceb-proof-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .ceb-proof-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: transparent;
+  }
+  .ceb-proof-stat {
+    position: relative;
+    min-width: 0;
+    padding: 28px 24px 32px;
+    border-right: 1px solid var(--line);
+  }
+  .ceb-proof-stat:last-child { border-right: 0; }
+  .ceb-proof-icon {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f0f0ea;
+    color: var(--ink);
+  }
+  .ceb-proof-value {
+    min-height: 1em;
+    margin: 42px 48px 0 0;
+    color: var(--ink);
+    font-size: clamp(56px, 5vw, 76px);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .ceb-proof-value[data-pending] [data-proof-number] {
+    display: block;
+    width: 1.7ch;
+    height: 0.62em;
+    margin-top: 0.16em;
+    border-radius: 8px;
+    background: #e6e4dc;
+  }
+  .ceb-proof-label {
+    margin: 18px 8px 0 0;
+    max-width: 24ch;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .ceb-proof-intro {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.45fr);
+    gap: 48px 72px;
+    align-items: end;
+    margin-top: 72px;
+  }
+  .ceb-proof-brand img {
+    display: block;
+    width: 148px;
+    height: auto;
+  }
+  .ceb-proof-brand p {
+    max-width: 28ch;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .ceb-proof-statement {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(32px, 3.3vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+  }
+  .ceb-proof-statement span { display: block; }
+  .ceb-proof-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 36px;
+  }
+  .ceb-proof-owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ceb-proof-owner img {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+  .ceb-proof-owner strong,
+  .ceb-proof-owner span { display: block; }
+  .ceb-proof-owner strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .ceb-proof-owner span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .ceb-proof-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: none;
+    min-height: 54px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ceb-proof-cta:hover { background: #005fc3; text-decoration: none; }
+  .ceb-proof :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 980px) {
+    .ceb-proof-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ceb-proof-stat { border-bottom: 1px solid var(--line); }
+    .ceb-proof-stat:nth-child(odd) { border-right: 1px solid var(--line); }
+    .ceb-proof-stat:nth-child(even) { border-right: 0; }
+    .ceb-proof-stat:nth-last-child(-n + 2) { border-bottom: 0; }
+    .ceb-proof-intro { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 640px) {
+    .ceb-proof-wrap { width: min(100% - 32px, 720px); padding-bottom: 64px; }
+    .ceb-proof-stats { grid-template-columns: 1fr; }
+    .ceb-proof-stat { border-right: 0; border-bottom: 1px solid var(--line); }
+    .ceb-proof-stat:last-child { border-bottom: 0; }
+    .ceb-proof-row { align-items: flex-start; flex-direction: column; }
+    .ceb-proof-statement { font-size: clamp(30px, 8vw, 40px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ceb-proof-cta { transition: none; }
+  }
+</style>
