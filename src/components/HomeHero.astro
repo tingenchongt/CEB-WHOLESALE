@@ -9,7 +9,7 @@ const deal = featuredDeal.slug
   ? {
       href: price
         ? `/products/${featuredDeal.slug}/`
-        : `/quote/?interest=${encodeURIComponent(featuredDeal.slug)}&inquiry=${encodeURIComponent(featuredDeal.inquiry)}`,
+        : "/contact/",
       action: price ? "View deal" : "Request wholesale pricing",
       name: featuredDeal.title,
       description: featuredDeal.description,
@@ -59,10 +59,10 @@ const deal = featuredDeal.slug
               </span>
               <span class="ceb-motion-dot" aria-hidden="true"></span>
             </a>
-            <a class="ceb-quote ceb-motion-quote" href="/quote/">
+            <a class="ceb-quote ceb-motion-quote" href="/contact/">
               <span class="ceb-roll">
-                <span class="ceb-roll-out">Quote</span>
-                <span class="ceb-roll-in" aria-hidden="true">Quote</span>
+                <span class="ceb-roll-out">Contact</span>
+                <span class="ceb-roll-in" aria-hidden="true">Contact</span>
               </span>
               <span class="ceb-motion-arrow" aria-hidden="true">→</span>
             </a>

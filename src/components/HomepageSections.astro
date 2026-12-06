@@ -113,8 +113,8 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
           <details open={item.open ? true : undefined}>
             <summary>{item.question}</summary>
             {item.id === "supply" && <p>We focus on brand-name consumer electronics for wholesale buyers. Browse our <a href="/products/">catalog</a> for listed laptops, gaming products, smart home devices, accessories, and other available categories.</p>}
-            {item.id === "who" && <p>Retailers, resellers, and business buyers can submit their product requirements through our <a href="/quote/">Get a Quote</a> page.</p>}
-            {item.id === "pricing" && <p>Add products and requested quantities to your quote cart, then submit your contact and delivery details on the <a href="/quote/">quote page</a>. Our team will review your request and respond with pricing and availability.</p>}
+            {item.id === "who" && <p>Retailers, resellers, and business buyers can submit their product requirements through our <a href="/contact/">Contact</a> page.</p>}
+            {item.id === "pricing" && <p>Tell us which products and quantities you need on the <a href="/contact/">Contact</a> page. Our team will review your request and respond with pricing and availability.</p>}
             {item.id === "several" && <p>Yes. Add multiple products to your <a href="/products/">quote cart</a>, enter the quantity for each, and submit them together in one request.</p>}
             {item.id === "existing" && <p>Use our <a href="/contact/">Contact page</a> and select the relevant inquiry topic, or reach us on <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>.</p>}
             {item.id !== "supply" && item.id !== "who" && item.id !== "pricing" && item.id !== "several" && item.id !== "existing" && <p>{item.answer}</p>}
