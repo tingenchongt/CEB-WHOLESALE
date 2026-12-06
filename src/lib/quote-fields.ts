@@ -100,7 +100,7 @@ export type QuoteSubmission = {
   company: string;
   email: string;
   phone: string;
-  inquiryType: "cart" | "general";
+  inquiryType: "cart";
   country: string;
   cityPostal: string;
   message: string;
@@ -117,20 +117,16 @@ export function validateQuoteSubmission(input: Record<string, unknown>): { ok: t
   for (const key of ["firstName", "lastName", "company", "email", "phone", "country", "cityPostal"] as const) {
     if (contactErrors[key]) errors[key] = contactErrors[key];
   }
-  const rawType = text(input.inquiryType);
-  const inquiryType = rawType === "selected" || rawType === "cart" ? "cart" : rawType === "general" ? "general" : "";
-  if (!inquiryType) errors.inquiryType = "Choose an inquiry type.";
   const message = text(input.message);
   if (message.length > 2000) errors.message = "Use 2,000 characters or fewer.";
-  else if (inquiryType === "general" && !message) errors.message = "Tell us what you need to source.";
   const idempotencyKey = text(input.idempotencyKey);
   if (!uuidPattern.test(idempotencyKey)) errors.idempotencyKey = "The request could not be identified. Please try again.";
 
   const items = normalizeItems(input.items);
   if (items === "invalid") errors.items = "Check the products and quantities in your quote list.";
   else if (items === "too-many") errors.items = `A quote request can include up to ${MAX_QUOTE_LINES} products.`;
-  else if (inquiryType === "cart" && items.length === 0) errors.items = "Add at least one product before submitting.";
-  if (!contact.ok || items === "invalid" || items === "too-many" || !inquiryType || Object.keys(errors).length) return { ok: false, errors };
+  else if (items.length === 0) errors.items = "Add at least one product before submitting.";
+  if (!contact.ok || items === "invalid" || items === "too-many" || Object.keys(errors).length) return { ok: false, errors };
 
   return {
     ok: true,
@@ -140,7 +136,7 @@ export function validateQuoteSubmission(input: Record<string, unknown>): { ok: t
       company: contact.value.company,
       email: contact.value.email,
       phone: contact.value.phone,
-      inquiryType,
+      inquiryType: "cart",
       country: contact.value.country,
       cityPostal: contact.value.cityPostal,
       message,

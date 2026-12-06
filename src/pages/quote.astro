@@ -66,7 +66,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
 
           <form id="quote-form" novalidate>
             <h2>Your inquiry</h2>
-            <p class="quote-required-note">Fields marked * are required. A product quote needs at least one listed product.</p>
+            <p class="quote-required-note">Fields marked * are required. Add at least one product from the list.</p>
             <p id="quote-form-error" class="quote-form-error" role="alert" aria-live="assertive" hidden></p>
             <p hidden><label>Leave empty<input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
 
@@ -105,16 +105,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
 
             <fieldset>
               <legend>Order requirements</legend>
-              <fieldset class="quote-type">
-                <legend>Inquiry type *</legend>
-                <div class="quote-choices">
-                  <label class="quote-choice"><input type="radio" name="inquiry-type" value="cart" checked /> Product quote</label>
-                  <label class="quote-choice"><input type="radio" name="inquiry-type" value="general" /> General sourcing</label>
-                </div>
-                <span class="quote-error" data-error="inquiryType" hidden></span>
-                <span class="quote-error" data-error="items" hidden></span>
-              </fieldset>
-              <p class="quote-selected-line">A product quote uses the list on the left. General sourcing does not require a product and leaves that list in this browser.</p>
+              <span class="quote-error" data-error="items" hidden></span>
               <div class="quote-country">
                 <span id="quote-country-label">Delivery country *</span>
                 <input type="hidden" name="country" value="" />
@@ -129,7 +120,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
                 <span class="quote-error" data-error="cityPostal" hidden></span>
               </label>
               <label>
-                <span class="quote-label-text">Additional requirements <span data-message-mark hidden>*</span></span>
+                <span class="quote-label-text">Additional requirements</span>
                 <textarea name="message" rows="5" placeholder="Volumes, timing, or anything else we should know.">{note}</textarea>
                 <span class="quote-error" data-error="message" hidden></span>
               </label>
@@ -194,16 +185,6 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   import { mountQuotePage } from "../scripts/quote-page";
   const root = document.querySelector<HTMLElement>("[data-quote-page]");
   if (root) mountQuotePage(root);
-  const form = document.querySelector<HTMLFormElement>("#quote-form");
-  const mark = document.querySelector<HTMLElement>("[data-message-mark]");
-  const sync = () => {
-    const general = form?.querySelector<HTMLInputElement>('input[value="general"]')?.checked ?? false;
-    if (mark) mark.hidden = !general;
-    const message = form?.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
-    if (message) message.required = general;
-  };
-  form?.querySelectorAll('input[name="inquiry-type"]').forEach((input) => input.addEventListener("change", sync));
-  sync();
 </script>
 <style>
   .quote-page {
@@ -229,7 +210,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   .quote-card, .quote-form-card { padding: 22px; }
   .quote-card + .quote-card { margin-top: 14px; }
   .quote-card h2, .quote-form-card h2 { margin: 8px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
-  .quote-card p, .quote-selected-line, .quote-required-note, .quote-submit p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .quote-card p, .quote-required-note, .quote-submit p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
   :global(.quote-empty) { margin: 12px 0 0; color: var(--muted); }
   :global(.quote-line) { display: grid; grid-template-columns: 92px 1fr; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
   :global(.quote-line.is-missing) { border-color: #e3c1c1; }
@@ -392,16 +373,12 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     background: transparent;
   }
   :global(body:has(.quote-page) > header.site-header.ceb-header-layer ~ #main) { padding-top: 8px; }
-  .quote-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .quote-choice { display: flex; align-items: center; gap: 10px; min-height: 50px; margin: 0; padding: 0 14px; border: 1px solid #d5d9d3; border-radius: 12px; font-weight: 600; }
-  .quote-choice:has(input:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-  .quote-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
-  .quote-form-card input:not([type="radio"]), .quote-form-card select, .quote-form-card textarea, .quote-picker-filters input, .quote-picker-filters select {
+  .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-picker-filters input, .quote-picker-filters select {
     width: 100%; border: 1px solid #d5d9d3; border-radius: 12px; background: #fff; color: var(--ink); font: 16px/1.4 Manrope, Inter, sans-serif;
   }
-  .quote-form-card input:not([type="radio"]), .quote-form-card select, .quote-picker-filters input, .quote-picker-filters select { height: 50px; padding: 0 12px; }
+  .quote-form-card input, .quote-form-card select, .quote-picker-filters input, .quote-picker-filters select { height: 50px; padding: 0 12px; }
   .quote-form-card textarea { min-height: 120px; padding: 12px; resize: vertical; }
-  .quote-form-card input:not([type="radio"]):focus, .quote-form-card select:focus, .quote-form-card textarea:focus, .quote-picker-filters input:focus, .quote-picker-filters select:focus {
+  .quote-form-card input:focus, .quote-form-card select:focus, .quote-form-card textarea:focus, .quote-picker-filters input:focus, .quote-picker-filters select:focus {
     border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 104, 217, 0.16); outline: none;
   }
   .quote-error { color: #8a2b2b; font-size: 12px; font-weight: 600; }
@@ -511,7 +488,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     :global(.quote-picker-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 860px) {
-    .quote-layout, .quote-grid, .quote-phone, .quote-choices, .quote-picker-filters { grid-template-columns: 1fr; }
+    .quote-layout, .quote-grid, .quote-phone, .quote-picker-filters { grid-template-columns: 1fr; }
     :global(body:has(.quote-page) > header.site-header.ceb-header-layer) { width: min(1160px, calc(100% - 32px)); }
     .quote-page { padding-inline: 16px; }
     .quote-picker { padding: 12px; }
@@ -567,7 +544,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
     .quote-editor-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-choice, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
+    .quote-form-card input, .quote-form-card select, .quote-form-card textarea, .quote-button { transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease; }
     .quote-picker, .quote-editor { transition: background-color 180ms ease; }
   }
   @media (prefers-reduced-motion: reduce) {

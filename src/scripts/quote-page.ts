@@ -38,7 +38,6 @@ export function mountQuotePage(root: HTMLElement): void {
   const pickerScroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
 
   const byId = () => new Map(catalog.map((product) => [product.id, product]));
-  const mode = () => form.querySelector<HTMLInputElement>('input[name="inquiry-type"]:checked')?.value ?? "cart";
 
   if ((root.dataset.product || root.dataset.browse === "1") && sessionStorage.getItem(SUCCESS_KEY)) {
     sessionStorage.removeItem(SUCCESS_KEY);
@@ -131,6 +130,21 @@ export function mountQuotePage(root: HTMLElement): void {
       const message = errors[key] ?? "";
       node.hidden = !message;
       node.textContent = message;
+      if (key === "items") {
+        const add = root.querySelector<HTMLButtonElement>("[data-open-picker]");
+        if (add) {
+          if (message) {
+            add.setAttribute("aria-invalid", "true");
+            if (!node.id) node.id = `quote-error-${key}`;
+            add.setAttribute("aria-describedby", node.id);
+            first ??= add;
+          } else {
+            add.setAttribute("aria-invalid", "false");
+            add.removeAttribute("aria-describedby");
+          }
+        }
+        return;
+      }
       const fieldName = ({
         firstName: "first-name",
         lastName: "last-name",
@@ -140,8 +154,6 @@ export function mountQuotePage(root: HTMLElement): void {
         country: "country",
         cityPostal: "city-postal",
         message: "message",
-        items: "inquiry-type",
-        inquiryType: "inquiry-type",
       } as Record<string, string>)[key];
       const named = fieldName ? form.querySelector<HTMLElement>(`[name="${fieldName}"]`) : null;
       const field = named instanceof HTMLInputElement && named.type === "hidden"
@@ -286,12 +298,6 @@ export function mountQuotePage(root: HTMLElement): void {
     input: form.querySelector<HTMLInputElement>('input[name="country"]'),
     countries,
   });
-  form.addEventListener("change", (event) => {
-    const input = event.target as HTMLInputElement;
-    if (input.name === "inquiry-type") root.dataset.mode = mode();
-  });
-  root.dataset.mode = mode();
-
   root.addEventListener("click", (event) => {
     const target = event.target as Element | null;
     const editCart = target?.closest<HTMLButtonElement>("[data-open-editor]");
@@ -404,7 +410,7 @@ export function mountQuotePage(root: HTMLElement): void {
     if (sending) return;
     const lines = readCart();
     const unavailable = lines.filter((line) => catalog.length > 0 && !byId().has(line.id)).map((line) => line.id);
-    if (mode() === "cart" && unavailable.length) {
+    if (unavailable.length) {
       showErrors({ items: "Remove products that are no longer listed, then submit again." })?.focus();
       renderList();
       return;
@@ -420,11 +426,11 @@ export function mountQuotePage(root: HTMLElement): void {
       email: data.get("email"),
       phoneCode: data.get("phone-code"),
       phone: data.get("phone"),
-      inquiryType: data.get("inquiry-type"),
+      inquiryType: "cart",
       country: data.get("country"),
       cityPostal: data.get("city-postal"),
       message: data.get("message"),
-      items: mode() === "cart" ? lines.map((line) => ({ productId: line.id, quantity: line.quantity })) : [],
+      items: lines.map((line) => ({ productId: line.id, quantity: line.quantity })),
       idempotencyKey,
     };
     const checked = validateQuoteSubmission(body);
@@ -455,7 +461,7 @@ export function mountQuotePage(root: HTMLElement): void {
           unitCount: payload.unitCount ?? lines.reduce((sum, line) => sum + line.quantity, 0),
           items: payload.items ?? lines.map((line) => ({ name: byId().get(line.id)?.name ?? "Product", model: byId().get(line.id)?.model ?? "", quantity: line.quantity })),
         };
-        if (mode() === "cart") clearCart();
+        clearCart();
         sessionStorage.removeItem(IDEM_KEY);
         sessionStorage.setItem(SUCCESS_KEY, JSON.stringify(saved));
         showSuccess(saved);
@@ -496,9 +502,6 @@ export function mountQuotePage(root: HTMLElement): void {
     sessionStorage.removeItem(SUCCESS_KEY);
     sessionStorage.removeItem(IDEM_KEY);
     form.reset();
-    const cart = form.querySelector<HTMLInputElement>('input[value="cart"]');
-    if (cart) cart.checked = true;
-    root.dataset.mode = "cart";
     success.hidden = true;
     form.hidden = false;
     root.querySelector<HTMLElement>("[data-quote-live]")?.removeAttribute("hidden");

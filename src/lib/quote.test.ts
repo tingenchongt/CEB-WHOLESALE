@@ -52,11 +52,11 @@ describe("quote validation", () => {
     if (!zero.ok) assert.ok(zero.errors.quantity);
   });
 
-  it("requires products for a cart and accepts a general request without them", () => {
+  it("requires products for every quote request", () => {
     const cart = validateQuoteSubmission({ ...base, inquiryType: "cart", items: [], idempotencyKey: "11111111-1111-4111-8111-111111111111" });
     assert.equal(cart.ok, false);
-    const general = validateQuoteSubmission({ ...base, inquiryType: "general", items: [], idempotencyKey: "11111111-1111-4111-8111-111111111111" });
-    assert.equal(general.ok, true);
+    const withoutProducts = validateQuoteSubmission({ ...base, inquiryType: "general", items: [], idempotencyKey: "11111111-1111-4111-8111-111111111111" });
+    assert.equal(withoutProducts.ok, false);
     const merged = validateQuoteSubmission({
       ...base,
       inquiryType: "cart",

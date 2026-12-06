@@ -48,10 +48,9 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 function normalizeBody(body: Record<string, unknown>): Record<string, unknown> {
-  const inquiryType = body.inquiryType === "selected" ? "cart" : body.inquiryType;
   let items = body.items;
-  if (!Array.isArray(items) && inquiryType === "cart" && typeof body.productId === "string" && body.productId.trim()) {
+  if (!Array.isArray(items) && typeof body.productId === "string" && body.productId.trim()) {
     items = [{ productId: body.productId, quantity: body.quantity }];
   }
-  return { ...body, inquiryType, items: items ?? [] };
+  return { ...body, inquiryType: "cart", items: items ?? [] };
 }
