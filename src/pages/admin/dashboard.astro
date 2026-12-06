@@ -37,9 +37,9 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
         <span>Unknown quantities are not included.</span>
       </article>
       <article>
-        <p>Needs confirmation</p>
+        <p>Snapshot only</p>
         <strong>{summary.needsConfirmation.toLocaleString("en-US")}</strong>
-        <span>Products still missing a confirmed price or stock quantity.</span>
+        <span>Products whose current price or stock has not been saved yet. The inventory table still shows the snapshot numbers.</span>
       </article>
     </div>
     <section class="dash-recent">
@@ -54,8 +54,8 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
                 <strong>{item.name}</strong>
                 <small>{item.brand}</small>
               </span>
-              <span>{item.priceUsd == null ? "Needs confirmation" : `$${item.priceUsd}`}</span>
-              <span>{item.stockQty == null ? "Needs confirmation" : item.stockQty.toLocaleString("en-US")}</span>
+              <span>{item.priceUsd == null ? "—" : `$${item.priceUsd}`}</span>
+              <span>{item.stockQty == null ? "—" : item.stockQty.toLocaleString("en-US")}</span>
               <span>
                 {when.format(new Date(item.inventoryUpdatedAt))}
                 {item.snapshotDate && <small>Snapshot {item.snapshotDate}</small>}

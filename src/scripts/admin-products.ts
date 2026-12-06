@@ -27,12 +27,37 @@ function text(value: string | number | null | undefined): string {
   return value == null || value === "" ? "—" : String(value);
 }
 
-function money(value: string | null): string {
-  return value == null ? "Needs confirmation" : `$${value}`;
+function formatUsd(value: string): string {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return value;
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount);
 }
 
-function quantity(product: Product): string {
-  return product.stockQty == null ? "Needs confirmation" : product.stockQty.toLocaleString("en-US");
+function uniqueText(values: string[]): string[] {
+  return [...new Set(values.filter((value) => value !== ""))];
+}
+
+function priceText(product: Product): string {
+  if (product.priceUsd != null) return formatUsd(product.priceUsd);
+  const prices = uniqueText(product.sources.map((source) => source.priceUsd));
+  return prices.length ? prices.map(formatUsd).join(" / ") : "—";
+}
+
+function stockText(product: Product): string {
+  if (product.stockQty != null) return product.stockQty.toLocaleString("en-US");
+  const quantities = uniqueText(product.sources.map((source) => String(source.stock)));
+  return quantities.length ? quantities.map((value) => Number(value).toLocaleString("en-US")).join(" / ") : "—";
+}
+
+function sortPrice(product: Product): number {
+  if (product.priceUsd != null) return Number(product.priceUsd);
+  const first = product.sources[0]?.priceUsd;
+  return first == null ? -1 : Number(first);
+}
+
+function sortQuantity(product: Product): number {
+  if (product.stockQty != null) return product.stockQty;
+  return product.sources[0]?.stock ?? -1;
 }
 
 function updated(value: string | null): string {
@@ -110,8 +135,8 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
     const key = sort.value.replace(/-asc|-desc/, "");
     rows = [...rows].sort((a, b) => {
       if (key === "name") return a.name.localeCompare(b.name) * direction;
-      if (key === "price") return ((a.priceUsd == null ? -1 : Number(a.priceUsd)) - (b.priceUsd == null ? -1 : Number(b.priceUsd))) * direction;
-      if (key === "quantity") return ((a.stockQty ?? -1) - (b.stockQty ?? -1)) * direction;
+      if (key === "price") return (sortPrice(a) - sortPrice(b)) * direction;
+      if (key === "quantity") return (sortQuantity(a) - sortQuantity(b)) * direction;
       const left = a.inventoryUpdatedAt ?? "";
       const right = b.inventoryUpdatedAt ?? "";
       return left.localeCompare(right) * direction;
@@ -134,8 +159,8 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
         text(product.model),
         text(product.sku),
         text(product.upc),
-        money(product.priceUsd),
-        quantity(product),
+        priceText(product),
+        stockText(product),
       ];
       const thumb = document.createElement("td");
       const img = document.createElement("img");
@@ -201,8 +226,10 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       upc: product?.upc ?? "",
       item: product?.item ?? "",
       image: product?.image ?? "",
-      priceUsd: product?.priceUsd ?? "",
-      stockQty: product?.stockQty == null ? "" : String(product.stockQty),
+      priceUsd: product?.priceUsd ?? (product && uniqueText(product.sources.map((source) => source.priceUsd)).length === 1 ? product.sources[0]?.priceUsd ?? "" : ""),
+      stockQty: product?.stockQty == null
+        ? (product && uniqueText(product.sources.map((source) => String(source.stock))).length === 1 ? String(product.sources[0]?.stock ?? "") : "")
+        : String(product.stockQty),
       visibility: product?.visibility ?? "visible",
     };
     for (const [name, value] of Object.entries(values)) {
@@ -213,7 +240,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       sources.replaceChildren();
       const heading = document.createElement("p");
       heading.textContent = product?.snapshotDate
-        ? `December 5, 2026 snapshot (${product.snapshotDate}). Current price and stock stay unconfirmed until you save them.`
+        ? `Source snapshot ${product.snapshotDate}. The table shows these prices and quantities. Saving stores them as the current inventory.`
         : "No source snapshot is attached to this product.";
       sources.append(heading);
       for (const source of product?.sources ?? []) {
