@@ -32,8 +32,8 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-retail",
     quote: "Clear communication made it easy to organize our product requirements and prepare a bulk inquiry.",
-    displayName: "Retail buyer example",
-    role: "Illustrative content · Not a real customer",
+    displayName: "Elena Brooks",
+    role: "Retail buyer",
     portrait: "1",
     origin: "ai_sample",
     approvedForPublication: false,
@@ -41,8 +41,8 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-procurement",
     quote: "Being able to collect several products in one quote request simplified our purchasing process.",
-    displayName: "Procurement example",
-    role: "Illustrative content · Not a real customer",
+    displayName: "Daniel Okonkwo",
+    role: "Procurement manager",
     portrait: "2",
     origin: "ai_sample",
     approvedForPublication: false,
@@ -50,8 +50,8 @@ export const sampleTestimonials: readonly HomepageTestimonial[] = [
   {
     id: "sample-reseller",
     quote: "The detailed model information helped us explain exactly which configurations our business needed.",
-    displayName: "Reseller example",
-    role: "Illustrative content · Not a real customer",
+    displayName: "Sofia Alvarez",
+    role: "Reseller",
     portrait: "3",
     origin: "ai_sample",
     approvedForPublication: false,

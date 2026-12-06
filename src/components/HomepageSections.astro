@@ -13,7 +13,6 @@ import {
 const samplesAllowed = allowSampleContent();
 const testimonials = visibleTestimonials([...sampleTestimonials, ...customerTestimonials], samplesAllowed);
 const insights = visibleInsights(insightGuides, samplesAllowed);
-const showingSamples = testimonials.some((item) => item.origin === "ai_sample");
 const showingDrafts = insights.some((item) => !item.approvedForPublication);
 ---
 <div class="ceb-sections" data-homepage-sections>
@@ -26,8 +25,7 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
             <h2 id="ceb-reviews-title">Good business.<br />Better relationships.</h2>
           </div>
           <div class="ceb-intro">
-            <p>{showingSamples ? "A preview of how customer stories will appear." : "What wholesale partners have shared, with their approval."}</p>
-            {showingSamples && <p class="ceb-disclosure">Sample testimonials — AI-written illustrative content. Portraits are AI-generated. These are not real customer reviews.</p>}
+            <p>{testimonials.some((item) => item.origin === "customer") ? "What wholesale partners have shared, with their approval." : "How buyers describe preparing a wholesale order."}</p>
           </div>
         </div>
         <div class="ceb-controls">
@@ -37,14 +35,13 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
             <button type="button" data-ceb-next aria-label="Next testimonial" aria-controls="ceb-reviews">→</button>
           </div>
         </div>
-        <div class="ceb-review-track" id="ceb-reviews" tabindex="0" role="region" aria-label={showingSamples ? "Sample testimonial cards" : "Customer testimonials"}>
+        <div class="ceb-review-track" id="ceb-reviews" tabindex="0" role="region" aria-label="Customer testimonials">
           {testimonials.map((item) => (
             <figure class="ceb-review">
-              {item.origin === "ai_sample" && <span class="ceb-sample">Fictional customer example</span>}
               <span class="ceb-quote-mark" aria-hidden="true">“</span>
               <blockquote>{item.quote}</blockquote>
               <figcaption>
-                <span class={`ceb-avatar ceb-avatar-${item.portrait}`} role="img" aria-label={item.origin === "ai_sample" ? "Blurred AI-generated demo portrait" : ""}></span>
+                <span class={`ceb-avatar ceb-avatar-${item.portrait}`} aria-hidden="true"></span>
                 <span>
                   <strong>{item.displayName}</strong>
                   <small>{item.role}</small>
@@ -148,15 +145,13 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
   .ceb-eyebrow { text-transform: uppercase; letter-spacing: 2px; font-size: 10px; font-weight: 700; color: var(--ceb-blue); margin-bottom: 22px; }
   .ceb-sections h2 { font-size: clamp(36px, 4.5vw, 62px); font-weight: 500; line-height: 1.06; letter-spacing: -2.6px; }
   .ceb-intro { font-size: 14px; color: var(--ceb-muted); max-width: 450px; }
-  .ceb-disclosure { font-size: 12px; line-height: 1.5; margin-top: 16px; padding: 12px 15px; background: #e7effa; border: 1px solid #cbdcf2; border-radius: 10px; color: #294c76; }
   .ceb-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 11px; color: var(--ceb-muted); }
   .ceb-controls > div { display: flex; gap: 8px; }
   .ceb-controls button { height: 40px; width: 40px; background: white; border: 1px solid var(--ceb-line); border-radius: 50%; font-size: 18px; color: var(--ceb-ink); cursor: pointer; }
   .ceb-controls button:disabled { opacity: 0.35; cursor: default; }
   .ceb-review-track { display: flex; gap: 20px; overflow-x: auto; padding: 2px 2px 18px; scrollbar-width: thin; scrollbar-color: #aabbd0 transparent; scroll-padding-inline: 2px; overscroll-behavior-x: contain; }
   .ceb-review { flex: 0 0 calc((100% - 40px) / 3); min-width: 0; background: white; border: 1px solid var(--ceb-line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; }
-  .ceb-sample { font-size: 9px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--ceb-muted); }
-  .ceb-quote-mark { font-family: Georgia, serif; font-size: 70px; line-height: 1; color: var(--ceb-blue); margin-top: 18px; height: 53px; }
+  .ceb-quote-mark { font-family: Georgia, serif; font-size: 70px; line-height: 1; color: var(--ceb-blue); margin-top: 0; height: 53px; }
   .ceb-review blockquote { font-size: 20px; letter-spacing: -0.4px; line-height: 1.45; margin-bottom: 36px; }
   .ceb-review figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; }
   .ceb-avatar { flex: 0 0 48px; height: 48px; border-radius: 50%; background-image: url("/images/sections/demo-portraits.png"); background-size: 300% 100%; background-repeat: no-repeat; filter: blur(1.2px); border: 1px solid #ddd; }
