@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
-import { company } from "../data/site";
 import Testimonials from "../components/Testimonials.astro";
+import WhatsAppInvite from "../components/WhatsAppInvite.astro";
 import "../styles/about.css";
 
 const values = [
@@ -46,8 +46,6 @@ const reasons = [
   },
 ];
 
-/** Same WhatsApp chat the homepage uses for Chat on WhatsApp. */
-const bookingHref = company.whatsappHref;
 ---
 
 <Base
@@ -155,14 +153,9 @@ const bookingHref = company.whatsappHref;
 
     <Testimonials />
 
-    <section class="about-close-wrap" aria-labelledby="about-cta">
-      <div class="about-wrap about-close">
-        <div class="about-reveal">
-          <p class="about-eyebrow">Let’s work together</p>
-          <h2 id="about-cta">Your next partnership<br />starts here.</h2>
-          <p>Tell us what you’re sourcing. Let’s start a conversation.</p>
-        </div>
-        <a class="about-book" href={bookingHref} target="_blank" rel="noopener noreferrer">Chat on WhatsApp <span aria-hidden="true">→</span></a>
+    <section class="about-invite" aria-label="Chat with CEB Wholesale on WhatsApp">
+      <div class="about-wrap">
+        <WhatsAppInvite />
       </div>
     </section>
   </div>

@@ -1,0 +1,124 @@
+---
+import { ownerPortrait } from "../data/why";
+import { company } from "../data/site";
+---
+
+<div class="ceb-proof-intro">
+  <div class="ceb-proof-brand">
+    <img src="/images/ceb-mark.webp" alt="CEB Wholesale" width="406" height="220" />
+    <p>Brand-name electronics. Clear communication. A practical approach to wholesale.</p>
+  </div>
+  <div class="ceb-proof-invite">
+    <p class="ceb-proof-statement">
+      <span>Your next business relationship starts with a conversation.</span>
+      <span>Let’s talk about what your business needs.</span>
+    </p>
+    <div class="ceb-proof-row">
+      <div class="ceb-proof-owner">
+        <img src={ownerPortrait.src} alt="" width={ownerPortrait.width} height={ownerPortrait.height} />
+        <div>
+          <strong>{ownerPortrait.name}</strong>
+          <span>{ownerPortrait.title}</span>
+        </div>
+      </div>
+      <a class="ceb-proof-cta" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">
+        Chat on WhatsApp <span aria-hidden="true">→</span>
+        <span class="ceb-proof-sr">opens in a new tab</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ceb-proof-intro {
+    --ink: #182426;
+    --muted: #5c6a6c;
+    --blue: #0868d9;
+    display: grid;
+    grid-template-columns: minmax(240px, 0.78fr) minmax(0, 1.35fr);
+    gap: 40px 64px;
+    align-items: start;
+    color: var(--ink);
+    font-family: Manrope, Inter, sans-serif;
+  }
+  .ceb-proof-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .ceb-proof-brand img {
+    display: block;
+    width: 148px;
+    height: auto;
+  }
+  .ceb-proof-brand p {
+    max-width: 28ch;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .ceb-proof-statement {
+    max-width: 22em;
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(32px, 2.4vw, 40px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .ceb-proof-statement span { display: block; text-wrap: balance; }
+  .ceb-proof-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 36px;
+  }
+  .ceb-proof-owner { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ceb-proof-owner img {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+  .ceb-proof-owner strong,
+  .ceb-proof-owner span { display: block; }
+  .ceb-proof-owner strong { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .ceb-proof-owner span { color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .ceb-proof-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: none;
+    min-height: 54px;
+    padding: 0 26px;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ceb-proof-cta:hover { background: #005fc3; color: #fff; text-decoration: none; }
+  .ceb-proof-cta:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 980px) {
+    .ceb-proof-intro { grid-template-columns: 1fr; gap: 36px; }
+  }
+  @media (max-width: 640px) {
+    .ceb-proof-row { align-items: flex-start; flex-direction: column; }
+    .ceb-proof-statement { font-size: clamp(28px, 7vw, 34px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ceb-proof-cta { transition: none; }
+  }
+</style>
