@@ -30,11 +30,9 @@ export function mountQuotePage(root: HTMLElement): void {
   let pickerTrigger: HTMLElement | null = null;
   let sending = false;
   let pickerMatches: PublicCard[] = [];
-  let pickerShown = 0;
-  let pickerNeedsPaint = true;
-  let pickerFrame = 0;
   let pickerFadeFrame = 0;
-  const pickerBatch = 16;
+  let pageScroll = 0;
+  let pageLocked = false;
   const pickerScroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
 
   const byId = () => new Map(catalog.map((product) => [product.id, product]));
@@ -126,77 +124,69 @@ export function mountQuotePage(root: HTMLElement): void {
     });
   };
 
-  const paintSkeletons = (scroller: HTMLElement) => {
-    scroller.replaceChildren();
-    for (let index = 0; index < 8; index += 1) {
-      const card = document.createElement("article");
-      card.className = "picker-card picker-skeleton";
-      card.setAttribute("aria-hidden", "true");
-      card.innerHTML = `<div class="picker-photo"></div><div class="picker-skel"></div><div class="picker-skel picker-skel-short"></div><div class="picker-skel"></div>`;
-      scroller.append(card);
-    }
+  const pickerGrid = (cards: string) => {
+    const grid = document.createElement("div");
+    grid.className = "quote-picker-grid";
+    grid.innerHTML = cards;
+    return grid;
   };
 
-  const appendPickerBatch = () => {
-    if (!pickerScroller || catalogState !== "ready") return;
-    const next = pickerMatches.slice(pickerShown, pickerShown + pickerBatch);
-    if (!next.length) return;
-    const start = pickerShown;
-    pickerScroller.insertAdjacentHTML("beforeend", next.map((product, index) => pickerCard(product, replaceId, start + index)).join(""));
-    pickerShown += next.length;
+  const pickerStatus = (message: string) => {
+    const note = document.createElement("p");
+    note.className = "quote-picker-status";
+    note.textContent = message;
+    return note;
   };
 
   const renderPicker = () => {
     const count = picker.querySelector<HTMLElement>("[data-picker-count]");
-    const empty = picker.querySelector<HTMLElement>("[data-picker-empty]");
-    if (!pickerScroller || !count || !empty || picker.hidden || pickerScroller.clientHeight === 0) return;
-    if (pickerFrame) cancelAnimationFrame(pickerFrame);
-    pickerFrame = 0;
-    pickerShown = 0;
+    if (!pickerScroller || !count || picker.hidden) return;
     pickerScroller.scrollTop = 0;
     if (catalogState === "loading") {
       count.textContent = "Loading products…";
-      empty.hidden = true;
-      paintSkeletons(pickerScroller);
+      const skeletons = Array.from({ length: 8 }, () => `<article class="picker-card picker-skeleton" aria-hidden="true"><div class="picker-photo"></div><div class="picker-skel"></div><div class="picker-skel picker-skel-short"></div><div class="picker-skel"></div></article>`).join("");
+      pickerScroller.replaceChildren(pickerGrid(skeletons));
       return;
     }
     if (catalogState === "error") {
       count.textContent = "Products unavailable";
-      empty.hidden = false;
-      empty.textContent = "The product list could not be loaded. Your saved quote list is still on this page.";
-      pickerScroller.replaceChildren();
+      pickerScroller.replaceChildren(pickerStatus("The product list could not be loaded. Your saved quote list is still on this page."));
       return;
     }
     pickerMatches = pickerProducts();
     count.textContent = `${pickerMatches.length} of ${catalog.length} products`;
-    empty.hidden = pickerMatches.length > 0;
-    empty.textContent = "No products match. Try another model, SKU, or UPC.";
-    pickerScroller.replaceChildren();
-    appendPickerBatch();
-    pickerFrame = requestAnimationFrame(() => {
-      pickerFrame = 0;
-      if (picker.hidden || !pickerScroller) return;
-      const card = pickerScroller.querySelector<HTMLElement>(".picker-card");
-      if (card && card.getBoundingClientRect().height >= 200 && pickerScroller.scrollHeight <= pickerScroller.clientHeight + 8) appendPickerBatch();
-    });
-  };
-
-  const pickerObserver = new ResizeObserver(() => {
-    if (!pickerNeedsPaint || picker.hidden || !pickerScroller || pickerScroller.clientHeight === 0) return;
-    pickerNeedsPaint = false;
-    renderPicker();
-  });
-
-  const schedulePickerRender = () => {
-    pickerNeedsPaint = true;
-    pickerObserver.disconnect();
-    if (picker.hidden || !pickerScroller) return;
-    if (pickerScroller.clientHeight > 0) {
-      pickerNeedsPaint = false;
-      renderPicker();
+    if (!pickerMatches.length) {
+      pickerScroller.replaceChildren(pickerStatus("No products match. Try another model, SKU, or UPC."));
       return;
     }
-    pickerObserver.observe(pickerScroller);
+    pickerScroller.replaceChildren(pickerGrid(pickerMatches.map((product, index) => pickerCard(product, replaceId, index)).join("")));
+  };
+
+  const schedulePickerRender = () => {
+    if (picker.hidden) return;
+    renderPicker();
+  };
+
+  const lockPage = () => {
+    if (pageLocked) return;
+    pageScroll = window.scrollY;
+    pageLocked = true;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${pageScroll}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+  };
+
+  const unlockPage = () => {
+    if (!pageLocked) return;
+    pageLocked = false;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    window.scrollTo(0, pageScroll);
   };
 
   const openPicker = (trigger: HTMLElement, nextReplaceId = "") => {
@@ -212,7 +202,7 @@ export function mountQuotePage(root: HTMLElement): void {
       banner.textContent = product && kept != null ? `The requested quantity stays ${kept.toLocaleString("en-US")}.` : "";
     }
     picker.hidden = false;
-    document.body.style.overflow = "hidden";
+    lockPage();
     if (pickerFadeFrame) cancelAnimationFrame(pickerFadeFrame);
     picker.classList.remove("is-open");
     pickerFadeFrame = requestAnimationFrame(() => {
@@ -220,21 +210,17 @@ export function mountQuotePage(root: HTMLElement): void {
       if (!picker.hidden) picker.classList.add("is-open");
     });
     schedulePickerRender();
-    picker.querySelector<HTMLInputElement>("[data-picker-search]")?.focus();
+    picker.querySelector<HTMLInputElement>("[data-picker-search]")?.focus({ preventScroll: true });
   };
 
   const closePicker = () => {
-    if (pickerFrame) cancelAnimationFrame(pickerFrame);
     if (pickerFadeFrame) cancelAnimationFrame(pickerFadeFrame);
-    pickerFrame = 0;
     pickerFadeFrame = 0;
-    pickerObserver.disconnect();
-    pickerNeedsPaint = true;
     picker.classList.remove("is-open");
     picker.hidden = true;
     replaceId = "";
-    document.body.style.overflow = "";
-    pickerTrigger?.focus();
+    unlockPage();
+    pickerTrigger?.focus({ preventScroll: true });
     pickerTrigger = null;
   };
 
@@ -277,18 +263,6 @@ export function mountQuotePage(root: HTMLElement): void {
     writeCart(setLineQuantity(readCart(), input.dataset.lineQty, quantity));
   });
 
-  picker.addEventListener("wheel", (event) => {
-    const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
-    const target = event.target as Element | null;
-    if (!scroller || target?.closest("input, select, textarea")) return;
-    if (scroller.scrollHeight <= scroller.clientHeight) return;
-    event.preventDefault();
-    scroller.scrollBy({ top: event.deltaY });
-  }, { passive: false });
-  pickerScroller?.addEventListener("scroll", () => {
-    if (picker.hidden || catalogState !== "ready" || !pickerScroller) return;
-    if (pickerScroller.scrollTop + pickerScroller.clientHeight >= pickerScroller.scrollHeight - 480) appendPickerBatch();
-  }, { passive: true });
   pickerScroller?.addEventListener("error", (event) => {
     const image = event.target;
     if (image instanceof HTMLImageElement) image.hidden = true;
@@ -309,7 +283,7 @@ export function mountQuotePage(root: HTMLElement): void {
     const scroll = target?.closest<HTMLButtonElement>("[data-picker-scroll]");
     if (scroll) {
       const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
-      const amount = (scroller?.querySelector("article")?.getBoundingClientRect().height ?? 280) + 12;
+      const amount = (scroller?.querySelector("article")?.getBoundingClientRect().height ?? 320) + 18;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       scroller?.scrollBy({ top: Number(scroll.dataset.pickerScroll) * amount, behavior: reduced ? "auto" : "smooth" });
     }
@@ -510,10 +484,10 @@ function pickerCard(product: PublicCard, replaceId: string, index: number): stri
   const model = product.model ? `Model: ${escapeHtml(product.model)}` : "";
   const loading = index < 8 ? "eager" : "lazy";
   const photo = `<div class="picker-photo"><img src="${escapeHtml(product.image)}" alt="" width="320" height="240" decoding="async" loading="${loading}" /></div><h3>${escapeHtml(product.name)}</h3><p class="picker-model">${model}</p>`;
-  if (replaceId) {
-    return `<article class="picker-card is-replace">${photo}<button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Use this product</button></article>`;
-  }
-  return `<article class="picker-card">${photo}<label>Quantity <input data-picker-qty inputmode="numeric" value="1" aria-label="Quantity for ${escapeHtml(product.name)}" /></label><button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Add to quote</button></article>`;
+  const action = replaceId
+    ? `<button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Use this product</button>`
+    : `<label>Quantity <input data-picker-qty inputmode="numeric" value="1" aria-label="Quantity for ${escapeHtml(product.name)}" /></label><button class="picker-use" type="button" data-picker-choose="${escapeHtml(product.id)}">Add to quote</button>`;
+  return `<article class="picker-card${replaceId ? " is-replace" : ""}" data-product-id="${escapeHtml(product.id)}">${photo}<div class="picker-actions">${action}</div></article>`;
 }
 
 function fillFilters(picker: HTMLElement, products: PublicCard[]) {
