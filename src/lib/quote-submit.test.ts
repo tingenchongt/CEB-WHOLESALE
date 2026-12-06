@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, describe, it } from "node:test";
+import { PDFDocument } from "pdf-lib";
+import { quotePdfCopy, renderQuotePdf } from "./quote-pdf.ts";
+
+const dir = await mkdtemp(path.join(tmpdir(), "ceb-quote-"));
+process.env.DATABASE_URL = "";
+process.env.PGLITE_DIR = dir;
+
+const { submitQuoteRequest, listQuotes, getAdminQuote, countNewQuotes } = await import("./quote-requests.ts");
+
+after(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+const contact = {
+  firstName: "Ada",
+  lastName: "Lovelace",
+  company: "Analytical Engines",
+  email: "ada@buyers.example",
+  phone: "+1 5550100142",
+  country: "United States",
+  cityPostal: "New York 10001",
+  message: "Need both configurations.",
+  inquiryType: "cart" as const,
+  idempotencyKey: "22222222-2222-4222-8222-222222222222",
+  items: [
+    { productId: "ceb-001", quantity: 2 },
+    { productId: "ceb-002", quantity: 5 },
+  ],
+};
+
+describe("quote requests", () => {
+  it("saves one multi-product request and treats a repeat as the same record", async () => {
+    const first = await submitQuoteRequest(contact);
+    assert.equal("error" in first, false);
+    if ("error" in first) return;
+    const again = await submitQuoteRequest(contact);
+    assert.equal("error" in again, false);
+    if ("error" in again) return;
+    assert.equal(again.id, first.id);
+    assert.equal(again.replay, true);
+    assert.equal(again.reference, first.reference);
+    const list = await listQuotes();
+    assert.equal(list.filter((quote) => quote.id === first.id).length, 1);
+    assert.equal(list.find((quote) => quote.id === first.id)?.productCount, 2);
+    assert.equal(list.find((quote) => quote.id === first.id)?.unitCount, 7);
+    const detail = await getAdminQuote(first.id);
+    assert.ok(detail);
+    assert.equal(detail?.items.length, 2);
+    assert.equal(detail?.items[0].quantity, 2);
+    assert.equal(detail?.items.reduce((sum, item) => sum + item.quantity, 0), 7);
+    assert.notEqual(detail?.items[0].name, "");
+    const pdf = await renderQuotePdf({
+      reference: detail!.reference,
+      submittedAt: detail!.submittedAt,
+      firstName: detail!.firstName,
+      lastName: detail!.lastName,
+      company: detail!.company,
+      email: detail!.email,
+      phone: detail!.phone,
+      country: detail!.country,
+      cityPostal: detail!.cityPostal,
+      message: detail!.message,
+      items: detail!.items.map((item) => ({ name: item.name, model: item.model, sku: item.sku, upc: item.upc, quantity: item.quantity })),
+    });
+    const text = quotePdfCopy({
+      reference: detail!.reference,
+      submittedAt: detail!.submittedAt,
+      firstName: detail!.firstName,
+      lastName: detail!.lastName,
+      company: detail!.company,
+      email: detail!.email,
+      phone: detail!.phone,
+      country: detail!.country,
+      cityPostal: detail!.cityPostal,
+      message: detail!.message,
+      items: detail!.items.map((item) => ({ name: item.name, model: item.model, sku: item.sku, upc: item.upc, quantity: item.quantity })),
+    }).join("\n");
+    assert.match(text, /Wholesale Quote Request/);
+    assert.doesNotMatch(text, /Invoice|\$|stock/i);
+    assert.match(text, new RegExp(detail!.items[0].name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.equal(Buffer.from(pdf.subarray(0, 5)).toString(), "%PDF-");
+    assert.ok((await countNewQuotes()) >= 1);
+  });
+
+  it("does not save a request that includes an unknown product", async () => {
+    const before = (await listQuotes()).length;
+    const rejected = await submitQuoteRequest({
+      ...contact,
+      idempotencyKey: "33333333-3333-4333-8333-333333333333",
+      items: [{ productId: "missing-product", quantity: 1 }],
+    });
+    assert.deepEqual(rejected, { error: "unavailable", unavailable: ["missing-product"] });
+    assert.equal((await listQuotes()).length, before);
+  });
+
+  it("keeps a long product table on more than one page", async () => {
+    const items = Array.from({ length: 36 }, (_, index) => ({
+      name: `Catalog product ${index + 1} with a long wholesale description that has to wrap inside the product column`,
+      model: `MODEL-${index + 1}`,
+      sku: `SKU${index + 1}`,
+      upc: "195133178556",
+      quantity: index + 1,
+    }));
+    const pdf = await renderQuotePdf({
+      reference: "QR-251205-TEST01",
+      submittedAt: "Dec 5, 2026",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      company: "Analytical Engines",
+      email: "ada@buyers.example",
+      phone: "",
+      country: "United States",
+      cityPostal: "New York 10001",
+      message: "Long list",
+      items,
+    });
+    const document = await PDFDocument.load(pdf);
+    assert.ok(document.getPageCount() > 1);
+  });
+});

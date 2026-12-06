@@ -1,0 +1,456 @@
+import { validateQuoteSubmission } from "../lib/quote-fields";
+import { addLine, CART_EVENT, cartTotals, clearCart, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
+import { loadPublicCatalog } from "./quote-cart-ui";
+
+type PublicCard = {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  model: string | null;
+  sku: string | null;
+  upc: string | null;
+  image: string;
+};
+
+const SUCCESS_KEY = "ceb-quote-success";
+const IDEM_KEY = "ceb-quote-idem";
+
+export function mountQuotePage(root: HTMLElement): void {
+  const form = root.querySelector<HTMLFormElement>("#quote-form");
+  const success = root.querySelector<HTMLElement>("#quote-success");
+  const picker = root.querySelector<HTMLElement>("#quote-picker");
+  if (!form || !success || !picker) return;
+
+  let catalog: PublicCard[] = [];
+  let replaceId = "";
+  let pickerTrigger: HTMLElement | null = null;
+  let sending = false;
+
+  const byId = () => new Map(catalog.map((product) => [product.id, product]));
+  const mode = () => form.querySelector<HTMLInputElement>('input[name="inquiry-type"]:checked')?.value ?? "cart";
+
+  if ((root.dataset.product || root.dataset.browse === "1") && sessionStorage.getItem(SUCCESS_KEY)) {
+    sessionStorage.removeItem(SUCCESS_KEY);
+  }
+
+  const prefill = () => {
+    if (sessionStorage.getItem(SUCCESS_KEY)) return;
+    const productId = root.dataset.product ?? "";
+    if (!productId || sessionStorage.getItem(`ceb-quote-prefill:${productId}`)) return;
+    const lines = readCart();
+    if (!lines.some((line) => line.id === productId)) {
+      const next = addLine(lines, productId, 1);
+      if (next.quantity) writeCart(next.lines);
+    }
+    sessionStorage.setItem(`ceb-quote-prefill:${productId}`, "1");
+  };
+
+  const renderList = () => {
+    const lines = readCart();
+    const list = root.querySelector<HTMLElement>("[data-quote-lines]");
+    const totals = root.querySelector<HTMLElement>("[data-quote-totals]");
+    if (!list || !totals) return;
+    const products = byId();
+    if (!lines.length) {
+      list.innerHTML = `<p class="quote-empty">Your quote list is empty. Add the products you want priced.</p>`;
+    } else {
+      list.innerHTML = lines.map((line) => lineCard(line, products.get(line.id))).join("");
+    }
+    const summary = cartTotals(lines);
+    totals.textContent = `${summary.products} ${summary.products === 1 ? "product" : "products"} · ${summary.units.toLocaleString("en-US")} requested ${summary.units === 1 ? "unit" : "units"}`;
+  };
+
+  const showErrors = (errors: Record<string, string>) => {
+    let first: HTMLElement | null = null;
+    form.querySelectorAll<HTMLElement>("[data-error]").forEach((node) => {
+      const key = node.dataset.error ?? "";
+      const message = errors[key] ?? "";
+      node.hidden = !message;
+      node.textContent = message;
+      const fieldName = ({
+        firstName: "first-name",
+        lastName: "last-name",
+        company: "company",
+        email: "email",
+        phone: "phone",
+        country: "country",
+        cityPostal: "city-postal",
+        message: "message",
+        items: "inquiry-type",
+        inquiryType: "inquiry-type",
+      } as Record<string, string>)[key];
+      const field = fieldName ? form.querySelector<HTMLElement>(`[name="${fieldName}"]`) : null;
+      if (!field) return;
+      if (message) {
+        field.setAttribute("aria-invalid", "true");
+        if (!node.id) node.id = `quote-error-${key}`;
+        field.setAttribute("aria-describedby", node.id);
+        first ??= field;
+      } else {
+        field.setAttribute("aria-invalid", "false");
+        field.removeAttribute("aria-describedby");
+      }
+    });
+    const banner = root.querySelector<HTMLElement>("#quote-form-error");
+    if (banner) {
+      const messages = Object.values(errors).filter(Boolean);
+      banner.hidden = messages.length === 0;
+      banner.textContent = messages[0] ?? "";
+    }
+    return first;
+  };
+
+  const renderPicker = () => {
+    const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
+    const count = picker.querySelector<HTMLElement>("[data-picker-count]");
+    const empty = picker.querySelector<HTMLElement>("[data-picker-empty]");
+    if (!scroller || !count || !empty) return;
+    const search = (picker.querySelector<HTMLInputElement>("[data-picker-search]")?.value ?? "").trim().toLowerCase();
+    const brand = picker.querySelector<HTMLSelectElement>("[data-picker-brand]")?.value ?? "";
+    const category = picker.querySelector<HTMLSelectElement>("[data-picker-category]")?.value ?? "";
+    const matches = catalog.filter((product) => {
+      if (brand && product.brand !== brand) return false;
+      if (category && product.category !== category) return false;
+      if (!search) return true;
+      return [product.name, product.brand, product.model, product.sku, product.upc].filter(Boolean).join(" ").toLowerCase().includes(search);
+    });
+    count.textContent = `${matches.length} of ${catalog.length} products`;
+    empty.hidden = matches.length > 0;
+    scroller.innerHTML = matches.map((product) => pickerCard(product, replaceId)).join("");
+  };
+
+  const openPicker = (trigger: HTMLElement, nextReplaceId = "") => {
+    replaceId = nextReplaceId;
+    pickerTrigger = trigger;
+    const banner = picker.querySelector<HTMLElement>("[data-picker-replace]");
+    const product = byId().get(replaceId);
+    if (banner) {
+      banner.hidden = !replaceId;
+      banner.textContent = product
+        ? `Choose a replacement for ${product.name}. The requested quantity stays ${readCart().find((line) => line.id === replaceId)?.quantity ?? ""}.`
+        : "";
+    }
+    picker.hidden = false;
+    document.body.style.overflow = "hidden";
+    renderPicker();
+    picker.querySelector<HTMLInputElement>("[data-picker-search]")?.focus();
+  };
+
+  const closePicker = () => {
+    picker.hidden = true;
+    replaceId = "";
+    document.body.style.overflow = "";
+    pickerTrigger?.focus();
+    pickerTrigger = null;
+  };
+
+  form.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.name === "inquiry-type") root.dataset.mode = mode();
+  });
+  root.dataset.mode = mode();
+
+  root.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const open = target?.closest<HTMLButtonElement>("[data-open-picker]");
+    if (open) {
+      const line = open.dataset.changeLine ?? "";
+      openPicker(open, line);
+      return;
+    }
+    const remove = target?.closest<HTMLButtonElement>("[data-remove-line]");
+    if (remove) {
+      writeCart(removeLine(readCart(), remove.dataset.removeLine ?? ""));
+      return;
+    }
+  });
+  root.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    if (!input.dataset.lineQty) return;
+    const quantity = normalizeQuantity(input.value);
+    if (quantity == null) {
+      showErrors({ quantity: "Enter a whole number of at least 1." });
+      input.value = String(readCart().find((line) => line.id === input.dataset.lineQty)?.quantity ?? 1);
+      return;
+    }
+    writeCart(setLineQuantity(readCart(), input.dataset.lineQty, quantity));
+  });
+
+  picker.addEventListener("input", renderPicker);
+  picker.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest("[data-picker-close]")) closePicker();
+    const scroll = target?.closest<HTMLButtonElement>("[data-picker-scroll]");
+    if (scroll) {
+      const scroller = picker.querySelector<HTMLElement>("[data-picker-scroller]");
+      const amount = (scroller?.querySelector("article")?.getBoundingClientRect().width ?? 240) + 12;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller?.scrollBy({ left: Number(scroll.dataset.pickerScroll) * amount, behavior: reduced ? "auto" : "smooth" });
+    }
+    const choose = target?.closest<HTMLButtonElement>("[data-picker-choose]");
+    if (!choose) return;
+    const productId = choose.dataset.pickerChoose ?? "";
+    const scope = choose.closest("article");
+    const quantity = normalizeQuantity(scope?.querySelector<HTMLInputElement>("[data-picker-qty]")?.value ?? "1");
+    if (quantity == null) return;
+    if (replaceId) {
+      const current = readCart().find((line) => line.id === replaceId)?.quantity ?? quantity;
+      const result = replaceLine(readCart(), replaceId, productId);
+      writeCart(result.lines);
+      const name = byId().get(productId)?.name ?? "That product";
+      toast(result.merged ? `Combined with ${name}, which was already in your quote. New quantity: ${result.quantity.toLocaleString("en-US")}.` : `${name} replaced the selected product. Quantity remains ${current.toLocaleString("en-US")}.`);
+      closePicker();
+      return;
+    }
+    const result = addLine(readCart(), productId, quantity);
+    if (!result.quantity) {
+      toast("Your quote list is full. Remove a product before adding another.");
+      return;
+    }
+    writeCart(result.lines);
+    const name = byId().get(productId)?.name ?? "That product";
+    toast(result.merged ? `${name} is now ${result.quantity.toLocaleString("en-US")} units in your quote.` : `Added ${name}. Quantity: ${result.quantity.toLocaleString("en-US")}.`);
+  });
+  picker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closePicker();
+    }
+    if (event.key === "Tab") trap(picker, event);
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (sending) return;
+    const lines = readCart();
+    const unavailable = lines.filter((line) => catalog.length > 0 && !byId().has(line.id)).map((line) => line.id);
+    if (mode() === "cart" && unavailable.length) {
+      showErrors({ items: "Remove products that are no longer listed, then submit again." })?.focus();
+      renderList();
+      return;
+    }
+    const data = new FormData(form);
+    const idempotencyKey = sessionStorage.getItem(IDEM_KEY) || crypto.randomUUID();
+    sessionStorage.setItem(IDEM_KEY, idempotencyKey);
+    const body = {
+      botField: data.get("bot-field"),
+      firstName: data.get("first-name"),
+      lastName: data.get("last-name"),
+      company: data.get("company"),
+      email: data.get("email"),
+      phoneCode: data.get("phone-code"),
+      phone: data.get("phone"),
+      inquiryType: data.get("inquiry-type"),
+      country: data.get("country"),
+      cityPostal: data.get("city-postal"),
+      message: data.get("message"),
+      items: mode() === "cart" ? lines.map((line) => ({ productId: line.id, quantity: line.quantity })) : [],
+      idempotencyKey,
+    };
+    const checked = validateQuoteSubmission(body);
+    if (!checked.ok) {
+      showErrors(checked.errors)?.focus();
+      return;
+    }
+    sending = true;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const label = submit?.innerHTML ?? "";
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "Sending…";
+    }
+    showErrors({});
+    try {
+      const response = await fetch("/api/quote/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+      const payload = await response.json() as { ok?: boolean; error?: string; errors?: Record<string, string>; unavailable?: string[]; reference?: string; downloadToken?: string };
+      if (response.ok && payload.ok && payload.reference && payload.downloadToken) {
+        if (mode() === "cart") clearCart();
+        sessionStorage.removeItem(IDEM_KEY);
+        const saved = { reference: payload.reference, token: payload.downloadToken };
+        sessionStorage.setItem(SUCCESS_KEY, JSON.stringify(saved));
+        showSuccess(saved);
+        return;
+      }
+      if (payload.unavailable?.length) renderList();
+      if (payload.errors) showErrors(payload.errors)?.focus();
+      else {
+        const banner = root.querySelector<HTMLElement>("#quote-form-error");
+        if (banner) {
+          banner.hidden = false;
+          banner.textContent = payload.error || "We couldn't send your request. Your details are still here. Please try again.";
+        }
+      }
+    } catch {
+      const banner = root.querySelector<HTMLElement>("#quote-form-error");
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = "We couldn't send your request. Your details are still here. Please try again.";
+      }
+    }
+    sending = false;
+    if (submit) {
+      submit.disabled = false;
+      submit.innerHTML = label;
+    }
+  });
+
+  root.querySelector("#quote-download")?.addEventListener("click", () => {
+    const saved = readSuccess();
+    if (saved) void downloadPdf(saved.token, saved.reference);
+  });
+  root.querySelector("#quote-another")?.addEventListener("click", () => {
+    sessionStorage.removeItem(SUCCESS_KEY);
+    sessionStorage.removeItem(IDEM_KEY);
+    form.reset();
+    const cart = form.querySelector<HTMLInputElement>('input[value="cart"]');
+    if (cart) cart.checked = true;
+    root.dataset.mode = "cart";
+    success.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLInputElement>('input[name="first-name"]')?.focus();
+  });
+
+  window.addEventListener(CART_EVENT, renderList);
+  prefill();
+  renderList();
+  const saved = readSuccess();
+  if (saved) showSuccess(saved);
+
+  void loadPublicCatalog().then((products) => {
+    catalog = products;
+    fillFilters(picker, products);
+    if (root.dataset.query) {
+      const search = picker.querySelector<HTMLInputElement>("[data-picker-search]");
+      if (search) search.value = root.dataset.query;
+    }
+    renderList();
+    renderPicker();
+    if (root.dataset.browse === "1") {
+      const trigger = root.querySelector<HTMLElement>("[data-open-picker]") ?? form;
+      openPicker(trigger);
+    }
+  }).catch(() => {
+    toast("The product list could not be loaded. Your saved quote list is still on this page.");
+  });
+
+  function showSuccess(saved: { reference: string; token: string }) {
+    form.hidden = true;
+    success.hidden = false;
+    const reference = success.querySelector<HTMLElement>("[data-reference]");
+    if (reference) reference.textContent = saved.reference;
+    success.focus();
+  }
+}
+
+function lineCard(line: CartLine, product: PublicCard | undefined): string {
+  const missing = !product;
+  const name = product?.name ?? "This product is no longer listed";
+  const model = product?.model ? `Model: ${escapeHtml(product.model)}` : "";
+  const sku = product?.sku ? `<p>SKU: ${escapeHtml(product.sku)}</p>` : "";
+  const upc = product?.upc ? `<p>UPC: ${escapeHtml(product.upc)}</p>` : "";
+  const image = product?.image ? `<img src="${escapeHtml(product.image)}" alt="" />` : "";
+  return `<article class="quote-line${missing ? " is-missing" : ""}">
+    <div class="quote-line-photo">${image}</div>
+    <div>
+      <h3>${escapeHtml(name)}</h3>
+      ${model ? `<p>${model}</p>` : ""}
+      ${sku}${upc}
+      ${missing ? `<p class="quote-missing">Remove this product before submitting. It is no longer in the catalog.</p>` : ""}
+      <label>Quantity <input data-line-qty="${escapeHtml(line.id)}" inputmode="numeric" value="${line.quantity}" aria-label="Quantity for ${escapeHtml(name)}" /></label>
+      <div class="quote-line-actions">
+        ${missing ? "" : `<button type="button" data-open-picker data-change-line="${escapeHtml(line.id)}">Change product</button>`}
+        <button type="button" data-remove-line="${escapeHtml(line.id)}">Remove</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function pickerCard(product: PublicCard, replaceId: string): string {
+  const action = replaceId ? "Use this product" : "Add to quote";
+  return `<article class="picker-card">
+    <div class="picker-photo"><img src="${escapeHtml(product.image)}" alt="" /></div>
+    <h3>${escapeHtml(product.name)}</h3>
+    ${product.model ? `<p>Model: ${escapeHtml(product.model)}</p>` : ""}
+    <label>Quantity <input data-picker-qty inputmode="numeric" value="1" aria-label="Quantity for ${escapeHtml(product.name)}" /></label>
+    <button type="button" data-picker-choose="${escapeHtml(product.id)}">${action}</button>
+  </article>`;
+}
+
+function fillFilters(picker: HTMLElement, products: PublicCard[]) {
+  fillSelect(picker.querySelector("[data-picker-brand]"), unique(products.map((product) => product.brand)), "All brands");
+  fillSelect(picker.querySelector("[data-picker-category]"), unique(products.map((product) => product.category)), "All categories");
+}
+
+function fillSelect(select: HTMLSelectElement | null, values: string[], label: string) {
+  if (!select || select.options.length > 1) return;
+  select.innerHTML = `<option value="">${label}</option>` + values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+async function downloadPdf(token: string, reference: string) {
+  const response = await fetch("/api/quote/pdf/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/pdf" },
+    body: JSON.stringify({ token }),
+  });
+  if (!response.ok) {
+    toast("The PDF could not be downloaded. Your request was still received.");
+    return;
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${reference}.pdf`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function readSuccess(): { reference: string; token: string } | null {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(SUCCESS_KEY) ?? "") as { reference?: string; token?: string };
+    if (!parsed.reference || !parsed.token) return null;
+    return { reference: parsed.reference, token: parsed.token };
+  } catch {
+    return null;
+  }
+}
+
+function trap(root: HTMLElement, event: KeyboardEvent) {
+  const items = [...root.querySelectorAll<HTMLElement>("a, button, input, select, textarea")].filter((item) => !item.closest("[hidden]") && item.tabIndex !== -1);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function toast(message: string) {
+  let node = document.querySelector<HTMLElement>("[data-quote-toast]");
+  if (!node) {
+    node = document.createElement("div");
+    node.dataset.quoteToast = "";
+    node.setAttribute("role", "status");
+    node.setAttribute("aria-live", "polite");
+    document.body.appendChild(node);
+  }
+  node.textContent = message;
+  node.dataset.show = "true";
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character] ?? character);
+}

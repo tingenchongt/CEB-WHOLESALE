@@ -5,10 +5,12 @@ import Base from "../../layouts/Base.astro";
 import AdminShell from "../../components/AdminShell.astro";
 import { readSession } from "../../lib/auth";
 import { dashboardSummary } from "../../lib/inventory";
+import { countNewQuotes } from "../../lib/quote-requests";
 
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 const summary = await dashboardSummary();
+const newQuotes = await countNewQuotes();
 const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
 ---
 <Base admin title="Dashboard" description="CEB Wholesale admin dashboard.">
@@ -20,9 +22,17 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
         <p class="dash-kicker">Admin</p>
         <h1>Dashboard</h1>
       </div>
-      <a class="dash-link" href="/admin/inventory/">View inventory</a>
+      <div class="dash-links">
+        <a class="dash-link" href="/admin/quotes/">View quotes</a>
+        <a class="dash-link dash-link-quiet" href="/admin/inventory/">View inventory</a>
+      </div>
     </header>
     <div class="dash-cards">
+      <article>
+        <p>New quotes</p>
+        <strong>{newQuotes.toLocaleString("en-US")}</strong>
+        <span>Requests waiting for a first review.</span>
+      </article>
       <article>
         <p>Total products</p>
         <strong>{summary.totalProducts.toLocaleString("en-US")}</strong>
@@ -71,9 +81,12 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
   .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
   .dash-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .dash-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .dash-link { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 600; text-decoration: none; }
   .dash-link:hover { text-decoration: none; background: #005fc3; }
-  .dash-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .dash-link-quiet { background: #fff; color: #182426; border: 1px solid #d5d9d3; }
+  .dash-link-quiet:hover { background: #f7f8f6; }
+  .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .dash-cards article { padding: 16px; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
   .dash-cards p { margin: 0; color: #627071; font-size: 13px; }
   .dash-cards strong { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }

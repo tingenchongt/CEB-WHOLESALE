@@ -99,7 +99,14 @@ function inquiryHref(card: (typeof cards)[number]): string {
                 {card.item && <p>Item: {card.item}</p>}
               </div>
               <p class="stock-availability">Contact for pricing and availability.</p>
-              <a class="stock-inquire" href={inquiryHref(card)}>Inquire about this item</a>
+              <div class="stock-cart">
+                <label>
+                  <span>Qty</span>
+                  <input data-quote-qty={card.id} inputmode="numeric" value="1" aria-label={`Quantity for ${card.name}`} />
+                </label>
+                <button type="button" data-quote-add={card.id}>Add to quote</button>
+              </div>
+              <a class="stock-inquire" href={inquiryHref(card)}>Request a quote</a>
             </div>
           </article>
         ))}
@@ -276,6 +283,17 @@ function inquiryHref(card: (typeof cards)[number]): string {
   .stock-specs { margin-top: 10px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
   .stock-specs p { margin: 0 0 4px; }
   .stock-availability { margin: auto 0 0; padding-top: 14px; color: var(--muted); font-size: 13px; }
+  .stock-cart { display: grid; grid-template-columns: 72px 1fr; gap: 8px; margin-top: 14px; }
+  .stock-cart label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .stock-cart input, .stock-cart button {
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font: 600 13px/1 Manrope, Inter, sans-serif;
+  }
+  .stock-cart input { padding: 0 12px; border-radius: 12px; font-weight: 500; }
+  .stock-cart button { color: #fff; background: var(--blue); border-color: var(--blue); cursor: pointer; }
   .stock-inquire {
     display: inline-flex;
     align-items: center;

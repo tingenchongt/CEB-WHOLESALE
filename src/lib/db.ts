@@ -33,9 +33,51 @@ const query: Query = async (text, params = []) => {
   return result.rows;
 };
 
+let chain: Promise<unknown> = Promise.resolve();
+
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const run = chain.then(task, task);
+  chain = run.then(() => undefined, () => undefined);
+  return run;
+}
+
 export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
   await ensureReady();
-  return query<T>(text, params);
+  return enqueue(() => query<T>(text, params));
+}
+
+/** Run several statements on one connection. Other queries wait until the transaction finishes. */
+export async function withTransaction<T>(task: (run: Query) => Promise<T>): Promise<T> {
+  await ensureReady();
+  return enqueue(async () => {
+    if (databaseUrl !== "") {
+      pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+      const client = await pool.connect();
+      const run: Query = async (text, params = []) => (await client.query(text, params)).rows;
+      try {
+        await client.query("BEGIN");
+        const result = await task(run);
+        await client.query("COMMIT");
+        return result;
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+    const db = await localDatabase();
+    const run: Query = async (text, params = []) => (await db.query(text, params)).rows;
+    try {
+      await db.query("BEGIN");
+      const result = await task(run);
+      await db.query("COMMIT");
+      return result;
+    } catch (error) {
+      await db.query("ROLLBACK").catch(() => undefined);
+      throw error;
+    }
+  });
 }
 
 async function ensureReady(): Promise<void> {

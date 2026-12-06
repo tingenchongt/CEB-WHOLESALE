@@ -1,7 +1,7 @@
 import { countries } from "../data/countries.ts";
 
 export type QuoteErrors = Partial<Record<
-  "firstName" | "lastName" | "company" | "email" | "phone" | "inquiryType" | "productId" | "quantity" | "country" | "cityPostal" | "message" | "form",
+  "firstName" | "lastName" | "company" | "email" | "phone" | "inquiryType" | "productId" | "quantity" | "country" | "cityPostal" | "message" | "items" | "idempotencyKey" | "form",
   string
 >>;
 
@@ -87,4 +87,83 @@ export function validateQuote(input: Record<string, unknown>, hasProduct: boolea
 
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
+}
+
+export const MAX_QUOTE_LINES = 80;
+export const MAX_QUOTE_QUANTITY = 1_000_000;
+
+export type QuoteItemValue = { productId: string; quantity: number };
+
+export type QuoteSubmission = {
+  firstName: string;
+  lastName: string;
+  company: string;
+  email: string;
+  phone: string;
+  inquiryType: "cart" | "general";
+  country: string;
+  cityPostal: string;
+  message: string;
+  items: QuoteItemValue[];
+  idempotencyKey: string;
+};
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function validateQuoteSubmission(input: Record<string, unknown>): { ok: true; value: QuoteSubmission } | { ok: false; errors: QuoteErrors } {
+  const errors: QuoteErrors = {};
+  const contact = validateQuote({ ...input, inquiryType: "general", message: "Contact check", productId: "", quantity: "" }, false);
+  const contactErrors = contact.ok ? {} : contact.errors;
+  for (const key of ["firstName", "lastName", "company", "email", "phone", "country", "cityPostal"] as const) {
+    if (contactErrors[key]) errors[key] = contactErrors[key];
+  }
+  const rawType = text(input.inquiryType);
+  const inquiryType = rawType === "selected" || rawType === "cart" ? "cart" : rawType === "general" ? "general" : "";
+  if (!inquiryType) errors.inquiryType = "Choose an inquiry type.";
+  const message = text(input.message);
+  if (message.length > 2000) errors.message = "Use 2,000 characters or fewer.";
+  else if (inquiryType === "general" && !message) errors.message = "Tell us what you need to source.";
+  const idempotencyKey = text(input.idempotencyKey);
+  if (!uuidPattern.test(idempotencyKey)) errors.idempotencyKey = "The request could not be identified. Please try again.";
+
+  const items = normalizeItems(input.items);
+  if (items === "invalid") errors.items = "Check the products and quantities in your quote list.";
+  else if (items === "too-many") errors.items = `A quote request can include up to ${MAX_QUOTE_LINES} products.`;
+  else if (inquiryType === "cart" && items.length === 0) errors.items = "Add at least one product before submitting.";
+  if (!contact.ok || items === "invalid" || items === "too-many" || !inquiryType || Object.keys(errors).length) return { ok: false, errors };
+
+  return {
+    ok: true,
+    value: {
+      firstName: contact.value.firstName,
+      lastName: contact.value.lastName,
+      company: contact.value.company,
+      email: contact.value.email,
+      phone: contact.value.phone,
+      inquiryType,
+      country: contact.value.country,
+      cityPostal: contact.value.cityPostal,
+      message,
+      items,
+      idempotencyKey,
+    },
+  };
+}
+
+function normalizeItems(value: unknown): QuoteItemValue[] | "invalid" | "too-many" {
+  if (value == null) return [];
+  if (!Array.isArray(value)) return "invalid";
+  if (value.length > MAX_QUOTE_LINES) return "too-many";
+  const merged = new Map<string, number>();
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") return "invalid";
+    const productId = "productId" in entry && typeof entry.productId === "string" ? entry.productId.trim() : "";
+    const quantityText = "quantity" in entry ? String(entry.quantity ?? "").trim() : "";
+    if (!productId || productId.length > 80 || !/^[1-9]\d*$/.test(quantityText)) return "invalid";
+    const quantity = Number(quantityText);
+    if (quantity > MAX_QUOTE_QUANTITY) return "invalid";
+    merged.set(productId, Math.min(MAX_QUOTE_QUANTITY, (merged.get(productId) ?? 0) + quantity));
+  }
+  if (merged.size > MAX_QUOTE_LINES) return "too-many";
+  return [...merged].map(([productId, quantity]) => ({ productId, quantity }));
 }

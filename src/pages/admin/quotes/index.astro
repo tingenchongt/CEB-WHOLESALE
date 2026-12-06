@@ -1,0 +1,75 @@
+---
+export const prerender = false;
+
+import Base from "../../../layouts/Base.astro";
+import AdminShell from "../../../components/AdminShell.astro";
+import { readSession } from "../../../lib/auth";
+import { formatQuoteDate, listQuotes } from "../../../lib/quote-requests";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+const quotes = await listQuotes();
+const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed: "Closed" };
+---
+<Base admin title="Quotes" description="Quote requests received by CEB Wholesale Inc.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <AdminShell section="quotes">
+    <header class="quotes-head">
+      <div>
+        <p class="quotes-kicker">Admin</p>
+        <h1>Quotes received</h1>
+      </div>
+    </header>
+    {quotes.length === 0 ? (
+      <p class="quotes-empty">No quote requests yet.</p>
+    ) : (
+      <div class="quotes-table-wrap">
+        <table class="quotes-table">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Submitted</th>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Products</th>
+              <th>Units</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {quotes.map((quote) => (
+              <tr>
+                <td>{quote.reference}</td>
+                <td>{formatQuoteDate(quote.createdAt)}</td>
+                <td>{quote.customer}<small>{quote.company}</small></td>
+                <td>{quote.email}</td>
+                <td>{quote.productCount}</td>
+                <td>{quote.unitCount.toLocaleString("en-US")}</td>
+                <td><span class={`status status-${quote.status}`}>{labels[quote.status]}</span></td>
+                <td><a href={`/admin/quotes/${quote.id}/`}>View</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </AdminShell>
+</Base>
+<style>
+  .quotes-head { margin-bottom: 18px; }
+  .quotes-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .quotes-empty { color: #627071; }
+  .quotes-table-wrap { overflow-x: auto; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
+  .quotes-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .quotes-table th, .quotes-table td { padding: 12px 14px; border-bottom: 1px solid #eef1ec; text-align: left; vertical-align: top; }
+  .quotes-table th { color: #627071; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .quotes-table small { display: block; color: #627071; }
+  .quotes-table a { font-weight: 700; }
+  .status { display: inline-flex; padding: 4px 8px; border-radius: 999px; background: #eef5ff; color: #0171e2; font-size: 12px; font-weight: 700; }
+  .status-replied { background: #eef8ef; color: #1d6b38; }
+  .status-closed { background: #f1f2ef; color: #627071; }
+  .status-reviewing { background: #fff6e8; color: #8a5a12; }
+</style>

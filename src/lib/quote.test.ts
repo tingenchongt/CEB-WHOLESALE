@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { starterMessage, validateQuote } from "./quote.ts";
+import { validateQuoteSubmission } from "./quote-fields.ts";
 
 const base = {
   firstName: "Ada",
@@ -49,6 +50,24 @@ describe("quote validation", () => {
     const zero = validateQuote({ ...base, inquiryType: "selected", productId: "ceb-001", quantity: "0" }, true);
     assert.equal(zero.ok, false);
     if (!zero.ok) assert.ok(zero.errors.quantity);
+  });
+
+  it("requires products for a cart and accepts a general request without them", () => {
+    const cart = validateQuoteSubmission({ ...base, inquiryType: "cart", items: [], idempotencyKey: "11111111-1111-4111-8111-111111111111" });
+    assert.equal(cart.ok, false);
+    const general = validateQuoteSubmission({ ...base, inquiryType: "general", items: [], idempotencyKey: "11111111-1111-4111-8111-111111111111" });
+    assert.equal(general.ok, true);
+    const merged = validateQuoteSubmission({
+      ...base,
+      inquiryType: "cart",
+      idempotencyKey: "11111111-1111-4111-8111-111111111111",
+      items: [{ productId: "ceb-001", quantity: 2 }, { productId: "ceb-001", quantity: 3 }],
+    });
+    assert.equal(merged.ok, true);
+    if (merged.ok) {
+      assert.equal(merged.value.items.length, 1);
+      assert.equal(merged.value.items[0].quantity, 5);
+    }
   });
 
   it("accepts a custom email domain", () => {

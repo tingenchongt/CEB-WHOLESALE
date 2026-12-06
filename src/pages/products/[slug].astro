@@ -22,7 +22,12 @@ const { product } = Astro.props;
         {product.condition && <p><strong>Condition:</strong> {product.condition}</p>}
         <p><strong>Pricing and availability:</strong> Contact for pricing and availability.</p>
         <div class="actions">
-          <a class="button dark" href={`/quote/?interest=${product.slug}`}>Request a quote</a>
+          <label>
+            Quantity
+            <input data-quote-qty="detail" inputmode="numeric" value="1" aria-label={`Quantity for ${product.name}`} />
+          </label>
+          <button class="button dark" type="button" data-quote-search={product.name}>Add to quote</button>
+          <a href={`/quote/?browse=1&q=${encodeURIComponent(product.name)}`}>Request a quote</a>
           <a href="/products/">Back to catalog</a>
         </div>
       </div>

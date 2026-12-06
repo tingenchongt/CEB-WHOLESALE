@@ -1,12 +1,16 @@
 ---
+import { countNewQuotes } from "../lib/quote-requests";
+
 interface Props {
-  section: "dashboard" | "inventory" | "account";
+  section: "dashboard" | "inventory" | "quotes" | "account";
 }
 
 const { section } = Astro.props;
+const newQuotes = await countNewQuotes().catch(() => 0);
 const links = [
   { id: "dashboard", href: "/admin/dashboard/", label: "Dashboard" },
   { id: "inventory", href: "/admin/inventory/", label: "Inventory" },
+  { id: "quotes", href: "/admin/quotes/", label: "Quotes" },
   { id: "account", href: "/admin/account/", label: "Account" },
 ] as const;
 ---
@@ -18,7 +22,10 @@ const links = [
     <button class="admin-nav-toggle" type="button" aria-expanded="false" aria-controls="admin-nav">Menu</button>
     <nav id="admin-nav" aria-label="Admin">
       {links.map((link) => (
-        <a href={link.href} aria-current={section === link.id ? "page" : undefined}>{link.label}</a>
+        <a href={link.href} aria-current={section === link.id ? "page" : undefined}>
+          {link.label}
+          {link.id === "quotes" && newQuotes > 0 && <span class="admin-badge">{newQuotes}</span>}
+        </a>
       ))}
     </nav>
     <button id="admin-logout" type="button">Log out</button>
@@ -76,6 +83,7 @@ const links = [
     text-decoration: none;
   }
   #admin-nav a[aria-current="page"] { background: #eef5ff; color: #0171e2; }
+  .admin-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: #0171e2; color: #fff; font-size: 11px; }
   #admin-nav a:hover { text-decoration: none; background: #f7f8f6; }
   #admin-logout {
     margin-left: auto;

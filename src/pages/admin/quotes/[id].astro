@@ -1,0 +1,129 @@
+---
+export const prerender = false;
+
+import Base from "../../../layouts/Base.astro";
+import AdminShell from "../../../components/AdminShell.astro";
+import { readSession } from "../../../lib/auth";
+import { getAdminQuote, QUOTE_STATUSES } from "../../../lib/quote-requests";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+const quote = await getAdminQuote(Astro.params.id ?? "");
+if (!quote) return Astro.redirect("/admin/quotes/");
+const labels = { new: "New", reviewing: "Reviewing", replied: "Replied", closed: "Closed" };
+const units = quote.items.reduce((sum, item) => sum + item.quantity, 0);
+---
+<Base admin title={quote.reference} description="Quote request detail.">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <meta slot="head" name="csrf-token" content={admin.csrf} />
+  <AdminShell section="quotes">
+    <header class="detail-head">
+      <div>
+        <p class="detail-kicker"><a href="/admin/quotes/">Quotes</a></p>
+        <h1>{quote.reference}</h1>
+        <p>{quote.submittedAt}</p>
+      </div>
+      <a class="detail-pdf" href={`/api/admin/quotes/${quote.id}/pdf/`}>Download PDF</a>
+    </header>
+    <div class="detail-grid">
+      <section class="detail-card">
+        <h2>Customer</h2>
+        <p>{quote.firstName} {quote.lastName}</p>
+        <p>{quote.company}</p>
+        <p><a href={`mailto:${quote.email}`}>{quote.email}</a></p>
+        {quote.phone && <p>{quote.phone}</p>}
+        <h2>Delivery</h2>
+        <p>{[quote.cityPostal, quote.country].filter(Boolean).join(", ")}</p>
+        <h2>Additional requirements</h2>
+        <p>{quote.message || "None provided."}</p>
+      </section>
+      <section class="detail-card">
+        <h2>Admin</h2>
+        <form id="quote-admin-form">
+          <label>Status
+            <select name="status">
+              {QUOTE_STATUSES.map((status) => <option value={status} selected={status === quote.status}>{labels[status]}</option>)}
+            </select>
+          </label>
+          <label>Internal note
+            <textarea name="internalNote" rows="5">{quote.internalNote}</textarea>
+          </label>
+          <button type="submit">Save</button>
+          <p id="quote-admin-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+    <section class="detail-card detail-items">
+      <h2>Requested products</h2>
+      <p>{quote.items.length} products · {units.toLocaleString("en-US")} requested units. Prices and stock below are current inventory values and are marked admin only.</p>
+      <div class="detail-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Model</th>
+              <th>SKU / UPC</th>
+              <th>Requested</th>
+              <th>Admin only price</th>
+              <th>Admin only stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quote.items.map((item) => (
+              <tr>
+                <td>
+                  {item.name}
+                  {!item.listed && <small>No longer in the public catalog. The submitted details are unchanged.</small>}
+                </td>
+                <td>{item.model || "—"}</td>
+                <td>{[item.sku && `SKU ${item.sku}`, item.upc && `UPC ${item.upc}`].filter(Boolean).join(" · ") || "—"}</td>
+                <td>{item.quantity.toLocaleString("en-US")}</td>
+                <td>{item.adminPriceUsd == null ? "Not on file" : `$${item.adminPriceUsd}`}</td>
+                <td>{item.adminStock == null ? "Not on file" : item.adminStock.toLocaleString("en-US")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </AdminShell>
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#quote-admin-form");
+  const status = document.querySelector<HTMLElement>("#quote-admin-status");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
+    const response = await fetch(`/api/admin/quotes/${location.pathname.split("/").filter(Boolean).pop()}/update/`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ csrf, status: data.get("status"), internalNote: data.get("internalNote") }),
+    });
+    const payload = await response.json() as { error?: string; ok?: boolean };
+    if (status) status.textContent = response.ok ? "Saved." : payload.error || "The quote could not be updated.";
+  });
+</script>
+<style>
+  .detail-head, .detail-grid { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; }
+  .detail-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: start; margin-top: 16px; }
+  .detail-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
+  .detail-head p, .detail-card p { color: #627071; }
+  .detail-pdf, #quote-admin-form button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .detail-card { margin-top: 16px; padding: 16px; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
+  .detail-card h2 { margin: 16px 0 8px; font-size: 16px; }
+  .detail-card h2:first-child { margin-top: 0; }
+  .detail-card p { margin: 0 0 6px; }
+  #quote-admin-form { display: grid; gap: 10px; }
+  #quote-admin-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+  #quote-admin-form select, #quote-admin-form textarea { width: 100%; border: 1px solid #d5d9d3; border-radius: 12px; padding: 10px 12px; font: 15px/1.4 Manrope, Inter, sans-serif; }
+  #quote-admin-form select { height: 48px; }
+  .detail-table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid #eef1ec; text-align: left; vertical-align: top; }
+  th { color: #627071; font-size: 12px; text-transform: uppercase; }
+  small { display: block; margin-top: 4px; color: #8a2b2b; }
+  @media (max-width: 800px) { .detail-grid, .detail-head { grid-template-columns: 1fr; display: grid; } }
+</style>
