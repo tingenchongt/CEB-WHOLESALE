@@ -1,9 +1,6 @@
 ---
 import "@fontsource/manrope/500.css";
 
-const inquiry = "Brand-name laptops — quantities, availability and shipping.";
-const quoteHref = `/quote/?interest=laptops&inquiry=${encodeURIComponent(inquiry)}`;
-
 const objects = [
   {
     id: "carton-one",
@@ -91,8 +88,8 @@ const objects = [
       Brand-name laptops for retailers and resellers.
       Talk to our team about quantities, availability and shipping.
     </p>
-    <a class="ceb-shipping__cta" href={quoteHref}>
-      Discuss your order
+    <a class="ceb-shipping__cta" href="/quote/">
+      Get a quote
       <span aria-hidden="true">↗</span>
     </a>
   </div>
