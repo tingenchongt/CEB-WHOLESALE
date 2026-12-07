@@ -345,18 +345,6 @@ body:has(.about-page),
   .about-wrap { width: min(1400px, calc(100% - 120px)); }
 }
 
-body:has(.about-page) > header.site-header.ceb-header-layer::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * (var(--edge, 24px) + 10px));
-  right: calc(-1 * (var(--edge, 24px) + 10px));
-  bottom: -10px;
-  left: calc(-1 * (var(--edge, 24px) + 10px));
-  background: #f5f3ed;
-  pointer-events: none;
-}
-
 @media (max-width: 900px) {
   .about-wrap { width: calc(100% - 40px); }
   .about-section-head {
