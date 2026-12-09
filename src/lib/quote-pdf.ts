@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { company } from "../data/site.ts";
 
 export type QuotePdfItem = {
@@ -89,12 +87,19 @@ export function quotePdfCopy(data: QuotePdfData): string[] {
   ].filter((line) => line.trim() !== "");
 }
 
-export async function renderQuotePdf(data: QuotePdfData): Promise<Uint8Array> {
-  return renderTradeDocument(requestDocument(data));
+export async function renderQuotePdf(data: QuotePdfData, logoBytes?: Uint8Array | null): Promise<Uint8Array> {
+  return renderTradeDocument(requestDocument(data), logoBytes === undefined ? await loadLogo() : logoBytes);
 }
 
 export async function renderQuotationPdf(data: QuotationPdfData): Promise<Uint8Array> {
-  return renderTradeDocument(quotationDocument(data));
+  return renderTradeDocument(quotationDocument(data), await loadLogo());
+}
+
+async function loadLogo(): Promise<Uint8Array | null> {
+  if (typeof process === "undefined" || !process.versions?.node) return null;
+  const { readFile } = await import("node:fs/promises");
+  const { default: path } = await import("node:path");
+  return readFile(path.join(process.cwd(), "public/images/ceb-mark.png")).catch(() => null);
 }
 
 function requestDocument(data: QuotePdfData): TradeDocument {
@@ -165,7 +170,7 @@ function descriptionLines(name: string, model: string | null | undefined, sku?: 
   return lines;
 }
 
-async function renderTradeDocument(document: TradeDocument): Promise<Uint8Array> {
+async function renderTradeDocument(document: TradeDocument, logoBytes: Uint8Array | null): Promise<Uint8Array> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${document.title} ${document.facts[0]?.value ?? ""}`.trim());
@@ -173,8 +178,7 @@ async function renderTradeDocument(document: TradeDocument): Promise<Uint8Array>
   pdf.setCreator("CEB Wholesale Inc");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-  const logoBytes = await readFile(path.join(process.cwd(), "public/images/ceb-mark.png")).catch(() => null);
-  const logo = logoBytes ? await pdf.embedPng(logoBytes) : null;
+  const logo = logoBytes ? await pdf.embedPng(logoBytes).catch(() => null) : null;
 
   const pageWidth = 612;
   const pageHeight = 792;

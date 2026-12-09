@@ -16,6 +16,7 @@ export type QuoteWhatsappInput = {
   cityPostal: string;
   message: string;
   items: QuoteWhatsappItem[];
+  pdfName?: string;
 };
 
 /** Stay under common WhatsApp link limits once the text is encoded. */
@@ -46,10 +47,12 @@ export function quoteWhatsappText(input: QuoteWhatsappInput): string {
     return `${index + 1}. ${label} — Qty ${item.quantity.toLocaleString("en-US")}`;
   });
 
+  const pdfName = oneLine(input.pdfName ?? "");
   const compose = (kept: string[], omitted: number, note: string) => {
     const lines = [...header, ...kept];
     if (omitted > 0) lines.push(`+ ${omitted.toLocaleString("en-US")} more ${omitted === 1 ? "product" : "products"} in this quote.`);
     if (note) lines.push("", "Additional requirements:", note);
+    if (pdfName) lines.push("", `Quote PDF: ${pdfName}`, "Please attach that PDF in this chat.");
     return lines.join("\n");
   };
 

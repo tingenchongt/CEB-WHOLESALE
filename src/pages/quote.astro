@@ -52,9 +52,10 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
         <div class="quote-form-card">
           <div id="quote-success" tabindex="-1" role="status" hidden>
             <h2>Send this quote on WhatsApp.</h2>
-            <p>WhatsApp is open with your request for <strong>{company.whatsappDisplay}</strong>. Press send there so we can review it and follow up.</p>
+            <p>Your quote PDF downloaded. In the WhatsApp chat to <strong>{company.whatsappDisplay}</strong>, attach <strong data-pdf-name>the PDF</strong>, then press send.</p>
             <p data-success-totals></p>
             <div class="quote-success-actions">
+              <button class="quote-button" type="button" id="quote-download">Download PDF</button>
               <a class="quote-button" id="quote-whatsapp" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
               <a class="quote-button quote-button-secondary" href="/products/">Back to products</a>
               <button type="button" id="quote-another">Edit this inquiry</button>
@@ -125,7 +126,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
 
             <div class="quote-submit">
               <button class="quote-button" type="submit">Send quote on WhatsApp <span aria-hidden="true">→</span></button>
-              <p>This opens WhatsApp with your quote for {company.whatsappDisplay}. Press send there. It requests a quote and does not place an order. <a href="/privacy-policy/">Privacy Policy</a></p>
+              <p>This downloads your quote PDF and opens WhatsApp for {company.whatsappDisplay}. Attach the PDF in the chat, then press send. It requests a quote and does not place an order. <a href="/privacy-policy/">Privacy Policy</a></p>
             </div>
           </form>
         </div>

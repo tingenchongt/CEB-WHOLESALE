@@ -32,6 +32,9 @@ describe("quote WhatsApp message", () => {
     assert.match(text, /Additional requirements:\nNeed these before June\./);
     assert.match(href, /phone=13028982408/);
     assert.ok(href.length < 1900);
+    const withPdf = quoteWhatsappText({ ...input, pdfName: "QR-261209-TEST01.pdf" });
+    assert.match(withPdf, /Quote PDF: QR-261209-TEST01\.pdf/);
+    assert.match(withPdf, /Please attach that PDF in this chat\./);
   });
 
   it("keeps a long product list inside the WhatsApp link limit", () => {
