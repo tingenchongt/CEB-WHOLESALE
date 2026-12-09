@@ -1,7 +1,9 @@
 import { countries, phoneCountries } from "../data/countries";
+import { company } from "../data/site";
+import { quoteWhatsappHref, quoteWhatsappText } from "../lib/quote-whatsapp";
 import { mountCountryPicker } from "./country-picker";
 import { starterMessage, validateQuoteSubmission } from "../lib/quote-fields";
-import { addLine, CART_EVENT, cartTotals, clearCart, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
+import { addLine, CART_EVENT, cartTotals, normalizeQuantity, readCart, removeLine, replaceLine, setLineQuantity, writeCart, type CartLine } from "./quote-cart";
 import { loadPublicCatalog } from "./quote-cart-ui";
 
 type PublicCard = {
@@ -418,7 +420,7 @@ export function mountQuotePage(root: HTMLElement): void {
     if (event.key === "Tab") trap(editor, event);
   });
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (sending) return;
     const lines = readCart();
@@ -429,10 +431,17 @@ export function mountQuotePage(root: HTMLElement): void {
       return;
     }
     const data = new FormData(form);
+    if (String(data.get("bot-field") ?? "").trim()) {
+      const banner = root.querySelector<HTMLElement>("#quote-form-error");
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = "We couldn't send your request. Please try again.";
+      }
+      return;
+    }
     const idempotencyKey = sessionStorage.getItem(IDEM_KEY) || crypto.randomUUID();
     sessionStorage.setItem(IDEM_KEY, idempotencyKey);
     const body = {
-      botField: data.get("bot-field"),
       firstName: data.get("first-name"),
       lastName: data.get("last-name"),
       company: data.get("company"),
@@ -451,70 +460,34 @@ export function mountQuotePage(root: HTMLElement): void {
       showErrors(checked.errors)?.focus();
       return;
     }
+    const products = byId();
+    const items = checked.value.items.map((item) => {
+      const product = products.get(item.productId);
+      return {
+        name: product?.name || "Product",
+        model: product?.model || "",
+        quantity: item.quantity,
+      };
+    });
+    const href = quoteWhatsappHref(quoteWhatsappText({ ...checked.value, items }));
+    const saved = {
+      href,
+      productCount: lines.length,
+      unitCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+      items,
+    };
     sending = true;
-    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    const label = submit?.innerHTML ?? "";
-    if (submit) {
-      submit.disabled = true;
-      submit.textContent = "Sending…";
-    }
     showErrors({});
-    try {
-      const response = await fetch("/api/quote/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(body),
-      });
-      const payload = await response.json() as { ok?: boolean; error?: string; errors?: Record<string, string>; unavailable?: string[]; reference?: string; downloadToken?: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] };
-      if (response.ok && payload.ok && payload.reference && payload.downloadToken) {
-        const saved = {
-          reference: payload.reference,
-          token: payload.downloadToken,
-          productCount: payload.productCount ?? lines.length,
-          unitCount: payload.unitCount ?? lines.reduce((sum, line) => sum + line.quantity, 0),
-          items: payload.items ?? lines.map((line) => ({ name: byId().get(line.id)?.name ?? "Product", model: byId().get(line.id)?.model ?? "", quantity: line.quantity })),
-        };
-        clearCart();
-        sessionStorage.removeItem(IDEM_KEY);
-        sessionStorage.setItem(SUCCESS_KEY, JSON.stringify(saved));
-        showSuccess(saved);
-        return;
-      }
-      if (payload.unavailable?.length) renderList();
-      if (payload.errors) showErrors(payload.errors)?.focus();
-      else {
-        const banner = root.querySelector<HTMLElement>("#quote-form-error");
-        if (banner) {
-          banner.hidden = false;
-          banner.textContent = payload.error || "We couldn't send your request. Your details are still here. Please try again.";
-        }
-      }
-    } catch {
-      const banner = root.querySelector<HTMLElement>("#quote-form-error");
-      if (banner) {
-        banner.hidden = false;
-        banner.textContent = "We couldn't send your request. Your details are still here. Please try again.";
-      }
-    }
+    sessionStorage.removeItem(IDEM_KEY);
+    sessionStorage.setItem(SUCCESS_KEY, JSON.stringify(saved));
+    showSuccess(saved);
+    openWhatsapp(href);
     sending = false;
-    if (submit) {
-      submit.disabled = false;
-      submit.innerHTML = label;
-    }
   });
 
-  root.querySelector("#quote-download")?.addEventListener("click", () => {
-    const saved = readSuccess();
-    if (saved) void downloadPdf(saved.token, saved.reference);
-  });
-  root.querySelector("#quote-print")?.addEventListener("click", () => {
-    const saved = readSuccess();
-    if (saved) void printPdf(saved.token);
-  });
   root.querySelector("#quote-another")?.addEventListener("click", () => {
     sessionStorage.removeItem(SUCCESS_KEY);
     sessionStorage.removeItem(IDEM_KEY);
-    form.reset();
     success.hidden = true;
     form.hidden = false;
     root.querySelector<HTMLElement>("[data-quote-live]")?.removeAttribute("hidden");
@@ -548,11 +521,11 @@ export function mountQuotePage(root: HTMLElement): void {
     toast("The product list could not be loaded. Your saved quote list is still on this page.");
   });
 
-  function showSuccess(saved: { reference: string; token: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] }) {
+  function showSuccess(saved: { href: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] }) {
     form.hidden = true;
     success.hidden = false;
-    const reference = success.querySelector<HTMLElement>("[data-reference]");
-    if (reference) reference.textContent = saved.reference;
+    const whatsapp = success.querySelector<HTMLAnchorElement>("#quote-whatsapp");
+    if (whatsapp) whatsapp.href = saved.href;
     const successTotals = success.querySelector<HTMLElement>("[data-success-totals]");
     const products = saved.productCount ?? 0;
     const units = saved.unitCount ?? 0;
@@ -564,7 +537,7 @@ export function mountQuotePage(root: HTMLElement): void {
       const heading = submitted.querySelector<HTMLElement>("[data-submitted-reference]");
       const totals = submitted.querySelector<HTMLElement>("[data-submitted-totals]");
       const list = submitted.querySelector<HTMLElement>("[data-submitted-lines]");
-      if (heading) heading.textContent = saved.reference;
+      if (heading) heading.textContent = company.whatsappDisplay;
       const products = saved.productCount ?? 0;
       const units = saved.unitCount ?? 0;
       if (totals) totals.textContent = `${products} ${products === 1 ? "product" : "products"} · ${units.toLocaleString("en-US")} requested ${units === 1 ? "unit" : "units"}`;
@@ -634,56 +607,21 @@ function unique(values: string[]): string[] {
   return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
 }
 
-async function fetchQuotePdf(token: string): Promise<Blob | null> {
-  const response = await fetch("/api/quote/pdf/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/pdf" },
-    body: JSON.stringify({ token }),
-  });
-  if (!response.ok) return null;
-  return response.blob();
-}
-
-async function downloadPdf(token: string, reference: string) {
-  const blob = await fetchQuotePdf(token);
-  if (!blob) {
-    toast("The PDF could not be downloaded. Your request was still received.");
-    return;
-  }
-  const url = URL.createObjectURL(blob);
+function openWhatsapp(href: string) {
   const link = document.createElement("a");
-  link.href = url;
-  link.download = `${reference}.pdf`;
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  document.body.append(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
 }
 
-async function printPdf(token: string) {
-  const blob = await fetchQuotePdf(token);
-  if (!blob) {
-    toast("The PDF could not be opened for printing. Your request was still received.");
-    return;
-  }
-  const url = URL.createObjectURL(blob);
-  const frame = document.createElement("iframe");
-  frame.setAttribute("title", "Quotation request");
-  frame.style.position = "fixed";
-  frame.style.width = "0";
-  frame.style.height = "0";
-  frame.style.border = "0";
-  frame.src = url;
-  frame.onload = () => {
-    frame.contentWindow?.focus();
-    frame.contentWindow?.print();
-  };
-  document.body.append(frame);
-}
-
-function readSuccess(): { reference: string; token: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] } | null {
+function readSuccess(): { href: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] } | null {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(SUCCESS_KEY) ?? "") as { reference?: string; token?: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] };
-    if (!parsed.reference || !parsed.token) return null;
-    return parsed.reference && parsed.token ? { reference: parsed.reference, token: parsed.token, productCount: parsed.productCount, unitCount: parsed.unitCount, items: parsed.items } : null;
+    const parsed = JSON.parse(sessionStorage.getItem(SUCCESS_KEY) ?? "") as { href?: string; productCount?: number; unitCount?: number; items?: { name: string; model: string; quantity: number }[] };
+    if (!parsed.href || !parsed.href.startsWith("https://api.whatsapp.com/send/")) return null;
+    return { href: parsed.href, productCount: parsed.productCount, unitCount: parsed.unitCount, items: parsed.items };
   } catch {
     return null;
   }

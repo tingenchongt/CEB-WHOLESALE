@@ -2,6 +2,7 @@
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
+import { company } from "../data/site";
 import Base from "../layouts/Base.astro";
 import { starterMessage } from "../lib/quote";
 
@@ -33,7 +34,7 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             </div>
           </article>
           <article class="quote-card" data-quote-submitted hidden>
-            <p class="quote-card-label">Request submitted</p>
+            <p class="quote-card-label">WhatsApp message</p>
             <h2 data-submitted-reference></h2>
             <p data-submitted-totals></p>
             <ul class="quote-preview" data-submitted-lines></ul>
@@ -50,15 +51,13 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
 
         <div class="quote-form-card">
           <div id="quote-success" tabindex="-1" role="status" hidden>
-            <h2>Your request has been received.</h2>
-            <p>Our team will follow up using the contact details you provided.</p>
-            <p>Reference <strong data-reference></strong></p>
+            <h2>Send this quote on WhatsApp.</h2>
+            <p>WhatsApp is open with your request for <strong>{company.whatsappDisplay}</strong>. Press send there so we can review it and follow up.</p>
             <p data-success-totals></p>
             <div class="quote-success-actions">
-              <button class="quote-button" type="button" id="quote-download">Download PDF</button>
-              <button class="quote-button quote-button-secondary" type="button" id="quote-print">Print</button>
+              <a class="quote-button" id="quote-whatsapp" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
               <a class="quote-button quote-button-secondary" href="/products/">Back to products</a>
-              <button type="button" id="quote-another">Send another inquiry</button>
+              <button type="button" id="quote-another">Edit this inquiry</button>
             </div>
           </div>
 
@@ -125,8 +124,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
             </fieldset>
 
             <div class="quote-submit">
-              <button class="quote-button" type="submit">Submit quote request <span aria-hidden="true">→</span></button>
-              <p>Submitting this form requests a quote and does not place an order. <a href="/privacy-policy/">Privacy Policy</a></p>
+              <button class="quote-button" type="submit">Send quote on WhatsApp <span aria-hidden="true">→</span></button>
+              <p>This opens WhatsApp with your quote for {company.whatsappDisplay}. Press send there. It requests a quote and does not place an order. <a href="/privacy-policy/">Privacy Policy</a></p>
             </div>
           </form>
         </div>
