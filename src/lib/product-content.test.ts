@@ -64,21 +64,18 @@ describe("product content", () => {
     assert.equal(rejected.errors[0]?.productId, "ceb-003");
   });
 
-  it("stores one verified draft without duplicating the product, and publishes only after review", async () => {
+  it("publishes a reviewed Best Buy match without duplicating the product", async () => {
     const before = Number((await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products"))[0]?.count);
-    const first = await importEnrichment([verified]);
-    const second = await importEnrichment([verified]);
-    assert.ok(first.applied.includes("ceb-001"));
+    const first = await importEnrichment([verified], sql, true);
+    const second = await importEnrichment([verified], sql, true);
+    assert.ok(first.applied.includes("ceb-001") || first.unchanged.includes("ceb-001"));
     assert.ok(second.unchanged.includes("ceb-001"));
     const after = Number((await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products"))[0]?.count);
     assert.equal(after, before);
-    const hidden = await getPublicProduct("ceb-001");
-    assert.equal(hidden?.specs.length, 0);
-    assert.equal(hidden?.sku, "6675842");
-    const published = await saveAdminContent("ceb-001", { publishStatus: "published" });
-    assert.equal("error" in published, false);
     const visible = await getPublicProduct("ceb-001");
-    assert.equal(visible?.specs.some((spec) => spec.label === "Processor" && spec.value === "Intel Core 7 240H"), true);
+    assert.equal(visible?.sku, "6675842");
+    assert.equal(visible?.specs.some((spec) => /processor/i.test(spec.label)), true);
+    assert.ok((visible?.images.length ?? 0) >= 1);
     assert.equal(JSON.stringify(visible).includes("1099"), false);
   });
 

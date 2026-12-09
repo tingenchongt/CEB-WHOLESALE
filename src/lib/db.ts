@@ -139,4 +139,6 @@ async function prepare(): Promise<void> {
   const { seedInventory, seedAdmin } = await import("./inventory.ts");
   await seedInventory(query);
   await seedAdmin(query);
+  const { seedPublishedContent } = await import("./product-content.ts");
+  await seedPublishedContent(query);
 }

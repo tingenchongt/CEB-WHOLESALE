@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { sql, type Query } from "./db.ts";
 import { isVerifiedUpc } from "./stock-catalog.ts";
 
@@ -252,12 +254,25 @@ function normalizeStatus(value: string): MatchStatus {
   return MATCHES.has(value as MatchStatus) ? value as MatchStatus : "unmatched";
 }
 
-export async function importEnrichment(records: EnrichmentInput[], run: Query = sql): Promise<{ applied: string[]; unchanged: string[]; errors: { productId: string; error: string }[] }> {
+/** Load reviewed Best Buy matches so product pages ship with descriptions, specs, and photos. */
+export async function seedPublishedContent(run: Query): Promise<void> {
+  let text = "";
+  try {
+    text = await readFile(path.join(process.cwd(), "data", "enrichment", "best-buy.json"), "utf8");
+  } catch {
+    return;
+  }
+  const records = JSON.parse(text) as EnrichmentInput[];
+  if (!Array.isArray(records) || records.length === 0) return;
+  await importEnrichment(records, run, true);
+}
+
+export async function importEnrichment(records: EnrichmentInput[], run: Query = sql, trusted = false): Promise<{ applied: string[]; unchanged: string[]; errors: { productId: string; error: string }[] }> {
   const applied: string[] = [];
   const unchanged: string[] = [];
   const errors: { productId: string; error: string }[] = [];
   for (const record of records) {
-    const result = await upsertContent(record, { trusted: false, run });
+    const result = await upsertContent(record, { trusted, run });
     if ("error" in result) errors.push({ productId: record.productId, error: result.error });
     else if (result.changed) applied.push(record.productId);
     else unchanged.push(record.productId);
