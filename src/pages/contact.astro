@@ -16,9 +16,10 @@ const hasAddress = company.addressLines.length > 0;
         <p class="touch-lead">Have a question, partnership opportunity, or need help with an existing order? Send our team a message.</p>
         <div class="touch-panel">
           <div id="contact-success" role="status" tabindex="-1" hidden>
-            <h2>Message received.</h2>
-            <p>Our team will follow up using the email you provided.</p>
-            <button type="button" id="contact-another">Send another message</button>
+            <h2>Send this message on WhatsApp.</h2>
+            <p>WhatsApp is open with your message for <strong>{company.whatsappDisplay}</strong>. Press send there.</p>
+            <a id="contact-open-whatsapp" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+            <button type="button" id="contact-another">Edit this message</button>
           </div>
           <form id="contact-form" class="touch-form" novalidate>
             <p id="contact-form-error" class="contact-error" role="alert" hidden></p>
@@ -59,7 +60,7 @@ const hasAddress = company.addressLines.length > 0;
               <button type="submit">Send message</button>
               <button type="button" id="contact-whatsapp" data-whatsapp-phone={company.whatsappPhone} data-whatsapp-message={company.whatsappMessage}>Chat on WhatsApp</button>
             </div>
-            <p class="touch-note">Sending a message does not sign you up for marketing email. <a href="/privacy-policy/">Privacy Policy</a></p>
+            <p class="touch-note">Send message opens WhatsApp for {company.whatsappDisplay}. Press send there. This does not sign you up for marketing email. <a href="/privacy-policy/">Privacy Policy</a></p>
           </form>
         </div>
       </div>
@@ -100,6 +101,10 @@ const hasAddress = company.addressLines.length > 0;
   </section>
 </Base>
 <script>
+  import { CONTACT_TOPICS, validateContactMessage } from "../lib/contact-fields";
+  import { contactWhatsappText } from "../lib/contact-whatsapp";
+  import { quoteWhatsappHref } from "../lib/quote-whatsapp";
+
   const form = document.querySelector<HTMLFormElement>("#contact-form");
   const success = document.querySelector<HTMLElement>("#contact-success");
   const order = document.querySelector<HTMLElement>("#contact-order");
@@ -123,21 +128,29 @@ const hasAddress = company.addressLines.length > 0;
   topic?.addEventListener("change", syncTopic);
   syncTopic();
   const whatsappButton = document.querySelector<HTMLButtonElement>("#contact-whatsapp");
+  const openWhatsapp = (href: string) => {
+    const link = document.createElement("a");
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  };
+  const topicLabelFor = (id: string) => CONTACT_TOPICS.find((item) => item.id === id)?.label ?? "";
   whatsappButton?.addEventListener("click", () => {
     if (!form) return;
     const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const companyName = String(data.get("company") ?? "").trim();
-    const topicLabel = topic?.selectedOptions[0]?.text?.trim() ?? "";
-    const message = String(data.get("message") ?? "").trim();
-    const lines = [whatsappButton.dataset.whatsappMessage || "Hi CEB Wholesale, I'm interested in wholesale pricing. I found you on your website, cebwholesaleinc.com."];
-    if (name) lines.push(`Name: ${name}`);
-    if (companyName) lines.push(`Company: ${companyName}`);
-    if (topic?.value && topicLabel && topicLabel !== "Choose a topic") lines.push(`Topic: ${topicLabel}`);
-    if (message) lines.push("", message);
-    const phone = whatsappButton.dataset.whatsappPhone ?? "";
-    const url = `https://api.whatsapp.com/send/?phone=${phone}&text=${encodeURIComponent(lines.join("\n"))}&type=phone_number&app_absent=0`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    const topicId = String(data.get("topic") ?? "").trim();
+    const href = quoteWhatsappHref(contactWhatsappText({
+      name: String(data.get("name") ?? ""),
+      email: String(data.get("email") ?? ""),
+      company: String(data.get("company") ?? ""),
+      topicLabel: topicLabelFor(topicId),
+      orderReference: topicId === "order" ? String(data.get("order-reference") ?? "") : "",
+      message: String(data.get("message") ?? "") || "I'd like to talk with CEB Wholesale.",
+    }));
+    openWhatsapp(href);
   });
   const showErrors = (errors: Record<string, string>) => {
     let first: HTMLElement | null = null;
@@ -166,11 +179,9 @@ const hasAddress = company.addressLines.length > 0;
     }
     first?.focus();
   };
-  form?.addEventListener("submit", async (event) => {
+  form?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (!form) return;
-    const submit = form.querySelector<HTMLButtonElement>("button[type=submit]");
-    if (submit?.disabled) return;
     const data = new FormData(form);
     const body = {
       name: data.get("name"),
@@ -181,33 +192,31 @@ const hasAddress = company.addressLines.length > 0;
       message: data.get("message"),
       idempotencyKey: idempotencyKey(),
     };
-    if (submit) submit.disabled = true;
-    showErrors({});
-    try {
-      const response = await fetch("/api/contact/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(body),
-      });
-      const payload = await response.json() as { ok?: boolean; errors?: Record<string, string>; error?: string };
-      if (response.ok && payload.ok) {
-        sessionStorage.removeItem(keyName);
-        form.hidden = true;
-        if (success) {
-          success.hidden = false;
-          success.focus();
-        }
-        return;
-      }
-      if (payload.errors) showErrors(payload.errors);
-      else showErrors({ form: payload.error || "We couldn't save your message. Your details are still here. Please try again." });
-    } catch {
-      showErrors({ form: "We couldn't save your message. Your details are still here. Please try again." });
+    const checked = validateContactMessage(body);
+    if (!checked.ok) {
+      showErrors(checked.errors);
+      return;
     }
-    if (submit) submit.disabled = false;
+    const href = quoteWhatsappHref(contactWhatsappText({
+      name: checked.value.name,
+      email: checked.value.email,
+      company: checked.value.company,
+      topicLabel: topicLabelFor(checked.value.topic),
+      orderReference: checked.value.orderReference,
+      message: checked.value.message,
+    }));
+    showErrors({});
+    sessionStorage.removeItem(keyName);
+    const opener = document.querySelector<HTMLAnchorElement>("#contact-open-whatsapp");
+    if (opener) opener.href = href;
+    form.hidden = true;
+    if (success) {
+      success.hidden = false;
+      success.focus();
+    }
+    openWhatsapp(href);
   });
   document.querySelector("#contact-another")?.addEventListener("click", () => {
-    form?.reset();
     syncTopic();
     showErrors({});
     if (form) form.hidden = false;
@@ -320,6 +329,18 @@ const hasAddress = company.addressLines.length > 0;
   .touch-note a { color: #17803d; }
   #contact-success h2 { margin: 0; font-size: 28px; }
   #contact-success p { margin: 10px 0 0; color: rgba(10, 10, 10, 0.6); font-size: 18px; line-height: 1.4; }
+  #contact-open-whatsapp {
+    display: inline-flex;
+    margin-top: 18px;
+    margin-right: 10px;
+    border-radius: 50px;
+    background: #0a0a0a;
+    color: #fff;
+    padding: 12px 22px;
+    font: 600 14px/1 Inter, sans-serif;
+    text-decoration: none;
+  }
+  #contact-success #contact-another { margin-top: 18px; }
   .contact-error { color: #8a2b2b; font-size: 13px; font-weight: 600; }
   .contact-error[hidden],
   #contact-order[hidden],
