@@ -6,6 +6,7 @@ import Base from "../../layouts/Base.astro";
 import { products as marketingProducts } from "../../data/site";
 import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, listPublicDetails, type PublicDetail } from "../../lib/product-content";
+import { catalogIdentifiers } from "../../lib/product-identifiers";
 import { catalogSlug, jsonLd, productHeading, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
@@ -29,14 +30,7 @@ const product: View | null = inventory
 
 if (!product && !marketing) Astro.response.status = 404;
 
-const identifiers = product
-  ? [
-      product.model ? `Model ${product.model}` : "",
-      product.sku ? `SKU ${product.sku}` : "",
-      product.upc ? `UPC ${product.upc}` : "",
-      product.item ? `Item ${product.item}` : "",
-    ].filter(Boolean)
-  : [];
+const identifiers = product ? catalogIdentifiers(product) : null;
 const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
 const structured = product ? productStructuredData(product, pageUrl) : null;
 const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights) : [];
@@ -94,7 +88,18 @@ const heading = product ? productHeading(product) : "";
           <div class="pdp-info">
             <p class="pdp-eyebrow"><a href={`/products/brand/${catalogSlug(product.brand)}/`}>{product.brand}</a> / <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a></p>
             <h1>{heading}</h1>
-            {identifiers.length > 0 && <p class="pdp-ids">{identifiers.join(" · ")}</p>}
+            {identifiers && (identifiers.manufacturerPartNumber || identifiers.modelNumber || identifiers.upc) && (
+              <section class="pdp-identifiers" aria-labelledby="product-identifiers">
+                <h2 id="product-identifiers">Product identifiers</h2>
+                <dl>
+                  {identifiers.manufacturerPartNumber && <div><dt>Manufacturer Part Number</dt><dd>{identifiers.manufacturerPartNumber}</dd></div>}
+                  {identifiers.modelNumber && <div><dt>Model Number</dt><dd>{identifiers.modelNumber}</dd></div>}
+                  {identifiers.upc && <div><dt>UPC</dt><dd>{identifiers.upc}</dd></div>}
+                  {identifiers.bestBuySku && <div><dt>Best Buy SKU</dt><dd>{identifiers.bestBuySku}</dd></div>}
+                  {identifiers.catalogSku && identifiers.catalogSku !== identifiers.bestBuySku && <div><dt>Catalog SKU</dt><dd>{identifiers.catalogSku}</dd></div>}
+                </dl>
+              </section>
+            )}
             <p class="pdp-copy">{copy}</p>
             {visibleSpecs.length > 0 && (
               <dl class="pdp-highlights">
@@ -261,7 +266,11 @@ const heading = product ? productHeading(product) : "";
   .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
   .pdp-directory a:hover { color: var(--blue); }
   .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
-  .pdp-ids { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+  .pdp-identifiers { margin: 14px 0 0; }
+  .pdp-identifiers h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .pdp-identifiers dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; margin: 8px 0 0; }
+  .pdp-identifiers dt { color: var(--muted); font-size: 12px; }
+  .pdp-identifiers dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
   .pdp-copy { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
   .pdp-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 18px 0 0; }
   .pdp-highlights div, .pdp-accordions dl div { display: grid; gap: 2px; }

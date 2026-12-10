@@ -32,6 +32,8 @@ export type PublicDetail = {
   sku: string | null;
   upc: string | null;
   item: string | null;
+  /** Retailer SKU from a verified listing. This is not a manufacturer part number. */
+  bestBuySku: string | null;
   images: GalleryImage[];
   description: string;
   highlights: Spec[];
@@ -91,6 +93,7 @@ export function customerDetail(product: ProductIdentity, content: ContentRow | n
     sku: product.sku,
     upc: isVerifiedUpc(product.upc) ? product.upc : null,
     item: product.item,
+    bestBuySku: verified ? content?.source_sku?.trim() || null : null,
     images,
     description: mixed
       ? "This listing covers more than one model. Ask which configuration you need when you request a quote."

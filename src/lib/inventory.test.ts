@@ -47,7 +47,7 @@ describe("admin inventory", () => {
 
   it("does not put prices or quantities in the public catalog", async () => {
     const products = await listPublicProducts();
-    assert.equal(products.length, 653);
+    assert.equal(products.length, 644);
     for (const product of products) {
       assert.deepEqual(Object.keys(product).sort(), [...publicProductKeys()].sort());
       assert.equal("priceUsd" in product, false);

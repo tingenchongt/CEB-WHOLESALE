@@ -1,4 +1,5 @@
 import type { PublicDetail, Spec } from "./product-content.ts";
+import { catalogIdentifiers, identifierSpecs as verifiedIdentifierSpecs } from "./product-identifiers.ts";
 
 const SITE_NAME = "CEB Wholesale";
 const GENERIC_LINE = /^(laptop|chromebook|gaming laptop|notebook|desktop|monitor|tablet|headphones|speaker|product|best buy)(\s+(black|white|blue|green|silver|gold|gray|grey|pink|red))?$/i;
@@ -22,9 +23,9 @@ export function catalogSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights">): ListingIdentity {
+export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights"> & Partial<Pick<PublicDetail, "id" | "sku" | "upc">> & { bestBuySku?: string | null }): ListingIdentity {
   const brand = resolvedBrand(product.brand, product.name);
-  const model = partNumber(product.model);
+  const model = (product.id ? catalogIdentifiers(product).modelNumber : null) ?? partNumber(product.model);
   const fromDescription = lineFromDescription(product.description, brand, model);
   const fromName = lineFromName(product.name, brand, model);
   const productLine = specific(fromName) ? fromName : specific(fromDescription) ? fromDescription : "";
@@ -82,22 +83,14 @@ export function variantSpecs(specs: Spec[]): Spec[] {
   return (picked.length ? picked : specs).slice(0, 6);
 }
 
-export function publishedSpecs(product: Pick<PublicDetail, "specs" | "model" | "sku" | "upc" | "item">): Spec[] {
+export function publishedSpecs(product: Pick<PublicDetail, "id" | "specs" | "model" | "sku" | "upc" | "item"> & { bestBuySku?: string | null }): Spec[] {
   const specs = [...product.specs];
-  for (const spec of identifierSpecs(product)) {
-    const covered = specs.some((item) => item.value === spec.value || item.label.toLowerCase().includes(spec.label.toLowerCase()));
+  for (const spec of verifiedIdentifierSpecs(catalogIdentifiers(product))) {
+    const covered = specs.some((item) => item.value === spec.value && item.label.toLowerCase() === spec.label.toLowerCase());
     if (!covered) specs.push(spec);
   }
+  if (product.item && !specs.some((item) => item.value === product.item)) specs.push({ label: "Item", value: product.item });
   return specs;
-}
-
-export function identifierSpecs(product: Pick<PublicDetail, "model" | "sku" | "upc" | "item">): Spec[] {
-  return [
-    product.model ? { label: "Model", value: product.model } : null,
-    product.sku ? { label: "SKU", value: product.sku } : null,
-    product.upc ? { label: "UPC", value: product.upc } : null,
-    product.item ? { label: "Item", value: product.item } : null,
-  ].filter((spec): spec is Spec => Boolean(spec));
 }
 
 export function productStructuredData(
@@ -106,6 +99,7 @@ export function productStructuredData(
 ): { product: Record<string, unknown>; breadcrumb: Record<string, unknown> } {
   const origin = new URL(pageUrl).origin;
   const identity = listingIdentity(product);
+  const identifiers = catalogIdentifiers(product);
   const images = product.images
     .map((image) => image.src.startsWith("http") ? image.src : new URL(image.src, origin).href)
     .filter(Boolean);
@@ -114,12 +108,13 @@ export function productStructuredData(
     "@type": "Product",
     name: identity.heading,
     description: productMetaDescription(product),
-    sku: product.sku || product.id,
+    sku: identifiers.catalogSku || product.id,
     brand: { "@type": "Brand", name: identity.brand },
     url: pageUrl,
   };
-  if (identity.model) record.mpn = identity.model;
-  if (product.upc && /^\d{12}$/.test(product.upc)) record.gtin12 = product.upc;
+  if (identifiers.manufacturerPartNumber) record.mpn = identifiers.manufacturerPartNumber;
+  if (identifiers.modelNumber) record.model = identifiers.modelNumber;
+  if (identifiers.upc && identifiers.gtinField) record[identifiers.gtinField] = identifiers.upc;
   if (images.length) record.image = images;
   const categoryUrl = new URL(`/products/category/${catalogSlug(product.category)}/`, origin).href;
   const breadcrumb = {
@@ -172,7 +167,7 @@ function shortenLine(line: string): string {
 function gpuFromName(name: string, line: string): string | null {
   const gpu = name.match(/\b(?:RTX|GTX|RX)\s*\d{3,4}(?:\s*(?:Ti|XT))?\b/i) || name.match(/\bArc\s+[A-Z]?\d+\b/i);
   if (!gpu) return null;
-  const text = gpu[0].replace(/\s+/g, " ").toUpperCase();
+  const text = gpuLabel(gpu[0]);
   return contains(line, text) ? null : text;
 }
 
@@ -224,7 +219,7 @@ function shortenSpec(spec: Spec): string {
   const value = clean(spec.value);
   if (/graphics|gpu/i.test(spec.label)) {
     const gpu = value.match(/\b(?:RTX|GTX|RX)\s*\d{3,4}(?:\s*(?:Ti|XT))?\b/i) || value.match(/\bArc\s+[A-Z]?\d+\b/i);
-    return gpu ? gpu[0].replace(/\s+/g, " ").toUpperCase() : "";
+    return gpu ? gpuLabel(gpu[0]) : "";
   }
   const size = value.match(/\b(\d+(?:\.\d+)?)\s*(gigabytes|terabytes|gb|tb)\b/i);
   if (size && /storage|ssd|capacity|hard drive/i.test(spec.label)) {
@@ -283,6 +278,10 @@ function dedupe(parts: string[]): string[] {
     if (!already) kept.push(part);
   }
   return kept;
+}
+
+function gpuLabel(value: string): string {
+  return value.replace(/\s+/g, " ").toUpperCase().replace(/\bTI\b/g, "Ti").replace(/\bXT\b/g, "XT");
 }
 
 function clip(value: string, max: number): string {

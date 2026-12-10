@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { catalogIdentifiers } from "./product-identifiers.ts";
 import { catalogSlug, jsonLd, listingIdentity, productHeading, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
 import type { PublicDetail } from "./product-content.ts";
 
@@ -12,6 +13,7 @@ const product: PublicDetail = {
   sku: "13004902",
   upc: "190199098428",
   item: null,
+  bestBuySku: "13004902",
   images: [{ src: "/images/stock/cards/ceb-111.jpg", alt: "AirPods" }],
   description: "Short.",
   highlights: [],
@@ -46,6 +48,17 @@ describe("product SEO", () => {
     assert.equal(identity.ambiguous, false);
     assert.doesNotMatch(identity.title, /SKU|UPC|Model:/);
     assert.match(wholesaleCopy(nitro), /Nitro V 16/);
+    const identifiers = catalogIdentifiers({ ...nitro, bestBuySku: "6675842" });
+    assert.equal(identifiers.manufacturerPartNumber, "NH.U5EAA.005");
+    assert.equal(identifiers.modelNumber, "ANV16-I31-70WA");
+    assert.equal(identifiers.upc, "195133178556");
+    assert.equal(identifiers.gtinField, "gtin12");
+    assert.notEqual(identifiers.manufacturerPartNumber, identifiers.bestBuySku);
+    const data = productStructuredData({ ...nitro, bestBuySku: "6675842" }, "https://cebwholesaleinc.com/products/ceb-001/");
+    assert.equal(data.product.mpn, "NH.U5EAA.005");
+    assert.equal(data.product.model, "ANV16-I31-70WA");
+    assert.equal(data.product.gtin12, "195133178556");
+    assert.equal("offers" in data.product, false);
   });
 
   it("builds a clean title and heading and keeps retailer codes out of both", () => {
@@ -69,7 +82,8 @@ describe("product SEO", () => {
     const data = productStructuredData(product, "https://cebwholesaleinc.com/products/ceb-111/");
     assert.equal(data.product["@type"], "Product");
     assert.equal(data.product.sku, "13004902");
-    assert.equal(data.product.mpn, "MV7N2AM/A");
+    assert.equal(data.product.model, "MV7N2AM/A");
+    assert.equal("mpn" in data.product, false);
     assert.equal(data.product.gtin12, "190199098428");
     assert.equal("offers" in data.product, false);
     assert.equal("aggregateRating" in data.product, false);

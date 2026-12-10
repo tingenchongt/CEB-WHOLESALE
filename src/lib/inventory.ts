@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Query } from "./db.ts";
 import { sql } from "./db.ts";
 import { hashPassword } from "./auth.ts";
+import { isRetiredProduct } from "./catalog-policy.ts";
 import { buildCatalog, isVerifiedUpc, publicImage, type StockRow } from "./stock-catalog.ts";
 
 const PUBLIC_KEYS = [
@@ -192,11 +193,12 @@ export async function seedInventory(run: Query = sql): Promise<void> {
     const group = groups[index];
     if (!group) continue;
     const key = group.upc || group.sourceTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const visibility = isRetiredProduct(group.id) ? "archived" : "visible";
     await run(
       `INSERT INTO products (
         id, group_key, name, brand, category, model, sku, upc, raw_identifier, item, source_title, image,
         price_cents, stock_qty, snapshot_date, inventory_updated_at, visibility, sort_order, created_at, updated_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULL,NULL,$13,NULL,'visible',$14,$15,$15)`,
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULL,NULL,$13,NULL,$14,$15,$16,$16)`,
       [
         group.id,
         key,
@@ -211,6 +213,7 @@ export async function seedInventory(run: Query = sql): Promise<void> {
         group.sourceTitle,
         publicImage(group.image),
         group.snapshotDate,
+        visibility,
         index,
         now,
       ],

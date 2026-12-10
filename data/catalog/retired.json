@@ -1,0 +1,47 @@
+[
+  {
+    "from": "ceb-125",
+    "to": "ceb-144",
+    "reason": "Same Acer Nitro ANV15-51-789J, Best Buy SKU 6576934, Obsidian Black, RTX 4060, 16GB, 512GB. Kept the row with UPC 195133216470."
+  },
+  {
+    "from": "ceb-159",
+    "to": "ceb-167",
+    "reason": "Same Apple AirPods 4 with Active Noise Cancellation, white, model MXP93LL/A, Best Buy SKU 6447385. Kept the row with UPC 195949689604."
+  },
+  {
+    "from": "ceb-192",
+    "to": "ceb-193",
+    "reason": "Same Amazon Echo Show 11, graphite, model B0DC91H3JK, Best Buy SKU 6642851. Kept the row with UPC 840414663046."
+  },
+  {
+    "from": "ceb-248",
+    "to": "ceb-257",
+    "reason": "Same 11-inch iPad A16 Wi-Fi 256GB pink, model MD4P4LL/A, Best Buy SKU 6578274. Kept the row with UPC 195950087840."
+  },
+  {
+    "from": "ceb-884",
+    "to": "ceb-255",
+    "reason": "Same 11-inch iPad A16 Wi-Fi 128GB pink, model MD4E4LL/A, Best Buy SKU 6578270. Kept the row with UPC 195950086928."
+  },
+  {
+    "from": "ceb-336",
+    "to": "ceb-337",
+    "reason": "Same Apple Pencil Pro, white, model MX2D3AM/A, Best Buy SKU 6535042. Kept the row with UPC 195949573040."
+  },
+  {
+    "from": "ceb-463",
+    "to": "ceb-445",
+    "reason": "Same ASUS ROG Zephyrus G16, model GU605MI-G16.U94070, Best Buy SKU 6570222, Eclipse Gray, RTX 4070, 1TB. Kept the row with UPC 197105404113."
+  },
+  {
+    "from": "ceb-903",
+    "to": "ceb-891",
+    "reason": "Same 10.9-inch iPad Air 5th generation Wi-Fi 64GB space gray, model MM9C3LL/A, Best Buy SKU 4906404. Kept the row with UPC 194252794593."
+  },
+  {
+    "from": "ceb-910",
+    "to": "ceb-256",
+    "reason": "Same 11-inch iPad A16 Wi-Fi 128GB silver, model MD3Y4LL/A. The records use Best Buy SKUs 12635619 and 6578266 and do not show a different color, capacity, or condition. Kept the row with UPC 195950086232."
+  }
+]
