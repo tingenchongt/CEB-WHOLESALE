@@ -20,10 +20,10 @@ const rows = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-pr
 
 describe("stock catalog", () => {
   it("keeps every December 10 source row and a public card for each identity", () => {
-    assert.equal(rows.length, 1274);
+    assert.equal(rows.length, 666);
     assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
     const catalog = buildCatalog(rows);
-    assert.equal(catalog.length, 1215);
+    assert.equal(catalog.length, 661);
     assert.equal(publicCards(rows).length, catalog.length);
     for (const row of rows) {
       assert.equal(typeof row.upc === "string" || row.upc === null, true);

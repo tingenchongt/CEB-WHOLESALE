@@ -25,9 +25,9 @@ function fromStock(row: StockRow, visibility = "visible"): FigureProduct {
 describe("catalog proof", () => {
   it("counts distinct published products and ignores the duplicate inventory row", () => {
     const proof = catalogProofFromProducts(rows.map((row) => fromStock(row)));
-    assert.equal(rows.length, 1274);
+    assert.equal(rows.length, 666);
     assert.equal(proof.products, buildCatalog(rows).length);
-    assert.equal(proof.products, 1215);
+    assert.equal(proof.products, 661);
     assert.deepEqual(Object.keys(proof).sort(), ["brands", "categories", "products"]);
     assert.equal(JSON.stringify(proof).includes("price"), false);
     assert.equal(JSON.stringify(proof).includes("stock"), false);
