@@ -4,6 +4,7 @@ import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../../layouts/Base.astro";
 import { listPublicProducts } from "../../lib/inventory";
+import { catalogSlug } from "../../lib/product-seo";
 
 const cards = await listPublicProducts();
 const brands = [...new Set(cards.map((card) => card.brand))].sort((a, b) => a.localeCompare(b));
@@ -21,8 +22,9 @@ function representative(card: (typeof cards)[number]): boolean {
 }
 ---
 <Base
-  title="Products"
-  description="Browse the CEB Wholesale Inc. inventory from December 10, 2026. Search by product, model, SKU, or UPC."
+  fullTitle
+  title="Wholesale Electronics Catalog | CEB Wholesale"
+  description="Wholesale brand-name electronics from CEB Wholesale Inc. Search by brand, model, SKU, or UPC and request a quote."
 >
   <section class="stock-catalog" data-stock-catalog>
     <div class="stock-wrap">
@@ -75,6 +77,21 @@ function representative(card: (typeof cards)[number]): boolean {
       </div>
       </div>
 
+      <nav class="stock-directories" aria-label="Browse by brand and category">
+        <div>
+          <h2>Brands</h2>
+          <ul>
+            {brands.map((brand) => <li><a href={`/products/brand/${catalogSlug(brand)}/`}>{brand}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Categories</h2>
+          <ul>
+            {categories.map((category) => <li><a href={`/products/category/${catalogSlug(category)}/`}>{category}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+
       <div class="stock-grid" data-stock-grid>
         {cards.map((card) => (
           <article
@@ -99,7 +116,7 @@ function representative(card: (typeof cards)[number]): boolean {
               </a>
             </div>
             <div class="stock-info">
-              <p class="stock-brand">{card.brand} / {card.category}</p>
+              <p class="stock-brand"><a href={`/products/brand/${catalogSlug(card.brand)}/`}>{card.brand}</a> / <a href={`/products/category/${catalogSlug(card.category)}/`}>{card.category}</a></p>
               <h2><a href={`/products/${card.id}/`}>{card.name}</a></h2>
               <div class="stock-specs">
                 {card.model && <p>Model: {card.model}</p>}
@@ -353,6 +370,13 @@ function representative(card: (typeof cards)[number]): boolean {
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
+  .stock-brand a { color: inherit; text-decoration: none; }
+  .stock-brand a:hover { text-decoration: underline; }
+  .stock-directories { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 8px 0 28px; }
+  .stock-directories h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .stock-directories ul { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; }
+  .stock-directories a { color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; text-transform: none; letter-spacing: 0; }
+  .stock-directories a:hover { color: var(--blue); }
   .stock-info h2 a { color: inherit; text-decoration: none; }
   .stock-info h2 a:hover { color: var(--blue); }
   .stock-info h2 {

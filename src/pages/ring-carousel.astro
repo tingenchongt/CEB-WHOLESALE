@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import { ringProjects } from "../data/ring-projects";
 ---
 
-<Base title="Ring carousel" description="Elliptical project ring with placeholder artwork. Replace the image paths when final art is ready.">
+<Base title="Ring carousel" description="Elliptical project ring with placeholder artwork. Replace the image paths when final art is ready." noindex>
   <div class="ring-page">
     <h1 class="ring-page-sr">Selected projects</h1>
     <RingCarousel projects={ringProjects} />

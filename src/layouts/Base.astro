@@ -13,9 +13,13 @@ interface Props {
   description: string;
   /** Admin pages use their own header instead of the customer navigation. */
   admin?: boolean;
+  /** Use the title exactly, without appending the company name. */
+  fullTitle?: boolean;
+  /** Keep utility pages out of search results. */
+  noindex?: boolean;
 }
-const { title, description, admin = false } = Astro.props;
-const pageTitle = title === company.name ? title : `${title} · ${company.name}`;
+const { title, description, admin = false, fullTitle = false, noindex = false } = Astro.props;
+const pageTitle = fullTitle || title === company.name ? title : `${title} · ${company.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -25,6 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="32x32" />

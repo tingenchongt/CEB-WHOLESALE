@@ -1,0 +1,48 @@
+---
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/600.css";
+import Base from "../../../layouts/Base.astro";
+import { listPublicProducts } from "../../../lib/inventory";
+import { catalogSlug } from "../../../lib/product-seo";
+
+export async function getStaticPaths() {
+  const products = await listPublicProducts();
+  const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
+  return categories.map((category) => ({ params: { category: catalogSlug(category) }, props: { category } }));
+}
+
+const { category } = Astro.props;
+const products = (await listPublicProducts()).filter((product) => product.category === category);
+---
+<Base fullTitle title={`Wholesale ${category} | CEB Wholesale`} description={`Wholesale ${category.toLowerCase()} from CEB Wholesale Inc. Open a model and request a quote.`}>
+  <section class="pdp">
+    <div class="pdp-wrap">
+      <nav class="pdp-crumb" aria-label="Breadcrumb">
+        <a href="/products/">Products</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{category}</span>
+      </nav>
+      <h1>Wholesale {category}</h1>
+      <p class="pdp-copy">Each link is one catalog model. Request a quote for pricing and availability.</p>
+      <ul class="pdp-directory">
+        {products.map((product) => (
+          <li>
+            <a href={`/products/${product.id}/`}>{product.brand} {product.name}{product.model ? ` — ${product.model}` : ""}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .pdp { --ink: #182426; --muted: #627071; --blue: #0171e2; color: var(--ink); font-family: Manrope, Inter, sans-serif; padding: 28px 20px 72px; }
+  .pdp-wrap { width: min(960px, 100%); margin: 0 auto; }
+  .pdp-crumb { display: flex; gap: 8px; color: var(--muted); font-size: 13px; }
+  .pdp-crumb a { color: inherit; text-decoration: none; }
+  .pdp h1 { margin: 12px 0 0; font-size: clamp(32px, 4vw, 48px); font-weight: 500; letter-spacing: -0.04em; }
+  .pdp-copy { margin: 12px 0 0; color: var(--muted); line-height: 1.5; }
+  .pdp-directory { margin: 24px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .pdp-directory a:hover { color: var(--blue); }
+</style>

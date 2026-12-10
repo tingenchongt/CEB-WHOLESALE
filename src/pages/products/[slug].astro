@@ -6,6 +6,7 @@ import Base from "../../layouts/Base.astro";
 import { products as marketingProducts } from "../../data/site";
 import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, type PublicDetail } from "../../lib/product-content";
+import { catalogSlug, jsonLd, productHeading, productMetaDescription, productPageTitle, productStructuredData, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
   const ids = new Set((await listPublicProducts()).map((card) => card.id));
@@ -14,34 +15,19 @@ export async function getStaticPaths() {
 }
 
 const slug = Astro.params.slug?.trim() ?? "";
+const catalog = await listPublicProducts();
 const inventory = slug ? await getPublicProduct(slug) : null;
 const marketing = inventory ? null : marketingProducts.find((product) => product.slug === slug) ?? null;
+const related = marketing
+  ? catalog.filter((card) => card.category === marketing.category || card.name.toLowerCase().includes(marketing.name.toLowerCase())).slice(0, 48)
+  : [];
 
 type View = PublicDetail & { quoteId: string | null; search: string | null };
 const product: View | null = inventory
   ? { ...inventory, quoteId: inventory.id, search: null }
-  : marketing
-    ? {
-        id: marketing.slug,
-        name: marketing.name,
-        brand: marketing.brands.join(", "),
-        category: marketing.category,
-        model: marketing.model,
-        sku: null,
-        upc: null,
-        item: null,
-        images: [{ src: marketing.image, alt: marketing.alt }],
-        description: marketing.summary,
-        highlights: [],
-        specs: [],
-        included: [],
-        mixed: false,
-        quoteId: null,
-        search: marketing.name,
-      }
-    : null;
+  : null;
 
-if (!product) Astro.response.status = 404;
+if (!product && !marketing) Astro.response.status = 404;
 
 const identifiers = product
   ? [
@@ -51,17 +37,28 @@ const identifiers = product
       product.item ? `Item ${product.item}` : "",
     ].filter(Boolean)
   : [];
+const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
+const structured = product ? productStructuredData(product, pageUrl) : null;
+const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights) : [];
+const copy = product ? wholesaleCopy(product) : "";
+const heading = product ? productHeading(product) : "";
 ---
-{product ? (
-  <Base title={product.name} description={product.description}>
+{product && structured ? (
+  <Base fullTitle title={productPageTitle(product)} description={productMetaDescription(product)}>
+    <Fragment slot="head">
+      <script type="application/ld+json" set:html={jsonLd(structured.product)} />
+      <script type="application/ld+json" set:html={jsonLd(structured.breadcrumb)} />
+    </Fragment>
     <section class="pdp" data-product-detail>
       <div class="pdp-wrap">
         <nav class="pdp-crumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
           <a href="/products/">Products</a>
           <span aria-hidden="true">/</span>
-          <a href={`/products/?category=${encodeURIComponent(product.category)}`}>{product.category}</a>
+          <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{product.name}</span>
+          <span aria-current="page">{heading}</span>
         </nav>
         <div class="pdp-grid">
           <div class="pdp-gallery">
@@ -94,13 +91,13 @@ const identifiers = product
             </div>
           </div>
           <div class="pdp-info">
-            <p class="pdp-eyebrow">{product.brand} / {product.category}</p>
-            <h1>{product.name}</h1>
+            <p class="pdp-eyebrow"><a href={`/products/brand/${catalogSlug(product.brand)}/`}>{product.brand}</a> / <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a></p>
+            <h1>{heading}</h1>
             {identifiers.length > 0 && <p class="pdp-ids">{identifiers.join(" · ")}</p>}
-            <p class="pdp-copy">{product.description}</p>
-            {product.highlights.length > 0 && (
+            <p class="pdp-copy">{copy}</p>
+            {visibleSpecs.length > 0 && (
               <dl class="pdp-highlights">
-                {product.highlights.map((spec) => (
+                {visibleSpecs.map((spec) => (
                   <div>
                     <dt>{spec.label}</dt>
                     <dd>{spec.value}</dd>
@@ -129,7 +126,7 @@ const identifiers = product
             <div class="pdp-accordions">
               <section>
                 <button type="button" data-accordion aria-expanded="false">Product overview <span aria-hidden="true">+</span></button>
-                <div data-accordion-panel hidden><p>{product.description}</p></div>
+                <div data-accordion-panel hidden><p>{copy}</p></div>
               </section>
               <section>
                 <button type="button" data-accordion aria-expanded="false">Technical specifications <span aria-hidden="true">+</span></button>
@@ -172,8 +169,28 @@ const identifiers = product
       </dialog>
     </section>
   </Base>
+) : marketing ? (
+  <Base fullTitle title={`Wholesale ${marketing.name} | CEB Wholesale`} description={`Browse ${marketing.name} available for wholesale from CEB Wholesale Inc and request a quote.`}>
+    <section class="pdp">
+      <div class="pdp-wrap">
+        <nav class="pdp-crumb" aria-label="Breadcrumb">
+          <a href="/products/">Products</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{marketing.name}</span>
+        </nav>
+        <h1>Wholesale {marketing.name}</h1>
+        <p class="pdp-copy">{marketing.details} Request a quote for the exact model you need.</p>
+        <ul class="pdp-directory">
+          {related.map((card) => (
+            <li><a href={`/products/${card.id}/`}>{card.name}{card.model ? ` — ${card.model}` : ""}</a></li>
+          ))}
+        </ul>
+        {related.length === 0 && <p><a href="/products/">Browse the full catalog</a></p>}
+      </div>
+    </section>
+  </Base>
 ) : (
-  <Base title="Product not found" description="This product is not in the CEB Wholesale catalog.">
+  <Base title="Product not found" description="This product is not in the CEB Wholesale catalog." noindex>
     <section class="pdp">
       <div class="pdp-wrap">
         <h1>This product is not in the catalog.</h1>
@@ -237,6 +254,11 @@ const identifiers = product
     font: 600 13px/1 Manrope, Inter, sans-serif; cursor: pointer;
   }
   .pdp-eyebrow { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pdp-eyebrow a { color: inherit; text-decoration: none; }
+  .pdp-eyebrow a:hover { text-decoration: underline; }
+  .pdp-directory { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
+  .pdp-directory a:hover { color: var(--blue); }
   .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
   .pdp-ids { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
   .pdp-copy { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
