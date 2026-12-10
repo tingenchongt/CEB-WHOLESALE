@@ -60,12 +60,22 @@ export function mountProductDetail(root: HTMLElement): void {
     if (!Number.isInteger(current) || current < 1) quantity.value = "1";
   });
 
-  root.querySelectorAll<HTMLButtonElement>("[data-accordion]").forEach((button) => {
-    const panel = button.parentElement?.querySelector<HTMLElement>("[data-accordion-panel]");
+  const accordions = [...root.querySelectorAll<HTMLButtonElement>("[data-accordion]")];
+  accordions.forEach((button, index) => {
+    const panel = button.getAttribute("aria-controls")
+      ? root.querySelector<HTMLElement>(`#${button.getAttribute("aria-controls")}`)
+      : button.parentElement?.querySelector<HTMLElement>("[data-accordion-panel]");
     button.addEventListener("click", () => {
       const open = button.getAttribute("aria-expanded") === "true";
       button.setAttribute("aria-expanded", open ? "false" : "true");
       if (panel) panel.hidden = open;
+    });
+    button.addEventListener("keydown", (event) => {
+      const key = event.key;
+      if (key !== "ArrowDown" && key !== "ArrowUp" && key !== "Home" && key !== "End") return;
+      event.preventDefault();
+      const next = key === "ArrowDown" ? index + 1 : key === "ArrowUp" ? index - 1 : key === "Home" ? 0 : accordions.length - 1;
+      accordions[(next + accordions.length) % accordions.length]?.focus();
     });
   });
 }

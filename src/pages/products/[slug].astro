@@ -33,7 +33,7 @@ if (!product && !marketing) Astro.response.status = 404;
 const identifiers = product ? catalogIdentifiers(product) : null;
 const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
 const structured = product ? productStructuredData(product, pageUrl) : null;
-const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights) : [];
+const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights).slice(0, 4) : [];
 const specList = product ? publishedSpecs(product) : [];
 const copy = product ? wholesaleCopy(product) : "";
 const summary = product ? productIdentifierSummary(product) : "";
@@ -102,7 +102,6 @@ const heading = product ? productHeading(product) : "";
                 </dl>
               </section>
             )}
-            <p class="pdp-copy">{copy}</p>
             {visibleSpecs.length > 0 && (
               <dl class="pdp-highlights">
                 {visibleSpecs.map((spec) => (
@@ -131,43 +130,65 @@ const heading = product ? productHeading(product) : "";
                 <a class="pdp-secondary" href="/quote/">Request a quote</a>
               )}
             </div>
-            <div class="pdp-accordions">
+          </div>
+        </div>
+        <div class="pdp-details">
+          <div class="pdp-accordions">
+            <section>
+              <h2>
+                <button type="button" id="pdp-overview-button" data-accordion aria-expanded="false" aria-controls="pdp-overview">
+                  Product overview <span class="pdp-acc-icon" aria-hidden="true"></span>
+                </button>
+              </h2>
+              <div id="pdp-overview" data-accordion-panel role="region" aria-labelledby="pdp-overview-button" hidden>
+                <div class="pdp-reading"><p>{copy}</p></div>
+              </div>
+            </section>
+            <section>
+              <h2>
+                <button type="button" id="pdp-specs-button" data-accordion aria-expanded="false" aria-controls="pdp-specs">
+                  Technical specifications <span class="pdp-acc-icon" aria-hidden="true"></span>
+                </button>
+              </h2>
+              <div id="pdp-specs" data-accordion-panel role="region" aria-labelledby="pdp-specs-button" hidden>
+                {specList.length ? (
+                  <dl class="pdp-specs">
+                    {specList.map((spec) => (
+                      <div>
+                        <dt>{spec.label}</dt>
+                        <dd>{spec.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
+                )}
+              </div>
+            </section>
+            {product.included.length > 0 && (
               <section>
-                <button type="button" data-accordion aria-expanded="false">Product overview <span aria-hidden="true">+</span></button>
-                <div data-accordion-panel hidden><p>{copy}</p></div>
-              </section>
-              <section>
-                <button type="button" data-accordion aria-expanded="false">Technical specifications <span aria-hidden="true">+</span></button>
-                <div data-accordion-panel hidden>
-                  {specList.length ? (
-                    <dl>
-                      {specList.map((spec) => (
-                        <div>
-                          <dt>{spec.label}</dt>
-                          <dd>{spec.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : (
-                    <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
-                  )}
+                <h2>
+                  <button type="button" id="pdp-included-button" data-accordion aria-expanded="false" aria-controls="pdp-included">
+                    What’s included <span class="pdp-acc-icon" aria-hidden="true"></span>
+                  </button>
+                </h2>
+                <div id="pdp-included" data-accordion-panel role="region" aria-labelledby="pdp-included-button" hidden>
+                  <ul>{product.included.map((item) => <li>{item}</li>)}</ul>
                 </div>
               </section>
-              {product.included.length > 0 && (
-                <section>
-                  <button type="button" data-accordion aria-expanded="false">What’s included <span aria-hidden="true">+</span></button>
-                  <div data-accordion-panel hidden>
-                    <ul>{product.included.map((item) => <li>{item}</li>)}</ul>
-                  </div>
-                </section>
-              )}
-              <section>
-                <button type="button" data-accordion aria-expanded="false">Wholesale inquiries <span aria-hidden="true">+</span></button>
-                <div data-accordion-panel hidden>
+            )}
+            <section>
+              <h2>
+                <button type="button" id="pdp-wholesale-button" data-accordion aria-expanded="false" aria-controls="pdp-wholesale">
+                  Wholesale inquiries <span class="pdp-acc-icon" aria-hidden="true"></span>
+                </button>
+              </h2>
+              <div id="pdp-wholesale" data-accordion-panel role="region" aria-labelledby="pdp-wholesale-button" hidden>
+                <div class="pdp-reading">
                   <p>Wholesale pricing is available on request. Add this product to a quote and CEB will confirm pricing and availability. This page does not place an order.</p>
                 </div>
-              </section>
-            </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
@@ -267,18 +288,22 @@ const heading = product ? productHeading(product) : "";
   .pdp-directory { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
   .pdp-directory a:hover { color: var(--blue); }
-  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; }
-  .pdp-summary { margin: 12px 0 0; color: var(--ink); font-size: 16px; line-height: 1.5; }
+  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: break-word; }
+  .pdp-summary { margin: 12px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
   .pdp-identifiers { margin: 14px 0 0; }
-  .pdp-identifiers h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-  .pdp-identifiers dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 16px; margin: 8px 0 0; }
+  .pdp-identifiers h2 {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .pdp-identifiers dl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0; }
+  .pdp-identifiers div { min-width: 0; max-width: 100%; }
   .pdp-identifiers dt { color: var(--muted); font-size: 12px; }
-  .pdp-identifiers dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; }
+  .pdp-identifiers dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .pdp-copy { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
-  .pdp-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 18px 0 0; }
-  .pdp-highlights div, .pdp-accordions dl div { display: grid; gap: 2px; }
-  .pdp-highlights dt, .pdp-accordions dt { color: var(--muted); font-size: 12px; }
-  .pdp-highlights dd, .pdp-accordions dd { margin: 0; font-size: 14px; font-weight: 600; }
+  .pdp-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 16px 0 0; }
+  .pdp-highlights div { display: grid; gap: 2px; min-width: 0; }
+  .pdp-highlights dt { color: var(--muted); font-size: 12px; }
+  .pdp-highlights dd { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .pdp-price { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
   .pdp-actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 16px; }
   .pdp-qty { display: flex; align-items: center; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
@@ -293,26 +318,37 @@ const heading = product ? productHeading(product) : "";
   .pdp-secondary { grid-column: 1 / -1; border: 1px solid var(--line); background: #fff; color: var(--ink); }
   .pdp-primary:hover { background: #005fc3; text-decoration: none; }
   .pdp-secondary:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
-  .pdp-accordions { margin-top: 22px; border-top: 1px solid var(--line); }
+  .pdp-details { margin-top: 36px; }
+  .pdp-accordions { border-top: 1px solid var(--line); }
   .pdp-accordions section { border-bottom: 1px solid var(--line); }
+  .pdp-accordions h2 { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; }
   .pdp-accordions button {
-    display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 52px;
-    padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 15px/1.3 Manrope, Inter, sans-serif; cursor: pointer;
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px;
+    padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 16px/1.3 Manrope, Inter, sans-serif; text-align: left; cursor: pointer;
   }
-  .pdp-accordions p, .pdp-accordions li { color: var(--muted); font-size: 14px; line-height: 1.5; }
-  .pdp-accordions [data-accordion-panel] { padding-bottom: 14px; }
+  .pdp-acc-icon { display: grid; width: 28px; height: 28px; flex: none; place-items: center; color: var(--ink); font-size: 22px; font-weight: 500; }
+  .pdp-acc-icon::before { content: "+"; }
+  .pdp-accordions button[aria-expanded="true"] .pdp-acc-icon::before { content: "−"; }
+  .pdp-reading { max-width: 68ch; }
+  .pdp-accordions p, .pdp-accordions li { color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .pdp-accordions [data-accordion-panel] { padding-bottom: 18px; }
+  .pdp-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; margin: 0; }
+  .pdp-specs div { display: grid; gap: 3px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .pdp-specs dt { color: var(--muted); font-size: 12px; }
+  .pdp-specs dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
   .pdp-lightbox { width: min(920px, calc(100% - 32px)); border: 0; border-radius: 18px; background: #fff; padding: 16px; }
   .pdp-lightbox::backdrop { background: rgba(24, 36, 38, 0.55); }
   .pdp-lightbox img { width: 100%; height: min(70vh, 720px); object-fit: contain; background: #fff; }
   .pdp-lightbox button { margin-bottom: 8px; border: 0; background: transparent; color: var(--ink); font: 600 14px/1 Manrope, Inter, sans-serif; cursor: pointer; }
   .pdp :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .pdp { padding-inline: 16px; }
-    .pdp-grid, .pdp-highlights { grid-template-columns: 1fr; }
+    .pdp-grid, .pdp-highlights, .pdp-specs { grid-template-columns: 1fr; }
     .pdp-gallery { grid-template-columns: 1fr; }
     .pdp-thumbs { display: flex; overflow-x: auto; }
     .pdp-stage { order: -1; }
     .pdp-actions { grid-template-columns: 1fr; }
     .pdp-primary { grid-column: auto; }
+    .pdp h1 { font-size: 32px; }
   }
 </style>
