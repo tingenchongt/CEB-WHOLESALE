@@ -103,7 +103,10 @@ export function mountQuotePage(root: HTMLElement): void {
       more.hidden = extra <= 0;
       more.textContent = extra > 0 ? `+ ${extra.toLocaleString("en-US")} more ${extra === 1 ? "product" : "products"}` : "";
     }
-    if (edit) edit.textContent = `View all / Edit cart (${summary.products.toLocaleString("en-US")})`;
+    if (edit) {
+      const count = summary.products.toLocaleString("en-US");
+      edit.textContent = window.matchMedia("(max-width: 700px)").matches ? `Edit cart (${count})` : `View all / Edit cart (${count})`;
+    }
     if (editor.hidden) return;
     const editingQuantity = editor.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement && document.activeElement.matches("[data-line-qty]");
     if (editingQuantity) syncEditorQuantities(lines);

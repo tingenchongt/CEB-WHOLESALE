@@ -30,6 +30,19 @@ export function mountProductDetail(root: HTMLElement): void {
     });
   });
 
+  let touchStart = 0;
+  stage?.addEventListener("touchstart", (event) => {
+    touchStart = event.changedTouches[0]?.clientX ?? 0;
+  }, { passive: true });
+  stage?.addEventListener("touchend", (event) => {
+    if (thumbs.length < 2) return;
+    const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStart;
+    if (Math.abs(delta) < 40) return;
+    const current = Math.max(0, thumbs.findIndex((thumb) => thumb.classList.contains("is-selected")));
+    const next = delta < 0 ? current + 1 : current - 1;
+    thumbs[(next + thumbs.length) % thumbs.length]?.click();
+  }, { passive: true });
+
   zoom?.addEventListener("click", () => {
     if (!lightbox || !stage) return;
     if (lightboxPhoto) {
@@ -58,6 +71,20 @@ export function mountProductDetail(root: HTMLElement): void {
   quantity?.addEventListener("change", () => {
     const current = Number(quantity.value);
     if (!Number.isInteger(current) || current < 1) quantity.value = "1";
+  });
+
+  const relatedRow = root.querySelector<HTMLElement>(".pdp-related-row");
+  const scrollRelated = (direction: number) => {
+    const card = relatedRow?.querySelector<HTMLElement>(".pdp-related-card");
+    if (!relatedRow || !card) return;
+    const distance = card.getBoundingClientRect().width + 14;
+    relatedRow.scrollBy({ left: direction * distance, behavior: "smooth" });
+  };
+  root.querySelector("[data-related-prev]")?.addEventListener("click", () => scrollRelated(-1));
+  root.querySelector("[data-related-next]")?.addEventListener("click", () => scrollRelated(1));
+  relatedRow?.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") { event.preventDefault(); scrollRelated(1); }
+    if (event.key === "ArrowLeft") { event.preventDefault(); scrollRelated(-1); }
   });
 
   const accordions = [...root.querySelectorAll<HTMLButtonElement>("[data-accordion]")];

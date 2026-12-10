@@ -16,6 +16,8 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
   const next = root.querySelector<HTMLButtonElement>("#stock-next");
   const clear = root.querySelector<HTMLButtonElement>("#stock-clear");
   const chips = root.querySelector<HTMLElement>("#stock-chips");
+  const filterToggle = root.querySelector<HTMLButtonElement>(".stock-filter-toggle");
+  const filterPanel = root.querySelector<HTMLElement>("#stock-filter-panel");
   if (!grid || !search || !brand || !category || !sort || !count || !empty || !pageLabel || !prev || !next || !clear || !chips) {
     return () => {};
   }
@@ -59,6 +61,8 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
       ? `${matches.length} ${noun} · Showing ${from}–${to}`
       : `0 ${noun}`;
     paintChips();
+    const activeCount = [search.value.trim(), brand.value, category.value, sort.value !== "source" ? sort.value : ""].filter(Boolean).length;
+    if (filterToggle) filterToggle.textContent = activeCount ? `Filter & sort (${activeCount})` : "Filter & sort";
     empty.hidden = matches.length !== 0;
     pageLabel.textContent = `Page ${page} of ${pages}`;
     prev.disabled = page === 1;
@@ -93,6 +97,11 @@ export function mountStockCatalog(root: HTMLElement | null): () => void {
     render();
   };
 
+  filterToggle?.addEventListener("click", () => {
+    const open = filterToggle.getAttribute("aria-expanded") === "true";
+    filterToggle.setAttribute("aria-expanded", open ? "false" : "true");
+    filterPanel?.classList.toggle("is-open", !open);
+  }, listen);
   search.addEventListener("input", reset, listen);
   brand.addEventListener("change", reset, listen);
   category.addEventListener("change", reset, listen);

@@ -7,6 +7,7 @@ import { products as marketingProducts } from "../../data/site";
 import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, listPublicDetails, type PublicDetail } from "../../lib/product-content";
 import { catalogIdentifiers } from "../../lib/product-identifiers";
+import { relatedProducts } from "../../lib/related-products";
 import { catalogSlug, jsonLd, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
@@ -38,6 +39,7 @@ const specList = product ? publishedSpecs(product) : [];
 const copy = product ? wholesaleCopy(product) : "";
 const summary = product ? productIdentifierSummary(product) : "";
 const heading = product ? productHeading(product) : "";
+const suggestions = product ? relatedProducts(product, catalog) : [];
 ---
 {product && structured ? (
   <Base fullTitle title={productPageTitle(product)} description={productMetaDescription(product)}>
@@ -191,6 +193,26 @@ const heading = product ? productHeading(product) : "";
             </section>
           </div>
         </div>
+        {suggestions.length > 0 && (
+          <section class="pdp-related" aria-labelledby="related-products">
+            <div class="pdp-related-head">
+              <h2 id="related-products">Related products</h2>
+              <div class="pdp-related-nav">
+                <button type="button" data-related-prev aria-label="Show previous related products">←</button>
+                <button type="button" data-related-next aria-label="Show next related products">→</button>
+              </div>
+            </div>
+            <div class="pdp-related-row" tabindex="0" aria-label="Related products">
+              {suggestions.map((item) => (
+                <a class="pdp-related-card" href={`/products/${item.id}/`}>
+                  <span class="pdp-related-photo"><img src={item.images[0]?.src} alt="" width="300" height="200" /></span>
+                  <span class="pdp-related-name">{productHeading(item)}</span>
+                  {item.model && <span class="pdp-related-model">{item.model}</span>}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
       <dialog class="pdp-lightbox" data-product-lightbox aria-label="Larger product image">
         <button type="button" data-lightbox-close>Close</button>
@@ -336,6 +358,29 @@ const heading = product ? productHeading(product) : "";
   .pdp-specs div { display: grid; gap: 3px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
   .pdp-specs dt { color: var(--muted); font-size: 12px; }
   .pdp-specs dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .pdp-related { margin-top: 42px; }
+  .pdp-related-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pdp-related h2 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; }
+  .pdp-related-nav { display: flex; gap: 8px; }
+  .pdp-related-nav button {
+    width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+    color: var(--ink); font: 600 18px/1 Manrope, Inter, sans-serif; cursor: pointer;
+  }
+  .pdp-related-row {
+    display: flex; gap: 14px; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .pdp-related-row::-webkit-scrollbar { display: none; }
+  .pdp-related-card {
+    display: flex; flex: 0 0 calc((100% - 42px) / 4); flex-direction: column; min-width: 0; scroll-snap-align: start;
+    overflow: hidden; border: 1px solid #e3e6e0; border-radius: 18px; background: #fff; color: inherit; text-decoration: none;
+  }
+  .pdp-related-card:hover { border-color: #c8cdc8; }
+  .pdp-related-photo { display: flex; align-items: center; justify-content: center; height: 150px; padding: 12px; }
+  .pdp-related-photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .pdp-related-name, .pdp-related-model { display: block; padding: 0 14px; overflow-wrap: anywhere; }
+  .pdp-related-name { font-size: 15px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; }
+  .pdp-related-model { margin-top: 6px; padding-bottom: 14px; color: var(--muted); font-size: 12px; }
   .pdp-lightbox { width: min(920px, calc(100% - 32px)); border: 0; border-radius: 18px; background: #fff; padding: 16px; }
   .pdp-lightbox::backdrop { background: rgba(24, 36, 38, 0.55); }
   .pdp-lightbox img { width: 100%; height: min(70vh, 720px); object-fit: contain; background: #fff; }
@@ -350,5 +395,15 @@ const heading = product ? productHeading(product) : "";
     .pdp-actions { grid-template-columns: 1fr; }
     .pdp-primary { grid-column: auto; }
     .pdp h1 { font-size: 32px; }
+    .pdp { overflow-x: clip; }
+    .pdp-info { display: flex; flex-direction: column; }
+    .pdp-price { order: 3; }
+    .pdp-actions { order: 4; }
+    .pdp-highlights { order: 5; }
+    .pdp-stage { aspect-ratio: 4 / 3; max-height: 240px; }
+    .pdp-stage img { object-fit: contain; }
+    .pdp-related-nav { display: none; }
+    .pdp-related-card { flex-basis: 82%; }
+    .pdp-related h2 { font-size: 24px; }
   }
 </style>

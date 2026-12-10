@@ -470,10 +470,30 @@ html[data-nav-blur] .ceb-page-blur {
   .ceb-deal-slot { grid-row: 2; }
   .ceb-brands { grid-row: 3; }
 }
+.ceb-whatsapp-mobile { display: none; }
+.ceb-menu-whatsapp { display: none; }
 @media (max-width: 799px) {
-  .ceb-nav { inline-size: auto; block-size: 50px; height: 50px; max-width: calc(100% - 150px); }
+  .ceb-nav { inline-size: auto; block-size: 50px; height: 50px; max-width: calc(100% - 70px); }
   .ceb-book { --booking-height: 50px; block-size: 50px; height: 50px; gap: 20px; }
+  .ceb-scroll-story > .ceb-book,
+  html[data-ceb-scroll] .ceb-scroll-story > .ceb-book,
+  .ceb-scroll-story[data-scroll-ready] > .ceb-book { display: none; }
   .ceb-link-rail { display: none; }
+  .ceb-menu-whatsapp { display: block; }
+  .ceb-whatsapp-mobile {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 14px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: #15171a;
+    font: 500 15px/1 Manrope, Inter, sans-serif;
+    text-decoration: none;
+  }
+  .ceb-quote-cart { width: 50px; height: 50px; flex: none; }
+  .ceb-nav .ceb-mark { inline-size: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ceb-home :is(.ceb-arrow, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),

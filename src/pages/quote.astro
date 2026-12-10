@@ -539,6 +539,16 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-editor-actions) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   :global(.quote-editor-actions button) { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 600 13px/1.2 Manrope, Inter, sans-serif; cursor: pointer; }
   @media (max-width: 700px) {
+    .quote-layout { display: flex; flex-direction: column; gap: 14px; }
+    .quote-side { display: contents; }
+    .quote-form-card { order: 2; }
+    .quote-next { order: 3; }
+    .quote-card[data-quote-live], .quote-card[data-quote-submitted] { order: 1; }
+    :global([data-quote-lines]) { display: none; }
+    .quote-card, .quote-form-card { padding: 16px; }
+    .quote-intro h1 { font-size: 34px; }
+    .quote-submit { flex-direction: column; align-items: stretch; }
+    .quote-submit .quote-button { width: 100%; }
     .quote-editor { padding: 0; }
     .quote-editor-panel { width: 100%; height: 100%; max-height: none; border-radius: 0; }
   }
