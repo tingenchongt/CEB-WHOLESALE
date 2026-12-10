@@ -3,15 +3,15 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../../layouts/Base.astro";
-import { listPublicProducts } from "../../lib/inventory";
-import { catalogSlug } from "../../lib/product-seo";
+import { listPublicDetails } from "../../lib/product-content";
+import { catalogSlug, productHeading } from "../../lib/product-seo";
 
-const cards = await listPublicProducts();
+const cards = await listPublicDetails();
 const brands = [...new Set(cards.map((card) => card.brand))].sort((a, b) => a.localeCompare(b));
 const categories = [...new Set(cards.map((card) => card.category))].sort((a, b) => a.localeCompare(b));
 
 function searchText(card: (typeof cards)[number]): string {
-  return [card.sourceTitle, card.name, card.brand, card.category, card.model, card.sku, card.upc, card.item]
+  return [productHeading(card), card.name, card.brand, card.category, card.model, card.sku, card.upc, card.item]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -85,14 +85,14 @@ function representative(card: (typeof cards)[number]): boolean {
             data-order={card.order}
             data-brand={card.brand}
             data-category={card.category}
-            data-title={card.name}
+            data-title={productHeading(card)}
             data-search={searchText(card)}
           >
             <div class="stock-picture">
               <a href={`/products/${card.id}/`}>
                 <img
-                  src={card.image}
-                  alt={representative(card) ? `Representative image of ${card.name}` : card.model ? `${card.name} — ${card.model}` : card.name}
+                  src={card.images[0]?.src}
+                  alt={representative(card) ? `Representative image of ${productHeading(card)}` : productHeading(card)}
                   width="300"
                   height="220"
                   loading="lazy"
@@ -102,7 +102,7 @@ function representative(card: (typeof cards)[number]): boolean {
             </div>
             <div class="stock-info">
               <p class="stock-brand"><a href={`/products/brand/${catalogSlug(card.brand)}/`}>{card.brand}</a> / <a href={`/products/category/${catalogSlug(card.category)}/`}>{card.category}</a></p>
-              <h2><a href={`/products/${card.id}/`}>{card.name}</a></h2>
+              <h2><a href={`/products/${card.id}/`}>{productHeading(card)}</a></h2>
               <div class="stock-specs">
                 {card.model && <p>Model: {card.model}</p>}
                 {card.sku && <p>SKU: {card.sku}</p>}
@@ -114,7 +114,7 @@ function representative(card: (typeof cards)[number]): boolean {
                 <div class="stock-cart">
                   <label>
                     <span>Qty</span>
-                    <input data-quote-qty={card.id} inputmode="numeric" value="1" aria-label={`Quantity for ${card.name}`} />
+                    <input data-quote-qty={card.id} inputmode="numeric" value="1" aria-label={`Quantity for ${productHeading(card)}`} />
                   </label>
                   <button type="button" data-quote-add={card.id}>Add to quote</button>
                 </div>

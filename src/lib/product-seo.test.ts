@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { catalogSlug, jsonLd, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
+import { catalogSlug, jsonLd, listingIdentity, productHeading, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
 import type { PublicDetail } from "./product-content.ts";
 
 const product: PublicDetail = {
@@ -20,19 +20,46 @@ const product: PublicDetail = {
   mixed: false,
 };
 
+const nitro: PublicDetail = {
+  ...product,
+  id: "ceb-001",
+  name: "Acer Laptop Model: ANV16-I31-70WA SKU: 6675842 UPC: 195133178556",
+  brand: "Acer",
+  category: "Laptops",
+  model: "ANV16-I31-70WA",
+  sku: "6675842",
+  upc: "195133178556",
+  description: "The Acer Nitro V 16 (ANV16-I31-70WA) is an Obsidian Black 16-inch gaming laptop with a 1920 x 1200 IPS display at 165Hz, an Intel Core 7 240H processor, and NVIDIA GeForce RTX 5060 graphics.",
+  specs: [
+    { label: "Model Number", value: "ANV16-I31-70WA" },
+    { label: "Color", value: "Obsidian Black" },
+    { label: "Graphics", value: "NVIDIA GeForce RTX 5060" },
+    { label: "Total Storage Capacity", value: "512 gigabytes" },
+  ],
+};
+
 describe("product SEO", () => {
-  it("builds a unique wholesale title without repeating the brand or model", () => {
-    assert.equal(
-      productPageTitle(product),
-      "Apple - AirPods with Charging Case (2nd generation) - White MV7N2AM/A Wholesale | CEB Wholesale",
-    );
-    assert.equal(productPageTitle({ ...product, name: "AirPods with Charging Case", model: "MV7N2AM/A" }).startsWith("Apple AirPods"), true);
+  it("builds the Acer Nitro title from the product line, model, and GPU", () => {
+    const identity = listingIdentity(nitro);
+    assert.equal(identity.title, "Acer Nitro V 16 ANV16-I31-70WA RTX 5060 Wholesale | CEB Wholesale");
+    assert.equal(identity.heading, "Acer Nitro V 16 (ANV16-I31-70WA)");
+    assert.equal(identity.ambiguous, false);
+    assert.doesNotMatch(identity.title, /SKU|UPC|Model:/);
+    assert.match(wholesaleCopy(nitro), /Nitro V 16/);
+  });
+
+  it("builds a clean title and heading and keeps retailer codes out of both", () => {
+    assert.equal(productPageTitle(product), "Apple AirPods with Charging Case (2nd generation) MV7N2AM/A White Wholesale | CEB Wholesale");
+    assert.equal(productHeading(product), "Apple AirPods with Charging Case (2nd generation) (MV7N2AM/A)");
+    const ambiguous = listingIdentity({ ...product, name: "Best Buy", brand: "ASUS", model: "199291133464", description: "Best Buy. Model 199291133464.", specs: [] });
+    assert.equal(ambiguous.ambiguous, true);
+    assert.doesNotMatch(ambiguous.title, /SKU:|UPC:|Best Buy/);
   });
 
   it("describes the variant from CEB facts and does not include a retail price", () => {
     const description = productMetaDescription(product);
     assert.match(description, /UPC 190199098428/);
-    assert.match(description, /Color White/);
+    assert.match(description, /White/);
     assert.match(description, /wholesale quote/i);
     assert.doesNotMatch(description, /\$|Best Buy|299\.99/);
     assert.doesNotMatch(wholesaleCopy(product), /\$|Best Buy/);

@@ -3,17 +3,17 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import Base from "../../../layouts/Base.astro";
-import { listPublicProducts } from "../../../lib/inventory";
-import { catalogSlug } from "../../../lib/product-seo";
+import { listPublicDetails } from "../../../lib/product-content";
+import { catalogSlug, productHeading } from "../../../lib/product-seo";
 
 export async function getStaticPaths() {
-  const products = await listPublicProducts();
+  const products = await listPublicDetails();
   const brands = [...new Set(products.map((product) => product.brand).filter(Boolean))];
   return brands.map((brand) => ({ params: { brand: catalogSlug(brand) }, props: { brand } }));
 }
 
 const { brand } = Astro.props;
-const products = (await listPublicProducts()).filter((product) => product.brand === brand);
+const products = (await listPublicDetails()).filter((product) => product.brand === brand);
 ---
 <Base fullTitle title={`${brand} Wholesale | CEB Wholesale`} description={`Wholesale ${brand} products from CEB Wholesale Inc. Compare models and request a quote.`}>
   <section class="pdp">
@@ -28,7 +28,7 @@ const products = (await listPublicProducts()).filter((product) => product.brand 
       <ul class="pdp-directory">
         {products.map((product) => (
           <li>
-            <a href={`/products/${product.id}/`}>{product.name}{product.model ? ` — ${product.model}` : ""}</a>
+            <a href={`/products/${product.id}/`}>{productHeading(product)}</a>
           </li>
         ))}
       </ul>

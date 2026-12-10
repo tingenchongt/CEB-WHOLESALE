@@ -146,6 +146,20 @@ function parseJson(value: string | null | undefined): unknown {
   }
 }
 
+export async function listPublicDetails(): Promise<Array<PublicDetail & { order: number }>> {
+  const products = await sql<ProductIdentity & { sort_order: number }>(
+    `SELECT id, name, brand, category, model, sku, upc, item, image, sort_order
+     FROM products WHERE visibility = 'visible' ORDER BY sort_order, name`,
+  );
+  const content = await sql<ContentRow & { product_id: string }>(
+    `SELECT product_id, description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+            match_status, verified_at, publish_status, updated_at
+     FROM product_content`,
+  );
+  const byId = new Map(content.map((row) => [row.product_id, row]));
+  return products.map((product) => ({ ...customerDetail(product, byId.get(product.id) ?? null), order: product.sort_order }));
+}
+
 export async function getPublicProduct(slug: string): Promise<PublicDetail | null> {
   const id = slug.trim();
   if (!id) return null;

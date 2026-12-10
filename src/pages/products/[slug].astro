@@ -5,8 +5,8 @@ import "@fontsource/manrope/600.css";
 import Base from "../../layouts/Base.astro";
 import { products as marketingProducts } from "../../data/site";
 import { listPublicProducts } from "../../lib/inventory";
-import { getPublicProduct, type PublicDetail } from "../../lib/product-content";
-import { catalogSlug, jsonLd, productHeading, productMetaDescription, productPageTitle, productStructuredData, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
+import { getPublicProduct, listPublicDetails, type PublicDetail } from "../../lib/product-content";
+import { catalogSlug, jsonLd, productHeading, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
   const ids = new Set((await listPublicProducts()).map((card) => card.id));
@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 }
 
 const slug = Astro.params.slug?.trim() ?? "";
-const catalog = await listPublicProducts();
+const catalog = await listPublicDetails();
 const inventory = slug ? await getPublicProduct(slug) : null;
 const marketing = inventory ? null : marketingProducts.find((product) => product.slug === slug) ?? null;
 const related = marketing
@@ -40,6 +40,7 @@ const identifiers = product
 const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
 const structured = product ? productStructuredData(product, pageUrl) : null;
 const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights) : [];
+const specList = product ? publishedSpecs(product) : [];
 const copy = product ? wholesaleCopy(product) : "";
 const heading = product ? productHeading(product) : "";
 ---
@@ -83,7 +84,7 @@ const heading = product ? productHeading(product) : "";
               <img
                 data-product-photo
                 src={product.images[0]?.src}
-                alt={product.images[0]?.alt ?? product.name}
+                alt={heading}
                 width="900"
                 height="900"
               />
@@ -109,7 +110,7 @@ const heading = product ? productHeading(product) : "";
             <div class="pdp-actions stock-cart">
               <div class="pdp-qty">
                 <button type="button" data-qty-dec aria-label="Decrease quantity">−</button>
-                <input data-quote-qty={product.quoteId ?? "detail"} inputmode="numeric" value="1" aria-label={`Quantity for ${product.name}`} />
+                <input data-quote-qty={product.quoteId ?? "detail"} inputmode="numeric" value="1" aria-label={`Quantity for ${heading}`} />
                 <button type="button" data-qty-inc aria-label="Increase quantity">+</button>
               </div>
               {product.quoteId ? (
@@ -131,9 +132,9 @@ const heading = product ? productHeading(product) : "";
               <section>
                 <button type="button" data-accordion aria-expanded="false">Technical specifications <span aria-hidden="true">+</span></button>
                 <div data-accordion-panel hidden>
-                  {product.specs.length ? (
+                  {specList.length ? (
                     <dl>
-                      {product.specs.map((spec) => (
+                      {specList.map((spec) => (
                         <div>
                           <dt>{spec.label}</dt>
                           <dd>{spec.value}</dd>
@@ -182,7 +183,7 @@ const heading = product ? productHeading(product) : "";
         <p class="pdp-copy">{marketing.details} Request a quote for the exact model you need.</p>
         <ul class="pdp-directory">
           {related.map((card) => (
-            <li><a href={`/products/${card.id}/`}>{card.name}{card.model ? ` — ${card.model}` : ""}</a></li>
+            <li><a href={`/products/${card.id}/`}>{productHeading(card)}</a></li>
           ))}
         </ul>
         {related.length === 0 && <p><a href="/products/">Browse the full catalog</a></p>}

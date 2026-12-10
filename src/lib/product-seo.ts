@@ -1,7 +1,17 @@
 import type { PublicDetail, Spec } from "./product-content.ts";
 
 const SITE_NAME = "CEB Wholesale";
-const VARIANT_LABEL = /color|storage|capacity|memory|screen size|display size|size|case size|band|connectivity|generation/i;
+const GENERIC_LINE = /^(laptop|chromebook|gaming laptop|notebook|desktop|monitor|tablet|headphones|speaker|product|best buy)(\s+(black|white|blue|green|silver|gold|gray|grey|pink|red))?$/i;
+
+export type ListingIdentity = {
+  brand: string;
+  productLine: string;
+  model: string | null;
+  keySpec: string | null;
+  title: string;
+  heading: string;
+  ambiguous: boolean;
+};
 
 export function catalogSlug(value: string): string {
   return value
@@ -12,48 +22,82 @@ export function catalogSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function productHeading(product: Pick<PublicDetail, "brand" | "name" | "model">): string {
-  const name = clean(product.name);
-  const brand = clean(product.brand);
-  let heading = name;
-  if (brand && !startsWith(name, brand)) heading = `${brand} ${name}`;
-  const model = clean(product.model ?? "");
-  if (model && !contains(heading, model)) heading = `${heading} ${model}`;
-  return heading;
+export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights">): ListingIdentity {
+  const brand = resolvedBrand(product.brand, product.name);
+  const model = partNumber(product.model);
+  const fromDescription = lineFromDescription(product.description, brand, model);
+  const fromName = lineFromName(product.name, brand, model);
+  const productLine = specific(fromName) ? fromName : specific(fromDescription) ? fromDescription : "";
+  const ambiguous = !productLine;
+  const line = productLine || (model ?? fallbackLine(product.category));
+  const keySpec = gpuFromName(product.name, line)
+    ?? chooseKeySpec(product.specs.length ? product.specs : product.highlights, line)
+    ?? nameQualifier(product.name, brand, model, line);
+  const titleCore = dedupe([brand, line, model ?? "", keySpec ?? ""].filter(Boolean));
+  return {
+    brand,
+    productLine: line,
+    model,
+    keySpec,
+    title: `${titleCore.join(" ")} Wholesale | ${SITE_NAME}`,
+    heading: model && !contains(line, model) ? `${dedupe([brand, line]).join(" ")} (${model})` : dedupe([brand, line]).join(" "),
+    ambiguous,
+  };
 }
 
-export function productPageTitle(product: Pick<PublicDetail, "brand" | "name" | "model">): string {
-  return `${productHeading(product)} Wholesale | ${SITE_NAME}`;
+export function productPageTitle(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights">): string {
+  return listingIdentity(product).title;
 }
 
-export function productMetaDescription(product: Pick<PublicDetail, "brand" | "name" | "model" | "upc" | "description" | "specs" | "highlights">): string {
-  const heading = productHeading(product);
-  const facts = [
-    product.upc ? `UPC ${product.upc}` : "",
-    variantPhrase(product.specs.length ? product.specs : product.highlights),
-  ].filter(Boolean);
+export function productHeading(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights">): string {
+  return listingIdentity(product).heading;
+}
+
+export function productMetaDescription(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "upc" | "description" | "specs" | "highlights">): string {
+  const identity = listingIdentity(product);
+  const facts = [identity.keySpec, product.upc ? `UPC ${product.upc}` : ""].filter(Boolean);
   const ending = " Request a wholesale quote from CEB Wholesale Inc.";
-  const lead = facts.length ? `${heading}. ${facts.join(". ")}.` : `${heading}.`;
+  const lead = facts.length ? `${identity.heading}. ${facts.join(". ")}.` : `${identity.heading}.`;
   const room = 160 - ending.length;
   const trimmed = lead.length <= room ? lead : `${lead.slice(0, room).replace(/\s+\S*$/, "").replace(/[.,;:\s]+$/, "")}.`;
   return `${trimmed}${ending}`.replace(/\s+/g, " ").trim();
 }
 
-export function wholesaleCopy(product: Pick<PublicDetail, "brand" | "name" | "model" | "upc" | "description" | "specs">): string {
+export function wholesaleCopy(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "upc" | "description" | "specs" | "highlights">): string {
   const stored = clean(product.description);
-  if (stored.length > 80 && !/best buy|\$\d/i.test(stored)) return stored;
-  const heading = productHeading(product);
-  const facts = [
-    product.upc ? `UPC ${product.upc}` : "",
-    variantPhrase(product.specs),
-  ].filter(Boolean);
+  if (usefulDescription(stored)) return stored;
+  const identity = listingIdentity(product);
+  const facts = [identity.keySpec, product.upc ? `UPC ${product.upc}` : ""].filter(Boolean);
   const detail = facts.length ? ` ${facts.join(". ")}.` : "";
-  return `${heading} is available for wholesale from CEB Wholesale Inc.${detail} Request a quote for pricing and availability. This page does not place an order.`.replace(/\s+/g, " ").trim();
+  return `${identity.heading} is available for wholesale from CEB Wholesale Inc.${detail} Request a quote for pricing and availability. This page does not place an order.`.replace(/\s+/g, " ").trim();
 }
 
 export function variantSpecs(specs: Spec[]): Spec[] {
-  const picked = specs.filter((spec) => VARIANT_LABEL.test(spec.label));
+  const labels = [/graphics|gpu/i, /storage|ssd/i, /capacity/i, /color/i, /screen size|display size|size/i, /memory/i];
+  const picked: Spec[] = [];
+  for (const label of labels) {
+    const spec = specs.find((item) => label.test(item.label) && !picked.includes(item));
+    if (spec) picked.push(spec);
+  }
   return (picked.length ? picked : specs).slice(0, 6);
+}
+
+export function publishedSpecs(product: Pick<PublicDetail, "specs" | "model" | "sku" | "upc" | "item">): Spec[] {
+  const specs = [...product.specs];
+  for (const spec of identifierSpecs(product)) {
+    const covered = specs.some((item) => item.value === spec.value || item.label.toLowerCase().includes(spec.label.toLowerCase()));
+    if (!covered) specs.push(spec);
+  }
+  return specs;
+}
+
+export function identifierSpecs(product: Pick<PublicDetail, "model" | "sku" | "upc" | "item">): Spec[] {
+  return [
+    product.model ? { label: "Model", value: product.model } : null,
+    product.sku ? { label: "SKU", value: product.sku } : null,
+    product.upc ? { label: "UPC", value: product.upc } : null,
+    product.item ? { label: "Item", value: product.item } : null,
+  ].filter((spec): spec is Spec => Boolean(spec));
 }
 
 export function productStructuredData(
@@ -61,19 +105,20 @@ export function productStructuredData(
   pageUrl: string,
 ): { product: Record<string, unknown>; breadcrumb: Record<string, unknown> } {
   const origin = new URL(pageUrl).origin;
+  const identity = listingIdentity(product);
   const images = product.images
     .map((image) => image.src.startsWith("http") ? image.src : new URL(image.src, origin).href)
     .filter(Boolean);
   const record: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: productHeading(product),
+    name: identity.heading,
     description: productMetaDescription(product),
     sku: product.sku || product.id,
-    brand: { "@type": "Brand", name: product.brand },
+    brand: { "@type": "Brand", name: identity.brand },
     url: pageUrl,
   };
-  if (product.model) record.mpn = product.model;
+  if (identity.model) record.mpn = identity.model;
   if (product.upc && /^\d{12}$/.test(product.upc)) record.gtin12 = product.upc;
   if (images.length) record.image = images;
   const categoryUrl = new URL(`/products/category/${catalogSlug(product.category)}/`, origin).href;
@@ -84,7 +129,7 @@ export function productStructuredData(
       { "@type": "ListItem", position: 1, name: "Home", item: new URL("/", origin).href },
       { "@type": "ListItem", position: 2, name: "Products", item: new URL("/products/", origin).href },
       { "@type": "ListItem", position: 3, name: product.category, item: categoryUrl },
-      { "@type": "ListItem", position: 4, name: productHeading(product), item: pageUrl },
+      { "@type": "ListItem", position: 4, name: identity.heading, item: pageUrl },
     ],
   };
   return { product: record, breadcrumb };
@@ -94,20 +139,172 @@ export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-function variantPhrase(specs: Spec[]): string {
-  const chosen = variantSpecs(specs);
-  if (!chosen.length) return "";
-  return chosen.map((spec) => `${spec.label} ${spec.value}`).join(", ");
+function lineFromDescription(description: string, brand: string, model: string | null): string {
+  const paren = description.match(/^(?:The|This)\s+(.+?)\s+\([^)]+\)/i);
+  const sentence = description.match(/^(?:The|This)\s+(.+?)\s+(?:is|uses|has|comes)\b/i);
+  const captured = paren?.[1] || sentence?.[1] || "";
+  if (!captured) return "";
+  return shortenLine(withoutBrand(clean(captured), brand, model));
+}
+
+function lineFromName(name: string, brand: string, model: string | null): string {
+  let text = stripInventoryLabels(name, model);
+  text = text.replace(new RegExp(`^${escapeRegExp(brand)}\\s*[-–—:]\\s*`, "i"), "");
+  text = withoutBrand(text, brand, model);
+  const pieces = text.split(/\s+[-–—]\s+/).map(clean).filter(Boolean);
+  return shortenLine(pieces[0] || text);
+}
+
+function shortenLine(line: string): string {
+  let text = clean(line).split(",")[0] ?? "";
+  text = text.split(/\s+[-–—]\s+/)[0] ?? text;
+  text = text.replace(/\s+(?:intel|amd|nvidia|mediatek|snapdragon|\d+(?:st|nd|rd|th)\s+gen)\b.*$/i, "");
+  text = text.replace(/\s+(?:fhd|qhd|uhd|wuxga|wqxga|ips|oled|tn|\d+\s*hz)\b.*$/i, "");
+  text = text.replace(/\s+gaming laptop$/i, "");
+  text = text.replace(/\s+laptop$/i, "");
+  if (text.length > 58) {
+    const cut = text.match(/^(.{12,58}?)(?:\s+with|\s+designed|\s+built)\b/i);
+    if (cut) text = cut[1];
+  }
+  return clean(text.replace(/[\s\-–—:]+$/g, ""));
+}
+
+function gpuFromName(name: string, line: string): string | null {
+  const gpu = name.match(/\b(?:RTX|GTX|RX)\s*\d{3,4}(?:\s*(?:Ti|XT))?\b/i) || name.match(/\bArc\s+[A-Z]?\d+\b/i);
+  if (!gpu) return null;
+  const text = gpu[0].replace(/\s+/g, " ").toUpperCase();
+  return contains(line, text) ? null : text;
+}
+
+function stripInventoryLabels(name: string, model: string | null): string {
+  let text = clean(name);
+  text = text.replace(/\b(?:SKU|UPC|Item|P\/N)\s*:?\s*\S+/gi, "");
+  text = text.replace(/SKU\s*:?\s*\d+/gi, "");
+  if (model) text = text.replace(new RegExp(`\\bModel\\s*:?\\s*${escapeRegExp(model)}`, "i"), "");
+  text = text.replace(/\bModel\s*:?\s*\S+/gi, "");
+  return clean(text.replace(/\s+[-–—:]\s*$/g, ""));
+}
+
+function nameQualifier(name: string, brand: string, model: string | null, line: string): string | null {
+  const text = withoutBrand(stripInventoryLabels(name, model), brand, model);
+  const parts = text.split(/\s+[-–—]\s+/).map(clean).slice(1).filter((part) => (
+    part.length > 1
+    && part.length <= 28
+    && !/^\(?20\d\d\)?$/.test(part)
+    && !/works with|android|ios|advanced|fitness|tracker|display/i.test(part)
+  ));
+  const storage = parts.find((part) => /ssd|storage/i.test(part) && /\b\d+\s?(?:GB|TB)\b/i.test(part))
+    ?? parts.find((part) => /\b\d+\s?(?:GB|TB)\b/i.test(part));
+  const size = storage?.match(/\b\d+\s?(?:GB|TB)\b/i)?.[0]?.replace(" ", "").toUpperCase();
+  if (size && !contains(line, size)) return size;
+  const suffix = [...parts].reverse().find((part) => !/sku|upc|model|chip|memory/i.test(part));
+  if (!suffix || contains(line, suffix)) return null;
+  return suffix;
+}
+
+function chooseKeySpec(specs: Spec[], line: string): string | null {
+  const ranked = specs
+    .map((spec) => ({ spec, text: shortenSpec(spec), score: specScore(spec) }))
+    .filter((item) => item.text && item.score > 0 && !contains(line, item.text))
+    .sort((a, b) => b.score - a.score);
+  return ranked[0]?.text ?? null;
+}
+
+function specScore(spec: Spec): number {
+  const text = shortenSpec(spec);
+  if (!text) return 0;
+  if (/graphics|gpu/i.test(spec.label) && /RTX|GTX|RX|ARC/.test(text)) return 40;
+  if (/total storage|storage capacity|^storage$/i.test(spec.label) && /\d/.test(text)) return 30;
+  if (/capacity/i.test(spec.label) && /\d/.test(text)) return 20;
+  if (/^(case |product )?color$/i.test(spec.label)) return 10;
+  return 0;
+}
+
+function shortenSpec(spec: Spec): string {
+  const value = clean(spec.value);
+  if (/graphics|gpu/i.test(spec.label)) {
+    const gpu = value.match(/\b(?:RTX|GTX|RX)\s*\d{3,4}(?:\s*(?:Ti|XT))?\b/i) || value.match(/\bArc\s+[A-Z]?\d+\b/i);
+    return gpu ? gpu[0].replace(/\s+/g, " ").toUpperCase() : "";
+  }
+  const size = value.match(/\b(\d+(?:\.\d+)?)\s*(gigabytes|terabytes|gb|tb)\b/i);
+  if (size && /storage|ssd|capacity|hard drive/i.test(spec.label)) {
+    const amount = Number(size[1]);
+    const terabytes = /^t/i.test(size[2]) || (amount >= 1000 && amount % 1000 === 0);
+    const shown = terabytes && !/^t/i.test(size[2]) ? String(amount / 1000) : size[1].replace(/\.0$/, "");
+    return `${shown}${terabytes ? "TB" : "GB"}`;
+  }
+  if (/^(case |product )?color$/i.test(spec.label)) return clip(value, 24);
+  return "";
+}
+
+function fallbackLine(category: string): string {
+  const categoryName = clean(category);
+  if (categoryName && !/^accessories$/i.test(categoryName)) return categoryName;
+  return "product";
+}
+
+const KNOWN_BRANDS = ["Apple", "Acer", "ASUS", "Dell", "HP", "Lenovo", "MSI", "Samsung", "Sony", "Nintendo", "Microsoft", "Google", "LG", "Bose"];
+
+function resolvedBrand(brand: string, name: string): string {
+  const listed = clean(brand);
+  const stripped = stripInventoryLabels(name, null);
+  const leading = KNOWN_BRANDS.find((item) => new RegExp(`^${item}\\b`, "i").test(stripped));
+  if (leading && leading.toLowerCase() !== listed.toLowerCase()) return leading;
+  return listed || leading || "CEB";
+}
+
+function specific(value: string): boolean {
+  const text = clean(value);
+  if (text.length < 3) return false;
+  if (GENERIC_LINE.test(text)) return false;
+  if (/^best buy\b/i.test(text)) return false;
+  if (/^\d+$/.test(text)) return false;
+  return true;
+}
+
+function usefulDescription(stored: string): boolean {
+  if (stored.length < 80) return false;
+  if (/best buy/i.test(stored)) return false;
+  if (/\$\d/.test(stored)) return false;
+  return true;
+}
+
+function withoutBrand(value: string, brand: string, model: string | null): string {
+  let text = clean(value);
+  if (brand) text = text.replace(new RegExp(`^${escapeRegExp(brand)}\\s+`, "i"), "");
+  if (model) text = text.replace(new RegExp(`\\b${escapeRegExp(model)}\\b`, "i"), "");
+  return clean(text);
+}
+
+function dedupe(parts: string[]): string[] {
+  const kept: string[] = [];
+  for (const part of parts.map(clean).filter(Boolean)) {
+    const already = kept.some((item) => contains(item, part) || contains(part, item));
+    if (!already) kept.push(part);
+  }
+  return kept;
+}
+
+function clip(value: string, max: number): string {
+  if (value.length <= max) return value;
+  return value.slice(0, max).replace(/\s+\S*$/, "");
 }
 
 function clean(value: string): string {
-  return value.replace(/\s+/g, " ").trim();
-}
-
-function startsWith(value: string, prefix: string): boolean {
-  return value.toLowerCase().startsWith(prefix.toLowerCase());
+  return value.replace(/\\+"/g, '"').replace(/\s+/g, " ").trim();
 }
 
 function contains(value: string, part: string): boolean {
+  if (!part) return false;
   return value.toLowerCase().includes(part.toLowerCase());
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function partNumber(model: string | null): string | null {
+  const text = clean(model ?? "").replace(/SKU.*$/i, "");
+  if (!text || /^\d{8,14}$/.test(text)) return null;
+  return text;
 }
