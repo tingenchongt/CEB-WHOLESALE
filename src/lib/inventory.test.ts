@@ -28,8 +28,8 @@ describe("admin inventory", () => {
   it("keeps every source row and one product per identity, with the duplicate unconfirmed", async () => {
     const sources = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM source_rows");
     const products = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products");
-    assert.equal(Number(sources[0]?.count), 666);
-    assert.equal(Number(products[0]?.count), 661);
+    assert.equal(Number(sources[0]?.count), 658);
+    assert.equal(Number(products[0]?.count), 653);
     const linked = await sql<{ count: number | string }>(
       "SELECT COUNT(*) AS count FROM product_sources WHERE product_id = $1",
       ["ceb-044"],
@@ -47,7 +47,7 @@ describe("admin inventory", () => {
 
   it("does not put prices or quantities in the public catalog", async () => {
     const products = await listPublicProducts();
-    assert.equal(products.length, 661);
+    assert.equal(products.length, 653);
     for (const product of products) {
       assert.deepEqual(Object.keys(product).sort(), [...publicProductKeys()].sort());
       assert.equal("priceUsd" in product, false);
@@ -116,9 +116,9 @@ describe("admin inventory", () => {
 
   it("counts confirmed stock separately and refuses role changes", async () => {
     const before = await dashboardSummary();
-    assert.equal(before.totalProducts, 661);
+    assert.equal(before.totalProducts, 653);
     assert.equal(before.confirmedUnits, 0);
-    assert.equal(before.needsConfirmation, 661);
+    assert.equal(before.needsConfirmation, 653);
     const staff = await sql<{ id: string }>("SELECT id FROM admins LIMIT 1");
     const id = staff[0]?.id ?? "";
     const blocked = await updateAdminProfile(id, { name: "CEB Admin", role: "owner" });

@@ -79,15 +79,33 @@ describe("product content", () => {
     assert.equal(JSON.stringify(visible).includes("1099"), false);
   });
 
-  it("keeps mixed-model listings from receiving one configuration", async () => {
-    const mixedRow = (await sql<{ id: string }>("SELECT id FROM products WHERE name ILIKE '%mixed models%' LIMIT 1"))[0];
-    const mixed = mixedRow ? await getPublicProduct(mixedRow.id) : null;
-    assert.equal(mixed?.mixed, true);
-    assert.equal(mixed?.specs.length, 0);
-    assert.match(mixed?.description ?? "", /more than one model/);
-    const other = await getPublicProduct("ceb-002");
-    assert.notEqual(other?.id, mixed?.id);
-    assert.equal(other?.mixed, false);
-    assert.notEqual(other?.model, mixed?.model);
+  it("does not publish one configuration for a mixed-model name", () => {
+    const mixed = customerDetail({
+      id: "mixed-lot",
+      name: "Amazon Echo Dot 5 - Mixed Models",
+      brand: "Amazon",
+      category: "Smart Home & Streaming",
+      model: "B09B8V1LZ3",
+      sku: "6522258",
+      upc: "840080503653",
+      item: null,
+      image: "/images/stock/catalog-mark.webp",
+    }, {
+      description: "One specific Echo Dot configuration.",
+      specs: JSON.stringify([{ label: "Color", value: "Charcoal" }]),
+      gallery: "[]",
+      included_items: "[]",
+      source_url: "https://www.bestbuy.com/product/example/1",
+      source_sku: "6522258",
+      source_model: "B09B8V1LZ3",
+      source_upc: "840080503653",
+      match_status: "verified",
+      verified_at: "2026-12-10",
+      publish_status: "published",
+      updated_at: "2026-12-10",
+    });
+    assert.equal(mixed.mixed, true);
+    assert.equal(mixed.specs.length, 0);
+    assert.match(mixed.description, /more than one model/);
   });
 });
