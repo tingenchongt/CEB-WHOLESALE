@@ -2,5 +2,13 @@
   "ceb-001": {
     "manufacturerPartNumber": "NH.U5EAA.005",
     "source": "https://www.acer.com/us-en/laptops/nitro/nitro-v-16/pdp/NH.U5EAA.005"
+  },
+  "ceb-719": {
+    "manufacturerPartNumber": "9S1R6UA#ABA",
+    "source": "https://www.bestbuy.com/site/hp-envy-2-in-1-16-2k-touch-screen-laptop-intel-core-ultra-7-16gb-memory-1tb-ssd-glacier-silver/6571084.p"
+  },
+  "ceb-1151": {
+    "manufacturerPartNumber": "VECTOR16HXA2400",
+    "source": "https://www.bestbuy.com/product/msi-vector-16-hx-ai-400-16-240hz-qhd-gaming-laptop-intel-ultra-9-275hx-geforce-rtx-5080-16gb-memory-1tb-ssd-cosmo-gray/J3P7TXRSQV/sku/11987593"
   }
 }

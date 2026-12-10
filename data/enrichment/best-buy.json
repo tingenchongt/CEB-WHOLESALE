@@ -13707,16 +13707,61 @@
   },
   {
     "productId": "ceb-719",
-    "description": "HP Envy x360 2 in 1 16\" Touchscreen Laptop,Intel Ultra 7 155U,16GB ,2TB SSD,Win 11,,256GB Docking Station Set Silver. Model 198122036547.",
-    "specs": [],
+    "description": "The HP Envy 2-in-1 16-ac0023dx is a Glacier Silver 16-inch touchscreen laptop with an Intel Core Ultra 7 155U processor, 16GB of memory, a 1TB SSD, and Windows 11 Home. Manufacturer part number 9S1R6UA#ABA.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "16-ac0023dx"
+      },
+      {
+        "label": "Manufacturer Part Number",
+        "value": "9S1R6UA#ABA"
+      },
+      {
+        "label": "Color",
+        "value": "Glacier Silver"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core Ultra 7 155U"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "16 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "1 TB"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "1920 x 1200"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "Yes"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/hp-envy-x360-2-in-1-16-touchscreen-laptopintel-ultra-7-155u16gb-2tb-ssdwin-11256gb-docking-station-set-silver/JJG2RW77LV",
-    "sourceSku": "11141440",
-    "sourceModel": "198122036547",
+    "sourceUrl": "https://www.bestbuy.com/site/hp-envy-2-in-1-16-2k-touch-screen-laptop-intel-core-ultra-7-16gb-memory-1tb-ssd-glacier-silver/6571084.p",
+    "sourceSku": "6571084",
+    "sourceModel": "16-ac0023dx",
     "sourceUpc": "198122036547"
   },
   {
@@ -16871,16 +16916,65 @@
   },
   {
     "productId": "ceb-1151",
-    "description": "MSI Vector 16-inch QHD+ gaming laptop with an Intel Core Ultra 9 275HX, NVIDIA GeForce RTX 5080 graphics, 32GB of memory, a 1TB SSD, and a 1TB dock set. Listed in gray.",
-    "specs": [],
+    "description": "The MSI Vector 16 HX AI A2XWIG-400US is a Cosmo Gray 16-inch 240Hz QHD+ gaming laptop with an Intel Core Ultra 9 275HX processor, NVIDIA GeForce RTX 5080 graphics, 16GB of memory, a 1TB SSD, and Windows 11 Home. Manufacturer part number VECTOR16HXA2400.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "A2XWIG-400US"
+      },
+      {
+        "label": "Manufacturer Part Number",
+        "value": "VECTOR16HXA2400"
+      },
+      {
+        "label": "Color",
+        "value": "Cosmo Gray"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core Ultra 9 275HX"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5080"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "16 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "1 TB"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "2560 x 1600"
+      },
+      {
+        "label": "Refresh Rate",
+        "value": "240Hz"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/msi-vector-16-qhd-gamingintel-ultra-9-275hxrtx-508032gb-ram1tb-ssd-1tb-dock-setbacklit-keyboardwin-11-pro-gray/J3P7TXJXS4/sku/12014281",
-    "sourceSku": "12014281",
-    "sourceModel": "824142413524",
+    "sourceUrl": "https://www.bestbuy.com/product/msi-vector-16-hx-ai-400-16-240hz-qhd-gaming-laptop-intel-ultra-9-275hx-geforce-rtx-5080-16gb-memory-1tb-ssd-cosmo-gray/J3P7TXRSQV/sku/11987593",
+    "sourceSku": "11987593",
+    "sourceModel": "A2XWIG-400US",
     "sourceUpc": "824142413524"
   },
   {
