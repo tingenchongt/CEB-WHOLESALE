@@ -77,21 +77,6 @@ function representative(card: (typeof cards)[number]): boolean {
       </div>
       </div>
 
-      <nav class="stock-directories" aria-label="Browse by brand and category">
-        <div>
-          <h2>Brands</h2>
-          <ul>
-            {brands.map((brand) => <li><a href={`/products/brand/${catalogSlug(brand)}/`}>{brand}</a></li>)}
-          </ul>
-        </div>
-        <div>
-          <h2>Categories</h2>
-          <ul>
-            {categories.map((category) => <li><a href={`/products/category/${catalogSlug(category)}/`}>{category}</a></li>)}
-          </ul>
-        </div>
-      </nav>
-
       <div class="stock-grid" data-stock-grid>
         {cards.map((card) => (
           <article
@@ -372,11 +357,6 @@ function representative(card: (typeof cards)[number]): boolean {
   }
   .stock-brand a { color: inherit; text-decoration: none; }
   .stock-brand a:hover { text-decoration: underline; }
-  .stock-directories { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 8px 0 28px; }
-  .stock-directories h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .stock-directories ul { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 0; padding: 0; list-style: none; }
-  .stock-directories a { color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; text-transform: none; letter-spacing: 0; }
-  .stock-directories a:hover { color: var(--blue); }
   .stock-info h2 a { color: inherit; text-decoration: none; }
   .stock-info h2 a:hover { color: var(--blue); }
   .stock-info h2 {
