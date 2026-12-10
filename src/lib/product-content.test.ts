@@ -80,13 +80,14 @@ describe("product content", () => {
   });
 
   it("keeps mixed-model listings from receiving one configuration", async () => {
-    const mixed = await getPublicProduct("ceb-009");
+    const mixedRow = (await sql<{ id: string }>("SELECT id FROM products WHERE name ILIKE '%mixed models%' LIMIT 1"))[0];
+    const mixed = mixedRow ? await getPublicProduct(mixedRow.id) : null;
     assert.equal(mixed?.mixed, true);
     assert.equal(mixed?.specs.length, 0);
     assert.match(mixed?.description ?? "", /more than one model/);
     const other = await getPublicProduct("ceb-002");
     assert.notEqual(other?.id, mixed?.id);
-    assert.equal(other?.name, "Acer Laptop");
-    assert.notEqual(other?.model, "ANV16-I31-70WA");
+    assert.equal(other?.mixed, false);
+    assert.notEqual(other?.model, mixed?.model);
   });
 });

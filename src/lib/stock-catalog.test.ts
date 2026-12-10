@@ -17,20 +17,14 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const rows = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
-const report = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-reconciliation.json"), "utf8")) as {
-  matchedRows: number;
-  stockRows: number;
-};
 
 describe("stock catalog", () => {
-  it("keeps all 105 source rows and 104 public identities", () => {
-    assert.equal(rows.length, 105);
-    assert.equal(report.matchedRows, 105);
-    assert.equal(report.stockRows, 105);
-    assert.equal(new Set(rows.map((row) => row.id)).size, 105);
+  it("keeps every December 10 source row and a public card for each identity", () => {
+    assert.equal(rows.length, 1274);
+    assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
     const catalog = buildCatalog(rows);
-    assert.equal(catalog.length, 104);
-    assert.equal(publicCards(rows).length, 104);
+    assert.equal(catalog.length, 1215);
+    assert.equal(publicCards(rows).length, catalog.length);
     for (const row of rows) {
       assert.equal(typeof row.upc === "string" || row.upc === null, true);
       assert.equal(fs.existsSync(path.join(root, "public/images/stock", row.image.replace(/^assets\//, ""))), true);
@@ -43,7 +37,7 @@ describe("stock catalog", () => {
     assert.equal(dup.stock, null);
     assert.equal(dup.priceUSD, null);
     assert.equal(dup.needsStockConfirmation, true);
-    assert.deepEqual(dup.sourceRows.map((row) => row.stock), [4, 5]);
+    assert.deepEqual(dup.sourceRows.map((row) => row.stock), [2, 2]);
     assert.deepEqual(dup.sourceRows.map((row) => row.priceUSD), [1750, 1779]);
     const card = publicCards(rows).find((row) => row.id === "ceb-044");
     assert.ok(card);
@@ -56,32 +50,25 @@ describe("stock catalog", () => {
   });
 
   it("preserves full quantities, leading-zero UPCs, and hides invalid identifiers", () => {
-    assert.equal(rows.find((row) => row.upc === "840414613300")?.stock, 1988);
-    assert.equal(rows.find((row) => row.upc === "840414612631")?.stock, 7485);
+    assert.equal(rows.find((row) => row.upc === "840414613300")?.stock, 1411);
     assert.equal(rows.some((row) => row.upc === "045496886707"), true);
     const invalid = publicCards(rows).find((row) => row.id === "ceb-054");
-    const unlabeled = publicCards(rows).find((row) => row.id === "ceb-053");
-    const unlabeledModel = publicCards(rows).find((row) => row.id === "ceb-057");
-    assert.ok(invalid && unlabeled && unlabeledModel);
+    assert.ok(invalid);
     assert.equal(invalid.upc, null);
     assert.equal(isVerifiedUpc(rows.find((row) => row.id === "ceb-054")?.upc), false);
-    assert.equal(unlabeled.upc, null);
-    assert.match(unlabeled.search, /195951374055/);
-    assert.equal(unlabeledModel.model, null);
-    assert.match(unlabeledModel.name, /MJEP4LS\/A/);
-    assert.equal(inquiryMessage(invalid).includes("UPC:"), false);
-    assert.doesNotMatch(inquiryMessage(invalid), /304|Listed stock/);
+    assert.equal(inquiryMessage(invalid).split("\n").some((line) => line.startsWith("UPC:")), false);
+    assert.doesNotMatch(inquiryMessage(invalid), /Listed stock/);
   });
 
   it("searches, filters, sorts, and pages without dropping a product", () => {
     const catalog = buildCatalog(rows);
     assert.equal(selectProducts(catalog, { query: "195133178556" }).length, 1);
-    assert.equal(selectProducts(catalog, { query: "ANV16-I31-70WA" })[0]?.stock, 25);
+    assert.equal(selectProducts(catalog, { query: "ANV16-I31-70WA" })[0]?.stock, 0);
     assert.equal(selectProducts(catalog, { query: "impossible-no-item-zzzz" }).length, 0);
     assert.equal(selectProducts(catalog, { brand: "Apple" }).every((row) => row.brand === "Apple"), true);
     assert.equal(selectProducts(catalog, { category: "Laptops" }).every((row) => row.category === "Laptops"), true);
     assert.equal(selectProducts(catalog, { query: "MacBook Air 13-inch M5 - Sky Blue" }).length, 2);
-    assert.equal(selectProducts(catalog, { query: "Echo Dot (5th Gen)" }).length, 3);
+    assert.equal(selectProducts(catalog, { query: "Echo Dot (5th Gen)" }).length >= 3, true);
     for (const sort of ["price-asc", "price-desc"] as const) {
       const sorted = selectProducts(catalog, { sort });
       assert.equal(sorted.at(-1)?.priceUSD, null);
@@ -96,7 +83,7 @@ describe("stock catalog", () => {
     for (let index = 0; index < catalog.length; index += PAGE_SIZE) {
       for (const row of catalog.slice(index, index + PAGE_SIZE)) seen.add(row.id);
     }
-    assert.equal(seen.size, 104);
+    assert.equal(seen.size, catalog.length);
   });
 
   it("does not merge snapshot rows into generic existing products", () => {

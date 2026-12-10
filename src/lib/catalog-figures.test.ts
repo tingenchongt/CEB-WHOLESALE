@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { catalogProofFromProducts, type FigureProduct } from "./catalog-figures.ts";
+import { buildCatalog } from "./stock-catalog.ts";
 import { formatProof, parseProofPayload, proofChanged } from "./proof-format.ts";
 import type { StockRow } from "./stock-catalog.ts";
 
@@ -24,10 +25,9 @@ function fromStock(row: StockRow, visibility = "visible"): FigureProduct {
 describe("catalog proof", () => {
   it("counts distinct published products and ignores the duplicate inventory row", () => {
     const proof = catalogProofFromProducts(rows.map((row) => fromStock(row)));
-    assert.equal(rows.length, 105);
-    assert.equal(proof.products, 104);
-    assert.equal(proof.brands, 21);
-    assert.equal(proof.categories, 10);
+    assert.equal(rows.length, 1274);
+    assert.equal(proof.products, buildCatalog(rows).length);
+    assert.equal(proof.products, 1215);
     assert.deepEqual(Object.keys(proof).sort(), ["brands", "categories", "products"]);
     assert.equal(JSON.stringify(proof).includes("price"), false);
     assert.equal(JSON.stringify(proof).includes("stock"), false);

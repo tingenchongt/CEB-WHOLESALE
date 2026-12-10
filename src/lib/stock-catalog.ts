@@ -1,7 +1,7 @@
-/** December 5, 2026 inventory snapshot. Grouping matches the supplied catalog-tools.js. */
+/** December 10, 2026 price list, stock list, and product cards. */
 
 export const PAGE_SIZE = 24;
-export const SNAPSHOT_LABEL = "Inventory snapshot: December 5, 2026";
+export const SNAPSHOT_LABEL = "Inventory snapshot: December 10, 2026";
 
 export type StockRow = {
   id: string;

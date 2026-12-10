@@ -25,11 +25,11 @@ describe("admin inventory", () => {
     await rm(directory, { recursive: true, force: true });
   });
 
-  it("keeps 105 source rows and 104 products, with the duplicate unconfirmed", async () => {
+  it("keeps every source row and one product per identity, with the duplicate unconfirmed", async () => {
     const sources = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM source_rows");
     const products = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products");
-    assert.equal(Number(sources[0]?.count), 105);
-    assert.equal(Number(products[0]?.count), 104);
+    assert.equal(Number(sources[0]?.count), 1274);
+    assert.equal(Number(products[0]?.count), 1215);
     const linked = await sql<{ count: number | string }>(
       "SELECT COUNT(*) AS count FROM product_sources WHERE product_id = $1",
       ["ceb-044"],
@@ -41,13 +41,13 @@ describe("admin inventory", () => {
     assert.equal(duplicate.needsConfirmation, true);
     assert.equal(duplicate.priceUsd, null);
     assert.equal(duplicate.stockQty, null);
-    assert.deepEqual(duplicate.sources.map((source) => source.stock), [4, 5]);
+    assert.deepEqual(duplicate.sources.map((source) => source.stock), [2, 2]);
     assert.deepEqual(duplicate.sources.map((source) => source.priceUsd), ["1750.00", "1779.00"]);
   });
 
   it("does not put prices or quantities in the public catalog", async () => {
     const products = await listPublicProducts();
-    assert.equal(products.length, 104);
+    assert.equal(products.length, 1215);
     for (const product of products) {
       assert.deepEqual(Object.keys(product).sort(), [...publicProductKeys()].sort());
       assert.equal("priceUsd" in product, false);
@@ -116,9 +116,9 @@ describe("admin inventory", () => {
 
   it("counts confirmed stock separately and refuses role changes", async () => {
     const before = await dashboardSummary();
-    assert.equal(before.totalProducts, 104);
+    assert.equal(before.totalProducts, 1215);
     assert.equal(before.confirmedUnits, 0);
-    assert.equal(before.needsConfirmation, 104);
+    assert.equal(before.needsConfirmation, 1215);
     const staff = await sql<{ id: string }>("SELECT id FROM admins LIMIT 1");
     const id = staff[0]?.id ?? "";
     const blocked = await updateAdminProfile(id, { name: "CEB Admin", role: "owner" });
