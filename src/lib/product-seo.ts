@@ -311,7 +311,7 @@ function withoutBrand(value: string, brand: string, model: string | null): strin
 function dedupe(parts: string[]): string[] {
   const kept: string[] = [];
   for (const part of parts.map(clean).filter(Boolean)) {
-    const already = kept.some((item) => contains(item, part) || contains(part, item));
+    const already = kept.some((item) => contains(item, part));
     if (!already) kept.push(part);
   }
   return kept;

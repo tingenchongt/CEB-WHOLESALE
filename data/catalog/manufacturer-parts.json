@@ -10,5 +10,265 @@
   "ceb-1151": {
     "manufacturerPartNumber": "VECTOR16HXA2400",
     "source": "https://www.bestbuy.com/product/msi-vector-16-hx-ai-400-16-240hz-qhd-gaming-laptop-intel-ultra-9-275hx-geforce-rtx-5080-16gb-memory-1tb-ssd-cosmo-gray/J3P7TXRSQV/sku/11987593"
+  },
+  "ceb-115": {
+    "manufacturerPartNumber": "CP714-1H-54UB",
+    "source": "https://www.bestbuy.com/site/acer-chromebook-plus-spin-714-laptop-with-google-ai-14-wuxga-touch-intel-core-ultra-5-115u-8gb-lpddr5-256gb-ssd-steel-gray/6576960.p"
+  },
+  "ceb-121": {
+    "manufacturerPartNumber": "PH18-72-924C",
+    "source": "https://www.bestbuy.com/product/acer-predator-helios-18-gaming-laptop-18-2560-x-1600-ips-240hz-intel-i9-14900hx-geforce-rtx-4090-32gb-ddr5-1tb-ssd-abyssal-black/JJ8V8HCLQC"
+  },
+  "ceb-144": {
+    "manufacturerPartNumber": "ANV15-51-789J",
+    "source": "https://www.bestbuy.com/product/acer-nitro-15-6-fhd-ips-144hz-gaming-laptop-13th-gen-intel-core-i7-nvidia-geforce-rtx-4060-16gb-ddr5-512gb-ssd-obsidian-black/JJ8V8H74LZ"
+  },
+  "ceb-145": {
+    "manufacturerPartNumber": "PHN16-72-91P6",
+    "source": "https://www.bestbuy.com/product/acer-predator-helios-neo-16-wqxga-ips-gaming-laptop-intel-core-i9-14900hx-nvidia-geforce-rtx-4070-16gb-ddr5-1tb-ssd-abyssal-black/JJ8V8H2CVP"
+  },
+  "ceb-178": {
+    "manufacturerPartNumber": "AWm16R-9487BLK-PUS",
+    "source": "https://www.bestbuy.com/product/Alienware%20-%20m16%20R2%20Gaming%20Laptop%20QHD%20240Hz%20-%20Intel%20Core%20Ultra%209%20-%20NVIDIA%20GeForce%20RTX%204070%20-%2032GB%20Memory%20-%201TB%20SSD%20-%20Dark%20Metallic%20Moon/6576922"
+  },
+  "ceb-185": {
+    "manufacturerPartNumber": "AWM18-A145BLK-PUS",
+    "source": "https://www.bestbuy.com/site/alienware-m18-fhd-480hz-gaming-laptop-amd-ryzen-9-32gb-memory-nvidia-geforce-rtx-4070-1tb-ssd-windows-11-pro-dark-metallic-moon/6543535.p"
+  },
+  "ceb-377": {
+    "manufacturerPartNumber": "FX608JHR-ES73",
+    "source": "https://www.bestbuy.com/product/asus-tuf-gaming-f16-16-fhd-165hz-intel-core-i7-14650hx-16gb-memory-nvidia-geforce-rtx-5050-512gb-ssd-jaeger-gray/JJGGLH2JTV/sku/6641149"
+  },
+  "ceb-384": {
+    "manufacturerPartNumber": "FA608UP-A16.R95070",
+    "source": "https://www.bestbuy.com/product/asus-tuf-gaming-a16-16-fhd-165hz-gaming-laptop-amd-ryzen-9-270-32gb-ram-nvidia-geforce-rtx-5070-1tb-ssd-jaegar-gray/6617666"
+  },
+  "ceb-411": {
+    "manufacturerPartNumber": "X1704ZA-I38512",
+    "source": "https://www.bestbuy.com/product/asus-vivobook-17-laptop-intel-core-i3-1215u-with-8gb-memory-512gb-ssd-quiet-blue/6587795"
+  },
+  "ceb-441": {
+    "manufacturerPartNumber": "FA617NT-A16.R77700",
+    "source": "https://www.bestbuy.com/product/asus-tuf-gaming-a16-16-165hz-gaming-laptop-fhd-amd-ryzen-7-7735hs-with-16gb-ddr5-memory-radeon-rx7700s-512gb-pcie-ssd-off-black/JJGGLRTC4R"
+  },
+  "ceb-445": {
+    "manufacturerPartNumber": "GU605MI-G16.U94070",
+    "source": "https://www.bestbuy.com/product/sku/6570222"
+  },
+  "ceb-447": {
+    "manufacturerPartNumber": "Q423SA-U5512",
+    "source": "https://www.bestbuy.com/product/-/JJGGLQHQ4P"
+  },
+  "ceb-453": {
+    "manufacturerPartNumber": "E410KA-CL464",
+    "source": "https://www.bestbuy.com/product/asus-14-laptop-intel-celeron-n4500-with-4gb-memory-64gb-emmc-star-black/6568803"
+  },
+  "ceb-454": {
+    "manufacturerPartNumber": "Q533MJ-U73050",
+    "source": "https://www.bestbuy.com/product/asus-vivobook-pro-15-oled-laptop-intel-core-ultra-7-with-16gb-memory-nvidia-geforce-rtx-3050-1tb-ssd-earl-gray/6568760"
+  },
+  "ceb-456": {
+    "manufacturerPartNumber": "X1404VAP-V14.C58256",
+    "source": "https://www.bestbuy.com/product/asus-vivobook-14-14-fhd-laptop-intel-core-5-120u-with-8gb-memory-256gb-ssd-quiet-blue/JJGHGPYRYX/sku/6638909"
+  },
+  "ceb-481": {
+    "manufacturerPartNumber": "UX3405CA-U7512",
+    "source": "https://www.bestbuy.com/product/asus-zenbook-14-14-fhd-oled-touch-screen-laptop-intel-core-ultra-7-16gb-ram-512gb-ssd-jasper-gray/JJGGLH7HXW/sku/6615731"
+  },
+  "ceb-483": {
+    "manufacturerPartNumber": "UX3405CA-U9321TB",
+    "source": "https://www.bestbuy.com/product/asus-zenbook-14-14-fhd-oled-touch-screen-laptop-intel-core-ultra-9-32gb-ram-1tb-ssd-jasper-gray/6615729"
+  },
+  "ceb-497": {
+    "manufacturerPartNumber": "MY582LL/A",
+    "source": "https://www.bestbuy.com/product/beats-powerbeats-pro-totally-wireless-earbuds-black/JJ8XJS3FXY"
+  },
+  "ceb-513": {
+    "manufacturerPartNumber": "CP2K32G60C40U5B",
+    "source": "https://www.bestbuy.com/product/crucial-pro-oc-gaming-64gb-2x32gb-ddr5-6000mhz-c40-udimm-intel-xmp-3-0-amd-expo-desktop-memory-black/JX8PSKCQX3"
+  },
+  "ceb-529": {
+    "manufacturerPartNumber": "LAC16250-7568BLU-PUS",
+    "source": "https://www.bestbuy.com/product/alienware-16-aurora-16-2-5k-gaming-laptop-intel-core-7-240h-2024-32gb-memory-nvidia-geforce-rtx-5060-1tb-storage-interstellar-indigo/J3K4L6J65W/sku/6630640"
+  },
+  "ceb-530": {
+    "manufacturerPartNumber": "LAC16251-9599BLU-PUS",
+    "source": "https://www.bestbuy.com/site/alienware-16x-aurora-16-240hz-gaming-laptop-wqxga-intel-core-ultra-9-275hx-with-32gb-memory-nvidia-geforce-rtx-5060-1tb-sdd-blue/6630638.p"
+  },
+  "ceb-546": {
+    "manufacturerPartNumber": "LDB06250-7144BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-plus-2-in-1-16-2k-touch-screen-laptop-intel-core-ultra-7-copilot-pc-with-16gb-memory-1tb-ssd-ice/J3K4L6XF7K/sku/6620392"
+  },
+  "ceb-548": {
+    "manufacturerPartNumber": "LDC15250-5315BLK-PUS",
+    "source": "https://www.bestbuy.com/product/dell-15-6-2k-touchscreen-laptop-intel-13th-generation-core-i5-1334u-2023-8gb-memory-512-gb-storage-carbon-black/J3K4L6J69Q/sku/6642211"
+  },
+  "ceb-549": {
+    "manufacturerPartNumber": "LDC15250-7292BLK-PUS",
+    "source": "https://www.bestbuy.com/product/dell-15-6-fhd-touchscreen-laptop-intel-core-i7-1355u-2023-16gb-memory-1tb-storage-carbon-black/J3K4L6J6ST/sku/6642210"
+  },
+  "ceb-554": {
+    "manufacturerPartNumber": "i3520-7896BLK-PUS",
+    "source": "https://www.bestbuy.com/product/dell-inspiron-15-15-6-2k-touchscreen-laptop-intel-core-i7-1255u-2022-16gb-memory-1tb-storage-carbon-black/J3K4L6JRP4"
+  },
+  "ceb-731": {
+    "manufacturerPartNumber": "BZ0N2UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-x-flip-16-3k-oled-touch-screen-laptop-intel-core-ultra-9-288v-2024-32gb-memory-2tb-ssd-copilot-pc-eclipse-gray/JJGH2Y9TPC/sku/6634397"
+  },
+  "ceb-748": {
+    "manufacturerPartNumber": "A9FY8UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-17-3-full-hd-laptop-amd-ryzen-5-8gb-memory-512gb-ssd-natural-silver/6587274"
+  },
+  "ceb-767": {
+    "manufacturerPartNumber": "D0VF2UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-14-2k-touchscreen-laptop-snapdragon-x-16gb-memory-512gb-ssd-copilot-pc-starlit-blue/JJGW3FLGVQ/sku/6667889"
+  },
+  "ceb-800": {
+    "manufacturerPartNumber": "9S1R3UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-envy-2-in-1-14-2k-touch-screen-laptop-amd-ryzen-5-8640hs-2023-16gb-memory-512gb-ssd-glacier-silver/JJGS9TPLPH/sku/6571087"
+  },
+  "ceb-801": {
+    "manufacturerPartNumber": "A9SR3UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-ultra-flip-14-3k-oled-touch-screen-laptop-intel-core-ultra-7-256v-16gb-memory-1tb-ssd-copilot-pc-eclipse-gray/6593552"
+  },
+  "ceb-802": {
+    "manufacturerPartNumber": "AW5Z6UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-ultra-flip-2-in-1-copilot-pc-14-3k-oled-touch-screen-laptop-intel-core-ultra-9-32g-memory-2tb-ssd-eclipse-gray/JJG65J9VXP"
+  },
+  "ceb-806": {
+    "manufacturerPartNumber": "9Q1E9UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-15-6-touch-screen-laptop-amd-ryzen-5-8gb-memory-512gb-sdd-natural-silver/6569668"
+  },
+  "ceb-807": {
+    "manufacturerPartNumber": "A9PE7UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-15-6-full-hd-touch-screen-laptop-intel-core-i7-1255u-2022-16gb-memory-512gb-ssd-natural-silver/JJG9TK5PFY/sku/6587202"
+  },
+  "ceb-832": {
+    "manufacturerPartNumber": "B94GQUA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omen-transcend-14-120hz-3k-oled-gaming-laptop-intel-core-ultra-7-255h-32gb-memory-nvidia-geforce-rtx-5060-1tb-ssd-shadow-black/JJGQJHJF66/sku/6618922"
+  },
+  "ceb-833": {
+    "manufacturerPartNumber": "B93S3UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omen-transcend-14-120hz-3k-oled-gaming-laptop-intel-core-ultra-9-285h-32gb-memory-nvidia-geforce-rtx-5070-1tb-ssd-shadow-black/JJGQJHJSQQ/sku/6618921"
+  },
+  "ceb-898": {
+    "manufacturerPartNumber": "MC9Y4LL/A",
+    "source": "https://www.bestbuy.com/site/apple-11-inch-ipad-air-m3-chip-built-for-apple-intelligence-wi-fi-128gb-starlight/6578282.p"
+  },
+  "ceb-900": {
+    "manufacturerPartNumber": "MCNH4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-13-inch-ipad-air-m3-chip-built-for-apple-intelligence-wi-fi-128gb-space-gray/6578297"
+  },
+  "ceb-922": {
+    "manufacturerPartNumber": "82VG00WXUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-1-15-6-full-hd-laptop-amd-ryzen-5-7520u-2022-8gb-memory-256gb-ssd-abyss-blue/JJGH3YQ6RJ/sku/12502347"
+  },
+  "ceb-932": {
+    "manufacturerPartNumber": "82XQ012HUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3-15-6-full-hd-laptop-amd-ryzen-5-40-2025-8gb-memory-512gb-storage-abyss-blue/JJGH3Q8PX7/sku/6668501"
+  },
+  "ceb-939": {
+    "manufacturerPartNumber": "83AC0001US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-9i-2-in-1-14-2-8k-oled-touchscreen-laptop-with-pen-intel-core-ultra-7-155h-with-16gb-memory-1tb-ssd-cosmic-blue/JJGYCX9HKQ"
+  },
+  "ceb-954": {
+    "manufacturerPartNumber": "82R700L5US",
+    "source": "https://www.bestbuy.com/product/lenovo-flex-5i-14-fhd-touchscreen-2-in-1-laptop-intel-core-i5-1235u-with-8-gb-memory-intel-iris-xe-graphics-512gb-ssd-storm-grey/6571563"
+  },
+  "ceb-960": {
+    "manufacturerPartNumber": "83DJ0001US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-14-2k-touchscreen-laptop-intel-core-ultra-5-125u-with-16gb-memory-512gb-ssd-storm-grey/JJGYCX6PZK"
+  },
+  "ceb-975": {
+    "manufacturerPartNumber": "82XM00LMUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3-15-6-full-hd-touchscreen-laptop-amd-ryzen-7-5825u-2025-16gb-memory-512gb-ssd-arctic-grey/JJGSH2ZQWS/sku/6610889"
+  },
+  "ceb-976": {
+    "manufacturerPartNumber": "83B40008US",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-1i-15-6-full-hd-laptop-intel-core-i5-1335u-2023-16gb-memory-256gb-ssd-cloud-grey/JJGH3YQ65F/sku/6636628"
+  },
+  "ceb-977": {
+    "manufacturerPartNumber": "83CX0005US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-slim-9i-copilot-pc-14-4k-120hz-oled-touchscreen-laptop-intel-core-ultra-7-258v-2024-32gb-ram-1tb-ssd-tidal-teal/JJGSHC52R6"
+  },
+  "ceb-982": {
+    "manufacturerPartNumber": "83GH000MUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-5x-copilot-pc-2-in-1-14-oled-2k-touchscreen-laptops-snapdragon-x-plus-16gb-512gb-ssd-luna-grey/JJGSHJJ7Y6"
+  },
+  "ceb-984": {
+    "manufacturerPartNumber": "83JC00LYUS",
+    "source": "https://www.bestbuy.com/product/lenovo-loq-15-6-full-hd-gaming-laptop-amd-ryzen-5-7235hs-16gb-memory-nvidia-geforce-rtx-4050-512gb-ssd-luna-grey/6646505"
+  },
+  "ceb-985": {
+    "manufacturerPartNumber": "83JE002LUS",
+    "source": "https://www.bestbuy.com/product/-/6617089"
+  },
+  "ceb-997": {
+    "manufacturerPartNumber": "83LT000MUS",
+    "source": "https://www.bestbuy.com/product/lenovo-legion-pro-5-16-2-5k-oled-gaming-laptop-amd-ryzen-7-8745hx-2025-32gb-ram-nvidia-geforce-rtx-5060-1tb-ssd-eclipse-black-83lt000mus/JJGSHGT56G"
+  },
+  "ceb-1018": {
+    "manufacturerPartNumber": "82QD00HMUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-1i-15-6-full-hd-touchscreen-laptop-intel-core-i5-8gb-memory-with-512gb-ssd-storage-abyss-blue/6588661"
+  },
+  "ceb-1019": {
+    "manufacturerPartNumber": "82VG00QFUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-1-15-fhd-laptop-ryzen-5-7520u-16gb-memory-with-256gb-ssd-storage-abyss-blue/JJGSH7RGG7"
+  },
+  "ceb-1020": {
+    "manufacturerPartNumber": "83DJ0002US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-14-2k-touchscreen-laptop-intel-core-ultra-7-155u-with-16gb-memory-1tb-ssd-storm-grey/JJGYCX6P4J"
+  },
+  "ceb-1022": {
+    "manufacturerPartNumber": "83JC0001US",
+    "source": "https://www.bestbuy.com/product/lenovo-loq-15-6-gaming-laptop-full-hd-amd-ryzen-5-7235hs-2023-12gb-memory-nvidia-geforce-rtx-3050-6gb-512gb-ssd-luna-grey/JJGYCXGPW3"
+  },
+  "ceb-1043": {
+    "manufacturerPartNumber": "83L00000US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-pro-9i-aura-edition-16-3-2k-oled-laptop-intel-core-ultra-9-processor-nvidia-geforce-rtx-5060-32gb-ram-1tb-luna-grey/JJGSH2CH8J/sku/6617152"
+  },
+  "ceb-1051": {
+    "manufacturerPartNumber": "83JU0003US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7-2-in-1-copilot-pc-16-full-hd-lcd-touchscreen-laptop-amd-ryzen-ai-7-350-2025-16gb-memory-1tb-ssd-seashell/6615767"
+  },
+  "ceb-1104": {
+    "manufacturerPartNumber": "EP2-33671",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-12-touch-screen-snapdragon-x-plus-16gb-memory-512gb-ufs-device-only-latest-model-platinum/JJGXPXT359"
+  },
+  "ceb-1138": {
+    "manufacturerPartNumber": "THIN15131451",
+    "source": "https://www.bestbuy.com/product/msi-thin-15-15-6-144hz-fhd-gaming-laptop-intel-core-i5-13420h-16gb-memory-geforce-rtx-4050-512gb-ssd-black/J3P7TXP686/sku/6574954"
+  },
+  "ceb-1189": {
+    "manufacturerPartNumber": "MZ-77E500B/AM",
+    "source": "https://www.bestbuy.com/product/samsung-870-evo-500gb-internal-ssd-sata/JCQ6HQXC73"
+  },
+  "ceb-1199": {
+    "manufacturerPartNumber": "ST20000NTZ01",
+    "source": "https://www.bestbuy.com/product/seagate-ironwolf-pro-20tb-nas-internal-hard-drive-with-rescue-data-recovery-services/J37C5H5LGW/sku/6616031"
+  },
+  "ceb-1200": {
+    "manufacturerPartNumber": "ST20000VE003",
+    "source": "https://www.bestbuy.com/product/seagate-skyhawk-ai-20tb-internal-hard-drive/J37C5H5H7F"
+  },
+  "ceb-1245": {
+    "manufacturerPartNumber": "WD40EZAX",
+    "source": "https://www.bestbuy.com/product/wd-4tb-pc-internal-hard-drive-for-desktops/JXTHCC79K3"
+  },
+  "ceb-1248": {
+    "manufacturerPartNumber": "WD44PURZ-SPCPDY0",
+    "source": "https://www.bestbuy.com/product/wd-purple-4tb-surveillance-internal-hard-drive/6670401"
+  },
+  "ceb-1249": {
+    "manufacturerPartNumber": "WD85PURZ",
+    "source": "https://www.bestbuy.com/product/wd-purple-8tb-surveillance-internal-hard-drive/JXTHCJV5KZ"
+  },
+  "ceb-1250": {
+    "manufacturerPartNumber": "WD60EFPX",
+    "source": "https://www.bestbuy.com/product/wd-red-plus-6tb-nas-internal-hard-drive/6584031"
+  },
+  "ceb-1252": {
+    "manufacturerPartNumber": "WD181KFGX",
+    "source": "https://www.bestbuy.com/product/wd-red-pro-18tb-internal-sata-nas-hard-drive-for-desktops/JXTHCC7HJ7"
   }
 }

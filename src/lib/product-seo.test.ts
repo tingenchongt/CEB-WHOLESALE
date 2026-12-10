@@ -66,6 +66,23 @@ describe("product SEO", () => {
     assert.equal("offers" in data.product, false);
   });
 
+  it("keeps a model number that starts with the brand name", () => {
+    const drive = listingIdentity({
+      ...product,
+      id: "ceb-1245",
+      name: "WD - Blue 4TB PC Internal Hard Drive for Desktops",
+      brand: "WD",
+      category: "Storage",
+      model: "WD40EZAX",
+      sku: "9026007",
+      upc: "718037898605",
+      description: "WD Blue 4TB internal hard drive for desktop PCs. Model WD40EZAX. UPC 718037898605.",
+      specs: [],
+    });
+    assert.match(drive.title, /WD40EZAX/);
+    assert.doesNotMatch(drive.title, /WD40EZAX WD40EZAX/);
+  });
+
   it("builds a clean title and heading and keeps retailer codes out of both", () => {
     assert.equal(productPageTitle(product), "Apple AirPods with Charging Case (2nd generation) MV7N2AM/A White Wholesale | CEB Wholesale");
     assert.equal(productHeading(product), "Apple AirPods with Charging Case (2nd generation) (MV7N2AM/A)");
