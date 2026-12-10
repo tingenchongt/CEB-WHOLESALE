@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { catalogIdentifiers } from "./product-identifiers.ts";
-import { catalogSlug, jsonLd, listingIdentity, productHeading, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
+import { catalogSlug, jsonLd, listingIdentity, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
 import type { PublicDetail } from "./product-content.ts";
 
 const product: PublicDetail = {
@@ -43,8 +43,13 @@ const nitro: PublicDetail = {
 describe("product SEO", () => {
   it("builds the Acer Nitro title from the product line, model, and GPU", () => {
     const identity = listingIdentity(nitro);
-    assert.equal(identity.title, "Acer Nitro V 16 ANV16-I31-70WA RTX 5060 Wholesale | CEB Wholesale");
+    assert.equal(identity.title, "Acer Nitro V 16 ANV16-I31-70WA NH.U5EAA.005 RTX 5060 Wholesale | CEB Wholesale");
     assert.equal(identity.heading, "Acer Nitro V 16 (ANV16-I31-70WA)");
+    assert.equal(productIdentifierSummary(nitro), "Acer Nitro V 16 gaming laptop, model ANV16-I31-70WA, manufacturer part number NH.U5EAA.005.");
+    const meta = productMetaDescription(nitro);
+    assert.match(meta, /NH\.U5EAA\.005/);
+    assert.match(meta, /ANV16-I31-70WA/);
+    assert.match(meta, /UPC 195133178556/);
     assert.equal(identity.ambiguous, false);
     assert.doesNotMatch(identity.title, /SKU|UPC|Model:/);
     assert.match(wholesaleCopy(nitro), /Nitro V 16/);

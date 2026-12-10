@@ -34,7 +34,8 @@ export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "
   const keySpec = gpuFromName(product.name, line)
     ?? chooseKeySpec(product.specs.length ? product.specs : product.highlights, line)
     ?? nameQualifier(product.name, brand, model, line);
-  const titleCore = dedupe([brand, line, model ?? "", keySpec ?? ""].filter(Boolean));
+  const partNumberText = verifiedPartNumber(product);
+  const titleCore = dedupe([brand, line, model ?? "", partNumberText ?? "", keySpec ?? ""].filter(Boolean));
   return {
     brand,
     productLine: line,
@@ -54,10 +55,25 @@ export function productHeading(product: Pick<PublicDetail, "brand" | "name" | "m
   return listingIdentity(product).heading;
 }
 
-export function productMetaDescription(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "upc" | "description" | "specs" | "highlights">): string {
+export function productIdentifierSummary(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights"> & Partial<Pick<PublicDetail, "id" | "sku" | "upc">> & { bestBuySku?: string | null }): string {
+  const part = verifiedPartNumber(product);
+  if (!part) return "";
+  const identity = listingIdentity(product);
+  const kind = productKind(product.description, product.name, product.category, identity.productLine);
+  const lead = [identity.brand, identity.productLine, kind].filter(Boolean).join(" ");
+  const model = identity.model && !contains(lead, identity.model) ? `, model ${identity.model}` : "";
+  return `${lead}${model}, manufacturer part number ${part}.`;
+}
+
+export function productMetaDescription(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "upc" | "description" | "specs" | "highlights"> & Partial<Pick<PublicDetail, "id" | "sku">> & { bestBuySku?: string | null }): string {
+  const ending = " Request a wholesale quote from CEB Wholesale Inc.";
+  const summary = productIdentifierSummary(product);
+  if (summary) {
+    const upc = product.upc ? ` UPC ${product.upc}.` : "";
+    return `${summary}${upc}${ending}`.replace(/\s+/g, " ").trim();
+  }
   const identity = listingIdentity(product);
   const facts = [identity.keySpec, product.upc ? `UPC ${product.upc}` : ""].filter(Boolean);
-  const ending = " Request a wholesale quote from CEB Wholesale Inc.";
   const lead = facts.length ? `${identity.heading}. ${facts.join(". ")}.` : `${identity.heading}.`;
   const room = 160 - ending.length;
   const trimmed = lead.length <= room ? lead : `${lead.slice(0, room).replace(/\s+\S*$/, "").replace(/[.,;:\s]+$/, "")}.`;
@@ -132,6 +148,27 @@ export function productStructuredData(
 
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+function verifiedPartNumber(product: Parameters<typeof listingIdentity>[0]): string | null {
+  if (!product.id) return null;
+  return catalogIdentifiers({
+    id: product.id,
+    name: product.name,
+    model: product.model,
+    sku: product.sku ?? null,
+    upc: product.upc ?? null,
+    specs: product.specs,
+    bestBuySku: product.bestBuySku,
+  }).manufacturerPartNumber;
+}
+
+function productKind(description: string, name: string, category: string, line: string): string {
+  if (/laptop/i.test(line)) return "";
+  const source = `${description} ${name}`;
+  if (/gaming laptop/i.test(source)) return "gaming laptop";
+  if (/^laptops$/i.test(category)) return "laptop";
+  return "";
 }
 
 function lineFromDescription(description: string, brand: string, model: string | null): string {
