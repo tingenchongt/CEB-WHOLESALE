@@ -11355,8 +11355,33 @@
   },
   {
     "productId": "ceb-333",
-    "description": "Apple - MacBook Pro 14-inch Laptop - M6 chip with 12-core CPU and 12-core GPU - 24GB Memory 1TB SSD - Space Black. Model MHWU4LL/A.",
-    "specs": [],
+    "description": "The Apple MacBook Pro 14-inch with an M6 chip, 12-core CPU, 12-core GPU, 24GB of memory, and a 1TB SSD, in Space Black. Model MHWU4LL/A. UPC 195951080765.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "MHWU4LL/A"
+      },
+      {
+        "label": "Color",
+        "value": "Space Black"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Apple M6"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "24 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "1 TB"
+      },
+      {
+        "label": "Screen Size",
+        "value": "14 inches"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -11453,8 +11478,25 @@
   },
   {
     "productId": "ceb-346",
-    "description": "Apple Watch SE 3 (GPS) 40mm Starlight Aluminum Case with Starlight Sport Band - S/M - Starlight - (2025). Model MEH34LW/A.",
-    "specs": [],
+    "description": "Apple Watch SE 3 with GPS, a 40mm Starlight aluminum case, and a Starlight sport band in size S/M. Model MEH34LW/A. UPC 195950386479.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "MEH34LW/A"
+      },
+      {
+        "label": "Color",
+        "value": "Starlight"
+      },
+      {
+        "label": "Case Size",
+        "value": "40mm"
+      },
+      {
+        "label": "Band Size",
+        "value": "S/M"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -12139,8 +12181,37 @@
   },
   {
     "productId": "ceb-436",
-    "description": "ASUS - V16 16\" 2K Gaming Laptop - Intel Core 5 Processor 210H with NVIDIA GeForce RTX 3050 - 8GB Memory - 512GB SSD - Black. Model V3607VJ-VS/V16_55.",
-    "specs": [],
+    "description": "The ASUS V16 is a 16-inch 2K gaming laptop in black with an Intel Core 5 210H processor, NVIDIA GeForce RTX 3050 graphics, 8GB of memory, and a 512GB SSD. Model V3607VJ-VS/V16_55. UPC 199291611795.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "V3607VJ-VS/V16_55"
+      },
+      {
+        "label": "Color",
+        "value": "Black"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core 5 210H"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 3050"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "8 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "512 GB"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -14088,8 +14159,41 @@
   },
   {
     "productId": "ceb-771",
-    "description": "HP - Omnibook 5 - 14\u201d 2K OLED Touchscreen Laptop - Intel Core 5 Series 3 (2026) - 8GB Memory - 512GB Storage - Smoke Silver. Model 14-mh0023dx/E33XCUA#ABA.",
-    "specs": [],
+    "description": "The HP Omnibook 5 is a Smoke Silver 14-inch 2K OLED touchscreen laptop with an Intel Core 5 Series 3 processor, 8GB of memory, and 512GB of storage. Model 14-mh0023dx. Manufacturer part number E33XCUA#ABA. UPC 881767910494.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "14-mh0023dx"
+      },
+      {
+        "label": "Manufacturer Part Number",
+        "value": "E33XCUA#ABA"
+      },
+      {
+        "label": "Color",
+        "value": "Smoke Silver"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core 5 Series 3"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "8 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "512 GB"
+      },
+      {
+        "label": "Screen Size",
+        "value": "14 inches"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "Yes"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -14097,7 +14201,7 @@
     "publishStatus": "published",
     "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-5-14-2k-oled-touchscreen-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-storage-smoke-silver/6690109",
     "sourceSku": "6690109",
-    "sourceModel": "14-mh0023dx/E33XCUA#ABA",
+    "sourceModel": "14-mh0023dx",
     "sourceUpc": "881767910494"
   },
   {
@@ -14186,8 +14290,41 @@
   },
   {
     "productId": "ceb-780",
-    "description": "HP - OmniBook X Flip 2-in-1 - 16\" 2K Touchscreen Laptop - Intel Core Ultra 7 (2024) - 16GB Memory - 1TB Storage - Copilot+ PC - Eclipse Gray. Model 16-as0023dx.",
-    "specs": [],
+    "description": "The HP OmniBook X Flip is an Eclipse Gray 16-inch 2K touchscreen 2-in-1 laptop with an Intel Core Ultra 7 processor, 16GB of memory, a 1TB SSD, and Windows 11. Model 16-as0023dx. UPC 198990145372.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "16-as0023dx"
+      },
+      {
+        "label": "Color",
+        "value": "Eclipse Gray"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core Ultra 7"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "16 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "1 TB"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "Yes"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -14690,8 +14827,41 @@
   },
   {
     "productId": "ceb-845",
-    "description": "HP - OmniBook X Flip 2-in-1 - 14\" 2K OLED Touchscreen Laptop - Intel Core Ultra 7 (2026) - 16GB Memory - 1TB Storage - Meteor Silver. Model 14-kb0023dx/D3KN6UA#ABA.",
-    "specs": [],
+    "description": "The HP OmniBook X Flip is a Meteor Silver 14-inch 2K OLED touchscreen 2-in-1 laptop with an Intel Core Ultra 7 processor, 16GB of memory, and a 1TB SSD. Model 14-kb0023dx. Manufacturer part number D3KN6UA#ABA. UPC 199896516280.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "14-kb0023dx"
+      },
+      {
+        "label": "Manufacturer Part Number",
+        "value": "D3KN6UA#ABA"
+      },
+      {
+        "label": "Color",
+        "value": "Meteor Silver"
+      },
+      {
+        "label": "Processor Model",
+        "value": "Intel Core Ultra 7"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "16 GB"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "1 TB"
+      },
+      {
+        "label": "Screen Size",
+        "value": "14 inches"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "Yes"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",
@@ -14699,7 +14869,7 @@
     "publishStatus": "published",
     "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-14-2k-oled-touchscreen-laptop-intel-core-ultra-7-2026-16gb-memory-1tb-storage-meteor-silver/6668003",
     "sourceSku": "6668003",
-    "sourceModel": "14-kb0023dx/D3KN6UA#ABA",
+    "sourceModel": "14-kb0023dx",
     "sourceUpc": "199896516280"
   },
   {
@@ -17217,8 +17387,29 @@
   },
   {
     "productId": "ceb-1198",
-    "description": "Samsung - \u2013 9100 PRO 2TB Internal SSD PCIe Gen 5x4 NVMe, Speeds Up to 14700 MB/s. Model MZ-VAP2T0B/AM.",
-    "specs": [],
+    "description": "The Samsung 9100 PRO is a 2TB PCIe 5.0 x4 M.2 2280 NVMe internal SSD, with read speeds up to 14,700 MB/s. Model MZ-VAP2T0B/AM. UPC 887276904900.",
+    "specs": [
+      {
+        "label": "Model Number",
+        "value": "MZ-VAP2T0B/AM"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "2 TB"
+      },
+      {
+        "label": "Interface",
+        "value": "PCIe 5.0 x4 NVMe"
+      },
+      {
+        "label": "Form Factor",
+        "value": "M.2 2280"
+      }
+    ],
     "included": [],
     "gallery": [],
     "matchStatus": "verified",

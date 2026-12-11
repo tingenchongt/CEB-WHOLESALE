@@ -270,5 +270,29 @@
   "ceb-1252": {
     "manufacturerPartNumber": "WD181KFGX",
     "source": "https://www.bestbuy.com/product/wd-red-pro-18tb-internal-sata-nas-hard-drive-for-desktops/JXTHCC7HJ7"
+  },
+  "ceb-333": {
+    "manufacturerPartNumber": "MHWU4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-pro-14-inch-laptop-m6-chip-with-12-core-cpu-and-12-core-gpu-24gb-memory-1tb-ssd-space-black/6565883"
+  },
+  "ceb-346": {
+    "manufacturerPartNumber": "MEH34LW/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-starlight-sport-band-s-m-starlight-2025/6572694"
+  },
+  "ceb-436": {
+    "manufacturerPartNumber": "V3607VJ-VS/V16_55",
+    "source": "https://www.bestbuy.com/product/asus-v16-16-2k-gaming-laptop-intel-core-5-processor-210h-with-nvidia-geforce-rtx-3050-8gb-memory-512gb-ssd-black/6683981"
+  },
+  "ceb-771": {
+    "manufacturerPartNumber": "E33XCUA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-5-14-2k-oled-touchscreen-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-storage-smoke-silver/6690109"
+  },
+  "ceb-845": {
+    "manufacturerPartNumber": "D3KN6UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-14-2k-oled-touchscreen-laptop-intel-core-ultra-7-2026-16gb-memory-1tb-storage-meteor-silver/6668003"
+  },
+  "ceb-1198": {
+    "manufacturerPartNumber": "MZ-VAP2T0B/AM",
+    "source": "https://www.bestbuy.com/product/samsung-9100-pro-2tb-internal-ssd-pcie-gen-5x4-nvme-speeds-up-to-14700-mb-s/J3ZYG24547"
   }
 }
