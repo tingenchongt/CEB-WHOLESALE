@@ -1516,8 +1516,8 @@
     ],
     "gallery": [
       {
-        "src": "/images/catalog/ceb-014/01.jpg",
-        "alt": "Amazon Echo Dot Max - Graphite, model B0D6SX8VLQ"
+        "src": "/images/catalog/ceb-014/graphite-front.jpg",
+        "alt": "Amazon Echo Dot Max in Graphite, front view"
       },
       {
         "src": "/images/catalog/ceb-014/02.jpg",
@@ -6107,8 +6107,16 @@
     ],
     "gallery": [
       {
-        "src": "/images/catalog/ceb-063/01.jpg",
-        "alt": "Beats Solo 4 on-ear headphones in Sandstone, model MKFF4LL/A"
+        "src": "/images/catalog/ceb-063/sandstone-front.jpg",
+        "alt": "Beats Solo 4 Sandstone headphones, front three-quarter view"
+      },
+      {
+        "src": "/images/catalog/ceb-063/sandstone-folded.jpg",
+        "alt": "Beats Solo 4 Sandstone headphones folded for storage"
+      },
+      {
+        "src": "/images/catalog/ceb-063/sandstone-side.jpg",
+        "alt": "Beats Solo 4 Sandstone headphones, side view"
       }
     ],
     "sourceUrl": "https://www.bestbuy.com/product/beats-solo-4-wireless-on-ear-headphones-sandstone/JJGCQP9KFV",
@@ -18064,5 +18072,181 @@
     "sourceSku": "6428324",
     "sourceModel": "RRT-00001",
     "sourceUpc": "889842640724"
+  },
+  {
+    "productId": "ceb-080",
+    "description": "The silver HP OmniBook 3 16-BU0330WM pairs a 16-inch display with an Intel Core 3 304 processor, 8 GB of memory and 128 GB of storage.",
+    "specs": [
+      {
+        "label": "Product Line",
+        "value": "HP OmniBook 3"
+      },
+      {
+        "label": "Manufacturer Part Number",
+        "value": "DR5E7UA#ABA"
+      },
+      {
+        "label": "Color",
+        "value": "Silver"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core 3 304"
+      },
+      {
+        "label": "Memory",
+        "value": "8 GB"
+      },
+      {
+        "label": "Storage Capacity",
+        "value": "128 GB"
+      }
+    ],
+    "included": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-080/silver-front.jpg",
+        "alt": "Silver HP OmniBook 3 16-BU0330WM, front view"
+      },
+      {
+        "src": "/images/catalog/ceb-080/silver-rear.jpg",
+        "alt": "Silver HP OmniBook 3 16-BU0330WM, rear three-quarter view"
+      }
+    ],
+    "sourceUrl": "https://distritech.com/products/hpp-dr5e7uaaba-s",
+    "sourceSku": null,
+    "sourceModel": "16-BU0330WM",
+    "sourceUpc": "826581450269",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-11",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-084",
+    "description": "The HP OmniBook 5 16-BM0993CL has a 16-inch OLED touchscreen, an Intel Core Ultra 9 386H processor, 32 GB of memory and a 1 TB SSD.",
+    "specs": [
+      {
+        "label": "Product Line",
+        "value": "HP OmniBook 5"
+      },
+      {
+        "label": "Display",
+        "value": "16-inch OLED touchscreen, 1920 × 1200"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core Ultra 9 386H"
+      },
+      {
+        "label": "Memory",
+        "value": "32 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "1 TB SSD"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "included": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-084/right-angle.jpg",
+        "alt": "HP OmniBook 5 16-BM0993CL, front right view"
+      },
+      {
+        "src": "/images/catalog/ceb-084/left-angle.jpg",
+        "alt": "HP OmniBook 5 16-BM0993CL, front left view"
+      },
+      {
+        "src": "/images/catalog/ceb-084/rear-angle.jpg",
+        "alt": "HP OmniBook 5 16-BM0993CL, rear view"
+      },
+      {
+        "src": "/images/catalog/ceb-084/side-profile-one.jpg",
+        "alt": "HP OmniBook 5 16-BM0993CL, first side profile"
+      },
+      {
+        "src": "/images/catalog/ceb-084/side-profile-two.jpg",
+        "alt": "HP OmniBook 5 16-BM0993CL, second side profile"
+      }
+    ],
+    "sourceUrl": "https://www.costco.com/p/-/2059823",
+    "sourceSku": null,
+    "sourceModel": "16-BM0993CL",
+    "sourceUpc": "199896671880",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-11",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-099",
+    "description": "The MSI Cyborg 15 C13WE-093US is a 15.6-inch gaming laptop with a 144 Hz Full HD display, an Intel Core i5-13420H processor, NVIDIA GeForce RTX 5050 graphics, 16 GB of memory and a 512 GB SSD.",
+    "specs": [
+      {
+        "label": "Product Line",
+        "value": "MSI Cyborg 15"
+      },
+      {
+        "label": "Color",
+        "value": "Platinum Gray"
+      },
+      {
+        "label": "Display",
+        "value": "15.6-inch FHD, 144 Hz"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core i5-13420H"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5050"
+      },
+      {
+        "label": "Memory",
+        "value": "16 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "512 GB SSD"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      }
+    ],
+    "included": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-099/platinum-front.jpg",
+        "alt": "MSI Cyborg 15 C13WE-093US in Platinum Gray, front view"
+      },
+      {
+        "src": "/images/catalog/ceb-099/platinum-right.jpg",
+        "alt": "MSI Cyborg 15 C13WE-093US, right three-quarter view"
+      },
+      {
+        "src": "/images/catalog/ceb-099/platinum-left.jpg",
+        "alt": "MSI Cyborg 15 C13WE-093US, left three-quarter view"
+      },
+      {
+        "src": "/images/catalog/ceb-099/platinum-keyboard.jpg",
+        "alt": "MSI Cyborg 15 C13WE-093US, keyboard view"
+      }
+    ],
+    "sourceUrl": "https://www.walmart.com/ip/20071300256",
+    "sourceSku": null,
+    "sourceModel": "C13WE-093US",
+    "sourceUpc": "824142461372",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-11",
+    "publishStatus": "published"
   }
 ]
