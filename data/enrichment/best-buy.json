@@ -9364,19 +9364,27 @@
     "gallery": [
       {
         "src": "/images/catalog/ceb-103/01.jpg",
-        "alt": "Starlink Standard kit dish on a roof, white, model 02534001"
+        "alt": "Starlink Standard kit, white dish and router on a stand, model 02534001"
       },
       {
         "src": "/images/catalog/ceb-103/02.jpg",
-        "alt": "Close view of the white Starlink Standard dish"
+        "alt": "Side view of the white Starlink Standard dish on its kickstand"
       },
       {
         "src": "/images/catalog/ceb-103/03.jpg",
-        "alt": "Starlink Standard dish on a stand outdoors"
+        "alt": "Rear view of the Starlink Standard kickstand"
       },
       {
         "src": "/images/catalog/ceb-103/04.jpg",
-        "alt": "Starlink Standard dish mounted beside a building"
+        "alt": "Ports on the Starlink Wi-Fi router"
+      },
+      {
+        "src": "/images/catalog/ceb-103/05.jpg",
+        "alt": "Starlink Standard dish installed on a roof"
+      },
+      {
+        "src": "/images/catalog/ceb-103/06.jpg",
+        "alt": "Close view of the installed Starlink Standard dish"
       }
     ],
     "sourceUrl": "https://www.bestbuy.com/product/starlink-standard-kit-ax-tri-band-wi-fi-system-white/6571727",
