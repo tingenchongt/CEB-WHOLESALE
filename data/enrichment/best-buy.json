@@ -14290,7 +14290,7 @@
   },
   {
     "productId": "ceb-780",
-    "description": "The HP OmniBook X Flip 16-as0023dx is an Eclipse Gray 16-inch 2-in-1 touchscreen laptop with an Intel Core Ultra 7 processor, 16GB of memory, a 1TB SSD, and Windows 11. Model 16-as0023dx. UPC 198990145372.",
+    "description": "The HP OmniBook X Flip 16-as0023dx is an Eclipse Gray 16-inch 2K touchscreen 2-in-1 laptop with an Intel Core Ultra 7 256V processor, Intel Arc 140V graphics, 16GB of memory, a 1TB SSD, and Windows 11 Home. It is a Copilot+ PC. Model 16-as0023dx. UPC 198990145372.",
     "specs": [
       {
         "label": "Model Number",
@@ -14302,7 +14302,11 @@
       },
       {
         "label": "Processor Model",
-        "value": "Intel Core Ultra 7"
+        "value": "Intel Core Ultra 7 256V"
+      },
+      {
+        "label": "Graphics",
+        "value": "Intel Arc 140V"
       },
       {
         "label": "System Memory (RAM)",
@@ -14313,8 +14317,16 @@
         "value": "1 TB"
       },
       {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
         "label": "Screen Size",
         "value": "16 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "1920 x 1200"
       },
       {
         "label": "Touch Screen",
@@ -14322,7 +14334,7 @@
       },
       {
         "label": "Operating System",
-        "value": "Windows 11"
+        "value": "Windows 11 Home"
       }
     ],
     "included": [],
@@ -14330,7 +14342,7 @@
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-x-flip-16-16-as0023dx/6613865",
+    "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-16-2k-touchscreen-laptop-intel-core-ultra-7-2024-16gb-memory-1tb-storage-copilot-pc-eclipse-gray/JJGQJRKGR5",
     "sourceSku": "6613865",
     "sourceModel": "16-as0023dx",
     "sourceUpc": "198990145372"
