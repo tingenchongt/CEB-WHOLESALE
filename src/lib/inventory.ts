@@ -4,7 +4,7 @@ import type { Query } from "./db.ts";
 import { sql } from "./db.ts";
 import { hashPassword } from "./auth.ts";
 import { isRetiredProduct } from "./catalog-policy.ts";
-import { buildCatalog, isVerifiedUpc, publicImage, type StockRow } from "./stock-catalog.ts";
+import { buildCatalog, hasAvailableStock, isVerifiedUpc, publicImage, type StockRow } from "./stock-catalog.ts";
 
 const PUBLIC_KEYS = [
   "id",
@@ -193,7 +193,7 @@ export async function seedInventory(run: Query = sql): Promise<void> {
     const group = groups[index];
     if (!group) continue;
     const key = group.upc || group.sourceTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const visibility = isRetiredProduct(group.id) ? "archived" : "visible";
+    const visibility = isRetiredProduct(group.id) || !hasAvailableStock(group.sourceRows) ? "archived" : "visible";
     await run(
       `INSERT INTO products (
         id, group_key, name, brand, category, model, sku, upc, raw_identifier, item, source_title, image,

@@ -73,10 +73,14 @@ describe("product content", () => {
     const after = Number((await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products"))[0]?.count);
     assert.equal(after, before);
     const visible = await getPublicProduct("ceb-001");
-    assert.equal(visible?.sku, "6675842");
-    assert.equal(visible?.specs.some((spec) => /processor/i.test(spec.label)), true);
-    assert.ok((visible?.images.length ?? 0) >= 1);
-    assert.equal(JSON.stringify(visible).includes("1099"), false);
+    assert.equal(visible, null);
+    const stored = await sql<{ specs: string; publish_status: string }>(
+      "SELECT specs, publish_status FROM product_content WHERE product_id = $1",
+      ["ceb-001"],
+    );
+    assert.equal(stored[0]?.publish_status, "published");
+    assert.match(stored[0]?.specs ?? "", /processor/i);
+    assert.equal((stored[0]?.specs ?? "").includes("1099"), false);
   });
 
   it("does not publish one configuration for a mixed-model name", () => {

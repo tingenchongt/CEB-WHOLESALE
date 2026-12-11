@@ -28,8 +28,8 @@ const contact = {
   inquiryType: "cart" as const,
   idempotencyKey: "22222222-2222-4222-8222-222222222222",
   items: [
-    { productId: "ceb-001", quantity: 2 },
-    { productId: "ceb-002", quantity: 5 },
+    { productId: "ceb-004", quantity: 2 },
+    { productId: "ceb-005", quantity: 5 },
   ],
 };
 

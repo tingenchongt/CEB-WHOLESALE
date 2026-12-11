@@ -69,6 +69,11 @@ export function isVerifiedUpc(upc: string | null | undefined): upc is string {
   return typeof upc === "string" && /^\d{12}$/.test(upc);
 }
 
+/** A grouped product is sellable when any source row has a quantity above zero. */
+export function hasAvailableStock(rows: Pick<StockRow, "stock">[]): boolean {
+  return rows.some((row) => Number.isFinite(row.stock) && row.stock > 0);
+}
+
 export function buildCatalog(rows: StockRow[]): CatalogGroup[] {
   const groups = new Map<string, StockRow[]>();
   for (const row of rows) {
