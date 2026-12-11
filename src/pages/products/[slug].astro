@@ -39,6 +39,7 @@ const specList = product ? publishedSpecs(product) : [];
 const copy = product ? wholesaleCopy(product) : "";
 const summary = product ? productIdentifierSummary(product) : "";
 const heading = product ? productHeading(product) : "";
+const visibleHeading = heading.replaceAll("-", "\u2011");
 const suggestions = product ? relatedProducts(product, catalog) : [];
 ---
 {product && structured ? (
@@ -56,7 +57,7 @@ const suggestions = product ? relatedProducts(product, catalog) : [];
           <span aria-hidden="true">/</span>
           <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{heading}</span>
+          <span aria-current="page">{visibleHeading}</span>
         </nav>
         <div class="pdp-grid">
           <div class="pdp-gallery">
@@ -90,7 +91,7 @@ const suggestions = product ? relatedProducts(product, catalog) : [];
           </div>
           <div class="pdp-info">
             <p class="pdp-eyebrow"><a href={`/products/brand/${catalogSlug(product.brand)}/`}>{product.brand}</a> / <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a></p>
-            <h1>{heading}</h1>
+            <h1>{visibleHeading}</h1>
             {summary && <p class="pdp-summary">{summary}</p>}
             {identifiers && (identifiers.manufacturerPartNumber || identifiers.modelNumber || identifiers.upc) && (
               <section class="pdp-identifiers" aria-labelledby="product-identifiers">
@@ -310,7 +311,7 @@ const suggestions = product ? relatedProducts(product, catalog) : [];
   .pdp-directory { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
   .pdp-directory a:hover { color: var(--blue); }
-  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; overflow-wrap: break-word; }
+  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: normal; hyphens: none; }
   .pdp-summary { margin: 12px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
   .pdp-identifiers { margin: 14px 0 0; }
   .pdp-identifiers h2 {
