@@ -4765,65 +4765,37 @@
   },
   {
     "productId": "ceb-046",
-    "description": "The white Apple Pencil (USB-C) is a stylus that pairs and charges through USB-C and attaches along a flat magnetic edge. It is listed at 6.1 inches long and 0.72 ounces, with tilt sensitivity and a replaceable tip.",
+    "description": "Apple Pencil (USB-C) in white pairs and charges through USB-C, attaches magnetically, and supports tilt. Model MUWA3AM/A. UPC 195949133626.",
     "specs": [
+      {
+        "label": "Model Number",
+        "value": "MUWA3AM/A"
+      },
       {
         "label": "Color",
         "value": "White"
       },
       {
-        "label": "Connector",
-        "value": "USB-C"
-      },
-      {
         "label": "Charging",
-        "value": "USB-C cable"
-      },
-      {
-        "label": "Pairing",
         "value": "USB-C"
-      },
-      {
-        "label": "Input",
-        "value": "Tilt sensitivity"
-      },
-      {
-        "label": "Latency",
-        "value": "Low latency"
-      },
-      {
-        "label": "Attachment",
-        "value": "Magnetic flat edge"
       },
       {
         "label": "Length",
         "value": "6.1 inches"
-      },
-      {
-        "label": "Weight",
-        "value": "0.72 ounces"
-      },
-      {
-        "label": "Stylus Tip",
-        "value": "Replaceable"
-      },
-      {
-        "label": "Hover",
-        "value": "iPad Pro (M4 and M5), iPad Air (M2, M3, and M4), iPad mini (A17 Pro and A20 Pro)"
-      },
-      {
-        "label": "Model Compatibility",
-        "value": "iPad Pro (M5) 13-inch and 11-inch 2025; iPad Pro (M4) 13-inch and 11-inch 2024; iPad Pro 12.9-inch (3rd through 6th generation); iPad Pro 11-inch (1st through 4th generation); iPad Air (M4) 13-inch and 11-inch 2026; iPad Air (M3) 13-inch and 11-inch 2025; iPad Air (M2) 13-inch and 11-inch 2024; iPad Air 10.9-inch (4th and 5th generation); iPad (A16) 11-inch 2025; iPad (10th generation) 10.9-inch 2022; iPad mini (A20 Pro) 2026; iPad mini (A17 Pro) 2024; iPad mini (6th generation) 2021"
       }
     ],
     "included": [],
     "gallery": [
       {
         "src": "/images/catalog/ceb-046/01.jpg",
-        "alt": "Apple Pencil USB-C - White, model MUWA3AM/A"
+        "alt": "Apple Pencil (USB-C) in white, model MUWA3AM/A"
+      },
+      {
+        "src": "/images/catalog/ceb-046/02.jpg",
+        "alt": "Apple Pencil (USB-C) shown with an iPad"
       }
     ],
-    "sourceUrl": "https://www.bestbuy.com/product/apple-pencil-usb-c-white/JJGCQXK6ZJ",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-pencil-usb-c-white/6534870",
     "sourceSku": "6534870",
     "sourceModel": "MUWA3AM/A",
     "sourceUpc": "195949133626",
@@ -6101,8 +6073,12 @@
   },
   {
     "productId": "ceb-063",
-    "description": "The Sandstone Beats Solo 4 are wireless on-ear headphones weighing 217 grams, with up to 50 hours of battery life. They support personalized spatial audio with dynamic head tracking and charge over USB-C.",
+    "description": "Beats Solo 4 on-ear headphones in Sandstone, with Bluetooth, spatial audio, and up to 50 hours of battery life. Model MKFF4LL/A. UPC 195951371849.",
     "specs": [
+      {
+        "label": "Model Number",
+        "value": "MKFF4LL/A"
+      },
       {
         "label": "Color",
         "value": "Sandstone"
@@ -6113,49 +6089,26 @@
       },
       {
         "label": "Connection Type",
-        "value": "Wireless"
-      },
-      {
-        "label": "Weight",
-        "value": "217 grams"
+        "value": "Wireless, wired"
       },
       {
         "label": "Battery Life",
         "value": "Up to 50 hours"
       },
       {
-        "label": "Audio",
-        "value": "Personalized Spatial Audio with dynamic head tracking"
-      },
-      {
-        "label": "Ear Cushions",
-        "value": "UltraPlush"
-      },
-      {
-        "label": "Noise Isolation",
-        "value": "Passive"
-      },
-      {
-        "label": "Charging",
-        "value": "USB-C"
-      },
-      {
-        "label": "Wired Audio",
-        "value": "3.5 mm analog cable"
+        "label": "Weight",
+        "value": "217 g"
       }
     ],
     "included": [
-      "Beats Solo 4 headphones",
       "Carrying case",
       "USB-C to USB-C cable",
-      "3.5 mm analog audio cable",
-      "Quick Start Guide",
-      "Warranty Card"
+      "3.5 mm audio cable"
     ],
     "gallery": [
       {
         "src": "/images/catalog/ceb-063/01.jpg",
-        "alt": "Beats Solo 4 On-Ear Wireless Headphones - Sandstone, model MKFF4LL/A"
+        "alt": "Beats Solo 4 on-ear headphones in Sandstone, model MKFF4LL/A"
       }
     ],
     "sourceUrl": "https://www.bestbuy.com/product/beats-solo-4-wireless-on-ear-headphones-sandstone/JJGCQP9KFV",
@@ -9383,57 +9336,50 @@
   },
   {
     "productId": "ceb-103",
-    "description": "The Starlink Standard kit, model 02534001, is a white Wi-Fi 6 system for satellite internet on the 2.4 GHz and 5 GHz bands. The kit includes the Starlink terminal, a Wi-Fi router, cables, and a base, and it needs a clear view of the sky.",
+    "description": "Starlink Standard kit in white, with the satellite dish, Wi-Fi router, cables, and base. Model 02534001. UPC 850049670180.",
     "specs": [
       {
-        "label": "Model",
+        "label": "Model Number",
         "value": "02534001"
-      },
-      {
-        "label": "Product name",
-        "value": "Standard 4 X AX Tri Band Wi-Fi System"
       },
       {
         "label": "Color",
         "value": "White"
       },
       {
-        "label": "Wireless standard",
+        "label": "Wireless Networking Standard",
         "value": "Wi-Fi 6"
       },
       {
-        "label": "Frequency bands",
+        "label": "Frequency Band",
         "value": "2.4 GHz, 5.0 GHz"
-      },
-      {
-        "label": "Data encryption",
-        "value": "Yes"
-      },
-      {
-        "label": "Weather resistance",
-        "value": "Designed for a wide range of temperatures and weather"
-      },
-      {
-        "label": "Installation",
-        "value": "Self-install; requires a clear view of the sky"
-      },
-      {
-        "label": "Service plan",
-        "value": "Monthly plan required"
-      },
-      {
-        "label": "App",
-        "value": "Starlink mobile app"
       }
     ],
     "included": [
-      "Starlink",
+      "Starlink dish",
       "Wi-Fi router",
       "Cables",
       "Base"
     ],
-    "gallery": [],
-    "sourceUrl": "https://www.bestbuy.com/product/starlink-standard-kit-ax-tri-band-wi-fi-system-white/J3R8ZC25G3",
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-103/01.jpg",
+        "alt": "Starlink Standard kit dish on a roof, white, model 02534001"
+      },
+      {
+        "src": "/images/catalog/ceb-103/02.jpg",
+        "alt": "Close view of the white Starlink Standard dish"
+      },
+      {
+        "src": "/images/catalog/ceb-103/03.jpg",
+        "alt": "Starlink Standard dish on a stand outdoors"
+      },
+      {
+        "src": "/images/catalog/ceb-103/04.jpg",
+        "alt": "Starlink Standard dish mounted beside a building"
+      }
+    ],
+    "sourceUrl": "https://www.bestbuy.com/product/starlink-standard-kit-ax-tri-band-wi-fi-system-white/6571727",
     "sourceSku": "6571727",
     "sourceModel": "02534001",
     "sourceUpc": "850049670180",
@@ -11355,7 +11301,7 @@
   },
   {
     "productId": "ceb-333",
-    "description": "The Apple MacBook Pro 14-inch with an M6 chip, 12-core CPU, 12-core GPU, 24GB of memory, and a 1TB SSD, in Space Black. Model MHWU4LL/A. UPC 195951080765.",
+    "description": "Apple MacBook Pro 14-inch in Space Black with an M6 chip, 12-core CPU, 12-core GPU, 24GB of memory, and a 1TB SSD. Model MHWU4LL/A. UPC 195951080765.",
     "specs": [
       {
         "label": "Model Number",
@@ -11382,8 +11328,28 @@
         "value": "14 inches"
       }
     ],
-    "included": [],
-    "gallery": [],
+    "included": [
+      "USB-C power adapter",
+      "USB-C to MagSafe 3 cable"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-333/01.jpg",
+        "alt": "Apple MacBook Pro 14-inch in Space Black, model MHWU4LL/A"
+      },
+      {
+        "src": "/images/catalog/ceb-333/02.jpg",
+        "alt": "Keyboard and trackpad of the Space Black MacBook Pro 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-333/03.jpg",
+        "alt": "Ports on the MacBook Pro 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-333/04.jpg",
+        "alt": "MacBook Pro 14-inch with its USB-C power adapter and MagSafe cable"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
@@ -11495,14 +11461,42 @@
       {
         "label": "Band Size",
         "value": "S/M"
+      },
+      {
+        "label": "Connectivity",
+        "value": "GPS"
       }
     ],
-    "included": [],
-    "gallery": [],
+    "included": [
+      "Starlight sport band",
+      "USB-C magnetic fast charging cable"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-346/01.jpg",
+        "alt": "Apple Watch SE 3 40mm in Starlight with the Starlight sport band, model MEH34LW/A"
+      },
+      {
+        "src": "/images/catalog/ceb-346/02.jpg",
+        "alt": "Apple Watch SE 3 activity screens"
+      },
+      {
+        "src": "/images/catalog/ceb-346/03.jpg",
+        "alt": "Apple Watch SE 3 safety screens"
+      },
+      {
+        "src": "/images/catalog/ceb-346/04.jpg",
+        "alt": "Apple Watch SE 3 with the Starlight sport band and USB-C magnetic charging cable"
+      },
+      {
+        "src": "/images/catalog/ceb-346/05.jpg",
+        "alt": "Apple Watch SE 3 worn on the wrist"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-starlight-sport-band-s-m-starlight-2025/6572694",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-starlight-sport-band-s-m-starlight-2025/JJGCQGVWYX/sku/6572694",
     "sourceSku": "6572694",
     "sourceModel": "MEH34LW/A",
     "sourceUpc": "195950386479"
@@ -12181,7 +12175,7 @@
   },
   {
     "productId": "ceb-436",
-    "description": "The ASUS V16 is a 16-inch 2K gaming laptop in black with an Intel Core 5 210H processor, NVIDIA GeForce RTX 3050 graphics, 8GB of memory, and a 512GB SSD. Model V3607VJ-VS/V16_55. UPC 199291611795.",
+    "description": "ASUS V16 16-inch 2K gaming laptop in black with an Intel Core 5 210H processor, NVIDIA GeForce RTX 3050 graphics, 8GB of memory, and a 512GB SSD. Model V3607VJ-VS/V16_55. UPC 199291611795.",
     "specs": [
       {
         "label": "Model Number",
@@ -12213,11 +12207,36 @@
       }
     ],
     "included": [],
-    "gallery": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-436/01.jpg",
+        "alt": "ASUS V16 16-inch gaming laptop in black, model V3607VJ-VS/V16_55"
+      },
+      {
+        "src": "/images/catalog/ceb-436/02.jpg",
+        "alt": "Side view of the open ASUS V16"
+      },
+      {
+        "src": "/images/catalog/ceb-436/03.jpg",
+        "alt": "Lid of the ASUS V16"
+      },
+      {
+        "src": "/images/catalog/ceb-436/04.jpg",
+        "alt": "Ports along the side of the ASUS V16"
+      },
+      {
+        "src": "/images/catalog/ceb-436/05.jpg",
+        "alt": "Keyboard of the ASUS V16"
+      },
+      {
+        "src": "/images/catalog/ceb-436/06.jpg",
+        "alt": "Rear corners of the ASUS V16"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/asus-v16-16-2k-gaming-laptop-intel-core-5-processor-210h-with-nvidia-geforce-rtx-3050-8gb-memory-512gb-ssd-black/6683981",
+    "sourceUrl": "https://www.bestbuy.com/product/-/6683981",
     "sourceSku": "6683981",
     "sourceModel": "V3607VJ-VS/V16_55",
     "sourceUpc": "199291611795"
@@ -14159,7 +14178,7 @@
   },
   {
     "productId": "ceb-771",
-    "description": "The HP Omnibook 5 is a Smoke Silver 14-inch 2K OLED touchscreen laptop with an Intel Core 5 Series 3 processor, 8GB of memory, and 512GB of storage. Model 14-mh0023dx. Manufacturer part number E33XCUA#ABA. UPC 881767910494.",
+    "description": "HP Omnibook 5 in Smoke Silver, a 14-inch 2K OLED touchscreen laptop with an Intel Core 5 Series 3 processor, 8GB of memory, and a 512GB SSD. Model 14-mh0023dx. Manufacturer part number E33XCUA#ABA. UPC 881767910494.",
     "specs": [
       {
         "label": "Model Number",
@@ -14186,20 +14205,59 @@
         "value": "512 GB"
       },
       {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
         "label": "Screen Size",
         "value": "14 inches"
       },
       {
+        "label": "Screen Resolution",
+        "value": "1920 x 1200"
+      },
+      {
         "label": "Touch Screen",
         "value": "Yes"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11 Home"
       }
     ],
-    "included": [],
-    "gallery": [],
+    "included": [
+      "65W USB-C charger"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-771/01.jpg",
+        "alt": "HP Omnibook 5 14-inch in Smoke Silver, model 14-mh0023dx"
+      },
+      {
+        "src": "/images/catalog/ceb-771/02.jpg",
+        "alt": "Backlit keyboard of the HP Omnibook 5"
+      },
+      {
+        "src": "/images/catalog/ceb-771/03.jpg",
+        "alt": "Hinge of the HP Omnibook 5"
+      },
+      {
+        "src": "/images/catalog/ceb-771/04.jpg",
+        "alt": "Ports on the HP Omnibook 5"
+      },
+      {
+        "src": "/images/catalog/ceb-771/05.jpg",
+        "alt": "HP 65W USB-C charger"
+      },
+      {
+        "src": "/images/catalog/ceb-771/06.jpg",
+        "alt": "Side profile of the HP Omnibook 5"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-5-14-2k-oled-touchscreen-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-storage-smoke-silver/6690109",
+    "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-5-14-2k-oled-touchscreen-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-ssd-smoke-silver/J3KSW748KK",
     "sourceSku": "6690109",
     "sourceModel": "14-mh0023dx",
     "sourceUpc": "881767910494"
@@ -14290,7 +14348,7 @@
   },
   {
     "productId": "ceb-780",
-    "description": "The HP OmniBook X Flip 16-as0023dx is an Eclipse Gray 16-inch 2K touchscreen 2-in-1 laptop with an Intel Core Ultra 7 256V processor, Intel Arc 140V graphics, 16GB of memory, a 1TB SSD, and Windows 11 Home. It is a Copilot+ PC. Model 16-as0023dx. UPC 198990145372.",
+    "description": "HP OmniBook X Flip 16-as0023dx is an Eclipse Gray 16-inch 2K touchscreen 2-in-1 with an Intel Core Ultra 7 256V processor, Intel Arc 140V graphics, 16GB of memory, a 1TB SSD, and Windows 11 Home. Model 16-as0023dx. UPC 198990145372.",
     "specs": [
       {
         "label": "Model Number",
@@ -14338,7 +14396,32 @@
       }
     ],
     "included": [],
-    "gallery": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-780/01.jpg",
+        "alt": "HP OmniBook X Flip 16-inch 2-in-1 in Eclipse Gray, model 16-as0023dx"
+      },
+      {
+        "src": "/images/catalog/ceb-780/02.jpg",
+        "alt": "Display of the HP OmniBook X Flip 16-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-780/03.jpg",
+        "alt": "HP OmniBook X Flip 16-inch in tent position"
+      },
+      {
+        "src": "/images/catalog/ceb-780/04.jpg",
+        "alt": "HP OmniBook X Flip 16-inch folded as a tablet"
+      },
+      {
+        "src": "/images/catalog/ceb-780/05.jpg",
+        "alt": "Three-quarter view of the HP OmniBook X Flip 16-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-780/06.jpg",
+        "alt": "Ports on the HP OmniBook X Flip 16-inch"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
@@ -14839,7 +14922,7 @@
   },
   {
     "productId": "ceb-845",
-    "description": "The HP OmniBook X Flip is a Meteor Silver 14-inch 2K OLED touchscreen 2-in-1 laptop with an Intel Core Ultra 7 processor, 16GB of memory, and a 1TB SSD. Model 14-kb0023dx. Manufacturer part number D3KN6UA#ABA. UPC 199896516280.",
+    "description": "HP OmniBook X Flip in Meteor Silver, a 14-inch 2K OLED touchscreen 2-in-1 with an Intel Core Ultra 7 processor, 16GB of memory, and a 1TB SSD. Model 14-kb0023dx. Manufacturer part number D3KN6UA#ABA. UPC 199896516280.",
     "specs": [
       {
         "label": "Model Number",
@@ -14866,20 +14949,55 @@
         "value": "1 TB"
       },
       {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
         "label": "Screen Size",
         "value": "14 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "1920 x 1200"
       },
       {
         "label": "Touch Screen",
         "value": "Yes"
       }
     ],
-    "included": [],
-    "gallery": [],
+    "included": [
+      "65W USB-C GaN power adapter"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-845/01.jpg",
+        "alt": "HP OmniBook X Flip 14-inch 2-in-1 in Meteor Silver, model 14-kb0023dx"
+      },
+      {
+        "src": "/images/catalog/ceb-845/02.jpg",
+        "alt": "Three-quarter view of the HP OmniBook X Flip 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-845/03.jpg",
+        "alt": "Side view of the HP OmniBook X Flip 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-845/04.jpg",
+        "alt": "Edge profile of the HP OmniBook X Flip 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-845/05.jpg",
+        "alt": "Ports on the HP OmniBook X Flip 14-inch"
+      },
+      {
+        "src": "/images/catalog/ceb-845/06.jpg",
+        "alt": "HP OmniBook X Flip 14-inch with its 65W USB-C adapter"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-14-2k-oled-touchscreen-laptop-intel-core-ultra-7-2026-16gb-memory-1tb-storage-meteor-silver/6668003",
+    "sourceUrl": "https://www.bestbuy.com/product/xyz/6668003",
     "sourceSku": "6668003",
     "sourceModel": "14-kb0023dx",
     "sourceUpc": "199896516280"
@@ -17399,7 +17517,7 @@
   },
   {
     "productId": "ceb-1198",
-    "description": "The Samsung 9100 PRO is a 2TB PCIe 5.0 x4 M.2 2280 NVMe internal SSD, with read speeds up to 14,700 MB/s. Model MZ-VAP2T0B/AM. UPC 887276904900.",
+    "description": "Samsung 9100 PRO is a 2TB PCIe 5.0 x4 M.2 2280 NVMe SSD, with read speeds up to 14,700 MB/s. Model MZ-VAP2T0B/AM. UPC 887276904900.",
     "specs": [
       {
         "label": "Model Number",
@@ -17423,11 +17541,28 @@
       }
     ],
     "included": [],
-    "gallery": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1198/01.jpg",
+        "alt": "Samsung 9100 PRO 2TB NVMe SSD, model MZ-VAP2T0B/AM"
+      },
+      {
+        "src": "/images/catalog/ceb-1198/02.jpg",
+        "alt": "Front of the Samsung 9100 PRO SSD"
+      },
+      {
+        "src": "/images/catalog/ceb-1198/03.jpg",
+        "alt": "Back of the Samsung 9100 PRO SSD"
+      },
+      {
+        "src": "/images/catalog/ceb-1198/04.jpg",
+        "alt": "Samsung 9100 PRO retail package"
+      }
+    ],
     "matchStatus": "verified",
     "verifiedAt": "2026-12-10",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/samsung-9100-pro-2tb-internal-ssd-pcie-gen-5x4-nvme-speeds-up-to-14700-mb-s/J3ZYG24547",
+    "sourceUrl": "https://www.bestbuy.com/product/samsung-9100-pro-2tb-internal-ssd-pcie-gen-5x4-nvme-speeds-up-to-14700-mb-s/6618928",
     "sourceSku": "6618928",
     "sourceModel": "MZ-VAP2T0B/AM",
     "sourceUpc": "887276904900"

@@ -1,4 +1,6 @@
 ---
+import { existsSync } from "node:fs";
+import path from "node:path";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
@@ -41,12 +43,31 @@ const summary = product ? productIdentifierSummary(product) : "";
 const heading = product ? productHeading(product) : "";
 const visibleHeading = heading.replaceAll("-", "\u2011");
 const suggestions = product ? relatedProducts(product, catalog) : [];
+
+function imageVariant(src: string | undefined, suffix: string): string {
+  if (!src?.startsWith("/images/")) return src ?? "";
+  const variant = src.replace(/(\.[a-zA-Z0-9]+)$/, `${suffix}$1`);
+  if (variant === src) return src;
+  const file = path.join(process.cwd(), "public", variant.slice(1));
+  return existsSync(file) ? variant : src;
+}
+
+const lead = product?.images[0]?.src ?? "";
+const leadDisplay = imageVariant(lead, "-1200");
+const socialImage = lead ? new URL(lead, Astro.site).href : "";
 ---
 {product && structured ? (
   <Base fullTitle title={productPageTitle(product)} description={productMetaDescription(product)}>
     <Fragment slot="head">
       <script type="application/ld+json" set:html={jsonLd(structured.product)} />
       <script type="application/ld+json" set:html={jsonLd(structured.breadcrumb)} />
+      {socialImage && (
+        <>
+          <meta property="og:image" content={socialImage} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={socialImage} />
+        </>
+      )}
     </Fragment>
     <section class="pdp" data-product-detail>
       <div class="pdp-wrap">
@@ -69,11 +90,12 @@ const suggestions = product ? relatedProducts(product, catalog) : [];
                     class:list={["pdp-thumb", { "is-selected": index === 0 }]}
                     data-product-thumb
                     data-src={image.src}
+                    data-display={imageVariant(image.src, "-1200")}
                     data-alt={image.alt}
                     aria-pressed={index === 0 ? "true" : "false"}
                     aria-label={`Show image ${index + 1} of ${product.images.length}`}
                   >
-                    <img src={image.src} alt="" width="72" height="72" />
+                    <img src={imageVariant(image.src, "-thumb")} alt="" width="144" height="144" />
                   </button>
                 ))}
               </div>
@@ -81,10 +103,12 @@ const suggestions = product ? relatedProducts(product, catalog) : [];
             <div class="pdp-stage">
               <img
                 data-product-photo
-                src={product.images[0]?.src}
+                src={leadDisplay || lead}
+                data-full={lead}
+                srcset={lead && leadDisplay !== lead ? `${leadDisplay} 1200w, ${lead} 2400w` : undefined}
                 alt={heading}
-                width="900"
-                height="900"
+                width="1200"
+                height="1200"
               />
               <button type="button" class="pdp-zoom" data-product-zoom>View larger</button>
             </div>

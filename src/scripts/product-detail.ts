@@ -6,12 +6,14 @@ export function mountProductDetail(root: HTMLElement): void {
   const lightboxPhoto = root.querySelector<HTMLImageElement>("[data-lightbox-photo]");
   const quantity = root.querySelector<HTMLInputElement>("[data-quote-qty]");
 
-  const show = (src: string, alt: string) => {
+  const show = (full: string, display: string, alt: string) => {
     if (!stage) return;
-    stage.src = src;
+    stage.src = display || full;
+    stage.dataset.full = full;
+    stage.srcset = display && display !== full ? `${display} 1200w, ${full} 2400w` : "";
     stage.alt = alt;
     if (lightboxPhoto) {
-      lightboxPhoto.src = src;
+      lightboxPhoto.src = full;
       lightboxPhoto.alt = alt;
     }
   };
@@ -19,9 +21,10 @@ export function mountProductDetail(root: HTMLElement): void {
   thumbs.forEach((thumb) => {
     thumb.addEventListener("click", () => {
       const src = thumb.dataset.src ?? "";
+      const display = thumb.dataset.display ?? src;
       const alt = thumb.dataset.alt ?? "";
       if (!src) return;
-      show(src, alt);
+      show(src, display, alt);
       thumbs.forEach((item) => {
         const selected = item === thumb;
         item.setAttribute("aria-pressed", selected ? "true" : "false");
@@ -46,7 +49,7 @@ export function mountProductDetail(root: HTMLElement): void {
   zoom?.addEventListener("click", () => {
     if (!lightbox || !stage) return;
     if (lightboxPhoto) {
-      lightboxPhoto.src = stage.src;
+      lightboxPhoto.src = stage.dataset.full || stage.src;
       lightboxPhoto.alt = stage.alt;
     }
     lightbox.showModal();
