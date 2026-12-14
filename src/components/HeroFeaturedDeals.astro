@@ -74,19 +74,19 @@ const count = products.length;
     gap: 6px;
     min-width: 0;
     padding: 12px clamp(12px, 1.2vw, 22px);
-    border: 1px solid rgb(229 239 251 / 30%);
+    border: 1px solid rgb(255 255 255 / 66%);
     border-radius: 22px;
-    background: linear-gradient(155deg, rgb(65 72 81 / 86%), rgb(20 26 35 / 91%) 80%);
+    background: linear-gradient(155deg, rgb(241 243 245 / 92%), rgb(217 222 228 / 89%) 80%);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    color: #f4f7fc;
-    box-shadow: inset 0 1px rgb(255 255 255 / 13%), 0 14px 36px rgb(4 12 22 / 30%);
+    color: #182738;
+    box-shadow: inset 0 1px rgb(255 255 255 / 45%), 0 14px 36px rgb(4 12 22 / 24%);
     font-family: Manrope, Inter, sans-serif;
   }
 
   .hero-deals h2 {
     margin: 0;
-    color: #f4f8ff;
+    color: #20415d;
     text-align: center;
     font-size: clamp(14px, 1.25vw, 18px);
     font-weight: 600;
@@ -104,10 +104,10 @@ const count = products.length;
     inset: 0;
     border-radius: 12px;
     background:
-      radial-gradient(ellipse at 50% 68%, rgb(184 214 246 / 55%), transparent 63%),
-      conic-gradient(from 123deg at 13% 8%, transparent, rgb(170 209 252 / 24%) 17deg, transparent 39deg),
-      conic-gradient(from 198deg at 87% 8%, transparent, rgb(170 209 252 / 24%) 19deg, transparent 37deg),
-      linear-gradient(180deg, rgb(14 24 36 / 40%), rgb(16 24 35 / 8%));
+      radial-gradient(ellipse at 50% 68%, rgb(240 248 255 / 92%), transparent 65%),
+      conic-gradient(from 123deg at 13% 8%, transparent, rgb(250 253 255 / 86%) 17deg, transparent 39deg),
+      conic-gradient(from 198deg at 87% 8%, transparent, rgb(250 253 255 / 86%) 19deg, transparent 37deg),
+      linear-gradient(180deg, rgb(171 185 202 / 64%), rgb(206 215 225 / 44%));
     pointer-events: none;
   }
 
@@ -129,9 +129,9 @@ const count = products.length;
   .hero-deals__ring {
     position: absolute;
     inset: 30% 10% 19%;
-    border: 1px solid rgb(170 208 249 / 40%);
+    border: 1px solid rgb(87 121 158 / 42%);
     border-radius: 50%;
-    box-shadow: 0 0 10px rgb(125 183 255 / 16%), inset 0 0 12px rgb(125 183 255 / 13%);
+    box-shadow: 0 0 10px rgb(255 255 255 / 42%), inset 0 0 12px rgb(147 184 226 / 20%);
   }
 
   .hero-deals__product {
@@ -144,7 +144,7 @@ const count = products.length;
     visibility: hidden;
     opacity: calc(.86 + .14 * var(--orbit-y));
     transform: translate(-50%, -50%) scale(calc(.91 + .09 * var(--orbit-y)));
-    filter: drop-shadow(0 4px 5px rgb(7 13 23 / 40%));
+    filter: drop-shadow(0 4px 5px rgb(31 47 66 / 28%));
   }
 
   .hero-deals__product[data-visible] { visibility: visible; }
@@ -168,7 +168,7 @@ const count = products.length;
   .hero-deals__details {
     display: grid;
     align-items: center;
-    border-top: 1px solid rgb(229 239 251 / 21%);
+    border-top: 1px solid rgb(41 74 107 / 21%);
   }
 
   .hero-deals__link {
@@ -189,30 +189,30 @@ const count = products.length;
   }
 
   .hero-deals__link[data-active] { visibility: visible; }
-  .hero-deals__link:hover { color: white; text-decoration: none; }
+  .hero-deals__link:hover { color: #124c83; text-decoration: none; }
 
   .hero-deals__cta {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 6px 9px;
-    border: 1px solid rgb(175 216 255 / 36%);
+    border: 1px solid rgb(39 97 148 / 30%);
     border-radius: 999px;
-    background: rgb(132 188 255 / 10%);
-    color: #deeeff;
+    background: rgb(245 249 255 / 62%);
+    color: #104c87;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
   }
 
   .hero-deals__link:is(:hover, :focus-visible) .hero-deals__cta {
-    border-color: #b5d9ff;
+    border-color: #5287bc;
     background: #cde6ff;
     color: #162a42;
   }
 
   .hero-deals :is(a, button):focus-visible {
-    outline: 2px solid #deeeff;
+    outline: 2px solid #185e9e;
     outline-offset: 2px;
   }
 
