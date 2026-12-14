@@ -1,0 +1,173 @@
+---
+interface Props {
+  products: { id: string; name: string; image: { src: string } }[];
+}
+
+const { products } = Astro.props;
+const count = products.length;
+---
+
+{count > 0 ? (
+  <section class="hero-deals" aria-labelledby="hero-deals-title" data-hero-deals>
+    <h2 id="hero-deals-title">Featured Deals</h2>
+    <div class="hero-deals__orbit">
+      <div class="hero-deals__ring" aria-hidden="true"></div>
+      {products.map((product, index) => {
+        const side = index > 0 && index === count - 1 ? -1 : index === 1 ? 1 : 0;
+        const visible = index === 0 || side !== 0;
+        return (
+          <a
+            class="hero-deals__product"
+            data-deal-product
+            data-visible={visible ? "" : undefined}
+            inert={!visible}
+            href={`/products/${product.id}/`}
+            aria-label={product.name}
+            style={`--orbit-x:${side * 0.866};--orbit-y:${index === 0 ? 1 : -0.5};--orbit-depth:${index === 0 ? 20 : 5}`}
+          >
+            <img src={visible ? product.image.src : undefined} data-src={product.image.src} alt="" decoding="async" draggable="false" />
+          </a>
+        );
+      })}
+    </div>
+    <div class="hero-deals__details">
+      {products.map((product, index) => (
+        <a
+          class="hero-deals__link"
+          data-deal-link
+          data-active={index === 0 ? "" : undefined}
+          inert={index !== 0}
+          href={`/products/${product.id}/`}
+        >
+          <span>{product.name}</span>
+          <span class="hero-deals__cta">View product <span aria-hidden="true">↗</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+) : <a href="/products/">View product catalog →</a>}
+
+<script>
+  import { mountHeroFeaturedDeals } from "../scripts/hero-featured-deals";
+
+  const cleanups = new Map<HTMLElement, () => void>();
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>("[data-hero-deals]").forEach((root) => {
+      if (!cleanups.has(root)) cleanups.set(root, mountHeroFeaturedDeals(root));
+    });
+  }
+
+  boot();
+  document.addEventListener("astro:page-load", boot);
+  document.addEventListener("astro:before-swap", () => {
+    cleanups.forEach((destroy) => destroy());
+    cleanups.clear();
+  });
+</script>
+
+<style>
+  .hero-deals {
+    box-sizing: border-box;
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px clamp(12px, 1.2vw, 22px);
+    border: 1px solid rgb(255 255 255 / 85%);
+    border-radius: 22px;
+    background: linear-gradient(#fff, #eef7ff 64%, #fff);
+    color: #172838;
+    box-shadow: 0 10px 28px rgb(8 25 40 / 18%);
+  }
+
+  .hero-deals h2 {
+    margin: 0;
+    color: #22597c;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .hero-deals__orbit {
+    position: relative;
+    isolation: isolate;
+    height: clamp(82px, 13svh, 164px);
+  }
+
+  .hero-deals__ring {
+    position: absolute;
+    inset: 30% 10% 19%;
+    border: 1px solid rgb(34 89 124 / 22%);
+    border-radius: 50%;
+  }
+
+  .hero-deals__product {
+    position: absolute;
+    left: calc(50% + 34% * var(--orbit-x));
+    top: calc(50% + 20% * var(--orbit-y));
+    z-index: var(--orbit-depth);
+    width: min(30%, 14svh, 140px);
+    aspect-ratio: 4 / 3;
+    visibility: hidden;
+    opacity: calc(.86 + .14 * var(--orbit-y));
+    transform: translate(-50%, -50%) scale(calc(.91 + .09 * var(--orbit-y)));
+  }
+
+  .hero-deals__product[data-visible] { visibility: visible; }
+
+  .hero-deals__product img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--photo-width, 100%);
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    -webkit-mask: var(--photo-mask, none) center / 100% 100% no-repeat;
+    mask: var(--photo-mask, none) center / 100% 100% no-repeat;
+    transform: translate(var(--photo-x, -50%), var(--photo-y, -50%));
+    pointer-events: none;
+  }
+
+  .hero-deals__product img[data-normalized] { height: auto; }
+
+  .hero-deals__details {
+    display: grid;
+    align-items: center;
+    border-top: 1px solid rgb(34 89 124 / 15%);
+  }
+
+  .hero-deals__link {
+    display: grid;
+    grid-area: 1 / 1;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 0;
+    color: inherit;
+    font-size: clamp(12px, 1.25vw, 16px);
+    line-height: 1.25;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+  }
+
+  .hero-deals__link[data-active] { visibility: visible; }
+  .hero-deals__link:hover { color: #005ebd; text-decoration: none; }
+
+  .hero-deals__cta {
+    color: #005ebd;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 799px) {
+    .hero-deals { padding-block: 10px; }
+    .hero-deals__orbit { height: clamp(76px, 12svh, 108px); }
+    .hero-deals__product { width: min(29%, 14svh, 112px); }
+    .hero-deals__link { font-size: 13px; }
+  }
+</style>

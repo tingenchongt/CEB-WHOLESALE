@@ -2,13 +2,15 @@
 import "../styles/home-hero.css";
 import { heroBrands } from "../data/hero";
 import { company } from "../data/site";
+import type { ComponentProps } from "astro/types";
+import HeroFeaturedDeals from "./HeroFeaturedDeals.astro";
 
 const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
 interface Props {
-  deal?: { id: string; name: string; detail: string; image: { src: string; alt: string } };
+  featured: ComponentProps<typeof HeroFeaturedDeals>["products"];
 }
 
-const { deal } = Astro.props;
+const { featured } = Astro.props;
 ---
 <script is:inline>
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -77,21 +79,7 @@ const { deal } = Astro.props;
           </div>
         </div>
         <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
-          {deal ? (
-            <a class="ceb-deal-link" href={`/products/${deal.id}/`}>
-              <span class="ceb-deal-media">
-                <img src={deal.image.src} alt={deal.image.alt} width="1155" height="1023" />
-              </span>
-              <div class="ceb-deal-copy">
-                <span class="ceb-deal-label">Featured Deal</span>
-                <h2>{deal.name}</h2>
-                {deal.detail && <p>{deal.detail}</p>}
-                <span class="ceb-deal-action">View product<span class="ceb-arrow" aria-hidden="true">→</span></span>
-              </div>
-            </a>
-          ) : (
-            <a href="/products/">View product catalog →</a>
-          )}
+          <HeroFeaturedDeals products={featured} />
         </div>
       </section>
     </div>
