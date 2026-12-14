@@ -13,11 +13,11 @@ try {
   proof = null;
 }
 
-const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" | "note"; value: number | null }> = [
+const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" | "globe"; value: number | null; suffix?: string }> = [
   { key: "products", label: "Products to explore.", icon: "box", value: proof?.products ?? null },
   { key: "brands", label: "Recognized brands in our catalog.", icon: "tag", value: proof?.brands ?? null },
   { key: "categories", label: "Categories for your sourcing needs.", icon: "grid", value: proof?.categories ?? null },
-  { key: "quote", label: "Request to bring your selected products together.", icon: "note", value: 1 },
+  { key: "countries", label: "Countries", icon: "globe", value: 50, suffix: "+" },
 ];
 ---
 
@@ -37,8 +37,8 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
             {figure.icon === "grid" && (
               <svg viewBox="0 0 24 24" width="16" height="16"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
             )}
-            {figure.icon === "note" && (
-              <svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="3.5" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 3.8h6M9 10h6M9 14h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            {figure.icon === "globe" && (
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>
             )}
           </span>
           {figure.value == null ? (
@@ -48,8 +48,8 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
             </p>
           ) : (
             <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value}>
-              <span class="ceb-proof-sr" data-proof-live>{formatProof(figure.value)}</span>
-              <span data-proof-number aria-hidden="true" style={`--ceb-proof-width:${formatProof(figure.value).length}ch`}>{formatProof(figure.value)}</span>
+              <span class="ceb-proof-sr" data-proof-live>{formatProof(figure.value)}{figure.suffix}</span>
+              <span data-proof-number aria-hidden="true" style={`--ceb-proof-width:${formatProof(figure.value).length + (figure.suffix?.length ?? 0)}ch`}>{formatProof(figure.value)}{figure.suffix}</span>
             </p>
           )}
           <p class="ceb-proof-label">{figure.label}</p>
@@ -165,11 +165,11 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
     border-radius: 8px;
     background: #e6e4dc;
   }
-  .ceb-proof.is-motion:not(.is-quote-shown) [data-proof="quote"] [data-proof-number] {
+  .ceb-proof.is-motion:not(.is-countries-shown) [data-proof="countries"] [data-proof-number] {
     opacity: 0;
     transform: translateY(8px);
   }
-  .ceb-proof.is-motion.is-quote-shown [data-proof="quote"] [data-proof-number] {
+  .ceb-proof.is-motion.is-countries-shown [data-proof="countries"] [data-proof-number] {
     opacity: 1;
     transform: none;
     transition: opacity 480ms ease-out, transform 480ms ease-out;
@@ -197,8 +197,8 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
     .ceb-proof-value { font-size: clamp(40px, 11vw, 56px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ceb-proof.is-motion.is-quote-shown [data-proof="quote"] [data-proof-number] { transition: none; }
-    .ceb-proof.is-motion:not(.is-quote-shown) [data-proof="quote"] [data-proof-number] {
+    .ceb-proof.is-motion.is-countries-shown [data-proof="countries"] [data-proof-number] { transition: none; }
+    .ceb-proof.is-motion:not(.is-countries-shown) [data-proof="countries"] [data-proof-number] {
       opacity: 1;
       transform: none;
     }
