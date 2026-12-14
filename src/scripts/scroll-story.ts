@@ -17,7 +17,7 @@ export function mountCebScrollStory(root: HTMLElement) {
   const book = root.querySelector<HTMLElement>(":scope > .ceb-book");
   if (!stage || !hero || !sentence) return () => {};
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const scrollMotion = window.matchMedia("(min-width: 800px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
   const originalText = sentence.textContent?.trim() ?? "";
   const words = originalText.split(/\s+/).filter(Boolean).map((word) => {
     const span = document.createElement("span");
@@ -42,7 +42,7 @@ export function mountCebScrollStory(root: HTMLElement) {
 
   function draw() {
     frame = 0;
-    if (reduced.matches) {
+    if (!scrollMotion.matches) {
       root.removeAttribute("data-scroll-ready");
       page.removeAttribute("data-ceb-scroll");
       root.style.cssText = "";
@@ -104,7 +104,7 @@ export function mountCebScrollStory(root: HTMLElement) {
   window.addEventListener("scroll", requestDraw, { ...options, passive: true });
   window.addEventListener("resize", requestDraw, options);
   window.addEventListener("pageshow", requestDraw, options);
-  reduced.addEventListener("change", requestDraw, options);
+  scrollMotion.addEventListener("change", requestDraw, options);
   const resize = new ResizeObserver(requestDraw);
   resize.observe(root);
   resize.observe(stage);

@@ -383,22 +383,23 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
   }
 
   @media (max-width: 780px) {
-
     .ceb-feature-scene__label {
-      top: 5%;
+      top: 4%;
     }
 
     .ceb-feature-scene__title {
       top: 9%;
-      font-size: clamp(1.55rem, min(7vw, 6svh), 3.25rem);
+      width: min(calc(100% - 40px), 24ch);
+      font-size: clamp(1.5rem, min(6.5vw, 5.4svh), 3rem);
+      line-height: 1.04;
     }
 
     .ceb-feature-scene__info {
-      right: 16px;
-      bottom: 18px;
-      left: auto;
-      width: min(46%, 180px);
-      text-align: left;
+      right: 20px;
+      bottom: 66px;
+      left: 20px;
+      width: auto;
+      text-align: center;
     }
 
     .ceb-feature-scene__info p {
@@ -406,12 +407,17 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
       margin-inline: auto;
     }
 
-    .cp-orbit-item { width: min(26%, 190px, 35svh); }
+    .ceb-feature-scene__info a { min-height: 44px; padding-inline: 16px; }
+
+    .cp-orbit-item { width: min(26%, 190px, 26svh); }
 
     .ceb-feature-scene__catalog {
-      left: 16px;
-      bottom: 18px;
-      transform: none;
+      left: 50%;
+      bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      transform: translateX(-50%);
       white-space: nowrap;
     }
   }

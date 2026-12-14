@@ -11,7 +11,7 @@ interface Props {
 const { deal } = Astro.props;
 ---
 <script is:inline>
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (matchMedia("(min-width: 800px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)").matches) {
     document.documentElement.setAttribute("data-ceb-scroll", "");
   }
 </script>
@@ -59,23 +59,6 @@ const { deal } = Astro.props;
           </div>
           <a class="ceb-whatsapp-mobile" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
         </div>
-        <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
-          <p id="ceb-brands-label">Brands we carry</p>
-          <div class="ceb-brand-window" role="region" aria-labelledby="ceb-brands-label" tabindex="0">
-            <div class="ceb-track">
-              <ul class="ceb-set">
-                {heroBrands.map((item) => (
-                  <li><img src={item.src} alt={item.name} /></li>
-                ))}
-              </ul>
-              <ul class="ceb-set" aria-hidden="true">
-                {heroBrands.map((item) => (
-                  <li><img src={item.src} alt="" /></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
         <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
           {deal ? (
             <a class="ceb-deal-link" href={`/products/${deal.id}/`}>
@@ -92,6 +75,23 @@ const { deal } = Astro.props;
           ) : (
             <a href="/products/">View product catalog →</a>
           )}
+        </div>
+        <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
+          <p id="ceb-brands-label">Brands we carry</p>
+          <div class="ceb-brand-window" role="region" aria-labelledby="ceb-brands-label" tabindex="0">
+            <div class="ceb-track">
+              <ul class="ceb-set">
+                {heroBrands.map((item) => (
+                  <li><img src={item.src} alt={item.name} /></li>
+                ))}
+              </ul>
+              <ul class="ceb-set" aria-hidden="true">
+                {heroBrands.map((item) => (
+                  <li><img src={item.src} alt="" /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
     </div>

@@ -453,7 +453,8 @@ html[data-nav-blur] .ceb-page-blur {
 }
 .ceb-copy { grid-column: 1 / -1; align-self: center; }
 .ceb-copy p { max-width: 42ch; margin: 26px 0 0; color: rgba(255, 255, 255, .88); font-size: 17px; line-height: 1.45; }
-.ceb-front .ceb-brands { max-width: 650px; }
+.ceb-front .ceb-brands { grid-column: 1; grid-row: 2; max-width: 650px; }
+.ceb-front .ceb-deal-slot { grid-column: 2; grid-row: 2; }
 .ceb-brands > p { margin: 0 0 8px; color: rgba(255, 255, 255, .82); font-size: 13px; }
 @media (min-width: 900px) and (min-height: 650px) {
   .ceb-deal-link { min-block-size: clamp(162px, 27svh, 294px); }
@@ -467,8 +468,8 @@ html[data-nav-blur] .ceb-page-blur {
     padding: 100px 6% 32px;
   }
   .ceb-copy { grid-column: auto; }
-  .ceb-deal-slot { grid-row: 2; }
-  .ceb-brands { grid-row: 3; }
+  .ceb-front .ceb-deal-slot { grid-column: 1; }
+  .ceb-front .ceb-brands { grid-row: 3; }
 }
 .ceb-whatsapp-mobile { display: none; }
 .ceb-menu-whatsapp { display: none; }
@@ -683,7 +684,7 @@ header.site-header.ceb-header-layer::after {
 }
 html[data-ceb-scroll] [data-scroll-words] { visibility: hidden; }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 800px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
   html[data-ceb-scroll] .ceb-scroll-story,
   .ceb-scroll-story[data-scroll-ready] { height: 600svh; }
 
@@ -760,8 +761,55 @@ html[data-ceb-scroll] [data-scroll-words] { visibility: hidden; }
   }
 }
 
-@media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
-  html[data-ceb-scroll] .ceb-scroll-story,
-  .ceb-scroll-story[data-scroll-ready] { height: 500svh; }
-  [data-scroll-ready] [data-scroll-line] { white-space: normal; }
+@media (max-width: 799px) {
+  .ceb-scroll-stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ceb-scroll-hero { min-height: 0; isolation: isolate; }
+  .ceb-scroll-background { grid-area: 1 / 1 / 2 / 2; }
+  .ceb-scroll-background img { object-position: 59% center; }
+  .ceb-scroll-background::after {
+    background: linear-gradient(180deg, rgb(5 20 36 / 55%), rgb(5 20 36 / 78%));
+  }
+  .ceb-scroll-hero .ceb-front {
+    align-content: start;
+    align-items: start;
+    gap: 30px;
+    width: min(100%, 620px);
+    min-block-size: 0;
+    margin-inline: auto;
+    padding: 108px clamp(20px, 5.5vw, 40px) 34px;
+  }
+  .ceb-headline { font-size: clamp(33px, 9vw, 54px); line-height: 1.05; }
+  html[data-ceb-intro] .ceb-front [data-ceb-reveal] { animation: none; }
+  .ceb-copy p { margin-block-start: 16px; font-size: 16px; line-height: 1.55; }
+  .ceb-cta-row { gap: 12px; margin-block-start: 24px; }
+  .ceb-motion-primary, .ceb-motion-quote { min-height: 48px; }
+  .ceb-motion-quote {
+    justify-content: center;
+    padding-inline: 14px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 999px;
+  }
+  .ceb-whatsapp-mobile {
+    margin-block-start: 8px;
+    padding: 0;
+    background: transparent;
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .ceb-deal-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 6px;
+    background: white;
+  }
+  .ceb-deal-media {
+    block-size: clamp(128px, 40vw, 215px);
+    padding: 16px;
+    background: #f3f6f9;
+  }
+  .ceb-deal-copy { padding: 16px; }
+  .ceb-deal-copy h2 { overflow-wrap: anywhere; }
+  .ceb-deal-action { margin-block-start: 14px; }
+  .ceb-scroll-first, .ceb-scroll-second { padding: 52px 6vw; }
 }
