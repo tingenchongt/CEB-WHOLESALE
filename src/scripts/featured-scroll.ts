@@ -1,3 +1,5 @@
+import { maskFeaturedPhoto } from "./featured-photo-mask";
+
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 function fadeBetween(progress: number, start: number, end: number) {
@@ -85,6 +87,7 @@ export function createFeaturedExit(stage: HTMLElement) {
 }
 
 const STEP_MS = 4200;
+const HOVER_PAUSE_MS = 2000;
 const SCROLL_STEP_MS = 1200;
 const ORBIT_ANGLE = (2 * Math.PI) / 3;
 const FRAME_ASPECT = 4 / 3;
@@ -153,7 +156,10 @@ export function mountFeaturedScroll(track: HTMLElement) {
   let boostUntil = 0;
   let lastScroll = window.scrollY;
   let visible = false;
-  let hovered = false;
+  let hoverTimer = 0;
+  let hoveredProduct: Element | null = null;
+  let pointerX = -1;
+  let pointerY = -1;
   let focused = false;
   let leaving = false;
 
@@ -199,7 +205,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
   }
 
   function schedule() {
-    if (!visible || count < 2 || reduce.matches || hovered || focused || leaving || document.hidden) {
+    if (!visible || count < 2 || reduce.matches || hoverTimer || focused || leaving || document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
       previousFrame = 0;
@@ -237,18 +243,33 @@ export function mountFeaturedScroll(track: HTMLElement) {
   }
 
   photos.forEach((photo) => {
-    photo.addEventListener("load", () => fitProductPhoto(photo), { signal });
-    if (photo.complete) fitProductPhoto(photo);
+    const preparePhoto = () => {
+      fitProductPhoto(photo);
+      maskFeaturedPhoto(photo);
+    };
+    photo.addEventListener("load", preparePhoto, { signal });
+    if (photo.complete) preparePhoto();
   });
   stage.addEventListener("pointermove", (event) => {
-    const target = event.target;
-    hovered = event.pointerType === "mouse" && target instanceof Element
-      && Boolean(target.closest("[data-orbit-item], [data-feature-info] a"));
+    if (event.pointerType !== "mouse" || (event.clientX === pointerX && event.clientY === pointerY)) return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    const target = event.target instanceof Element
+      ? event.target.closest("[data-orbit-item], [data-feature-info] a")
+      : null;
+    if (target === hoveredProduct) return;
+    hoveredProduct = target;
+    if (!target) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = window.setTimeout(() => {
+      hoverTimer = 0;
+      schedule();
+    }, HOVER_PAUSE_MS);
     schedule();
   }, { signal });
   stage.addEventListener("pointerleave", () => {
-    hovered = false;
-    schedule();
+    hoveredProduct = null;
+    pointerX = pointerY = -1;
   }, { signal });
   stage.addEventListener("focusin", () => {
     focused = true;
@@ -280,6 +301,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
   return () => {
     cancelAnimationFrame(frame);
     cancelAnimationFrame(scrollFrame);
+    clearTimeout(hoverTimer);
     observer.disconnect();
     events.abort();
     exit.destroy();
