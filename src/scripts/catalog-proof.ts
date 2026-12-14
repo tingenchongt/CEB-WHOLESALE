@@ -54,7 +54,6 @@ export function mountCatalogProof(root: HTMLElement) {
     const number = figure.querySelector<HTMLElement>("[data-proof-number]");
     if (!number) return;
     number.textContent = text;
-    number.style.setProperty("--ceb-proof-width", `${Math.max(text.length, 1)}ch`);
     figure.removeAttribute("data-pending");
     figure.removeAttribute("aria-busy");
   }
@@ -68,17 +67,20 @@ export function mountCatalogProof(root: HTMLElement) {
     });
   }
 
-  function showFinal(proof: CatalogProof) {
-    counting.forEach((figure, index) => visual(figure, formatProof(values(proof)[index] ?? 0)));
-    root.classList.add("is-countries-shown");
+  function showFinal() {
+    for (const figure of figures) {
+      const target = Number(figure.dataset.proofValue);
+      if (Number.isInteger(target) && target >= 0) {
+        visual(figure, formatProof(target) + (figure.dataset.proofSuffix ?? ""));
+      }
+    }
   }
 
   function zero() {
-    for (const figure of counting) {
+    for (const figure of figures) {
       if (!figure.hasAttribute("data-proof-value")) continue;
       visual(figure, "0");
     }
-    root.classList.remove("is-countries-shown");
   }
 
   function stop() {
@@ -89,13 +91,15 @@ export function mountCatalogProof(root: HTMLElement) {
 
   function tick(now: number, started: number, gen: number) {
     if (gen !== generation || !playing) return;
-    const proof = read();
-    if (!proof) return;
     let finished = true;
-    counting.forEach((figure, index) => {
-      const target = values(proof)[index] ?? 0;
-      visual(figure, formatProof(staggeredProofValue(target, now - started, index)));
-      if (now - started < index * PROOF_STAGGER + PROOF_DURATION) finished = false;
+    const elapsed = now - started;
+    figures.forEach((figure, index) => {
+      const target = Number(figure.dataset.proofValue);
+      if (!Number.isInteger(target) || target < 0) return;
+      const value = staggeredProofValue(target, elapsed, index);
+      const done = elapsed >= index * PROOF_STAGGER + PROOF_DURATION;
+      visual(figure, formatProof(value) + (done ? figure.dataset.proofSuffix ?? "" : ""));
+      if (!done) finished = false;
     });
     if (gen !== generation || !playing) return;
     if (!finished) frame = requestAnimationFrame((time) => tick(time, started, gen));
@@ -104,12 +108,11 @@ export function mountCatalogProof(root: HTMLElement) {
 
   function play() {
     if (played || media.matches || ratio < PROOF_VISIBLE) return;
-    if (!read()) return;
+    if (!figures.some((figure) => figure.hasAttribute("data-proof-value"))) return;
     played = true;
     playing = true;
     const gen = ++generation;
     zero();
-    root.classList.add("is-countries-shown");
     const started = performance.now();
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame((time) => tick(time, started, gen));
@@ -132,13 +135,12 @@ export function mountCatalogProof(root: HTMLElement) {
     });
     announce(next);
     if (!changed) return;
-    if (media.matches || (played && !playing)) showFinal(next);
+    if (media.matches || (played && !playing)) showFinal();
     else if (!playing && !away && ratio >= PROOF_VISIBLE) play();
   }
 
   known = read();
-  if (!media.matches) root.classList.add("is-motion");
-  if (media.matches && known) showFinal(known);
+  if (media.matches) showFinal();
 
     const observer = stats
     ? new IntersectionObserver((entries) => {
@@ -174,6 +176,5 @@ export function mountCatalogProof(root: HTMLElement) {
     observer?.disconnect();
     stop();
     delete root.dataset.mounted;
-    root.classList.remove("is-motion");
   };
 }

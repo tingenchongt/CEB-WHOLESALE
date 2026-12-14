@@ -1,9 +1,15 @@
 ---
 import { ownerPortrait } from "../data/why";
 import { company } from "../data/site";
+
+interface Props {
+  fullScreen?: boolean;
+}
+
+const { fullScreen = false } = Astro.props;
 ---
 
-<div class="ceb-proof-intro">
+<div class:list={["ceb-proof-intro", { "ceb-proof-intro--home": fullScreen }]}>
   <div class="ceb-proof-brand">
     <img src="/images/ceb-mark.webp" alt="CEB Wholesale" width="406" height="220" />
     <p>Brand-name electronics. Clear communication. A practical approach to wholesale.</p>
@@ -117,6 +123,22 @@ import { company } from "../data/site";
   @media (max-width: 640px) {
     .ceb-proof-row { align-items: flex-start; flex-direction: column; }
     .ceb-proof-statement { font-size: clamp(28px, 7vw, 34px); }
+  }
+  @media (max-width: 799px) {
+    .ceb-proof-intro--home {
+      box-sizing: border-box;
+      min-height: var(--home-screen, 100svh);
+      align-content: center;
+      gap: 24px;
+      padding-block: var(--home-nav-clearance, 84px) calc(28px + var(--home-safe-bottom, 0px));
+      text-align: center;
+    }
+    .ceb-proof-intro--home .ceb-proof-brand img { width: 124px; margin-inline: auto; }
+    .ceb-proof-intro--home .ceb-proof-brand p { margin: 12px auto 0; }
+    .ceb-proof-intro--home .ceb-proof-row { align-items: center; flex-direction: column; gap: 16px; margin-top: 22px; }
+    .ceb-proof-intro--home .ceb-proof-owner { text-align: start; }
+    .ceb-proof-intro--home .ceb-proof-statement { margin-inline: auto; font-size: clamp(23px, 6.2vw, 32px); }
+    .ceb-proof-intro--home .ceb-proof-statement span + span { margin-top: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ceb-proof-cta { transition: none; }

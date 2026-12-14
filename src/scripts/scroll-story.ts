@@ -70,8 +70,8 @@ export function mountCebScrollStory(root: HTMLElement) {
     const exit = range(progress, 0, 0.18);
     set("--hero-y", `${-Math.min(scroll, overflow) - exit * height * 1.15}px`);
     set("--hero-opacity", `${1 - range(progress, 0.12, 0.18)}`);
-    set("--frame-inset", `${(mobile.matches ? 12 : 24) * (1 - exit)}px`);
-    set("--frame-radius", `${40 * (1 - exit)}px`);
+    set("--frame-inset", `${mobile.matches ? 0 : 24 * (1 - exit)}px`);
+    set("--frame-radius", `${mobile.matches ? 0 : 40 * (1 - exit)}px`);
     const gone = exit > 0.98;
     hero.inert = gone;
     if (book) book.inert = gone;
@@ -81,9 +81,10 @@ export function mountCebScrollStory(root: HTMLElement) {
     set("--warehouse-blur", `${zoom * 8}px`);
     set("--warehouse-shade", `${0.12 + zoom * 0.42}`);
 
+    const compact = mobile.matches;
     words.forEach((word, index) => {
-      const start = 0.25 + (index / words.length) * 0.2;
-      const reveal = smooth(range(progress, start, start + 0.045));
+      const start = compact ? 0.28 : 0.25 + (index / words.length) * 0.2;
+      const reveal = smooth(range(progress, start, start + (compact ? 0.1 : 0.045)));
       word.style.opacity = `${reveal}`;
       word.style.filter = `blur(${(1 - reveal) * 7}px)`;
       word.style.transform = `translateY(${(1 - reveal) * 10}px)`;

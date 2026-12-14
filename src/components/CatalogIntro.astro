@@ -47,7 +47,7 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
               <span data-proof-number aria-hidden="true"></span>
             </p>
           ) : (
-            <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value}>
+            <p class="ceb-proof-value" data-proof={figure.key} data-proof-value={figure.value} data-proof-suffix={figure.suffix}>
               <span class="ceb-proof-sr" data-proof-live>{formatProof(figure.value)}{figure.suffix}</span>
               <span data-proof-number aria-hidden="true" style={`--ceb-proof-width:${formatProof(figure.value).length + (figure.suffix?.length ?? 0)}ch`}>{formatProof(figure.value)}{figure.suffix}</span>
             </p>
@@ -58,7 +58,7 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
     </div>
 
     <div class="ceb-proof-intro-slot">
-      <WhatsAppInvite />
+      <WhatsAppInvite fullScreen />
     </div>
   </div>
 </section>
@@ -165,15 +165,6 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
     border-radius: 8px;
     background: #e6e4dc;
   }
-  .ceb-proof.is-motion:not(.is-countries-shown) [data-proof="countries"] [data-proof-number] {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  .ceb-proof.is-motion.is-countries-shown [data-proof="countries"] [data-proof-number] {
-    opacity: 1;
-    transform: none;
-    transition: opacity 480ms ease-out, transform 480ms ease-out;
-  }
   .ceb-proof-label {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -191,16 +182,10 @@ const figures: Array<{ key: string; label: string; icon: "box" | "tag" | "grid" 
     .ceb-proof-stat:nth-child(even) { border-right: 0; }
     .ceb-proof-stat:nth-last-child(-n + 2) { border-bottom: 0; }
   }
-  @media (max-width: 640px) {
-    .ceb-proof-wrap { width: min(100% - 32px, 720px); padding-bottom: 64px; }
-    .ceb-proof-stat { padding: 22px 16px 24px; }
+  @media (max-width: 799px) {
+    .ceb-proof-wrap { width: min(100% - 32px, 720px); padding-bottom: 0; }
+    .ceb-proof-stat { padding: 22px 16px 24px; text-align: center; }
     .ceb-proof-value { font-size: clamp(40px, 11vw, 56px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ceb-proof.is-motion.is-countries-shown [data-proof="countries"] [data-proof-number] { transition: none; }
-    .ceb-proof.is-motion:not(.is-countries-shown) [data-proof="countries"] [data-proof-number] {
-      opacity: 1;
-      transform: none;
-    }
+    .ceb-proof-intro-slot { margin-top: 0; }
   }
 </style>

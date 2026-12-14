@@ -103,6 +103,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
 
   const exit = createFeaturedExit(stage);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = matchMedia("(max-width: 799px)");
   const events = new AbortController();
   const { signal } = events;
   let phase = 0;
@@ -180,10 +181,10 @@ export function mountFeaturedScroll(track: HTMLElement) {
 
   function measure() {
     scrollFrame = 0;
-    const pin = Math.max(0, Math.ceil(document.querySelector(".ceb-nav")?.getBoundingClientRect().bottom ?? 0));
+    const pin = mobile.matches ? 0 : Math.max(0, Math.ceil(document.querySelector(".ceb-nav")?.getBoundingClientRect().bottom ?? 0));
     const viewport = window.visualViewport?.height ?? window.innerHeight;
     track.style.setProperty("--cp-header-offset", `${pin}px`);
-    const height = Math.max(280, viewport - pin);
+    const height = Math.max(280, mobile.matches ? sticky.clientHeight : viewport - pin);
     const hold = height * 0.75;
     const exitDistance = Math.max(height * 0.75, exit.distance);
     track.style.height = reduce.matches ? "" : `${height + hold + exitDistance}px`;

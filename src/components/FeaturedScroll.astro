@@ -382,38 +382,61 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     overflow: clip;
   }
 
-  @media (max-width: 780px) {
+  @media (max-width: 799px) {
+    .cp-feature-sticky {
+      top: 0;
+      height: var(--home-screen);
+    }
 
     .ceb-feature-scene__label {
-      top: 5%;
+      top: var(--home-nav-clearance);
     }
 
     .ceb-feature-scene__title {
-      top: 9%;
+      top: calc(var(--home-nav-clearance) + 23px);
       width: min(calc(100% - 36px), 24ch);
       font-size: clamp(1.35rem, min(6vw, 5.4svh), 2.75rem);
       line-height: 1.04;
+      color: #24618b;
+      -webkit-text-fill-color: #24618b;
+    }
+
+    .ceb-feature-scene__interface {
+      inset: auto 16px calc(12px + var(--home-safe-bottom));
+      display: grid;
+      justify-items: center;
+      text-align: center;
     }
 
     .ceb-feature-scene__info {
-      right: 16px;
-      bottom: 18px;
-      left: auto;
-      width: min(46%, 180px);
-      text-align: left;
+      position: static;
+      grid-area: 1 / 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px 10px;
+      width: 100%;
+      text-align: center;
     }
 
-    .ceb-feature-scene__info p {
-      max-width: 36ch;
-      margin-inline: auto;
+    .ceb-feature-scene__info p { max-width: 25ch; margin: 0; }
+    .ceb-feature-scene__info a {
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: 14px;
+      background: #0865c4;
     }
 
     .cp-orbit-item { width: min(26%, 190px, 35svh); }
 
     .ceb-feature-scene__catalog {
-      left: 16px;
-      bottom: 18px;
-      transform: none;
+      position: static;
+      grid-area: 2 / 1;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: #284f6c;
       white-space: nowrap;
     }
   }
@@ -422,7 +445,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     .cp-feature-sticky {
       position: relative;
       top: auto;
-      height: 100svh;
+      height: var(--home-screen, 100svh);
     }
 
     .cp-feature-sky {

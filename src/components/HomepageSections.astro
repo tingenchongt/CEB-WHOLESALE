@@ -352,6 +352,10 @@ const showingDrafts = insights.some((item) => !item.approvedForPublication);
     }
     .ceb-testimonial-nav { position: static; width: fit-content; margin: 14px 16px 0 auto; }
   }
+  @media (max-width: 799px) {
+    .ceb-faq { min-height: var(--home-screen); padding-block-start: var(--home-nav-clearance); }
+    .ceb-faq-intro { text-align: center; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ceb-testimonial-slide { transition: none; }
   }
