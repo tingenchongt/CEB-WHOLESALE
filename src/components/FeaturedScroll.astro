@@ -3,56 +3,40 @@ import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
 import CloudPedestalBackground from "./CloudPedestalBackground.astro";
-import type { FeaturedProduct } from "../data/featured";
 import { nav } from "../data/site";
 
 interface Props {
-  products: FeaturedProduct[];
+  products: { id: string; name: string; brand: string; detail: string; image: { src: string; alt: string } }[];
   label?: string;
 }
 
 const { products, label = "Featured electronics" } = Astro.props;
 const catalog = nav.find((item) => item.label === "Products")?.href ?? "/products/";
-const steps = Math.max(0, products.length - 1);
-const span = steps === 0 ? 1 : 1 + steps * 0.62 + 0.23;
 
-function displayName(product: FeaturedProduct) {
-  return product.displayName || product.title;
-}
-
-function nameLength(name: string) {
-  const visual = [...name].reduce((sum, char) => sum + (char === " " ? 0.45 : 1), 0);
-  return Math.max(6, Math.round(visual * 10) / 10);
-}
 ---
 
 {products.length > 0 && (
-  <section class="ceb-featured" style={`--feature-span:${span}`} aria-label={label}>
-    <div class="cp-feature-track" data-feature-scroll data-feature-count={products.length}>
+  <section class="ceb-featured" aria-label={label}>
+    <div class="cp-feature-track" data-feature-scroll>
       <div class="cp-feature-sticky" data-feature-sticky>
         <div class="cp-feature-sky" aria-hidden="true"></div>
         <CloudPedestalBackground
           class="ceb-feature-scene"
           pedestalId="featured"
           data-feature-scene
-          aria-labelledby={`featured-name-${products[0].slug}`}
+          aria-labelledby={`featured-name-${products[0].id}`}
         >
           <div slot="title">
-            {products.map((product, index) => {
-              const name = displayName(product);
-              return (
-                <h2
-                  id={`featured-name-${product.slug}`}
-                  class:list={["ceb-feature-scene__title", { "is-active": index === 0 }]}
-                  data-feature-title
-                  data-index={index}
-                  style={`--name-length:${nameLength(name)}`}
-                  aria-hidden={index === 0 ? undefined : "true"}
-                >
-                  {name}
-                </h2>
-              );
-            })}
+            {products.map((product, index) => (
+              <h2
+                id={`featured-name-${product.id}`}
+                class:list={["ceb-feature-scene__title", { "is-active": index === 0 }]}
+                data-feature-title
+                aria-hidden={index === 0 ? undefined : "true"}
+              >
+                {product.name}
+              </h2>
+            ))}
           </div>
 
           <div class="cp-product-motion" slot="product">
@@ -60,15 +44,12 @@ function nameLength(name: string) {
               <img
                 class:list={["cp-product-image", { "is-active": index === 0 }]}
                 data-feature-product
-                data-index={index}
-                src={product.image}
-                alt={product.alt}
-                width={product.width}
-                height={product.height}
+                src={index === 0 ? product.image.src : undefined}
+                data-src={product.image.src}
+                alt={product.image.alt}
+                aria-hidden={index === 0 ? undefined : "true"}
                 decoding="async"
                 draggable="false"
-                loading="eager"
-                style={`--cp-product-scale:${product.visualScale}`}
               />
             ))}
           </div>
@@ -79,16 +60,22 @@ function nameLength(name: string) {
               <div
                 class:list={["ceb-feature-scene__info", { "is-active": index === 0 }]}
                 data-feature-info
-                data-index={index}
                 aria-hidden={index === 0 ? undefined : "true"}
               >
                 <span>{product.brand}</span>
-                <p>{product.description}</p>
-                <a href={`/products/${product.slug}/`} tabindex={index === 0 ? undefined : -1}>
+                {product.detail && <p>{product.detail}</p>}
+                <a href={`/products/${product.id}/`} tabindex={index === 0 ? undefined : -1}>
                   View product <span aria-hidden="true">↗</span>
                 </a>
               </div>
             ))}
+            {products.length > 1 && (
+              <div class="ceb-feature-scene__controls" data-feature-controls hidden>
+                <button type="button" data-feature-prev aria-label="Previous featured product">←</button>
+                <button type="button" data-feature-toggle>Pause</button>
+                <button type="button" data-feature-next aria-label="Next featured product">→</button>
+              </div>
+            )}
             <a class="ceb-feature-scene__catalog" href={catalog}>Browse all products</a>
           </div>
         </CloudPedestalBackground>
@@ -146,7 +133,8 @@ function nameLength(name: string) {
 
   .cp-feature-track.is-offscreen .cp-cloud,
   .cp-feature-track.is-offscreen .cp-ring-drift,
-  .cp-feature-track.is-offscreen .cp-product-motion {
+  .cp-feature-track.is-offscreen .cp-product-motion,
+  .cp-feature-track.is-paused .cp-product-motion {
     animation-play-state: paused;
   }
 
@@ -181,7 +169,7 @@ function nameLength(name: string) {
     width: 100%;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
     isolation: isolate;
   }
 
@@ -215,7 +203,7 @@ function nameLength(name: string) {
     z-index: 1;
     top: 7%;
     left: 50%;
-    width: max-content;
+    width: min(85%, 20ch);
     margin: 0;
     color: #8ed9fd;
     -webkit-text-fill-color: #8ed9fd;
@@ -224,12 +212,13 @@ function nameLength(name: string) {
     background-clip: border-box;
     font-family: "CEB Ranchers", sans-serif;
     font-weight: 400;
-    font-size: 8vw;
+    font-size: clamp(2rem, min(5.5vw, 8svh), 6rem);
     line-height: 0.92;
     letter-spacing: normal;
     word-spacing: normal;
     text-align: center;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
     transform: translateX(-50%);
     filter: none;
     backdrop-filter: none;
@@ -244,6 +233,8 @@ function nameLength(name: string) {
     visibility: visible;
     filter: none;
   }
+
+  .ceb-featured :global(.cp-product) { mix-blend-mode: multiply; }
 
   .cp-product-motion {
     display: grid;
@@ -266,8 +257,6 @@ function nameLength(name: string) {
     object-position: center bottom;
     opacity: 0;
     filter: none;
-    mix-blend-mode: normal;
-    transform: scale(var(--cp-product-scale, 1));
     transform-origin: center bottom;
     transition: opacity 180ms linear;
   }
@@ -356,12 +345,34 @@ function nameLength(name: string) {
     outline-offset: 4px;
   }
 
-  .cp-feature-sticky > .cp-exit-viewport {
+  .cp-feature-sticky > :global(.cp-exit-viewport) {
     position: relative;
     width: 100%;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
+  }
+
+  .ceb-feature-scene__controls:not([hidden]) {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    bottom: 7%;
+    display: flex;
+    gap: 6px;
+    transform: translateX(-50%);
+  }
+
+  .ceb-feature-scene__controls button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid #b0c8d8;
+    border-radius: 999px;
+    background: #fff;
+    color: #182534;
+    font: 600 12px Manrope, sans-serif;
+    cursor: pointer;
   }
 
   @keyframes cp-gentle-float {
@@ -378,6 +389,7 @@ function nameLength(name: string) {
 
     .ceb-feature-scene__title {
       top: 9%;
+      font-size: clamp(1.55rem, min(7vw, 6svh), 3.25rem);
     }
 
     .ceb-feature-scene__info {
@@ -393,6 +405,12 @@ function nameLength(name: string) {
       margin-inline: auto;
     }
 
+    .ceb-feature-scene__controls:not([hidden]) {
+      left: 16px;
+      bottom: 48px;
+      transform: none;
+    }
+
     .ceb-feature-scene__catalog {
       left: 16px;
       bottom: 18px;
@@ -404,8 +422,8 @@ function nameLength(name: string) {
   @media (prefers-reduced-motion: reduce) {
     .cp-feature-sticky {
       position: relative;
-      height: auto;
-      min-height: 100svh;
+      top: auto;
+      height: 100svh;
     }
 
     .cp-feature-sky {
