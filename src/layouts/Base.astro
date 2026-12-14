@@ -21,12 +21,14 @@ interface Props {
 const { title, description, admin = false, fullTitle = false, noindex = false } = Astro.props;
 const pageTitle = fullTitle || title === company.name ? title : `${title} · ${company.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = !admin && Astro.url.pathname === "/";
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={isHome ? "width=device-width, initial-scale=1, viewport-fit=cover" : "width=device-width, initial-scale=1"} />
+    {isHome && <meta name="theme-color" content="#142941" media="(max-width: 799px)" />}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -36,7 +38,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/png" href="/favicon-192.png?v=2" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <slot name="head" />
-    {Astro.url.pathname === "/" && (
+    {isHome && (
       <script is:inline>
         (() => {
           const nav = performance.getEntriesByType("navigation")[0];
@@ -64,7 +66,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {!admin && <div class="ceb-page-blur" aria-hidden="true"></div>}
     {admin ? (
       <main id="main"><slot /></main>
-    ) : Astro.url.pathname === "/" ? (
+    ) : isHome ? (
       <div class="ceb-home ceb-cta-motion">
         <Header />
         <main id="main"><slot /></main>

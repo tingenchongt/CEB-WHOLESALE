@@ -382,6 +382,12 @@ const icons = {
     .ceb-why-note { position: static; width: min(340px, 100%); margin-top: 12px; }
     .ceb-why-copy h3 { margin-top: 22px; }
   }
+  @media (max-width: 799px) {
+    .ceb-why { padding-block-start: var(--home-nav-clearance); }
+    .ceb-why-intro { text-align: center; }
+    .ceb-why-intro h2 { font-size: clamp(29px, 7.8vw, 40px); }
+    .ceb-why-intro h2, .ceb-why-intro p:last-child { margin-inline: auto; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ceb-why-card { position: relative; top: auto; height: auto; min-height: 0; margin-bottom: 18px; overflow: visible; }
     .ceb-why-panel { transform: none; }
