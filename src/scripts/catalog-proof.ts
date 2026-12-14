@@ -70,7 +70,7 @@ export function mountCatalogProof(root: HTMLElement) {
 
   function showFinal(proof: CatalogProof) {
     counting.forEach((figure, index) => visual(figure, formatProof(values(proof)[index] ?? 0)));
-    root.classList.add("is-quote-shown");
+    root.classList.add("is-countries-shown");
   }
 
   function zero() {
@@ -78,7 +78,7 @@ export function mountCatalogProof(root: HTMLElement) {
       if (!figure.hasAttribute("data-proof-value")) continue;
       visual(figure, "0");
     }
-    root.classList.remove("is-quote-shown");
+    root.classList.remove("is-countries-shown");
   }
 
   function stop() {
@@ -109,7 +109,7 @@ export function mountCatalogProof(root: HTMLElement) {
     playing = true;
     const gen = ++generation;
     zero();
-    root.classList.add("is-quote-shown");
+    root.classList.add("is-countries-shown");
     const started = performance.now();
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame((time) => tick(time, started, gen));
