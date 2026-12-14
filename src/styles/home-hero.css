@@ -181,7 +181,7 @@ html[data-nav-blur] .ceb-page-blur {
   line-height: 1.1;
   transition: color 150ms ease;
 }
-.ceb-book, .ceb-deal-link {
+.ceb-book {
   font-family: Manrope, Inter, sans-serif;
   font-weight: 500;
   font-feature-settings: "ss01" on;
@@ -387,60 +387,6 @@ html[data-nav-blur] .ceb-page-blur {
   gap: 16px 24px;
   margin-top: 40px;
 }
-.ceb-deal-link {
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: 35% minmax(0, 1fr);
-  width: 100%;
-  padding: 8px;
-  gap: 8px;
-  border-radius: 24px;
-  background: #f4f3e9;
-  color: #15191e;
-  align-self: end;
-  transition: transform 240ms var(--ceb-ease);
-}
-.ceb-deal-media, .ceb-deal-copy { background: white; border-radius: 17px; overflow: hidden; }
-.ceb-deal-media { display: grid; place-items: center; padding: clamp(14px, 9%, 28px); }
-.ceb-deal-media img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  object-position: center;
-  transition: transform 320ms var(--ceb-ease), filter 320ms var(--ceb-ease);
-}
-.ceb-deal-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: clamp(14px, 1.45vw, 28px);
-}
-.ceb-deal-copy h2 { margin: 8px 0 0; font-size: clamp(20px, 1.6vw, 28px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; }
-.ceb-deal-copy p { margin: 6px 0 0; color: #6e6e73; }
-.ceb-deal-price { color: #15191e; font-weight: 500; }
-.ceb-deal-label {
-  display: inline-block;
-  border-radius: 999px;
-  padding: .45em .8em;
-  background: #202120;
-  color: white;
-  font-size: .8em;
-  line-height: 1;
-  font-weight: 400;
-}
-.ceb-deal-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-block-start: auto;
-  width: 100%;
-  border-top: 1px solid #e2e4e8;
-  padding-top: 12px;
-}
-.ceb-deal-link:is(:hover, :focus-visible) { color: #15191e; transform: translateY(-2px); }
-.ceb-deal-link:is(:hover, :focus-visible) img { transform: scale(1.035); filter: blur(6px); }
 .ceb-front {
   box-sizing: border-box;
   display: grid;
@@ -455,9 +401,6 @@ html[data-nav-blur] .ceb-page-blur {
 .ceb-copy p { max-width: 42ch; margin: 26px 0 0; color: rgba(255, 255, 255, .88); font-size: 17px; line-height: 1.45; }
 .ceb-front .ceb-brands { max-width: 650px; }
 .ceb-brands > p { margin: 0 0 8px; color: rgba(255, 255, 255, .82); font-size: 13px; }
-@media (min-width: 900px) and (min-height: 650px) {
-  .ceb-deal-link { min-block-size: clamp(162px, 27svh, 294px); }
-}
 @media (max-width: 799px), (max-height: 599px) {
   .ceb-front {
     grid-template-columns: minmax(0, 1fr);
@@ -491,12 +434,6 @@ html[data-nav-blur] .ceb-page-blur {
     line-height: 1.4;
   }
   .ceb-scroll-hero .ceb-cta-row { margin-block-start: 16px; }
-  .ceb-scroll-hero .ceb-deal-copy h2 {
-    font-size: clamp(15px, 4vw, 19px);
-    overflow-wrap: anywhere;
-  }
-  .ceb-scroll-hero .ceb-deal-copy p { font-size: 14px; }
-  .ceb-scroll-hero .ceb-deal-media img { max-block-size: 112px; }
   .ceb-nav { inline-size: auto; block-size: 50px; height: 50px; max-width: calc(100% - 70px); }
   .ceb-book { --booking-height: 50px; block-size: 50px; height: 50px; gap: 20px; }
   .ceb-scroll-story > .ceb-book,
@@ -520,7 +457,7 @@ html[data-nav-blur] .ceb-page-blur {
   .ceb-nav .ceb-mark { inline-size: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ceb-home :is(.ceb-arrow, .ceb-deal-link, .ceb-deal-media img, .ceb-link-rail a),
+  .ceb-home :is(.ceb-arrow, .ceb-link-rail a),
   .ceb-cta-motion .ceb-roll-out,
   .ceb-cta-motion .ceb-roll-in,
   .ceb-cta-motion .ceb-motion-fill,
@@ -530,10 +467,7 @@ html[data-nav-blur] .ceb-page-blur {
   .ceb-cta-motion .ceb-motion-avatar > img,
   .ceb-cta-motion .ceb-motion-you,
   .ceb-cta-motion .ceb-motion-connector > span { transition: none; }
-  .ceb-home .ceb-deal-link:is(:hover, :focus-visible),
-  .ceb-home .ceb-deal-link:is(:hover, :focus-visible) img { transform: none; }
 }
-.ceb-deal-media { position: relative; }
 
 header.site-header.ceb-header-layer {
   position: fixed;
@@ -571,8 +505,7 @@ header.site-header.ceb-header-layer::after {
 .ceb-header-layer .ceb-nav a:hover,
 .ceb-home .ceb-catalog:hover,
 .ceb-home .ceb-quote:hover,
-.ceb-home .ceb-book:hover,
-.ceb-home .ceb-deal-link:hover { text-decoration: none; }
+.ceb-home .ceb-book:hover { text-decoration: none; }
 .ceb-menu {
   display: none;
   border: 0;
@@ -623,7 +556,6 @@ header.site-header.ceb-header-layer::after {
   }
   .ceb-link-rail.is-open a[data-ceb-hot] { background: var(--ceb-blue, #0071e3); }
   .ceb-about .about-grid { grid-template-columns: 1fr; gap: 22px; }
-  .ceb-deal-action { font-size: 13px; white-space: nowrap; }
 }
 
 .ceb-scroll-story {

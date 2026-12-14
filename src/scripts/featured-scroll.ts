@@ -1,4 +1,4 @@
-import { maskFeaturedPhoto } from "./featured-photo-mask";
+import { loadOrbitPhoto, prepareOrbitPhotos } from "./product-orbit-photos";
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
@@ -90,49 +90,6 @@ const STEP_MS = 4200;
 const HOVER_PAUSE_MS = 300;
 const SCROLL_STEP_MS = 1200;
 const ORBIT_ANGLE = (2 * Math.PI) / 3;
-const FRAME_ASPECT = 4 / 3;
-
-function fitProductPhoto(photo: HTMLImageElement) {
-  const side = 80;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = side;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context || !photo.naturalWidth || !photo.naturalHeight) return;
-
-  context.drawImage(photo, 0, 0, side, side);
-  let pixels: Uint8ClampedArray;
-  try {
-    pixels = context.getImageData(0, 0, side, side).data;
-  } catch {
-    return;
-  }
-  const rows = new Array<number>(side).fill(0);
-  const columns = new Array<number>(side).fill(0);
-  for (let y = 0; y < side; y++) {
-    for (let x = 0; x < side; x++) {
-      const offset = (y * side + x) * 4;
-      if (pixels[offset + 3] < 40 || Math.min(...pixels.subarray(offset, offset + 3)) > 239) continue;
-      rows[y]++;
-      columns[x]++;
-    }
-  }
-  const occupied = (value: number) => value >= 2;
-  const left = columns.findIndex(occupied);
-  const right = columns.findLastIndex(occupied);
-  const top = rows.findIndex(occupied);
-  const bottom = rows.findLastIndex(occupied);
-  if (right <= left || bottom <= top) return;
-
-  const width = (right - left + 1) / side;
-  const height = (bottom - top + 1) / side;
-  const aspect = photo.naturalWidth / photo.naturalHeight;
-  // Fit the visible product instead of the original photo's white margin.
-  const scale = Math.min(2.5, 0.9 / width, (0.86 * aspect) / (FRAME_ASPECT * height));
-  photo.style.setProperty("--photo-width", `${scale * 100}%`);
-  photo.style.setProperty("--photo-x", `${-(left + right + 1) / (2 * side) * 100}%`);
-  photo.style.setProperty("--photo-y", `${-(top + bottom + 1) / (2 * side) * 100}%`);
-  photo.dataset.normalized = "";
-}
 
 export function mountFeaturedScroll(track: HTMLElement) {
   const sticky = track.querySelector<HTMLElement>("[data-feature-sticky]");
@@ -163,15 +120,11 @@ export function mountFeaturedScroll(track: HTMLElement) {
   let focused = false;
   let leaving = false;
 
-  function prepare(photo: HTMLImageElement) {
-    if (!photo.hasAttribute("src") && photo.dataset.src) photo.src = photo.dataset.src;
-  }
-
   function renderOrbit() {
     items.forEach((item, index) => {
       const offset = ((index - phase + count * 1.5) % count) - count / 2;
       const distance = Math.abs(offset);
-      if (distance < 2.5) prepare(photos[index]);
+      if (distance < 2.5) loadOrbitPhoto(photos[index]);
       const onOrbit = distance < 1.6;
       if (item.hasAttribute("data-visible") !== onOrbit) item.toggleAttribute("data-visible", onOrbit);
       const inactive = !onOrbit || distance > 1.36 || leaving;
@@ -242,14 +195,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
     schedule();
   }
 
-  photos.forEach((photo) => {
-    const preparePhoto = () => {
-      fitProductPhoto(photo);
-      maskFeaturedPhoto(photo);
-    };
-    photo.addEventListener("load", preparePhoto, { signal });
-    if (photo.complete) preparePhoto();
-  });
+  prepareOrbitPhotos(photos, signal);
   stage.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse" || (event.clientX === pointerX && event.clientY === pointerY)) return;
     pointerX = event.clientX;
