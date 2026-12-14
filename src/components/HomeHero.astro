@@ -1,24 +1,14 @@
 ---
 import "../styles/home-hero.css";
-import { featuredDeal, heroBrands } from "../data/hero";
+import { heroBrands } from "../data/hero";
 import { company } from "../data/site";
 
 const description = "Source laptops, gaming consoles, smart speakers, and VR headsets for your retail or resale business.";
-const price = featuredDeal.price.trim();
-const deal = featuredDeal.slug
-  ? {
-      href: price
-        ? `/products/${featuredDeal.slug}/`
-        : `/quote/?interest=${encodeURIComponent(featuredDeal.slug)}&inquiry=${encodeURIComponent(featuredDeal.inquiry)}`,
-      action: price ? "View deal" : "Request wholesale pricing",
-      name: featuredDeal.title,
-      description: featuredDeal.description,
-      detail: featuredDeal.detail,
-      price,
-      image: featuredDeal.image,
-      alt: featuredDeal.alt,
-    }
-  : null;
+interface Props {
+  deal?: { id: string; name: string; detail: string; image: { src: string; alt: string } };
+}
+
+const { deal } = Astro.props;
 ---
 <script is:inline>
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -88,17 +78,15 @@ const deal = featuredDeal.slug
         </div>
         <div class="ceb-deal-slot" data-ceb-reveal style="--ceb-delay:595ms">
           {deal ? (
-            <a class="ceb-deal-link" href={deal.href}>
+            <a class="ceb-deal-link" href={`/products/${deal.id}/`}>
               <span class="ceb-deal-media">
-                <img src={deal.image} alt={deal.alt} width="1155" height="1023" />
+                <img src={deal.image.src} alt={deal.image.alt} width="1155" height="1023" />
               </span>
               <div class="ceb-deal-copy">
                 <span class="ceb-deal-label">Featured Deal</span>
                 <h2>{deal.name}</h2>
-                <p>{deal.description}</p>
-                <p>{deal.detail}</p>
-                {deal.price ? <p class="ceb-deal-price">{deal.price}</p> : null}
-                <span class="ceb-deal-action">{deal.action}<span class="ceb-arrow" aria-hidden="true">→</span></span>
+                {deal.detail && <p>{deal.detail}</p>}
+                <span class="ceb-deal-action">View product<span class="ceb-arrow" aria-hidden="true">→</span></span>
               </div>
             </a>
           ) : (

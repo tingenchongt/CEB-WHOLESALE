@@ -1,5 +1,3 @@
-const PRODUCT_RATIO = 0.85;
-
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 function fadeBetween(progress: number, start: number, end: number) {
@@ -86,253 +84,166 @@ export function createFeaturedExit(stage: HTMLElement) {
   };
 }
 
-export function featurePosition(local: number, per: number, count: number, hold: number) {
-  if (count <= 1 || per <= 0) return 0;
-  const max = Math.max(0, (count - 1) * per + hold);
-  const clamped = Math.min(Math.max(local, 0), max);
-  return Math.min(count - 1, clamped / per);
-}
-
-export function cardPosition(index: number, active: number) {
-  if (index === active) return "active";
-  if (index === active - 1) return "previous";
-  if (index === active + 1) return "next";
-  return "hidden";
-}
-
-/** How far the active product has moved toward the next or previous step, from 0 to 1. */
-export function featureExit(position: number, index: number) {
-  return Math.max(0, Math.min(1, Math.abs(position - index) * 2));
-}
-
-/** One timeline: product index, progress inside that product, then the final exit. */
-export function featuredTimeline(
-  distance: number,
-  count: number,
-  productDistance: number,
-  exitDistance: number,
-) {
-  const safeCount = Math.max(1, count);
-  const step = Math.max(1, productDistance);
-  const exitSpan = Math.max(1, exitDistance);
-  const sequence = step * safeCount;
-  const clamped = Math.max(0, Math.min(sequence + exitSpan, distance));
-  const activeIndex = Math.min(safeCount - 1, Math.floor(clamped / step));
-  const productProgress = Math.max(0, Math.min(1, (clamped - activeIndex * step) / step));
-  const exitProgress = Math.max(0, Math.min(1, (clamped - sequence) / exitSpan));
-  return { activeIndex, productProgress, exitProgress };
-}
-
-function viewportHeight() {
-  return window.visualViewport?.height ?? window.innerHeight;
-}
+const AUTOPLAY_MS = 4500;
+const SCROLL_AUTOPLAY_MS = 650;
+const SCROLL_BOOST_MS = 350;
+const SCROLL_PIXELS_PER_SLIDE = 260;
 
 export function mountFeaturedScroll(track: HTMLElement) {
-  if (track.dataset.mounted === "true") return () => {};
-  track.dataset.mounted = "true";
-
   const sticky = track.querySelector<HTMLElement>("[data-feature-sticky]");
-  const scene = track.querySelector<HTMLElement>("[data-feature-scene]");
+  const stage = track.querySelector<HTMLElement>("[data-feature-scene]");
   const titles = [...track.querySelectorAll<HTMLElement>("[data-feature-title]")];
-  const products = [...track.querySelectorAll<HTMLElement>("[data-feature-product]")];
-  const infos = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
-  const count = titles.length;
-  const stage = track.querySelector<HTMLElement>("[data-cp-exit-stage]");
-  if (!sticky || !scene || !stage || count === 0) return () => {};
-  const featuredExit = createFeaturedExit(stage);
+  const photos = [...track.querySelectorAll<HTMLImageElement>("[data-feature-product]")];
+  const details = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
+  if (!sticky || !stage || titles.length < 2) return () => {};
 
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const ac = new AbortController();
-  const { signal } = ac;
+  const exit = createFeaturedExit(stage);
+  const controls = track.querySelector<HTMLElement>("[data-feature-controls]");
+  const toggle = track.querySelector<HTMLButtonElement>("[data-feature-toggle]");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const events = new AbortController();
+  const { signal } = events;
+  let index = 0;
+  let progress = 0;
+  let previousFrame = 0;
   let frame = 0;
-  let pinTop = 0;
-  let productDistance = 1;
-  let exitDistance = 1;
-  let activeIndex = 0;
-  let focusOnActive = false;
-  let showToken = 0;
-  let pendingShow = -1;
-  let fittedIndex = -1;
+  let boostUntil = 0;
+  let lastScroll = window.scrollY;
+  let visible = false;
+  let paused = false;
+  let hovered = false;
+  let focusedOnProduct = false;
+  let leaving = false;
 
-  function navBottom() {
-    const nav = document.querySelector<HTMLElement>(".ceb-nav");
-    if (!nav) return 0;
-    return Math.max(0, Math.ceil(nav.getBoundingClientRect().bottom));
+  function prepare(photo: HTMLImageElement) {
+    if (!photo.hasAttribute("src") && photo.dataset.src) photo.src = photo.dataset.src;
   }
 
-  function scrollTopFor(index: number) {
-    const pageTop = track.getBoundingClientRect().top + window.scrollY;
-    return pageTop - pinTop + index * productDistance;
-  }
-
-  function fitProductTitle(title: HTMLElement, stage: HTMLElement) {
-    const desktop = stage.clientWidth >= 800;
-    const target = stage.clientWidth * (desktop ? 0.5 : 0.86);
-    const probe = desktop ? 120 : 64;
-    title.style.fontSize = `${probe}px`;
-    const rendered = title.getBoundingClientRect();
-    if (rendered.width <= 1) return;
-    let size = (probe * target) / rendered.width;
-    title.style.fontSize = `${size}px`;
-    const height = title.getBoundingClientRect().height;
-    const maxHeight = stage.clientHeight * (desktop ? 0.14 : 0.12);
-    if (height > maxHeight && height > 1) {
-      size *= maxHeight / height;
-      title.style.fontSize = `${size}px`;
-    }
-  }
-
-  function fitTitle() {
-    const title = titles[activeIndex];
-    if (!title || scene.clientWidth < 200) return;
-    fitProductTitle(title, scene);
-  }
-
-  function show(index: number) {
-    const nextIndex = Math.max(0, Math.min(count - 1, index));
-    if (pendingShow === nextIndex) return;
-    pendingShow = nextIndex;
-    const token = ++showToken;
-    const incoming = products[nextIndex] as HTMLImageElement | undefined;
-    const reveal = () => {
-      if (token !== showToken) return;
-      pendingShow = -1;
-      activeIndex = nextIndex;
-      titles.forEach((title, item) => {
-        const on = item === nextIndex;
-        title.classList.toggle("is-active", on);
-        title.toggleAttribute("aria-hidden", !on);
-      });
-      products.forEach((product, item) => {
-        const on = item === nextIndex;
-        product.classList.toggle("is-active", on);
-        if (product instanceof HTMLImageElement) product.loading = "eager";
-      });
-      const upcoming = products[nextIndex + 1];
-      if (upcoming instanceof HTMLImageElement) upcoming.decode?.().catch(() => {});
-    infos.forEach((info, item) => {
-      const on = item === nextIndex;
-      info.classList.toggle("is-active", on);
-      info.toggleAttribute("aria-hidden", !on);
-      info.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
-        if (on) link.removeAttribute("tabindex");
-        else link.setAttribute("tabindex", "-1");
-      });
+  function show(next: number) {
+    index = (next + titles.length) % titles.length;
+    prepare(photos[index]);
+    prepare(photos[(index + 1) % photos.length]);
+    titles.forEach((title, position) => {
+      const active = position === index;
+      const photo = photos[position];
+      const detail = details[position];
+      for (const element of [title, photo, detail]) {
+        element.classList.toggle("is-active", active);
+        if (active) element.removeAttribute("aria-hidden");
+        else element.setAttribute("aria-hidden", "true");
+      }
+      detail.inert = !active;
     });
-    const activeTitle = titles[nextIndex];
-    if (activeTitle?.id) scene.setAttribute("aria-labelledby", activeTitle.id);
-    fitTitle();
-    fittedIndex = nextIndex;
-    if (focusOnActive) {
-      focusOnActive = false;
-      const link = infos[nextIndex]?.querySelector<HTMLAnchorElement>("a");
-      requestAnimationFrame(() => link?.focus({ preventScroll: true }));
-    }
-    };
-    if (incoming && !incoming.complete) {
-      incoming.decode?.().then(reveal).catch(reveal);
-      return;
-    }
-    reveal();
-  }
-
-  function update() {
-    frame = 0;
-    const viewport = Math.max(320, viewportHeight());
-    const pin = navBottom();
-    const trackTop = track.getBoundingClientRect().top;
-    const stickyHeight = Math.max(320, viewport - pin);
-    pinTop = pin;
-    track.style.setProperty("--cp-header-offset", `${pin}px`);
-
-    if (reduce.matches) {
-      track.style.height = "auto";
-      sticky.style.removeProperty("top");
-      sticky.style.removeProperty("height");
-      featuredExit.render(0);
-      track.classList.add("is-ready");
-      return;
-    }
-    productDistance = viewport * PRODUCT_RATIO;
-    exitDistance = Math.max(stickyHeight, featuredExit.distance);
-    const sequence = productDistance * count;
-    const height = sequence + exitDistance + stickyHeight;
-    if (track.style.height !== `${height}px`) track.style.height = `${height}px`;
-
-    const distance = Math.max(0, Math.min(sequence + exitDistance, pin - trackTop));
-    const timeline = featuredTimeline(distance, count, productDistance, exitDistance);
-    if (timeline.activeIndex !== activeIndex) show(timeline.activeIndex);
-    else if (fittedIndex !== activeIndex) {
-      fitTitle();
-      fittedIndex = activeIndex;
-    }
-    featuredExit.render(timeline.exitProgress);
-    track.classList.add("is-ready");
+    stage?.setAttribute("aria-labelledby", titles[index].id);
   }
 
   function schedule() {
-    if (frame) return;
-    frame = requestAnimationFrame(update);
-  }
-
-  function scrollToIndex(index: number) {
-    const target = Math.max(0, Math.min(count - 1, index));
-    if (reduce.matches) {
-      show(target);
+    track.classList.toggle("is-paused", paused || hovered || focusedOnProduct || document.hidden);
+    if (!visible || reduce.matches || paused || hovered || focusedOnProduct || leaving || document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      previousFrame = 0;
       return;
     }
-    window.scrollTo({
-      top: scrollTopFor(target),
-      behavior: "smooth",
-    });
+    if (!frame) frame = requestAnimationFrame(tick);
   }
 
-  track.addEventListener(
-    "keydown",
-    (event) => {
-      if (!track.contains(document.activeElement)) return;
-      let target: number | null = null;
-      if (event.key === "ArrowRight") target = Math.min(count - 1, activeIndex + 1);
-      else if (event.key === "ArrowLeft") target = Math.max(0, activeIndex - 1);
-      else if (event.key === "Home") target = 0;
-      else if (event.key === "End") target = count - 1;
-      if (target === null || target === activeIndex) return;
-      event.preventDefault();
-      focusOnActive = true;
-      scrollToIndex(target);
-    },
-    { signal },
-  );
-
-  window.addEventListener("scroll", schedule, { passive: true, signal });
-  window.addEventListener("resize", schedule, { signal });
-  window.addEventListener("pageshow", schedule, { signal });
-  window.visualViewport?.addEventListener("resize", schedule, { signal });
-  reduce.addEventListener("change", schedule, { signal });
-  const observer = new ResizeObserver(() => {
-    fittedIndex = -1;
+  function tick(now: number) {
+    frame = 0;
+    if (previousFrame) {
+      const interval = now < boostUntil ? SCROLL_AUTOPLAY_MS : AUTOPLAY_MS;
+      progress += Math.min(50, now - previousFrame) / interval;
+      if (progress >= 1) {
+        progress -= 1;
+        show(index + 1);
+      }
+    }
+    previousFrame = now;
     schedule();
-  });
-  observer.observe(sticky);
-  const visibility = new IntersectionObserver(([entry]) => {
-    track.classList.toggle("is-offscreen", !entry.isIntersecting);
-  });
-  visibility.observe(track);
-  update();
-  document.fonts?.ready.then(() => {
-    if (!signal.aborted) schedule();
-  });
-
-  function destroy() {
-    if (frame) cancelAnimationFrame(frame);
-    observer.disconnect();
-    visibility.disconnect();
-    featuredExit.destroy();
-    ac.abort();
-    track.style.removeProperty("height");
-    delete track.dataset.mounted;
   }
 
-  window.addEventListener("pagehide", destroy, { signal });
-  return destroy;
+  function measure() {
+    const navBottom = document.querySelector(".ceb-nav")?.getBoundingClientRect().bottom ?? 0;
+    const pin = Math.max(0, Math.ceil(navBottom));
+    const viewport = window.visualViewport?.height ?? window.innerHeight;
+    track.style.setProperty("--cp-header-offset", `${pin}px`);
+    const height = Math.max(280, viewport - pin);
+    const hold = height * 0.75;
+    const exitDistance = Math.max(height * 0.75, exit.distance);
+    track.style.height = reduce.matches ? "" : `${height + hold + exitDistance}px`;
+    const travelled = pin - track.getBoundingClientRect().top;
+    const exitProgress = reduce.matches ? 0 : clamp01((travelled - hold) / exitDistance);
+    exit.render(exitProgress);
+    leaving = exitProgress > 0.02;
+    if (toggle) toggle.hidden = reduce.matches;
+    schedule();
+  }
+
+  function changeSlide(direction: number) {
+    progress = 0;
+    show(index + direction);
+    schedule();
+  }
+
+  track.querySelector("[data-feature-prev]")?.addEventListener("click", () => changeSlide(-1), { signal });
+  track.querySelector("[data-feature-next]")?.addEventListener("click", () => changeSlide(1), { signal });
+  toggle?.addEventListener("click", () => {
+    paused = !paused;
+    toggle.textContent = paused ? "Play" : "Pause";
+    schedule();
+  }, { signal });
+  track.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    changeSlide(event.key === "ArrowLeft" ? -1 : 1);
+  }, { signal });
+  details.forEach((detail) => {
+    detail.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") hovered = true;
+      schedule();
+    }, { signal });
+    detail.addEventListener("pointerleave", () => {
+      hovered = false;
+      schedule();
+    }, { signal });
+    detail.addEventListener("focusin", () => {
+      focusedOnProduct = true;
+      schedule();
+    }, { signal });
+    detail.addEventListener("focusout", () => {
+      focusedOnProduct = false;
+      schedule();
+    }, { signal });
+  });
+  window.addEventListener("scroll", () => {
+    const position = window.scrollY;
+    if (visible && position > lastScroll && !paused && !hovered && !focusedOnProduct && !leaving && !reduce.matches) {
+      boostUntil = performance.now() + SCROLL_BOOST_MS;
+      progress = Math.min(1, progress + (position - lastScroll) / SCROLL_PIXELS_PER_SLIDE);
+    }
+    lastScroll = position;
+    measure();
+  }, { passive: true, signal });
+  window.addEventListener("resize", measure, { signal });
+  window.visualViewport?.addEventListener("resize", measure, { signal });
+  reduce.addEventListener("change", measure, { signal });
+  document.addEventListener("visibilitychange", schedule, { signal });
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    track.classList.toggle("is-offscreen", !visible);
+    schedule();
+  }, { threshold: 0.2 });
+  observer.observe(sticky);
+  if (controls) controls.hidden = false;
+  show(0);
+  measure();
+
+  return () => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    events.abort();
+    exit.destroy();
+    track.style.removeProperty("height");
+  };
 }
