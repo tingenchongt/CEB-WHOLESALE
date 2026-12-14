@@ -87,7 +87,7 @@ export function createFeaturedExit(stage: HTMLElement) {
 }
 
 const STEP_MS = 4200;
-const HOVER_PAUSE_MS = 2000;
+const HOVER_PAUSE_MS = 300;
 const SCROLL_STEP_MS = 1200;
 const ORBIT_ANGLE = (2 * Math.PI) / 3;
 const FRAME_ASPECT = 4 / 3;
