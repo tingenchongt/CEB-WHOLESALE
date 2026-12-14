@@ -39,19 +39,33 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
             ))}
           </div>
 
-          <div class="cp-product-motion" slot="product">
-            {products.map((product, index) => (
-              <img
-                class:list={["cp-product-image", { "is-active": index === 0 }]}
-                data-feature-product
-                src={index === 0 ? product.image.src : undefined}
-                data-src={product.image.src}
-                alt={product.image.alt}
-                aria-hidden={index === 0 ? undefined : "true"}
-                decoding="async"
-                draggable="false"
-              />
-            ))}
+          <div class="cp-product-orbit" slot="product">
+            <div class="cp-orbit-track" aria-hidden="true"></div>
+            {products.map((product, index) => {
+              const front = index === 0;
+              const side = index === 1 ? 1 : index === products.length - 1 ? -1 : 0;
+              const visible = front || side !== 0;
+              return (
+                <a
+                  class="cp-orbit-item"
+                  data-orbit-item
+                  data-visible={visible ? "true" : undefined}
+                  href={`/products/${product.id}/`}
+                  aria-label={product.name}
+                  inert={!visible}
+                  style={`--orbit-x:${side * 0.866};--orbit-y:${front ? 1 : -0.5};--orbit-scale:${front ? 1 : 0.87};--orbit-depth:${front ? 10 : 5}`}
+                >
+                  <img
+                    data-feature-product
+                    src={visible ? product.image.src : undefined}
+                    data-src={product.image.src}
+                    alt=""
+                    decoding="async"
+                    draggable="false"
+                  />
+                </a>
+              );
+            })}
           </div>
 
           <p class="ceb-feature-scene__label">{label}</p>
@@ -69,13 +83,6 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
                 </a>
               </div>
             ))}
-            {products.length > 1 && (
-              <div class="ceb-feature-scene__controls" data-feature-controls hidden>
-                <button type="button" data-feature-prev aria-label="Previous featured product">←</button>
-                <button type="button" data-feature-toggle>Pause</button>
-                <button type="button" data-feature-next aria-label="Next featured product">→</button>
-              </div>
-            )}
             <a class="ceb-feature-scene__catalog" href={catalog}>Browse all products</a>
           </div>
         </CloudPedestalBackground>
@@ -132,9 +139,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
   }
 
   .cp-feature-track.is-offscreen .cp-cloud,
-  .cp-feature-track.is-offscreen .cp-ring-drift,
-  .cp-feature-track.is-offscreen .cp-product-motion,
-  .cp-feature-track.is-paused .cp-product-motion {
+  .cp-feature-track.is-offscreen .cp-ring-drift {
     animation-play-state: paused;
   }
 
@@ -234,36 +239,59 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     filter: none;
   }
 
-  .ceb-featured :global(.cp-product) { mix-blend-mode: multiply; }
-
-  .cp-product-motion {
-    display: grid;
-    place-items: center;
+  .ceb-featured :global(.cp-product) {
+    top: 0;
     width: 100%;
     height: 100%;
-    animation: cp-gentle-float 5s ease-in-out infinite;
+    mix-blend-mode: multiply;
   }
 
-  .cp-product-image {
-    display: block;
-    grid-area: 1 / 1;
+  .cp-product-orbit {
+    position: relative;
     width: 100%;
     height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    min-width: 0;
-    min-height: 0;
+  }
+
+  .cp-orbit-track {
+    position: absolute;
+    top: 48%;
+    left: 18%;
+    width: 64%;
+    height: 23%;
+    border: 1px solid rgb(90 150 184 / 17%);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  .cp-orbit-item {
+    position: absolute;
+    top: calc(45% + 9% * var(--orbit-y));
+    left: calc(50% + 32% * var(--orbit-x));
+    z-index: var(--orbit-depth, 1);
+    width: min(23%, 350px, 38svh);
+    aspect-ratio: 4 / 3;
+    overflow: clip;
+    visibility: hidden;
+    opacity: var(--orbit-opacity, 1);
+    transform: translate(-50%, -50%) scale(var(--orbit-scale));
+  }
+
+  .cp-orbit-item[data-visible] { visibility: visible; }
+  .cp-orbit-item[data-visible] { pointer-events: auto; }
+  .cp-orbit-item[inert] { pointer-events: none; }
+
+  .cp-orbit-item img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--photo-width, 100%);
+    height: 100%;
+    max-width: none;
     object-fit: contain;
-    object-position: center bottom;
-    opacity: 0;
-    filter: none;
-    transform-origin: center bottom;
-    transition: opacity 180ms linear;
+    transform: translate(var(--photo-x, -50%), var(--photo-y, -50%));
   }
 
-  .cp-product-image.is-active {
-    opacity: 1;
-  }
+  .cp-orbit-item img[data-normalized] { height: auto; }
 
   .ceb-feature-scene__interface {
     position: absolute;
@@ -353,34 +381,6 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     overflow: clip;
   }
 
-  .ceb-feature-scene__controls:not([hidden]) {
-    position: absolute;
-    z-index: 6;
-    left: 50%;
-    bottom: 7%;
-    display: flex;
-    gap: 6px;
-    transform: translateX(-50%);
-  }
-
-  .ceb-feature-scene__controls button {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 10px;
-    border: 1px solid #b0c8d8;
-    border-radius: 999px;
-    background: #fff;
-    color: #182534;
-    font: 600 12px Manrope, sans-serif;
-    cursor: pointer;
-  }
-
-  @keyframes cp-gentle-float {
-    0%,
-    100% { transform: translateY(0) rotate(-0.5deg); }
-    50% { transform: translateY(-8px) rotate(0.5deg); }
-  }
-
   @media (max-width: 780px) {
 
     .ceb-feature-scene__label {
@@ -405,11 +405,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
       margin-inline: auto;
     }
 
-    .ceb-feature-scene__controls:not([hidden]) {
-      left: 16px;
-      bottom: 48px;
-      transform: none;
-    }
+    .cp-orbit-item { width: min(26%, 190px, 35svh); }
 
     .ceb-feature-scene__catalog {
       left: 16px;
@@ -432,18 +428,12 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
       background: var(--cp-sky-top, #dcecfa);
     }
 
-    .cp-product-motion,
     .cp-cloud,
     .cp-ring-drift {
       animation: none !important;
     }
 
-    .cp-product-image {
-      transition: none;
-    }
-
     .ceb-feature-scene__title.is-active,
-    .cp-product-image.is-active,
     .ceb-feature-scene__info.is-active {
       opacity: 1;
       visibility: visible;

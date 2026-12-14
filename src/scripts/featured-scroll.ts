@@ -84,62 +84,122 @@ export function createFeaturedExit(stage: HTMLElement) {
   };
 }
 
-const AUTOPLAY_MS = 4500;
-const SCROLL_AUTOPLAY_MS = 650;
-const SCROLL_BOOST_MS = 350;
-const SCROLL_PIXELS_PER_SLIDE = 260;
+const STEP_MS = 4200;
+const SCROLL_STEP_MS = 1200;
+const ORBIT_ANGLE = (2 * Math.PI) / 3;
+const FRAME_ASPECT = 4 / 3;
+
+function fitProductPhoto(photo: HTMLImageElement) {
+  const side = 80;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = side;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context || !photo.naturalWidth || !photo.naturalHeight) return;
+
+  context.drawImage(photo, 0, 0, side, side);
+  let pixels: Uint8ClampedArray;
+  try {
+    pixels = context.getImageData(0, 0, side, side).data;
+  } catch {
+    return;
+  }
+  const rows = new Array<number>(side).fill(0);
+  const columns = new Array<number>(side).fill(0);
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      const offset = (y * side + x) * 4;
+      if (pixels[offset + 3] < 40 || Math.min(...pixels.subarray(offset, offset + 3)) > 239) continue;
+      rows[y]++;
+      columns[x]++;
+    }
+  }
+  const occupied = (value: number) => value >= 2;
+  const left = columns.findIndex(occupied);
+  const right = columns.findLastIndex(occupied);
+  const top = rows.findIndex(occupied);
+  const bottom = rows.findLastIndex(occupied);
+  if (right <= left || bottom <= top) return;
+
+  const width = (right - left + 1) / side;
+  const height = (bottom - top + 1) / side;
+  const aspect = photo.naturalWidth / photo.naturalHeight;
+  // Fit the visible product instead of the original photo's white margin.
+  const scale = Math.min(2.5, 0.9 / width, (0.86 * aspect) / (FRAME_ASPECT * height));
+  photo.style.setProperty("--photo-width", `${scale * 100}%`);
+  photo.style.setProperty("--photo-x", `${-(left + right + 1) / (2 * side) * 100}%`);
+  photo.style.setProperty("--photo-y", `${-(top + bottom + 1) / (2 * side) * 100}%`);
+  photo.dataset.normalized = "";
+}
 
 export function mountFeaturedScroll(track: HTMLElement) {
   const sticky = track.querySelector<HTMLElement>("[data-feature-sticky]");
   const stage = track.querySelector<HTMLElement>("[data-feature-scene]");
   const titles = [...track.querySelectorAll<HTMLElement>("[data-feature-title]")];
+  const items = [...track.querySelectorAll<HTMLAnchorElement>("[data-orbit-item]")];
   const photos = [...track.querySelectorAll<HTMLImageElement>("[data-feature-product]")];
   const details = [...track.querySelectorAll<HTMLElement>("[data-feature-info]")];
-  if (!sticky || !stage || titles.length < 2) return () => {};
+  const count = items.length;
+  if (!sticky || !stage || count === 0) return () => {};
 
   const exit = createFeaturedExit(stage);
-  const controls = track.querySelector<HTMLElement>("[data-feature-controls]");
-  const toggle = track.querySelector<HTMLButtonElement>("[data-feature-toggle]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const events = new AbortController();
   const { signal } = events;
-  let index = 0;
-  let progress = 0;
+  let phase = 0;
+  let front = 0;
   let previousFrame = 0;
   let frame = 0;
+  let scrollFrame = 0;
   let boostUntil = 0;
   let lastScroll = window.scrollY;
   let visible = false;
-  let paused = false;
   let hovered = false;
-  let focusedOnProduct = false;
+  let focused = false;
   let leaving = false;
 
   function prepare(photo: HTMLImageElement) {
     if (!photo.hasAttribute("src") && photo.dataset.src) photo.src = photo.dataset.src;
   }
 
-  function show(next: number) {
-    index = (next + titles.length) % titles.length;
-    prepare(photos[index]);
-    prepare(photos[(index + 1) % photos.length]);
-    titles.forEach((title, position) => {
-      const active = position === index;
-      const photo = photos[position];
-      const detail = details[position];
-      for (const element of [title, photo, detail]) {
+  function renderOrbit() {
+    items.forEach((item, index) => {
+      const offset = ((index - phase + count * 1.5) % count) - count / 2;
+      const distance = Math.abs(offset);
+      if (distance < 2.5) prepare(photos[index]);
+      const onOrbit = distance < 1.6;
+      if (item.hasAttribute("data-visible") !== onOrbit) item.toggleAttribute("data-visible", onOrbit);
+      const inactive = !onOrbit || distance > 1.36 || leaving;
+      if (item.inert !== inactive) item.inert = inactive;
+      if (!onOrbit) return;
+
+      const angle = offset * ORBIT_ANGLE;
+      const depth = Math.cos(angle);
+      item.style.setProperty("--orbit-x", String(Math.sin(angle)));
+      item.style.setProperty("--orbit-y", String(depth));
+      item.style.setProperty("--orbit-scale", String(0.9 + depth * 0.1));
+      item.style.setProperty("--orbit-opacity", String(clamp01((1.6 - distance) / 0.36)));
+      item.style.setProperty("--orbit-depth", String(Math.round((depth + 1) * 10)));
+    });
+
+    const index = Math.round(phase) % count;
+    if (index === front) return;
+    for (const [position, active] of [[front, false], [index, true]] as const) {
+      for (const element of [titles[position], details[position]]) {
         element.classList.toggle("is-active", active);
         if (active) element.removeAttribute("aria-hidden");
         else element.setAttribute("aria-hidden", "true");
       }
-      detail.inert = !active;
-    });
+      details[position].inert = !active;
+      const link = details[position].querySelector("a");
+      if (active) link?.removeAttribute("tabindex");
+      else link?.setAttribute("tabindex", "-1");
+    }
     stage?.setAttribute("aria-labelledby", titles[index].id);
+    front = index;
   }
 
   function schedule() {
-    track.classList.toggle("is-paused", paused || hovered || focusedOnProduct || document.hidden);
-    if (!visible || reduce.matches || paused || hovered || focusedOnProduct || leaving || document.hidden) {
+    if (!visible || count < 2 || reduce.matches || hovered || focused || leaving || document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
       previousFrame = 0;
@@ -151,20 +211,17 @@ export function mountFeaturedScroll(track: HTMLElement) {
   function tick(now: number) {
     frame = 0;
     if (previousFrame) {
-      const interval = now < boostUntil ? SCROLL_AUTOPLAY_MS : AUTOPLAY_MS;
-      progress += Math.min(50, now - previousFrame) / interval;
-      if (progress >= 1) {
-        progress -= 1;
-        show(index + 1);
-      }
+      const interval = now < boostUntil ? SCROLL_STEP_MS : STEP_MS;
+      phase = (phase + Math.min(50, now - previousFrame) / interval) % count;
+      renderOrbit();
     }
     previousFrame = now;
     schedule();
   }
 
   function measure() {
-    const navBottom = document.querySelector(".ceb-nav")?.getBoundingClientRect().bottom ?? 0;
-    const pin = Math.max(0, Math.ceil(navBottom));
+    scrollFrame = 0;
+    const pin = Math.max(0, Math.ceil(document.querySelector(".ceb-nav")?.getBoundingClientRect().bottom ?? 0));
     const viewport = window.visualViewport?.height ?? window.innerHeight;
     track.style.setProperty("--cp-header-offset", `${pin}px`);
     const height = Math.max(280, viewport - pin);
@@ -175,54 +232,37 @@ export function mountFeaturedScroll(track: HTMLElement) {
     const exitProgress = reduce.matches ? 0 : clamp01((travelled - hold) / exitDistance);
     exit.render(exitProgress);
     leaving = exitProgress > 0.02;
-    if (toggle) toggle.hidden = reduce.matches;
+    renderOrbit();
     schedule();
   }
 
-  function changeSlide(direction: number) {
-    progress = 0;
-    show(index + direction);
-    schedule();
-  }
-
-  track.querySelector("[data-feature-prev]")?.addEventListener("click", () => changeSlide(-1), { signal });
-  track.querySelector("[data-feature-next]")?.addEventListener("click", () => changeSlide(1), { signal });
-  toggle?.addEventListener("click", () => {
-    paused = !paused;
-    toggle.textContent = paused ? "Play" : "Pause";
-    schedule();
-  }, { signal });
-  track.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    event.preventDefault();
-    changeSlide(event.key === "ArrowLeft" ? -1 : 1);
-  }, { signal });
-  details.forEach((detail) => {
-    detail.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") hovered = true;
-      schedule();
-    }, { signal });
-    detail.addEventListener("pointerleave", () => {
-      hovered = false;
-      schedule();
-    }, { signal });
-    detail.addEventListener("focusin", () => {
-      focusedOnProduct = true;
-      schedule();
-    }, { signal });
-    detail.addEventListener("focusout", () => {
-      focusedOnProduct = false;
-      schedule();
-    }, { signal });
+  photos.forEach((photo) => {
+    photo.addEventListener("load", () => fitProductPhoto(photo), { signal });
+    if (photo.complete) fitProductPhoto(photo);
   });
+  stage.addEventListener("pointermove", (event) => {
+    const target = event.target;
+    hovered = event.pointerType === "mouse" && target instanceof Element
+      && Boolean(target.closest("[data-orbit-item], [data-feature-info] a"));
+    schedule();
+  }, { signal });
+  stage.addEventListener("pointerleave", () => {
+    hovered = false;
+    schedule();
+  }, { signal });
+  stage.addEventListener("focusin", () => {
+    focused = true;
+    schedule();
+  }, { signal });
+  stage.addEventListener("focusout", (event) => {
+    focused = event.relatedTarget instanceof Node && stage.contains(event.relatedTarget);
+    schedule();
+  }, { signal });
   window.addEventListener("scroll", () => {
     const position = window.scrollY;
-    if (visible && position > lastScroll && !paused && !hovered && !focusedOnProduct && !leaving && !reduce.matches) {
-      boostUntil = performance.now() + SCROLL_BOOST_MS;
-      progress = Math.min(1, progress + (position - lastScroll) / SCROLL_PIXELS_PER_SLIDE);
-    }
+    if (visible && position > lastScroll) boostUntil = performance.now() + 500;
     lastScroll = position;
-    measure();
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(measure);
   }, { passive: true, signal });
   window.addEventListener("resize", measure, { signal });
   window.visualViewport?.addEventListener("resize", measure, { signal });
@@ -235,12 +275,11 @@ export function mountFeaturedScroll(track: HTMLElement) {
     schedule();
   }, { threshold: 0.2 });
   observer.observe(sticky);
-  if (controls) controls.hidden = false;
-  show(0);
   measure();
 
   return () => {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(scrollFrame);
     observer.disconnect();
     events.abort();
     exit.destroy();
