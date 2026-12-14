@@ -145,15 +145,19 @@ const objects = [
   .ceb-shipping {
     --header-height: calc(clamp(12px, 1.5vw, 24px) + 10px + clamp(58px, 4.55vw, 84px));
     --box-travel: 1;
-    --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --enter-ease: cubic-bezier(0.22, 0.72, 0.24, 1);
     --shipping-progress: 0;
     --scroll-scale: 1;
     position: relative;
+    z-index: 5;
+    isolation: isolate;
+    /* Overlap the outgoing clipped scene so Safari cannot expose a fractional-pixel seam. */
+    margin-block-start: -2px;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     height: calc(100svh - var(--header-height));
     max-height: calc(100svh - var(--header-height));
-    padding: 8px 12px 8px;
+    padding: 10px 12px 8px;
     overflow: clip;
     background: #fff;
     color: #182534;
@@ -228,24 +232,25 @@ const objects = [
     pointer-events: none;
   }
   .ceb-shipping__plane-enter {
-    --plane-enter-x: 16cqw;
-    --plane-enter-y: 4cqw;
+    --plane-enter-x: 18cqw;
+    --plane-enter-y: 4.5cqw;
     position: absolute;
     top: 8%;
-    left: 0;
-    width: 100%;
+    inset-inline: 0;
+    width: min(100%, 345cqh);
+    margin-inline: auto;
     transform: translate3d(0, 0, 0);
   }
   .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__plane-enter {
-    opacity: 0.72;
-    transform: translate3d(var(--plane-enter-x), var(--plane-enter-y), 0);
+    opacity: 0.38;
+    transform: translate3d(var(--plane-enter-x), var(--plane-enter-y), 0) rotate(2.5deg);
   }
   .ceb-shipping.is-armed.is-entered .ceb-shipping__plane-enter {
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
-      transform 1.45s var(--enter-ease),
-      opacity 0.4s ease-out;
+      transform 1.65s var(--enter-ease),
+      opacity 0.7s ease-out;
   }
   .ceb-shipping__drift {
     width: 100%;
@@ -272,7 +277,7 @@ const objects = [
     transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(var(--object-rotation));
   }
   .ceb-shipping.is-armed:not(.is-entered) .ceb-shipping__object {
-    opacity: 0.78;
+    opacity: 0.34;
     transform:
       translate(-50%, -50%)
       translate3d(
@@ -280,21 +285,42 @@ const objects = [
         calc(var(--box-enter-y) * var(--box-travel)),
         0
       )
-      rotate(calc(var(--object-rotation) + var(--box-enter-turn)));
+      rotate(calc(var(--object-rotation) + var(--box-enter-turn))) scale(0.9);
   }
   .ceb-shipping.is-armed.is-entered .ceb-shipping__object {
     opacity: 1;
     transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(var(--object-rotation));
     transition:
-      transform 1.05s var(--enter-ease),
-      opacity 0.4s ease-out;
-    transition-delay: calc(250ms + (var(--box-index) * 120ms));
+      transform 1.22s var(--enter-ease),
+      opacity 0.55s ease-out;
+    transition-delay: calc(330ms + (var(--box-index) * 135ms));
   }
   .ceb-shipping__object img {
     display: block;
     width: 100%;
     height: auto;
     object-fit: contain;
+  }
+
+  .ceb-shipping__plane,
+  .ceb-shipping__object img {
+    animation: ceb-shipping-float var(--float-time, 7s) ease-in-out infinite;
+    animation-play-state: paused;
+  }
+
+  .ceb-shipping__object img {
+    --float-time: 5.8s;
+    --float-lift: -5px;
+    animation-delay: calc(var(--box-index) * -410ms);
+  }
+
+  .ceb-shipping.is-entered.is-in-view .ceb-shipping__plane,
+  .ceb-shipping.is-entered.is-in-view .ceb-shipping__object img {
+    animation-play-state: running;
+  }
+
+  @keyframes ceb-shipping-float {
+    50% { transform: translateY(var(--float-lift, -4px)); }
   }
 
   @media (max-width: 800px) {
@@ -306,9 +332,10 @@ const objects = [
       flex-direction: column;
       height: auto;
       max-height: none;
-      padding: 28px 16px 24px;
+      padding: 30px 16px 24px;
     }
     .ceb-shipping__copy { max-width: 440px; }
+    .ceb-shipping__plane-enter { width: 100%; }
     .ceb-shipping__stage {
       display: block;
       container-type: normal;
@@ -324,7 +351,7 @@ const objects = [
     }
   }
   @media (max-height: 820px) and (min-width: 801px) {
-    .ceb-shipping { padding-top: 4px; }
+    .ceb-shipping { padding-top: 6px; }
     .ceb-shipping__copy h2 { font-size: clamp(28px, 3.2vw, 42px); }
     .ceb-shipping__copy p { margin-top: 6px; font-size: 14px; }
     .ceb-shipping__cta { margin-top: 10px; min-height: 40px; }
@@ -343,6 +370,8 @@ const objects = [
       transition: none;
     }
     .ceb-shipping__drift { transform: none; }
+    .ceb-shipping__plane,
+    .ceb-shipping__object img { animation: none; }
     .ceb-shipping__object,
     .ceb-shipping.is-armed .ceb-shipping__object,
     .ceb-shipping.is-armed.is-entered .ceb-shipping__object {
