@@ -243,7 +243,6 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     top: 0;
     width: 100%;
     height: 100%;
-    mix-blend-mode: multiply;
   }
 
   .cp-product-orbit {
@@ -288,6 +287,8 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
     height: 100%;
     max-width: none;
     object-fit: contain;
+    -webkit-mask: var(--photo-mask, none) center / 100% 100% no-repeat;
+    mask: var(--photo-mask, none) center / 100% 100% no-repeat;
     transform: translate(var(--photo-x, -50%), var(--photo-y, -50%));
   }
 
