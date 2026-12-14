@@ -1,6 +1,7 @@
 const VARS = [
   "--hero-y",
   "--hero-opacity",
+  "--hero-overflow",
   "--frame-inset",
   "--frame-radius",
   "--warehouse-scale",
@@ -12,12 +13,14 @@ const VARS = [
 export function mountCebScrollStory(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>(".ceb-scroll-stage");
   const hero = root.querySelector<HTMLElement>(".ceb-scroll-hero");
+  const intro = hero?.querySelector<HTMLElement>(".ceb-front");
   const sentence = root.querySelector<HTMLElement>("[data-scroll-words]");
   const lines = [...root.querySelectorAll<HTMLElement>("[data-scroll-line]")];
   const book = root.querySelector<HTMLElement>(":scope > .ceb-book");
-  if (!stage || !hero || !sentence) return () => {};
+  if (!stage || !hero || !intro || !sentence) return () => {};
 
-  const scrollMotion = window.matchMedia("(min-width: 800px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = window.matchMedia("(max-width: 799px)");
   const originalText = sentence.textContent?.trim() ?? "";
   const words = originalText.split(/\s+/).filter(Boolean).map((word) => {
     const span = document.createElement("span");
@@ -42,7 +45,7 @@ export function mountCebScrollStory(root: HTMLElement) {
 
   function draw() {
     frame = 0;
-    if (!scrollMotion.matches) {
+    if (reduced.matches) {
       root.removeAttribute("data-scroll-ready");
       page.removeAttribute("data-ceb-scroll");
       root.style.cssText = "";
@@ -57,14 +60,17 @@ export function mountCebScrollStory(root: HTMLElement) {
     root.setAttribute("data-scroll-ready", "");
 
     const height = stage.getBoundingClientRect().height || window.innerHeight;
-    const travel = Math.max(1, root.offsetHeight - height);
-    const progress = clamp(-root.getBoundingClientRect().top / travel);
     const set = (name: string, value: string) => root.style.setProperty(name, value);
+    const overflow = mobile.matches ? Math.max(0, intro.scrollHeight - height) : 0;
+    set("--hero-overflow", `${overflow}px`);
+    const travel = Math.max(1, root.offsetHeight - height - overflow);
+    const scroll = Math.max(0, -root.getBoundingClientRect().top);
+    const progress = clamp((scroll - overflow) / travel);
 
     const exit = range(progress, 0, 0.18);
-    set("--hero-y", `${-exit * height * 1.15}px`);
+    set("--hero-y", `${-Math.min(scroll, overflow) - exit * height * 1.15}px`);
     set("--hero-opacity", `${1 - range(progress, 0.12, 0.18)}`);
-    set("--frame-inset", `${24 * (1 - exit)}px`);
+    set("--frame-inset", `${(mobile.matches ? 12 : 24) * (1 - exit)}px`);
     set("--frame-radius", `${40 * (1 - exit)}px`);
     const gone = exit > 0.98;
     hero.inert = gone;
@@ -104,10 +110,11 @@ export function mountCebScrollStory(root: HTMLElement) {
   window.addEventListener("scroll", requestDraw, { ...options, passive: true });
   window.addEventListener("resize", requestDraw, options);
   window.addEventListener("pageshow", requestDraw, options);
-  scrollMotion.addEventListener("change", requestDraw, options);
+  reduced.addEventListener("change", requestDraw, options);
   const resize = new ResizeObserver(requestDraw);
   resize.observe(root);
   resize.observe(stage);
+  resize.observe(intro);
   draw();
 
   return () => {
