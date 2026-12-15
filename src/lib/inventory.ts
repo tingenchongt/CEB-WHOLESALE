@@ -4,7 +4,7 @@ import type { Query } from "./db.ts";
 import { sql } from "./db.ts";
 import { hashPassword } from "./auth.ts";
 import { isRetiredProduct } from "./catalog-policy.ts";
-import { loadInventorySnapshot } from "./inventory-snapshot.ts";
+import { listNewestFirst, loadInventorySnapshot } from "./inventory-snapshot.ts";
 import { buildCatalog, hasAvailableStock, isVerifiedUpc, publicImage, type StockRow } from "./stock-catalog.ts";
 
 const PUBLIC_KEYS = [
@@ -365,7 +365,7 @@ export async function listPublicProducts(): Promise<PublicProduct[]> {
   const rows = await sql<ProductRow>(
     `SELECT ${PRODUCT_COLUMNS} FROM products WHERE visibility = 'visible' ORDER BY sort_order, name`,
   );
-  return rows.map(toPublicProduct);
+  return (await listNewestFirst(rows)).map((row, order) => ({ ...toPublicProduct(row), order }));
 }
 
 export async function listAdminProducts(): Promise<AdminProduct[]> {
