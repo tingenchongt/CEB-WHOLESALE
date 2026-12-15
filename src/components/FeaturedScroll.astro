@@ -82,7 +82,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
                 <span>{product.brand}</span>
                 {product.detail && <p>{product.detail}</p>}
                 <a href={`/products/${product.id}/`} tabindex={index === 0 ? undefined : -1}>
-                  View product <span aria-hidden="true">↗</span>
+                  View product
                 </a>
               </div>
             ))}
@@ -344,7 +344,6 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
   .ceb-feature-scene__info a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     min-height: 0;
     padding: 6px 11px;
     border-radius: 999px;
@@ -400,8 +399,8 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
 
     .ceb-feature-scene__title {
       top: calc(var(--home-nav-clearance) + 23px);
-      width: min(calc(100% - 36px), 24ch);
-      font-size: clamp(1.35rem, min(6vw, 5.4svh), 2.75rem);
+      width: min(calc(100% - 32px), 27ch);
+      font-size: clamp(1.65rem, min(7.6vw, 6.2svh), 3.35rem);
       line-height: 1.04;
       color: #24618b;
       -webkit-text-fill-color: #24618b;
@@ -434,7 +433,20 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
       background: #0865c4;
     }
 
-    .cp-orbit-item { width: min(26%, 190px, 35svh); }
+    .cp-product-orbit { --orbit-center-y: clamp(49%, 330px, 53%); }
+
+    .cp-orbit-track {
+      top: var(--orbit-center-y);
+      left: 21%;
+      width: 58%;
+      height: 16%;
+    }
+
+    .cp-orbit-item {
+      top: calc(var(--orbit-center-y) + 8% * var(--orbit-y));
+      left: calc(50% + 29% * var(--orbit-x));
+      width: min(36%, 240px, 27svh);
+    }
 
     .ceb-feature-scene__catalog {
       position: static;
