@@ -40,7 +40,7 @@ const { featured } = Astro.props;
     <div class="ceb-scroll-hero">
       <section class="ceb-front" aria-labelledby="ceb-heading">
         <div class="ceb-copy">
-          <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply brand-name electronics in bulk.</h1>
+          <h1 id="ceb-heading" class="ceb-headline" data-ceb-reveal>We supply <span>brand-name</span> electronics in bulk.</h1>
           <p data-ceb-reveal style="--ceb-delay:475ms">{description}</p>
           <div class="ceb-cta-row ceb-motion-actions" data-ceb-reveal style="--ceb-delay:535ms">
             <a class="ceb-catalog ceb-motion-primary" href="/products/">
@@ -49,7 +49,7 @@ const { featured } = Astro.props;
                 <span class="ceb-roll-out">View Catalog</span>
                 <span class="ceb-roll-in" aria-hidden="true">View Catalog</span>
               </span>
-              <span class="ceb-motion-dot" aria-hidden="true"></span>
+              <span class="ceb-motion-arrow" aria-hidden="true">↗</span>
             </a>
             <a class="ceb-quote ceb-motion-quote" href="/quote/">
               <span class="ceb-roll">
@@ -59,7 +59,6 @@ const { featured } = Astro.props;
               <span class="ceb-motion-arrow" aria-hidden="true">→</span>
             </a>
           </div>
-          <a class="ceb-whatsapp-mobile" href={company.whatsappHref} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
         </div>
         <div class="ceb-brands" data-ceb-reveal style="--ceb-delay:655ms">
           <p id="ceb-brands-label">Brands we carry</p>
