@@ -50,7 +50,10 @@ export function mountCebScrollStory(root: HTMLElement) {
       page.removeAttribute("data-ceb-scroll");
       root.style.cssText = "";
       hero.inert = false;
-      if (book) book.inert = false;
+      const headerBottom = document.querySelector(".ceb-header-layer")?.getBoundingClientRect().bottom ?? 0;
+      const gone = mobile.matches && intro.getBoundingClientRect().bottom <= headerBottom;
+      root.toggleAttribute("data-hero-exited", gone);
+      if (book) book.inert = gone;
       words.forEach((word) => word.removeAttribute("style"));
       lines.forEach((line) => line.removeAttribute("style"));
       return;
@@ -73,6 +76,7 @@ export function mountCebScrollStory(root: HTMLElement) {
     set("--frame-inset", `${mobile.matches ? 0 : 24 * (1 - exit)}px`);
     set("--frame-radius", `${mobile.matches ? 0 : 40 * (1 - exit)}px`);
     const gone = exit > 0.98;
+    root.toggleAttribute("data-hero-exited", gone);
     hero.inert = gone;
     if (book) book.inert = gone;
 
@@ -123,6 +127,7 @@ export function mountCebScrollStory(root: HTMLElement) {
     resize.disconnect();
     cancelAnimationFrame(frame);
     root.removeAttribute("data-scroll-ready");
+    root.removeAttribute("data-hero-exited");
     page.removeAttribute("data-ceb-scroll");
     VARS.forEach((name) => root.style.removeProperty(name));
     hero.inert = false;

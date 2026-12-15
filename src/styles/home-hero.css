@@ -195,7 +195,8 @@ html[data-nav-blur] .ceb-page-blur {
   right: calc(var(--edge) + 10px);
 }
 .ceb-cta-motion {
-  --cta-blue: var(--ceb-blue, #0071e3);
+  --cta-ink: #172b3d;
+  --cta-paper: #f7f4ec;
   --cta-ease: cubic-bezier(.22, 1, .36, 1);
 }
 .ceb-motion-primary,
@@ -242,12 +243,12 @@ html[data-nav-blur] .ceb-page-blur {
   overflow: hidden;
   height: 44px;
   padding: 0 17px;
-  gap: 20px;
+  gap: 12px;
   border-radius: 999px;
-  background: var(--cta-blue);
+  background: var(--cta-paper);
+  color: var(--cta-ink);
 }
 .ceb-motion-primary .ceb-roll { z-index: 1; }
-.ceb-motion-primary .ceb-roll-in { color: #102237; }
 .ceb-motion-fill {
   position: absolute;
   right: 22px;
@@ -255,20 +256,20 @@ html[data-nav-blur] .ceb-page-blur {
   width: 560px;
   height: 560px;
   border-radius: 50%;
-  background: white;
+  background: #fff;
+  opacity: var(--active);
   pointer-events: none;
   transform: translate(50%, -50%) scale(calc(.017857 + var(--active) * .982143));
   transition: transform 440ms var(--cta-ease);
 }
-.ceb-motion-dot {
-  position: relative;
-  flex: 0 0 10px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: white;
+.ceb-motion-quote {
+  min-height: 44px;
+  gap: 7px;
+  padding-inline: 15px 10px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
+  background: rgb(13 29 44 / 70%);
 }
-.ceb-motion-quote { min-height: 44px; gap: 12px; }
 .ceb-motion-arrow {
   position: relative;
   isolation: isolate;
@@ -285,7 +286,7 @@ html[data-nav-blur] .ceb-page-blur {
   inset: 0;
   z-index: -1;
   border-radius: 50%;
-  background: var(--cta-blue);
+  background: rgb(255 255 255 / 20%);
   opacity: var(--active);
   transform: scale(calc(.35 + var(--active) * .65));
   transition: transform 300ms var(--cta-ease), opacity 180ms ease;
@@ -363,12 +364,12 @@ html[data-nav-blur] .ceb-page-blur {
   outline: 2px solid white;
   outline-offset: 4px;
 }
-.ceb-motion-book:focus-visible { background: var(--cta-blue); }
+.ceb-motion-book:focus-visible { background: var(--cta-ink); }
 @media (hover: hover) and (pointer: fine) {
   .ceb-motion-primary:hover,
   .ceb-motion-quote:hover,
   .ceb-motion-book:hover { --active: 1; }
-  .ceb-motion-book:hover { background: var(--cta-blue); }
+  .ceb-motion-book:hover { background: var(--cta-ink); }
 }
 .ceb-headline {
   margin: 0;
@@ -413,7 +414,6 @@ html[data-nav-blur] .ceb-page-blur {
   .ceb-deal-slot { grid-row: 2; }
   .ceb-brands { grid-row: 3; }
 }
-.ceb-whatsapp-mobile { display: none; }
 .ceb-menu-whatsapp { display: none; }
 @media (max-width: 799px) {
   .ceb-home {
@@ -431,42 +431,41 @@ html[data-nav-blur] .ceb-page-blur {
     flex-shrink: 0;
     grid-template-rows: repeat(3, max-content);
     align-content: safe center;
-    gap: 16px;
-    padding-block: calc(94px + var(--home-safe-top)) calc(20px + var(--home-safe-bottom));
+    gap: clamp(14px, 2.5dvh, 22px);
+    padding-block: var(--home-nav-clearance) calc(24px + var(--home-safe-bottom));
     text-align: center;
   }
   .ceb-scroll-hero .ceb-headline {
+    max-inline-size: 23ch;
     margin-inline: auto;
-    font-size: clamp(27px, 7.8vw, 42px);
-    line-height: 1.08;
+    font-size: clamp(24px, 6.35vw, 34px);
+    line-height: 1.13;
   }
+  .ceb-scroll-hero .ceb-headline span { white-space: nowrap; }
   .ceb-scroll-hero .ceb-copy p {
+    max-inline-size: 36ch;
     margin-block-start: 12px;
     margin-inline: auto;
-    font-size: 15px;
-    line-height: 1.4;
+    font-size: .875rem;
+    line-height: 1.5;
   }
-  .ceb-scroll-hero .ceb-cta-row { justify-content: center; margin-block-start: 16px; }
+  .ceb-scroll-hero .ceb-cta-row { justify-content: center; gap: 10px; margin-block-start: 18px; }
   .ceb-scroll-hero .ceb-deal-slot { text-align: start; }
   .ceb-nav { inline-size: auto; block-size: 50px; height: 50px; max-width: calc(100% - 70px); }
-  .ceb-book { --booking-height: 50px; block-size: 50px; height: 50px; gap: 20px; }
-  .ceb-scroll-story > .ceb-book,
-  html[data-ceb-scroll] .ceb-scroll-story > .ceb-book,
-  .ceb-scroll-story[data-scroll-ready] > .ceb-book { display: none; }
+  .ceb-scroll-story > .ceb-book {
+    --booking-height: 50px;
+    block-size: var(--booking-height);
+    top: calc(var(--edge) + 10px + var(--home-safe-top));
+    gap: 0;
+    padding: 0;
+    box-shadow: 0 4px 16px rgb(5 16 28 / 35%);
+  }
+  .ceb-scroll-story > .ceb-book .ceb-motion-avatar > img { opacity: 1; }
+  .ceb-scroll-story > .ceb-book :is(.ceb-roll, .ceb-motion-you, .ceb-motion-connector) { display: none; }
+  .ceb-scroll-story[data-hero-exited] > .ceb-book { visibility: hidden; }
+  .ceb-home:not(:has(.ceb-scroll-story[data-hero-exited])) > .ceb-header-layer .ceb-quote-cart { display: none; }
   .ceb-link-rail { display: none; }
   .ceb-menu-whatsapp { display: block; }
-  .ceb-whatsapp-mobile {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 14px;
-    padding: 0 16px;
-    border-radius: 999px;
-    background: #fff;
-    color: #15171a;
-    font: 500 15px/1 Manrope, Inter, sans-serif;
-    text-decoration: none;
-  }
   .ceb-quote-cart { width: 50px; height: 50px; flex: none; }
   .ceb-nav .ceb-mark { inline-size: 64px; }
 }
@@ -735,6 +734,8 @@ html[data-ceb-scroll] [data-scroll-words] { visibility: hidden; }
   .ceb-scroll-story[data-scroll-ready] { height: calc(var(--home-screen) * 5 + var(--hero-overflow, 0px)); }
   html[data-ceb-scroll] .ceb-scroll-stage,
   .ceb-scroll-story[data-scroll-ready] .ceb-scroll-stage { height: var(--home-screen); }
+  html[data-ceb-scroll] .ceb-scroll-story > .ceb-book,
+  .ceb-scroll-story[data-scroll-ready] > .ceb-book { transform: none; }
   html[data-ceb-scroll] .ceb-scroll-story ~ .ceb-featured-handoff,
   .ceb-scroll-story[data-scroll-ready] ~ .ceb-featured-handoff { margin-top: calc(-1 * var(--home-screen)); }
   [data-scroll-ready] [data-scroll-line] { white-space: normal; }
@@ -748,7 +749,7 @@ html[data-ceb-scroll] [data-scroll-words] { visibility: hidden; }
   }
   .ceb-scroll-first p,
   .ceb-scroll-second [aria-hidden="true"] {
-    font-size: clamp(24px, 6.8vw, 38px);
+    font-size: clamp(23px, 6.15vw, 34px);
     text-wrap: balance;
   }
   .ceb-scroll-white { background: #f7fbfe; }
