@@ -1,5 +1,5 @@
 ---
-import { randomInt } from "node:crypto";
+import { highlightedProductIds } from "../lib/inventory-snapshot";
 import CatalogIntro from "../components/CatalogIntro.astro";
 import FeaturedScroll from "../components/FeaturedScroll.astro";
 import HomeHero from "../components/HomeHero.astro";
@@ -11,8 +11,12 @@ import { listPublicDetails } from "../lib/product-content";
 import { listingIdentity } from "../lib/product-seo";
 import { company } from "../data/site";
 
-const candidates = (await listPublicDetails())
-  .filter((product) => !product.mixed && product.images[0]?.src
+export const prerender = false;
+Astro.response.headers.set("Cache-Control", "no-cache");
+
+const highlighted = await highlightedProductIds();
+const featured = (await listPublicDetails())
+  .filter((product) => highlighted.has(product.id) && !product.mixed && product.images[0]?.src
     && !/\bvictus\b|15-fa2013dx/i.test([product.name, product.model].join(" ")))
   .map((product) => {
     const listing = listingIdentity(product);
@@ -25,18 +29,12 @@ const candidates = (await listPublicDetails())
     };
   });
 
-for (let index = candidates.length - 1; index > 0; index--) {
-  const other = randomInt(index + 1);
-  [candidates[index], candidates[other]] = [candidates[other], candidates[index]];
-}
-
-const featured = candidates.slice(0, 15);
 ---
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
   <link slot="head" rel="preload" as="image" href="/images/hero-warehouse.webp" type="image/webp" fetchpriority="high" />
   <HomeHero featured={featured} />
   <div class="ceb-featured-handoff">
-    <FeaturedScroll products={featured} />
+    <FeaturedScroll products={featured} label="New arrivals" />
   </div>
   <WholesaleShipping />
   <WhyCeb />

@@ -11,12 +11,14 @@ import {
   isVerifiedUpc,
   matchExistingSlug,
   publicCards,
+  publicImage,
   selectProducts,
   type StockRow,
 } from "./stock-catalog.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const rows = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
+const archive = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
+const rows = archive.filter((row) => row.snapshotDate === "2026-12-10");
 
 describe("stock catalog", () => {
   it("keeps every December 10 source row and a public card for each identity", () => {
@@ -28,7 +30,7 @@ describe("stock catalog", () => {
     assert.equal(publicCards(rows).length, catalog.length);
     for (const row of rows) {
       assert.equal(typeof row.upc === "string" || row.upc === null, true);
-      assert.equal(fs.existsSync(path.join(root, "public/images/stock", row.image.replace(/^assets\//, ""))), true);
+      assert.equal(fs.existsSync(path.join(root, "public", publicImage(row.image))), true);
     }
   });
 

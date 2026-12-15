@@ -13,6 +13,7 @@ process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
 process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
+const { loadInventorySnapshot, highlightedProductIds } = await import("./inventory-snapshot.ts");
 const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys, dashboardSummary } = await import("./inventory.ts");
 const { authenticate, changeAdminPassword, updateAdminProfile } = await import("./auth.ts");
 
@@ -28,8 +29,8 @@ describe("admin inventory", () => {
   it("keeps every source row and one product per identity, with the duplicate unconfirmed", async () => {
     const sources = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM source_rows");
     const products = await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products");
-    assert.equal(Number(sources[0]?.count), 658);
-    assert.equal(Number(products[0]?.count), 653);
+    assert.ok(Number(sources[0]?.count) >= 658);
+    assert.ok(Number(products[0]?.count) >= 653);
     const linked = await sql<{ count: number | string }>(
       "SELECT COUNT(*) AS count FROM product_sources WHERE product_id = $1",
       ["ceb-044"],
@@ -47,9 +48,7 @@ describe("admin inventory", () => {
 
   it("does not put prices or quantities in the public catalog", async () => {
     const products = await listPublicProducts();
-    assert.equal(products.length, 59);
-    assert.equal(products.some((product) => product.id === "ceb-001"), false);
-    assert.equal(products.some((product) => product.id === "ceb-004"), true);
+    assert.deepEqual(new Set(products.map((product) => product.id)), new Set((await loadInventorySnapshot()).ids));
     for (const product of products) {
       assert.deepEqual(Object.keys(product).sort(), [...publicProductKeys()].sort());
       assert.equal("priceUsd" in product, false);
@@ -118,9 +117,9 @@ describe("admin inventory", () => {
 
   it("counts confirmed stock separately and refuses role changes", async () => {
     const before = await dashboardSummary();
-    assert.equal(before.totalProducts, 653);
+    assert.ok(before.totalProducts >= 653);
     assert.equal(before.confirmedUnits, 0);
-    assert.equal(before.needsConfirmation, 653);
+    assert.equal(before.needsConfirmation, before.totalProducts);
     const staff = await sql<{ id: string }>("SELECT id FROM admins LIMIT 1");
     const id = staff[0]?.id ?? "";
     const blocked = await updateAdminProfile(id, { name: "CEB Admin", role: "owner" });
@@ -132,5 +131,15 @@ describe("admin inventory", () => {
     assert.equal("status" in wrong && wrong.status, 403);
     const changed = await changeAdminPassword(id, password, `${password}-next-value`);
     assert.equal("ok" in changed, true);
+  });
+
+  it("highlights a product until exactly fourteen days after first publication", async () => {
+    const raw = await import("../../data/catalog/first-published.json", { with: { type: "json" } });
+    const [id, published] = Object.entries(raw.default)[0]!;
+    const start = Date.parse(published);
+    const end = start + 14 * 24 * 60 * 60 * 1000;
+    assert.equal((await highlightedProductIds(start - 1)).has(id), false);
+    assert.equal((await highlightedProductIds(end - 1)).has(id), true);
+    assert.equal((await highlightedProductIds(end)).has(id), false);
   });
 });

@@ -4,6 +4,7 @@ import type { Query } from "./db.ts";
 import { sql } from "./db.ts";
 import { hashPassword } from "./auth.ts";
 import { isRetiredProduct } from "./catalog-policy.ts";
+import { loadInventorySnapshot } from "./inventory-snapshot.ts";
 import { buildCatalog, hasAvailableStock, isVerifiedUpc, publicImage, type StockRow } from "./stock-catalog.ts";
 
 const PUBLIC_KEYS = [
@@ -160,68 +161,109 @@ export async function seedInventory(run: Query = sql): Promise<void> {
   if (Number(existing[0]?.count ?? 0) > 0) return;
   const file = path.join(process.cwd(), "data", "inventory", "stock-products.json");
   const rows = JSON.parse(await readFile(file, "utf8")) as StockRow[];
-  for (const row of rows) {
-    await run(
-      `INSERT INTO source_rows (
-        id, source_title, name, brand, category, model, sku, upc, raw_identifier, item,
-        stock, price_cents, image, source_card_page, source_stock_page, snapshot_date, review_flags
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
-      [
-        row.id,
-        row.sourceTitle,
-        row.name,
-        row.brand,
-        row.category,
-        row.model,
-        row.sku,
-        row.upc,
-        row.rawIdentifier,
-        row.item,
-        row.stock,
-        dollarsToCents(row.priceUSD),
-        publicImage(row.image),
-        row.sourceCardPage,
-        row.sourceStockPage,
-        row.snapshotDate,
-        JSON.stringify(row.reviewFlags ?? []),
-      ],
-    );
-  }
   const now = new Date().toISOString();
   const groups = buildCatalog(rows);
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index];
     if (!group) continue;
-    const key = group.upc || group.sourceTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
     const visibility = isRetiredProduct(group.id) || !hasAvailableStock(group.sourceRows) ? "archived" : "visible";
-    await run(
-      `INSERT INTO products (
-        id, group_key, name, brand, category, model, sku, upc, raw_identifier, item, source_title, image,
-        price_cents, stock_qty, snapshot_date, inventory_updated_at, visibility, sort_order, created_at, updated_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULL,NULL,$13,NULL,$14,$15,$16,$16)`,
-      [
-        group.id,
-        key,
-        group.name,
-        group.brand,
-        group.category,
-        group.model,
-        group.sku,
-        group.upc,
-        group.rawIdentifier,
-        group.item,
-        group.sourceTitle,
-        publicImage(group.image),
-        group.snapshotDate,
-        visibility,
-        index,
-        now,
-      ],
-    );
-    for (const source of group.sourceRows) {
-      await run("INSERT INTO product_sources (product_id, source_id) VALUES ($1, $2)", [group.id, source.id]);
-    }
+    await insertArchiveProduct(run, group, index, now, visibility);
   }
+}
+
+async function insertArchiveSource(run: Query, row: StockRow): Promise<void> {
+  await run(
+    `INSERT INTO source_rows (
+      id, source_title, name, brand, category, model, sku, upc, raw_identifier, item,
+      stock, price_cents, image, source_card_page, source_stock_page, snapshot_date, review_flags
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+     ON CONFLICT (id) DO NOTHING`,
+    [
+      row.id,
+      row.sourceTitle,
+      row.name,
+      row.brand,
+      row.category,
+      row.model,
+      row.sku,
+      row.upc,
+      row.rawIdentifier,
+      row.item,
+      row.stock,
+      dollarsToCents(row.priceUSD),
+      publicImage(row.image),
+      row.sourceCardPage,
+      row.sourceStockPage,
+      row.snapshotDate,
+      JSON.stringify(row.reviewFlags ?? []),
+    ],
+  );
+}
+
+async function insertArchiveProduct(
+  run: Query,
+  group: ReturnType<typeof buildCatalog>[number],
+  index: number,
+  now: string,
+  visibility: "visible" | "archived",
+) {
+  const key = group.upc || group.sourceTitle.toLowerCase().replace(/[^a-z0-9]/g, "");
+  await run(
+    `INSERT INTO products (
+      id, group_key, name, brand, category, model, sku, upc, raw_identifier, item, source_title, image,
+      price_cents, stock_qty, snapshot_date, inventory_updated_at, visibility, sort_order, created_at, updated_at
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULL,NULL,$13,NULL,$14,$15,$16,$16)`,
+    [
+      group.id,
+      key,
+      group.name,
+      group.brand,
+      group.category,
+      group.model,
+      group.sku,
+      group.upc,
+      group.rawIdentifier,
+      group.item,
+      group.sourceTitle,
+      publicImage(group.image),
+      group.snapshotDate,
+      visibility,
+      index,
+      now,
+    ],
+  );
+  for (const source of group.sourceRows) {
+    await insertArchiveSource(run, source);
+    await run("INSERT INTO product_sources (product_id, source_id) VALUES ($1, $2)", [group.id, source.id]);
+  }
+}
+
+export async function applyInventorySnapshot(run: Query): Promise<void> {
+  const snapshot = await loadInventorySnapshot();
+  const file = path.join(process.cwd(), "data", "inventory", "stock-products.json");
+  const archive = buildCatalog(JSON.parse(await readFile(file, "utf8")) as StockRow[]);
+  const archiveById = new Map(archive.map((group, order) => [group.id, { group, order }]));
+  for (const id of snapshot.ids) {
+    if (!archiveById.has(id) || isRetiredProduct(id)) throw new Error(`Invalid current-stock product: ${id}`);
+  }
+  const existing = new Set((await run<{ id: string }>("SELECT id FROM products")).map(({ id }) => id));
+  const now = new Date().toISOString();
+  for (const id of snapshot.ids) {
+    if (existing.has(id)) continue;
+    const entry = archiveById.get(id)!;
+    await insertArchiveProduct(run, entry.group, entry.order, now, "archived");
+  }
+  // Archive sales listings by changing visibility. Product content and quote history retain their IDs.
+  await run(
+    `UPDATE products SET visibility = 'archived', updated_at = $2
+     WHERE visibility <> 'archived' AND NOT (id = ANY($1::text[]))`,
+    [snapshot.ids, now],
+  );
+  await run(
+    `UPDATE products SET visibility = 'visible', snapshot_date = $2, updated_at = $3
+     WHERE id = ANY($1::text[]) AND (visibility <> 'visible' OR snapshot_date IS DISTINCT FROM $2)`,
+    [snapshot.ids, snapshot.date, now],
+  );
 }
 
 export async function seedAdmin(run: Query = sql): Promise<void> {
@@ -397,7 +439,9 @@ export function validateProduct(input: ProductInput, partial = false): { error: 
 
 function isSafeImage(value: string): boolean {
   if (value.includes("..") || value.includes("\\") || value.includes("?")) return false;
-  return /^\/images\/stock\/[A-Za-z0-9._-]+$/.test(value) || /^\/product-images\/[A-Za-z0-9.-]+\.(?:jpg|jpeg|png|webp)$/.test(value);
+  return /^\/images\/stock\/[A-Za-z0-9._-]+$/.test(value)
+    || /^\/images\/catalog\/ceb-\d+\/[A-Za-z0-9.-]+\.(?:jpg|jpeg|png|webp|avif)$/.test(value)
+    || /^\/product-images\/[A-Za-z0-9.-]+\.(?:jpg|jpeg|png|webp)$/.test(value);
 }
 
 async function writeAudit(productId: string, adminId: string, email: string, field: string, previousValue: string | null, newValue: string | null): Promise<void> {

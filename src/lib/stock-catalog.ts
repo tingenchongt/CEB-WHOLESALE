@@ -115,6 +115,7 @@ export function searchText(product: Pick<CatalogGroup, "sourceTitle" | "brand" |
 }
 
 export function publicImage(path: string): string {
+  if (path.startsWith("/images/catalog/")) return path;
   const file = path.replace(/^assets\//, "");
   return `/images/stock/${file}`;
 }

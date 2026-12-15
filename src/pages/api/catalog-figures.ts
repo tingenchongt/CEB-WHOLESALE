@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 
+export const prerender = false;
+
 import { loadCatalogProof } from "../../lib/catalog-figures";
 
 export const GET: APIRoute = async () => {

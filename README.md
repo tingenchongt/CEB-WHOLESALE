@@ -2,6 +2,8 @@
 
 Public website for CEB Wholesale Inc. Pages use Astro, the shared header and footer, and the routes already in `src/pages`.
 
+For daily Cards_InStock updates, see the [inventory and listing archive workflow](docs/inventory-workflow.md).
+
 ```sh
 npm run dev
 npm run build
