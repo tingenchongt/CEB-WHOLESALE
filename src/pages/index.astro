@@ -1,5 +1,5 @@
 ---
-import { highlightedProductIds } from "../lib/inventory-snapshot";
+import { activeHighlightExpiries } from "../lib/inventory-snapshot";
 import CatalogIntro from "../components/CatalogIntro.astro";
 import FeaturedScroll from "../components/FeaturedScroll.astro";
 import HomeHero from "../components/HomeHero.astro";
@@ -11,10 +11,7 @@ import { listPublicDetails } from "../lib/product-content";
 import { listingIdentity } from "../lib/product-seo";
 import { company } from "../data/site";
 
-export const prerender = false;
-Astro.response.headers.set("Cache-Control", "no-cache");
-
-const highlighted = await highlightedProductIds();
+const highlighted = await activeHighlightExpiries();
 const featured = (await listPublicDetails())
   .filter((product) => highlighted.has(product.id) && !product.mixed && product.images[0]?.src
     && !/\bvictus\b|15-fa2013dx/i.test([product.name, product.model].join(" ")))
@@ -22,6 +19,7 @@ const featured = (await listPublicDetails())
     const listing = listingIdentity(product);
     return {
       id: product.id,
+      expiresAt: highlighted.get(product.id)!,
       name: listing.heading.replace(/\s+\(newest(?=\s+\(|$)/i, ""),
       brand: listing.brand,
       detail: listing.keySpec ?? listing.model ?? "",
@@ -33,9 +31,11 @@ const featured = (await listPublicDetails())
 <Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
   <link slot="head" rel="preload" as="image" href="/images/hero-warehouse.webp" type="image/webp" fetchpriority="high" />
   <HomeHero featured={featured} />
-  <div class="ceb-featured-handoff">
-    <FeaturedScroll products={featured} label="New arrivals" />
-  </div>
+  {featured.length > 0 && (
+    <div class="ceb-featured-handoff" data-featured-handoff>
+      <FeaturedScroll products={featured} label="New arrivals" />
+    </div>
+  )}
   <WholesaleShipping />
   <WhyCeb />
   <CatalogIntro />

@@ -107,7 +107,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
   const events = new AbortController();
   const { signal } = events;
   let phase = 0;
-  let front = 0;
+  let front = -1;
   let previousFrame = 0;
   let frame = 0;
   let scrollFrame = 0;
@@ -143,7 +143,7 @@ export function mountFeaturedScroll(track: HTMLElement) {
 
     const index = Math.round(phase) % count;
     if (index === front) return;
-    for (const [position, active] of [[front, false], [index, true]] as const) {
+    for (const [position, active] of titles.map((_, position) => [position, position === index] as const)) {
       for (const element of [titles[position], details[position]]) {
         element.classList.toggle("is-active", active);
         if (active) element.removeAttribute("aria-hidden");

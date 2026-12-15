@@ -6,7 +6,7 @@ import CloudPedestalBackground from "./CloudPedestalBackground.astro";
 import { nav } from "../data/site";
 
 interface Props {
-  products: { id: string; name: string; brand: string; detail: string; image: { src: string; alt: string } }[];
+  products: { id: string; expiresAt: number; name: string; brand: string; detail: string; image: { src: string; alt: string } }[];
   label?: string;
 }
 
@@ -31,6 +31,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
               <h2
                 id={`featured-name-${product.id}`}
                 class:list={["ceb-feature-scene__title", { "is-active": index === 0 }]}
+                data-highlight-expiry={product.expiresAt}
                 data-feature-title
                 aria-hidden={index === 0 ? undefined : "true"}
               >
@@ -48,6 +49,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
               return (
                 <a
                   class="cp-orbit-item"
+                  data-highlight-expiry={product.expiresAt}
                   data-orbit-item
                   data-visible={visible ? "true" : undefined}
                   href={`/products/${product.id}/`}
@@ -73,6 +75,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
             {products.map((product, index) => (
               <div
                 class:list={["ceb-feature-scene__info", { "is-active": index === 0 }]}
+                data-highlight-expiry={product.expiresAt}
                 data-feature-info
                 aria-hidden={index === 0 ? undefined : "true"}
               >
@@ -92,6 +95,7 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
 )}
 
 <script>
+  import { mountExpiringHighlights } from "../scripts/expiring-highlights";
   import { mountFeaturedScroll } from "../scripts/featured-scroll";
 
   const cleanups = new Map<HTMLElement, () => void>();
@@ -99,7 +103,9 @@ const catalog = nav.find((item) => item.label === "Products")?.href ?? "/product
   function boot() {
     document.querySelectorAll<HTMLElement>("[data-feature-scroll]").forEach((root) => {
       if (cleanups.has(root)) return;
-      cleanups.set(root, mountFeaturedScroll(root));
+      cleanups.set(root, mountExpiringHighlights(root, mountFeaturedScroll, () => {
+        root.closest("[data-featured-handoff]")?.remove();
+      }));
     });
   }
 

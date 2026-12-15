@@ -49,7 +49,6 @@ export default defineConfig({
   integrations: [
     retiredRedirectFiles(),
     sitemap({
-      customPages: [new URL("/", site).href],
       filter: (page) => {
         const path = new URL(page).pathname;
         const productId = path.match(/^\/products\/(ceb-\d+)\/$/)?.[1];

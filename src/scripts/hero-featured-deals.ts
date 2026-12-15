@@ -8,7 +8,7 @@ export function mountHeroFeaturedDeals(root: HTMLElement) {
   const photos = [...root.querySelectorAll<HTMLImageElement>("[data-deal-product] img")];
   const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-deal-link]")];
   const count = items.length;
-  if (count < 2) return () => {};
+  if (count === 0) return () => {};
 
   const events = new AbortController();
   const { signal } = events;
@@ -18,7 +18,7 @@ export function mountHeroFeaturedDeals(root: HTMLElement) {
   let visible = false;
   let focused = false;
   let phase = 0;
-  let front = 0;
+  let front = -1;
   let frame = 0;
   let lastFrame = 0;
 
@@ -41,15 +41,15 @@ export function mountHeroFeaturedDeals(root: HTMLElement) {
 
     const current = next % count;
     if (current === front) return;
-    links[front].removeAttribute("data-active");
-    links[front].inert = true;
-    links[current].setAttribute("data-active", "");
-    links[current].inert = false;
+    links.forEach((link, index) => {
+      link.toggleAttribute("data-active", index === current);
+      link.inert = index !== current;
+    });
     front = current;
   }
 
   function schedule() {
-    if (!visible || focused || reduced.matches || document.hidden) {
+    if (count < 2 || !visible || focused || reduced.matches || document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
       lastFrame = 0;
@@ -84,6 +84,7 @@ export function mountHeroFeaturedDeals(root: HTMLElement) {
     schedule();
   });
   observer.observe(root);
+  render();
 
   return () => {
     observer.disconnect();
