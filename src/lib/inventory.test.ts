@@ -13,7 +13,7 @@ process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
 process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
-const { loadInventorySnapshot, highlightedProductIds } = await import("./inventory-snapshot.ts");
+const { loadInventorySnapshot, activeHighlightExpiries } = await import("./inventory-snapshot.ts");
 const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys, dashboardSummary } = await import("./inventory.ts");
 const { authenticate, changeAdminPassword, updateAdminProfile } = await import("./auth.ts");
 
@@ -138,8 +138,8 @@ describe("admin inventory", () => {
     const [id, published] = Object.entries(raw.default)[0]!;
     const start = Date.parse(published);
     const end = start + 14 * 24 * 60 * 60 * 1000;
-    assert.equal((await highlightedProductIds(start - 1)).has(id), false);
-    assert.equal((await highlightedProductIds(end - 1)).has(id), true);
-    assert.equal((await highlightedProductIds(end)).has(id), false);
+    assert.equal((await activeHighlightExpiries(start - 1)).has(id), false);
+    assert.equal((await activeHighlightExpiries(end - 1)).has(id), true);
+    assert.equal((await activeHighlightExpiries(end)).has(id), false);
   });
 });

@@ -18,14 +18,15 @@ export async function loadInventorySnapshot(): Promise<InventorySnapshot> {
 
 const highlightDuration = 14 * 24 * 60 * 60 * 1000;
 
-export async function highlightedProductIds(now = Date.now()): Promise<Set<string>> {
+export async function activeHighlightExpiries(now = Date.now()): Promise<Map<string, number>> {
   const file = path.join(process.cwd(), "data/catalog/first-published.json");
   const dates = JSON.parse(await readFile(file, "utf8")) as Record<string, string>;
-  return new Set(Object.entries(dates).flatMap(([id, date]) => {
+  return new Map(Object.entries(dates).flatMap(([id, date]): [string, number][] => {
     const first = Date.parse(date);
     if (!validId.test(id) || !date.endsWith("Z") || !Number.isFinite(first)) {
       throw new Error(`Invalid first publication record for ${id}`);
     }
-    return first <= now && now - first < highlightDuration ? [id] : [];
+    const expiresAt = first + highlightDuration;
+    return first <= now && now < expiresAt ? [[id, expiresAt]] : [];
   }));
 }
