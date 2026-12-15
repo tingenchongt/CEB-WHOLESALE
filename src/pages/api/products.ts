@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 
+export const prerender = false;
+
 import { listPublicProducts, publicProductKeys } from "../../lib/inventory";
 
 const allowed = new Set(publicProductKeys());

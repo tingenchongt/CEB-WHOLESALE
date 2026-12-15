@@ -72,6 +72,7 @@ describe("product content", () => {
     assert.ok(second.unchanged.includes("ceb-001"));
     const after = Number((await sql<{ count: number | string }>("SELECT COUNT(*) AS count FROM products"))[0]?.count);
     assert.equal(after, before);
+    await sql("UPDATE products SET visibility = 'archived' WHERE id = $1", ["ceb-001"]);
     const visible = await getPublicProduct("ceb-001");
     assert.equal(visible, null);
     const stored = await sql<{ specs: string; publish_status: string }>(
@@ -81,6 +82,8 @@ describe("product content", () => {
     assert.equal(stored[0]?.publish_status, "published");
     assert.match(stored[0]?.specs ?? "", /processor/i);
     assert.equal((stored[0]?.specs ?? "").includes("1099"), false);
+    await sql("UPDATE products SET visibility = 'visible' WHERE id = $1", ["ceb-001"]);
+    assert.equal((await getPublicProduct("ceb-001"))?.bestBuySku, verified.sourceSku);
   });
 
   it("does not publish one configuration for a mixed-model name", () => {

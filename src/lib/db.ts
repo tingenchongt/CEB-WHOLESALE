@@ -49,35 +49,37 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
 /** Run several statements on one connection. Other queries wait until the transaction finishes. */
 export async function withTransaction<T>(task: (run: Query) => Promise<T>): Promise<T> {
   await ensureReady();
-  return enqueue(async () => {
-    if (databaseUrl !== "") {
-      pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-      const client = await pool.connect();
-      const run: Query = async (text, params = []) => (await client.query(text, params)).rows;
-      try {
-        await client.query("BEGIN");
-        const result = await task(run);
-        await client.query("COMMIT");
-        return result;
-      } catch (error) {
-        await client.query("ROLLBACK").catch(() => undefined);
-        throw error;
-      } finally {
-        client.release();
-      }
-    }
-    const db = await localDatabase();
-    const run: Query = async (text, params = []) => (await db.query(text, params)).rows;
+  return enqueue(() => transaction(task));
+}
+
+async function transaction<T>(task: (run: Query) => Promise<T>): Promise<T> {
+  if (databaseUrl !== "") {
+    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+    const client = await pool.connect();
+    const run: Query = async (text, params = []) => (await client.query(text, params)).rows;
     try {
-      await db.query("BEGIN");
+      await client.query("BEGIN");
       const result = await task(run);
-      await db.query("COMMIT");
+      await client.query("COMMIT");
       return result;
     } catch (error) {
-      await db.query("ROLLBACK").catch(() => undefined);
+      await client.query("ROLLBACK").catch(() => undefined);
       throw error;
+    } finally {
+      client.release();
     }
-  });
+  }
+  const db = await localDatabase();
+  const run: Query = async (text, params = []) => (await db.query(text, params)).rows;
+  try {
+    await db.query("BEGIN");
+    const result = await task(run);
+    await db.query("COMMIT");
+    return result;
+  } catch (error) {
+    await db.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  }
 }
 
 async function ensureReady(): Promise<void> {
@@ -136,9 +138,12 @@ async function prepare(): Promise<void> {
     for (const statement of statements) await query(statement);
     await query("INSERT INTO schema_migrations (id, applied_at) VALUES ($1, $2)", [file, new Date().toISOString()]);
   }
-  const { seedInventory, seedAdmin } = await import("./inventory.ts");
-  await seedInventory(query);
+  const { seedInventory, seedAdmin, applyInventorySnapshot } = await import("./inventory.ts");
   await seedAdmin(query);
   const { seedPublishedContent } = await import("./product-content.ts");
-  await seedPublishedContent(query);
+  await transaction(async (run) => {
+    await seedInventory(run);
+    await applyInventorySnapshot(run);
+    await seedPublishedContent(run);
+  });
 }

@@ -9,7 +9,8 @@ import { formatProof, parseProofPayload, proofChanged } from "./proof-format.ts"
 import type { StockRow } from "./stock-catalog.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const rows = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
+const archive = JSON.parse(fs.readFileSync(path.join(root, "data/inventory/stock-products.json"), "utf8")) as StockRow[];
+const rows = archive.filter((row) => row.snapshotDate === "2026-12-10");
 
 function fromStock(row: StockRow, visibility = "visible"): FigureProduct {
   return {
