@@ -30,3 +30,12 @@ export async function activeHighlightExpiries(now = Date.now()): Promise<Map<str
     return first <= now && now < expiresAt ? [[id, expiresAt]] : [];
   }));
 }
+
+export async function listNewestFirst<T extends { id: string }>(products: T[], now = Date.now()): Promise<T[]> {
+  const active = await activeHighlightExpiries(now);
+  const priority = [...active].sort(([, left], [, right]) => right - left);
+  const rank = new Map(priority.map(([id], index) => [id, index]));
+  return products.toSorted((left, right) =>
+    (rank.get(left.id) ?? priority.length) - (rank.get(right.id) ?? priority.length),
+  );
+}

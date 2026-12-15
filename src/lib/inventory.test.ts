@@ -13,7 +13,7 @@ process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
 process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
-const { loadInventorySnapshot, activeHighlightExpiries } = await import("./inventory-snapshot.ts");
+const { loadInventorySnapshot, activeHighlightExpiries, listNewestFirst } = await import("./inventory-snapshot.ts");
 const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys, dashboardSummary } = await import("./inventory.ts");
 const { authenticate, changeAdminPassword, updateAdminProfile } = await import("./auth.ts");
 
@@ -141,5 +141,15 @@ describe("admin inventory", () => {
     assert.equal((await activeHighlightExpiries(start - 1)).has(id), false);
     assert.equal((await activeHighlightExpiries(end - 1)).has(id), true);
     assert.equal((await activeHighlightExpiries(end)).has(id), false);
+  });
+
+  it("prioritizes the most recently published batch while its highlight is active", async () => {
+    const { default: dates } = await import("../../data/catalog/first-published.json", { with: { type: "json" } });
+    const entries = Object.entries(dates);
+    const newest = Math.max(...entries.map(([, date]) => Date.parse(date)));
+    const batch = entries.filter(([, date]) => Date.parse(date) === newest).map(([id]) => ({ id }));
+    const products = [{ id: "older" }, ...entries.map(([id]) => ({ id })).reverse()];
+    assert.deepEqual((await listNewestFirst(products, newest)).slice(0, batch.length), batch);
+    assert.deepEqual(await listNewestFirst(products, newest + 14 * 24 * 60 * 60 * 1000), products);
   });
 });

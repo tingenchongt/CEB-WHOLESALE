@@ -12023,7 +12023,7 @@
   },
   {
     "id": "ceb-1087",
-    "name": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 2 - Black",
+    "name": "Meta Ray-Ban Display & Neural Band – Large, Band 2, Black",
     "sourceTitle": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 2 - Black",
     "brand": "Meta",
     "category": "Accessories",
@@ -12036,7 +12036,7 @@
     "stock": 0,
     "stockUnit": "pcs",
     "priceUSD": 799.0,
-    "image": "assets/cards/ceb-1087.jpg",
+    "image": "/images/catalog/ceb-1087/best-buy-01.jpg",
     "sourceCardPage": 1070,
     "sourceStockPage": 1070,
     "snapshotDate": "2026-12-10",
@@ -12044,7 +12044,7 @@
   },
   {
     "id": "ceb-1088",
-    "name": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 3 - Black",
+    "name": "Meta Ray-Ban Display & Neural Band – Large, Band 3, Black",
     "sourceTitle": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 3 - Black",
     "brand": "Meta",
     "category": "Accessories",
@@ -12057,7 +12057,7 @@
     "stock": 0,
     "stockUnit": "pcs",
     "priceUSD": 799.0,
-    "image": "assets/cards/ceb-1088.jpg",
+    "image": "/images/catalog/ceb-1088/best-buy-01.jpg",
     "sourceCardPage": 1071,
     "sourceStockPage": 1071,
     "snapshotDate": "2026-12-10",
@@ -12065,7 +12065,7 @@
   },
   {
     "id": "ceb-1089",
-    "name": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 2 - Black",
+    "name": "Meta Ray-Ban Display & Neural Band – Standard, Band 2, Black",
     "sourceTitle": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 2 - Black",
     "brand": "Meta",
     "category": "Accessories",
@@ -12078,7 +12078,7 @@
     "stock": 0,
     "stockUnit": "pcs",
     "priceUSD": 799.0,
-    "image": "assets/cards/ceb-1089.jpg",
+    "image": "/images/catalog/ceb-1089/best-buy-01.jpg",
     "sourceCardPage": 1072,
     "sourceStockPage": 1072,
     "snapshotDate": "2026-12-10",
@@ -12086,7 +12086,7 @@
   },
   {
     "id": "ceb-1090",
-    "name": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 3 - Black",
+    "name": "Meta Ray-Ban Display & Neural Band – Standard, Band 3, Black",
     "sourceTitle": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 3 - Black",
     "brand": "Meta",
     "category": "Accessories",
@@ -12099,7 +12099,7 @@
     "stock": 0,
     "stockUnit": "pcs",
     "priceUSD": 799.0,
-    "image": "assets/cards/ceb-1090.jpg",
+    "image": "/images/catalog/ceb-1090/best-buy-01.jpg",
     "sourceCardPage": 1073,
     "sourceStockPage": 1073,
     "snapshotDate": "2026-12-10",
@@ -14009,6 +14009,98 @@
     "snapshotDate": "2026-12-14",
     "reviewFlags": [
       "Current availability is managed by the daily stock snapshot."
+    ]
+  },
+  {
+    "id": "ceb-1308",
+    "name": "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell",
+    "sourceTitle": "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell",
+    "brand": "Lenovo",
+    "category": "Laptops",
+    "sourceCategory": "Laptops",
+    "model": "83TF0048US",
+    "sku": "6687118",
+    "upc": null,
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1308/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-14",
+    "reviewFlags": [
+      "Availability was supplied as a direct catalog addition. Exact wholesale quantity and price were not provided."
+    ]
+  },
+  {
+    "id": "ceb-1309",
+    "name": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black",
+    "sourceTitle": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black",
+    "brand": "Lenovo",
+    "category": "Laptops",
+    "sourceCategory": "Laptops",
+    "model": "83Q700AGUS",
+    "sku": "13233738",
+    "upc": null,
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1309/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-14",
+    "reviewFlags": [
+      "Availability was supplied as a direct catalog addition. Exact wholesale quantity and price were not provided."
+    ]
+  },
+  {
+    "id": "ceb-1310",
+    "name": "Amazon Kindle 6-inch 16 GB (2026) – Graphite",
+    "sourceTitle": "Amazon Kindle 6-inch 16 GB (2026) – Graphite",
+    "brand": "Amazon",
+    "category": "E-Readers",
+    "sourceCategory": "E-Readers",
+    "model": "B0FXJ9PGSJ",
+    "sku": "6690619",
+    "upc": null,
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1310/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-14",
+    "reviewFlags": [
+      "Availability was supplied as a direct catalog addition. Exact wholesale quantity and price were not provided."
+    ]
+  },
+  {
+    "id": "ceb-1311",
+    "name": "Amazon Kindle 6-inch 16 GB (2026) – Ube",
+    "sourceTitle": "Amazon Kindle 6-inch 16 GB (2026) – Ube",
+    "brand": "Amazon",
+    "category": "E-Readers",
+    "sourceCategory": "E-Readers",
+    "model": "B0FXJ8VZ39",
+    "sku": "6690617",
+    "upc": null,
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1311/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-14",
+    "reviewFlags": [
+      "Availability was supplied as a direct catalog addition. Exact wholesale quantity and price were not provided."
     ]
   }
 ]

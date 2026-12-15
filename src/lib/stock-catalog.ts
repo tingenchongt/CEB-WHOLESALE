@@ -19,8 +19,8 @@ export type StockRow = {
   stockUnit: string;
   priceUSD: number;
   image: string;
-  sourceCardPage: number;
-  sourceStockPage: number;
+  sourceCardPage: number | null;
+  sourceStockPage: number | null;
   snapshotDate: string;
   reviewFlags: string[];
 };

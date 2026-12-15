@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { sql, type Query } from "./db.ts";
+import { listNewestFirst } from "./inventory-snapshot.ts";
 import { isVerifiedUpc } from "./stock-catalog.ts";
 
 export type Spec = { label: string; value: string };
@@ -160,7 +161,10 @@ export async function listPublicDetails(): Promise<Array<PublicDetail & { order:
      FROM product_content`,
   );
   const byId = new Map(content.map((row) => [row.product_id, row]));
-  return products.map((product) => ({ ...customerDetail(product, byId.get(product.id) ?? null), order: product.sort_order }));
+  return (await listNewestFirst(products)).map((product, order) => ({
+    ...customerDetail(product, byId.get(product.id) ?? null),
+    order,
+  }));
 }
 
 export async function getPublicProduct(slug: string): Promise<PublicDetail | null> {

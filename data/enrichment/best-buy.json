@@ -17053,12 +17053,54 @@
   },
   {
     "productId": "ceb-1087",
-    "description": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 2 - Black. Model SK-1001156-01.",
-    "specs": [],
-    "included": [],
-    "gallery": [],
+    "description": "This Meta Ray-Ban Display kit pairs a shiny black large frame with a size 2 Meta Neural Band for gesture controls. The glasses have an in-lens display for compatible features such as live captions and a viewfinder for the integrated 12 MP camera. A folding charging case is included.",
+    "specs": [
+      {
+        "label": "Frame fit",
+        "value": "Large"
+      },
+      {
+        "label": "Band size",
+        "value": "2"
+      },
+      {
+        "label": "Finish",
+        "value": "Shiny black"
+      },
+      {
+        "label": "Display",
+        "value": "In-lens display"
+      },
+      {
+        "label": "Camera",
+        "value": "12 MP"
+      },
+      {
+        "label": "Controls",
+        "value": "Meta Neural Band with EMG gesture sensing"
+      }
+    ],
+    "included": [
+      "Meta Ray-Ban Display glasses",
+      "Meta Neural Band",
+      "Folding charging case"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1087/best-buy-01.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 2, Black — glasses and band"
+      },
+      {
+        "src": "/images/catalog/ceb-1087/best-buy-02.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 2, Black — Neural Band close-up"
+      },
+      {
+        "src": "/images/catalog/ceb-1087/best-buy-03.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 2, Black — folding charging case"
+      }
+    ],
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-10",
+    "verifiedAt": "2026-12-15T04:46:27Z",
     "publishStatus": "published",
     "sourceUrl": "https://www.bestbuy.com/product/meta-ray-ban-display-neural-band--ai-glasses-with-in-lens-display-shiny-frame-large-band-size-2-black/J3LHRV8TWH",
     "sourceSku": "6642480",
@@ -17067,12 +17109,54 @@
   },
   {
     "productId": "ceb-1088",
-    "description": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, large - band size 3 - Black. Model SK-1001157-01.",
-    "specs": [],
-    "included": [],
-    "gallery": [],
+    "description": "This Meta Ray-Ban Display kit pairs a shiny black large frame with a size 3 Meta Neural Band for gesture controls. The glasses have an in-lens display for compatible features such as live captions and a viewfinder for the integrated 12 MP camera. A folding charging case is included.",
+    "specs": [
+      {
+        "label": "Frame fit",
+        "value": "Large"
+      },
+      {
+        "label": "Band size",
+        "value": "3"
+      },
+      {
+        "label": "Finish",
+        "value": "Shiny black"
+      },
+      {
+        "label": "Display",
+        "value": "In-lens display"
+      },
+      {
+        "label": "Camera",
+        "value": "12 MP"
+      },
+      {
+        "label": "Controls",
+        "value": "Meta Neural Band with EMG gesture sensing"
+      }
+    ],
+    "included": [
+      "Meta Ray-Ban Display glasses",
+      "Meta Neural Band",
+      "Folding charging case"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1088/best-buy-01.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 3, Black — glasses and band"
+      },
+      {
+        "src": "/images/catalog/ceb-1088/best-buy-02.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 3, Black — Neural Band close-up"
+      },
+      {
+        "src": "/images/catalog/ceb-1088/best-buy-03.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Large, Band 3, Black — folding charging case"
+      }
+    ],
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-10",
+    "verifiedAt": "2026-12-15T04:46:27Z",
     "publishStatus": "published",
     "sourceUrl": "https://www.bestbuy.com/product/meta-ray-ban-display-neural-band--ai-glasses-with-in-lens-display-shiny-frame-large-band-size-3-black/J3LHRV8TWF/sku/6642483",
     "sourceSku": "6642483",
@@ -17081,28 +17165,112 @@
   },
   {
     "productId": "ceb-1089",
-    "description": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 2 - Black. Model SK-1001153-01.",
-    "specs": [],
-    "included": [],
-    "gallery": [],
+    "description": "This Meta Ray-Ban Display kit pairs a shiny black standard frame with a size 2 Meta Neural Band for gesture controls. The glasses have an in-lens display for compatible features such as live captions and a viewfinder for the integrated 12 MP camera. A folding charging case is included.",
+    "specs": [
+      {
+        "label": "Frame fit",
+        "value": "Standard"
+      },
+      {
+        "label": "Band size",
+        "value": "2"
+      },
+      {
+        "label": "Finish",
+        "value": "Shiny black"
+      },
+      {
+        "label": "Display",
+        "value": "In-lens display"
+      },
+      {
+        "label": "Camera",
+        "value": "12 MP"
+      },
+      {
+        "label": "Controls",
+        "value": "Meta Neural Band with EMG gesture sensing"
+      }
+    ],
+    "included": [
+      "Meta Ray-Ban Display glasses",
+      "Meta Neural Band",
+      "Folding charging case"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1089/best-buy-01.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 2, Black — glasses and band"
+      },
+      {
+        "src": "/images/catalog/ceb-1089/best-buy-02.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 2, Black — Neural Band close-up"
+      },
+      {
+        "src": "/images/catalog/ceb-1089/best-buy-03.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 2, Black — folding charging case"
+      }
+    ],
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-10",
+    "verifiedAt": "2026-12-15T04:46:27Z",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/meta-ray-ban-display-neural-band--ai-glasses-with-in-lens-display-shiny-frame-standard-band-size-2-black/6642465",
+    "sourceUrl": "https://www.bestbuy.com/product/meta-ray-ban-display-neural-band-standard-band-size-2-black/6642465",
     "sourceSku": "6642465",
     "sourceModel": "SK-1001153-01",
     "sourceUpc": "815820026686"
   },
   {
     "productId": "ceb-1090",
-    "description": "Meta - Ray-Ban Display & Neural Band | AI glasses with in-lens display - Shiny frame, standard - band size 3 - Black. Model SK-1001154-01.",
-    "specs": [],
-    "included": [],
-    "gallery": [],
+    "description": "This Meta Ray-Ban Display kit pairs a shiny black standard frame with a size 3 Meta Neural Band for gesture controls. The glasses have an in-lens display for compatible features such as live captions and a viewfinder for the integrated 12 MP camera. A folding charging case is included.",
+    "specs": [
+      {
+        "label": "Frame fit",
+        "value": "Standard"
+      },
+      {
+        "label": "Band size",
+        "value": "3"
+      },
+      {
+        "label": "Finish",
+        "value": "Shiny black"
+      },
+      {
+        "label": "Display",
+        "value": "In-lens display"
+      },
+      {
+        "label": "Camera",
+        "value": "12 MP"
+      },
+      {
+        "label": "Controls",
+        "value": "Meta Neural Band with EMG gesture sensing"
+      }
+    ],
+    "included": [
+      "Meta Ray-Ban Display glasses",
+      "Meta Neural Band",
+      "Folding charging case"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1090/best-buy-01.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 3, Black — glasses and band"
+      },
+      {
+        "src": "/images/catalog/ceb-1090/best-buy-02.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 3, Black — Neural Band close-up"
+      },
+      {
+        "src": "/images/catalog/ceb-1090/best-buy-03.jpg",
+        "alt": "Meta Ray-Ban Display & Neural Band – Standard, Band 3, Black — folding charging case"
+      }
+    ],
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-10",
+    "verifiedAt": "2026-12-15T04:46:27Z",
     "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/meta-ray-ban-display-neural-band--ai-glasses-with-in-lens-display-shiny-frame-standard-band-size-3-black/6642471",
+    "sourceUrl": "https://www.bestbuy.com/product/ray-ban-meta-display-neural-band--ai-glasses-with-in-lens-display-shiny-frame-standard-band-size-3-black/J3LHRV8TTW",
     "sourceSku": "6642471",
     "sourceModel": "SK-1001154-01",
     "sourceUpc": "815820026693"
@@ -18989,6 +19157,210 @@
     "sourceUpc": "884116650621",
     "matchStatus": "verified",
     "verifiedAt": "2026-12-15T02:09:44Z",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1308",
+    "description": "The Seashell Yoga 7a pairs a 16-inch 2K OLED touchscreen with a 360-degree hinge that folds into laptop, tent, or tablet mode. This configuration combines AMD Ryzen AI 5 430 processing and Radeon 840M graphics with 8 GB of memory and a 512 GB SSD.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "16-inch 2K OLED touchscreen, 60 Hz"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen AI 5 430"
+      },
+      {
+        "label": "Graphics",
+        "value": "AMD Radeon 840M"
+      },
+      {
+        "label": "Memory",
+        "value": "8 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "512 GB SSD"
+      },
+      {
+        "label": "Color",
+        "value": "Seashell"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1308/best-buy-01.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell — front of the open laptop"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/best-buy-02.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell — OLED display overview"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/best-buy-03.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell — convertible hinge and usage modes"
+      }
+    ],
+    "included": [],
+    "sourceUrl": "https://www.bestbuy.com/product/lenovo-yoga-7a-2-in-1-16-2k-oled-touchscreen-laptop-amd-ryzen-ai-5-430-2026-8gb-memory-512gb-storage-seashell/J3PT7ZY9YK/sku/6687118",
+    "sourceSku": "6687118",
+    "sourceModel": "83TF0048US",
+    "sourceUpc": null,
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-15T04:46:27Z",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1309",
+    "description": "This Eclipse Black Legion 5a is configured for PC gaming with a Ryzen 7 253 processor, GeForce RTX 5050 laptop graphics, and a 165 Hz OLED display. It ships in the 16 GB memory and 512 GB SSD configuration.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "15.3-inch WQXGA OLED, 165 Hz"
+      },
+      {
+        "label": "Processor",
+        "value": "AMD Ryzen 7 253"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5050 Laptop GPU"
+      },
+      {
+        "label": "Memory",
+        "value": "16 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "512 GB SSD"
+      },
+      {
+        "label": "Color",
+        "value": "Eclipse Black"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-01.jpg",
+        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black — front of the open laptop"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-02.jpg",
+        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black — three-quarter view"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-03.jpg",
+        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black — alternate three-quarter view"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-04.jpg",
+        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black — hinge and keyboard view"
+      }
+    ],
+    "included": [],
+    "sourceUrl": "https://www.bestbuy.com/product/lenovo-legion-5a-15-3-wqxga-oled-165hz-gaming-laptop-amd-ryzen-7-253-nvidia-geforce-rtx-5050-16gb-ram-512gb-ssd-eclipse-black/J3PT7KW6J9/sku/13233738",
+    "sourceSku": "13233738",
+    "sourceModel": "83Q700AGUS",
+    "sourceUpc": null,
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-15T04:46:27Z",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1310",
+    "description": "The 2026 Kindle in Graphite is a compact e-reader with a 6-inch glare-free display and adjustable front lighting for reading in daylight or at night. It has 16 GB of storage for downloaded books. This model is the lock-screen ad-supported edition.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "6-inch glare-free display"
+      },
+      {
+        "label": "Lighting",
+        "value": "Adjustable front light"
+      },
+      {
+        "label": "Storage",
+        "value": "16 GB"
+      },
+      {
+        "label": "Edition",
+        "value": "2026, lock-screen ads"
+      },
+      {
+        "label": "Battery life",
+        "value": "Up to six weeks, depending on use"
+      },
+      {
+        "label": "Color",
+        "value": "Graphite"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1310/best-buy-01.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) – Graphite — front with reading display"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/best-buy-02.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) – Graphite — alternate product view"
+      }
+    ],
+    "included": [],
+    "sourceUrl": "https://www.bestbuy.com/product/amazon-kindle-16gb-now-thinner-lighter-and-faster-6-display-2026-graphite/J39TLS9763/sku/6690619",
+    "sourceSku": "6690619",
+    "sourceModel": "B0FXJ9PGSJ",
+    "sourceUpc": null,
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-15T04:46:27Z",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1311",
+    "description": "The 2026 Kindle in Ube is a compact e-reader with a 6-inch glare-free display and adjustable front lighting for reading in daylight or at night. It has 16 GB of storage for downloaded books. This model is the lock-screen ad-supported edition.",
+    "specs": [
+      {
+        "label": "Display",
+        "value": "6-inch glare-free display"
+      },
+      {
+        "label": "Lighting",
+        "value": "Adjustable front light"
+      },
+      {
+        "label": "Storage",
+        "value": "16 GB"
+      },
+      {
+        "label": "Edition",
+        "value": "2026, lock-screen ads"
+      },
+      {
+        "label": "Battery life",
+        "value": "Up to six weeks, depending on use"
+      },
+      {
+        "label": "Color",
+        "value": "Ube"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1311/best-buy-01.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) – Ube — front with reading display"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/best-buy-02.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) – Ube — alternate product view"
+      }
+    ],
+    "included": [],
+    "sourceUrl": "https://www.bestbuy.com/product/amazon-kindle-16gb-now-thinner-lighter-and-faster-6-display-2026-ube/J39TLSR3HR",
+    "sourceSku": "6690617",
+    "sourceModel": "B0FXJ8VZ39",
+    "sourceUpc": null,
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-15T04:46:27Z",
     "publishStatus": "published"
   }
 ]
