@@ -23,6 +23,40 @@ export function catalogSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** Best Buy title: Brand - line and configuration - memory - storage - color. */
+export function bestBuyTitle(product: Pick<PublicDetail, "brand" | "name" | "specs">): string | null {
+  const productName = product.specs.find((spec) => /^product name$/i.test(spec.label))?.value.trim() ?? "";
+  const listedBrand = product.specs.find((spec) => /^brand$/i.test(spec.label))?.value.trim() ?? "";
+  const color = product.specs.find((spec) => /^color$/i.test(spec.label))?.value.trim()
+    ?? product.specs.find((spec) => /^color \/ finish$/i.test(spec.label))?.value.trim()
+    ?? "";
+  const brand = listedBrand || resolvedBrand(product.brand, product.name);
+  if (productName && !/\b(?:sku|upc)\s*:/i.test(productName)) {
+    return formatBestBuyTitle(productName, brand, color);
+  }
+  const name = clean(product.name);
+  if (name.includes(" - ") && !/\b(?:sku|upc|model)\s*:/i.test(name)) return name;
+  return null;
+}
+
+function formatBestBuyTitle(productName: string, brand: string, color: string): string {
+  let name = clean(productName).replace(/\s+-\s+copilot\+?\s*pc\s*$/i, "");
+  name = name.replace(/\s(20\d{2})\s*-\s*/g, " ($1) - ");
+  name = name.replace(/\s(20\d{2})$/g, " ($1)");
+  if (color && !hasPhrase(name, color)) name = `${name} - ${color}`;
+  if (brand) {
+    const rest = name.slice(brand.length).trim();
+    if (name.toLowerCase().startsWith(brand.toLowerCase()) && rest && !rest.startsWith("-")) name = `${brand} - ${rest}`;
+    else if (!name.toLowerCase().startsWith(brand.toLowerCase())) name = `${brand} - ${name}`;
+  }
+  return clean(name);
+}
+
+function hasPhrase(text: string, phrase: string): boolean {
+  const pattern = phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`(?:^|\\s|-)${pattern}(?:$|\\s|-)`, "i").test(text);
+}
+
 export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "description" | "specs" | "highlights"> & Partial<Pick<PublicDetail, "id" | "sku" | "upc">> & { bestBuySku?: string | null }): ListingIdentity {
   const brand = resolvedBrand(product.brand, product.name);
   const model = (product.id ? catalogIdentifiers(product).modelNumber : null) ?? partNumber(product.model);
@@ -37,13 +71,14 @@ export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "
     ?? nameQualifier(product.name, brand, model, line);
   const partNumberText = verifiedPartNumber(product);
   const titleCore = dedupe([brand, line, model ?? "", partNumberText ?? "", keySpec ?? ""].filter(Boolean));
+  const display = bestBuyTitle(product);
   return {
     brand,
     productLine: line,
     model,
     keySpec,
     title: `${titleCore.join(" ")} Wholesale | ${SITE_NAME}`,
-    heading: model && !contains(line, model) ? `${dedupe([brand, line]).join(" ")} (${model})` : dedupe([brand, line]).join(" "),
+    heading: display ?? (model && !contains(line, model) ? `${dedupe([brand, line]).join(" ")} (${model})` : dedupe([brand, line]).join(" ")),
     ambiguous,
   };
 }

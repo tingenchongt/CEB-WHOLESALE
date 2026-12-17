@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { catalogIdentifiers } from "./product-identifiers.ts";
-import { catalogSlug, jsonLd, listingIdentity, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
+import { bestBuyTitle, catalogSlug, jsonLd, listingIdentity, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, wholesaleCopy } from "./product-seo.ts";
 import type { PublicDetail } from "./product-content.ts";
 
 const product: PublicDetail = {
@@ -85,7 +85,7 @@ describe("product SEO", () => {
 
   it("builds a clean title and heading and keeps retailer codes out of both", () => {
     assert.equal(productPageTitle(product), "Apple AirPods with Charging Case (2nd generation) MV7N2AM/A White Wholesale | CEB Wholesale");
-    assert.equal(productHeading(product), "Apple AirPods with Charging Case (2nd generation) (MV7N2AM/A)");
+    assert.equal(productHeading(product), "Apple - AirPods with Charging Case (2nd generation) - White");
     const ambiguous = listingIdentity({ ...product, name: "Best Buy", brand: "ASUS", model: "199291133464", description: "Best Buy. Model 199291133464.", specs: [] });
     assert.equal(ambiguous.ambiguous, true);
     assert.doesNotMatch(ambiguous.title, /SKU:|UPC:|Best Buy/);
@@ -103,6 +103,26 @@ describe("product SEO", () => {
   it("keeps catalog qualifiers balanced when the name contains a stock model label", () => {
     const listing = { ...product, name: "Amazon Echo Dot Kids (newest model) - Dragon Model: B09B96PMLY", brand: "Amazon", model: "B09B96PMLY" };
     assert.equal(productHeading(listing), "Amazon Echo Dot Kids (B09B96PMLY)");
+  });
+
+  it("shows a Best Buy title with the brand, configuration, year, and color", () => {
+    const yoga = {
+      ...product,
+      id: "ceb-1308",
+      name: "Lenovo Yoga 7a 16-inch 2-in-1 – Seashell",
+      brand: "Lenovo",
+      category: "Laptops",
+      model: "83TF0048US",
+      description: "Create anywhere with the Yoga 7a 2-in-1.",
+      specs: [
+        { label: "Brand", value: "Lenovo" },
+        { label: "Product Name", value: "Yoga 7a 2-in-1 16\" 2K OLED Touchscreen Laptop - AMD Ryzen AI 5 430 2026- 8GB Memory - 512GB Storage - Copilot+ PC" },
+        { label: "Color", value: "Seashell" },
+      ],
+    };
+    const expected = "Lenovo - Yoga 7a 2-in-1 16\" 2K OLED Touchscreen Laptop - AMD Ryzen AI 5 430 (2026) - 8GB Memory - 512GB Storage - Seashell";
+    assert.equal(bestBuyTitle(yoga), expected);
+    assert.equal(listingIdentity(yoga).heading, expected);
   });
 
   it("publishes a sourced numeric manufacturer part number independently of the UPC and retailer SKU", () => {
