@@ -3294,7 +3294,7 @@
     ],
     "included": [
       "Echo Show 8 (2025 release)",
-      "30W power adapter"
+      "Power adapter (30W)"
     ],
     "gallery": [
       {
@@ -3323,8 +3323,42 @@
     "sourceModel": "B0DC93K4NW",
     "sourceUpc": "840414682108",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-09",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Powerfully smart, beautifully built",
+        "value": "The redesigned 8.7\" smart display features a vibrant HD touchscreen, built-in smart home hub, AZ3 Pro chip for powerful performance, and Omnisense technology for highly personalized experiences."
+      },
+      {
+        "label": "Alexa+ is free with Prime",
+        "value": "Echo Show 8 is designed for Alexa+. A Prime membership or a subscription to the Alexa+ Standard plan is required to use use Alexa+ on compatible devices."
+      },
+      {
+        "label": "Content sounds incredible",
+        "value": "Stream music or watch shows on Prime Video, Netflix, and more. All with room-filling spatial audio, crisper vocals, wider sound stage, and up to 2x bass versus Echo Show 8 (2023 release). With Alexa+, find the name of that song you love and discover new shows based on your preferences."
+      },
+      {
+        "label": "Your everyday assistant",
+        "value": "See recipes and calendars at a glance, easily find meal inspo and manage your shopping lists. With Alexa+, find recipes based on foods you love, make reservations, order groceries, and more."
+      },
+      {
+        "label": "Simple Smart Home control",
+        "value": "Pair and control thousands of devices that work with Alexa without needing a separate smart home hub. Easily view your camera feeds. Manage lights, thermostats, and more using the display or your voice. With Omnisense technology, you can activate routines via temperature, presence, or visual ID detection."
+      },
+      {
+        "label": "Crystal-clear video calls",
+        "value": "Video calls feel natural with a centered, auto-framing camera, 3.3x zoom, and noise reduction technology. Use live view to check in on your family, pets, and more while you're away."
+      },
+      {
+        "label": "Photo memories on display",
+        "value": "Turn your home screen into a stylish digital photo frame when not in use. With Alexa+, you can ask Alexa to find specific photos or curate a personal slideshow."
+      },
+      {
+        "label": "Designed to protect your privacy",
+        "value": "Amazon is not in the business of selling your personal information to others. Built with multiple layers of privacy controls, including a microphones & camera enable/disable button, and dedicated camera controls on device and in-app."
+      }
+    ]
   },
   {
     "productId": "ceb-021",
@@ -3417,8 +3451,8 @@
     ],
     "included": [
       "Echo Show 8 (2025 release)",
-      "30W power adapter",
-      "Quick start guide"
+      "Power adapter (30W)",
+      "Quick start guide."
     ],
     "gallery": [
       {
@@ -3447,8 +3481,42 @@
     "sourceModel": "B0DC8ZMR1P",
     "sourceUpc": "840414684003",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-09",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Powerfully smart, beautifully built",
+        "value": "The redesigned 8.7\" smart display features a vibrant HD touchscreen, built-in smart home hub, AZ3 Pro chip for powerful performance, and Omnisense technology for highly personalized experiences."
+      },
+      {
+        "label": "Alexa+ is free with Prime",
+        "value": "Echo Show 8 is designed for Alexa+. A Prime membership or a subscription to the Alexa+ Standard plan is required to use use Alexa+ on compatible devices."
+      },
+      {
+        "label": "Content sounds incredible",
+        "value": "Stream music or watch shows on Prime Video, Netflix, and more. All with room-filling spatial audio, crisper vocals, wider sound stage, and up to 2x bass versus Echo Show 8 (2023 release). With Alexa+, find the name of that song you love and discover new shows based on your preferences."
+      },
+      {
+        "label": "Your everyday assistant",
+        "value": "See recipes and calendars at a glance, easily find meal inspo and manage your shopping lists. With Alexa+, find recipes based on foods you love, make reservations, order groceries, and more."
+      },
+      {
+        "label": "Simple Smart Home control",
+        "value": "Pair and control thousands of devices that work with Alexa without needing a separate smart home hub. Easily view your camera feeds. Manage lights, thermostats, and more using the display or your voice. With Omnisense technology, you can activate routines via temperature, presence, or visual ID detection."
+      },
+      {
+        "label": "Crystal-clear video calls",
+        "value": "Video calls feel natural with a centered, auto-framing camera, 3.3x zoom, and noise reduction technology. Use live view to check in on your family, pets, and more while you're away."
+      },
+      {
+        "label": "Photo memories on display",
+        "value": "Turn your home screen into a stylish digital photo frame when not in use. With Alexa+, you can ask Alexa to find specific photos or curate a personal slideshow."
+      },
+      {
+        "label": "Designed to protect your privacy",
+        "value": "Amazon is not in the business of selling your personal information to others. Built with multiple layers of privacy controls, including a microphones & camera enable/disable button, and dedicated camera controls on device and in-app."
+      }
+    ]
   },
   {
     "productId": "ceb-023",
@@ -21904,7 +21972,7 @@
   },
   {
     "productId": "ceb-100",
-    "description": "The PlayStation 5 Slim is a disc-edition console with 1 TB of built-in SSD storage and four USB ports. It plays disc and digital games and supports ray tracing in supported PS5 titles.",
+    "description": "The PS5 console unleashes new gaming possibilities that you never anticipated. Experience lightning fast loading with an ultra-high speed SSD, deeper immersion with support for haptic feedback, adaptive triggers, and 3D Audio, and an all-new generation of incredible PlayStation games. Vertical stand sold separately. This is the CFI-2100 slim model group.",
     "specs": [
       {
         "label": "Edition",
@@ -21925,9 +21993,34 @@
       {
         "label": "Graphics",
         "value": "Ray tracing in supported PS5 games"
+      },
+      {
+        "label": "Product Height",
+        "value": "14.13 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "6.663 inches"
+      },
+      {
+        "label": "Product Depth",
+        "value": "16.94 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "11 pounds"
       }
     ],
-    "included": [],
+    "included": [
+      "PlayStation 5 console, 1TB, and wireless controller",
+      "Disc drive",
+      "2 horizontal stand feet",
+      "HDMI cable",
+      "AC power cord",
+      "USB cable",
+      "Printed materials",
+      "ASTRO's PLAYROOM (pre-installed game)"
+    ],
     "gallery": [
       {
         "src": "/images/catalog/ceb-100/01.jpg",
@@ -21959,8 +22052,30 @@
     "sourceModel": "1000049888",
     "sourceUpc": "711719021452",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-09",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Slim Design",
+        "value": "With PS5, players get powerful gaming technology packed inside a sleek and compact console design."
+      },
+      {
+        "label": "1TB of Storage",
+        "value": "Keep your favorite games ready and waiting for you to jump in and play with 1TB of SSD storage built in."
+      },
+      {
+        "label": "Ultra-High Speed SSD",
+        "value": "Maximize your play sessions with near instant load times for installed PS5 games."
+      },
+      {
+        "label": "Integrated I/O",
+        "value": "The custom integration of the PS5 console's systems lets creators pull data from the SSD so quickly that they can design games in ways never before possible."
+      },
+      {
+        "label": "Ray Tracing",
+        "value": "Immerse yourself in worlds with a new level of realism as rays of light are individually simulated, creating true-to-life shadows and reflections in supported PS5 games."
+      }
+    ]
   },
   {
     "productId": "ceb-101",
@@ -42063,8 +42178,9 @@
       }
     ],
     "included": [
-      "Starlight sport band",
-      "USB-C magnetic fast charging cable"
+      "Case",
+      "Band",
+      "1m Magnetic Charging Cable"
     ],
     "gallery": [
       {
@@ -42089,12 +42205,46 @@
       }
     ],
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-10",
+    "verifiedAt": "2026-12-17",
     "publishStatus": "published",
     "sourceUrl": "https://www.bestbuy.com/product/apple-watch-se-3-gps-40mm-starlight-aluminum-case-with-starlight-sport-band-s-m-starlight-2025/JJGCQGVWYX/sku/6572694",
     "sourceSku": "6572694",
     "sourceModel": "MEH34LW/A",
-    "sourceUpc": "195950386479"
+    "sourceUpc": "195950386479",
+    "features": [
+      {
+        "label": "GET ESSENTIAL HEALTH INSIGHTS",
+        "value": "Apple Watch SE 3 is an advanced health tracker that helps you better understand your body. Temperature sensing\u00b9 enables richer insights in the Vitals app\u00b2 and retrospective ovulation estimates.\u00b3 You\u2019ll also get a daily sleep score, sleep apnea notifications,\u2074 and be notified if you have a high or low heart rate or an irregular rhythm.\u2075"
+      },
+      {
+        "label": "A GREAT FITNESS TRACKER",
+        "value": "SE 3 can track your workouts in a healthy number of ways"
+      },
+      {
+        "label": "SAFETY FEATURES",
+        "value": "A smartwatch that puts your safety first. SE 3 can detect a hard fall or severe car crash, automatically help connect you with emergency services, and notify your emergency contacts.\u2077 Check In can automatically notify a loved one when you\u2019ve arrived at your destination."
+      },
+      {
+        "label": "GREAT BATTERY LIFE AND FASTER CHARGING",
+        "value": "Enjoy all-day, 18-hour battery life\u2078 from sunup to sundown. Then charge up to twice as fast as SE 2\u2079 and get up to 8 hours of battery in just 15 minutes.\u00b9\u2070"
+      },
+      {
+        "label": "ALWAYS-ON DISPLAY",
+        "value": "Now you can read the time and see the watch face without raising your wrist to wake the display. So you get the info you want at a glance."
+      },
+      {
+        "label": "STAY CONNECTED",
+        "value": "Send a text, take a call, listen to music and podcasts, use Siri, and get notifications. SE 3 (GPS) works with your iPhone or Wi-Fi to keep you connected."
+      },
+      {
+        "label": "APPLE WATCH FOR YOUR KIDS",
+        "value": "Set up Apple Watch For Your Kids, even if they don\u2019t have their own iPhone.\u00b9\u00b9 Parents get peace of mind knowing their kids can call, text, and share their location."
+      },
+      {
+        "label": "YOUR SMARTWATCH, YOUR WAY",
+        "value": "Express yourself with dozens of easily customizable faces and a wide range of bands in different colors, styles, and materials"
+      }
+    ]
   },
   {
     "productId": "ceb-348",
@@ -105296,59 +105446,248 @@
   },
   {
     "productId": "ceb-1300",
-    "description": "The second-generation Fire TV Stick 4K Max adds 4K HDR streaming to a television through HDMI. It has 16 GB of storage, Wi-Fi 6E and an Alexa Voice Remote Enhanced.",
+    "description": "Our most powerful streaming stick - Elevate your entertainment experience with a powerful processor for lightning-fast app starts and fluid navigation.",
     "specs": [
       {
-        "label": "Storage",
-        "value": "16 GB"
+        "label": "Brand",
+        "value": "Amazon"
       },
       {
-        "label": "Streaming resolution",
-        "value": "4K UHD"
+        "label": "Best Buy SKU",
+        "value": "6560338"
       },
       {
-        "label": "Wireless",
-        "value": "Wi-Fi 6E"
+        "label": "UPC / GTIN",
+        "value": "840268907969"
+      },
+      {
+        "label": "Manufacturer Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Manufacturer Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Model Number",
+        "value": "B0BP9SNVH9"
+      },
+      {
+        "label": "Product Name",
+        "value": "Fire TV Stick 2nd Gen 4K Max streaming device, Wi-Fi 6E, Ambient Experience, 16 GB, free & live TV"
       },
       {
         "label": "Color",
         "value": "Black"
+      },
+      {
+        "label": "Featured Streaming Services",
+        "value": "Netflix"
+      },
+      {
+        "label": "Maximum Supported Resolution",
+        "value": "2160p (4K)"
+      },
+      {
+        "label": "High Dynamic Range (HDR)",
+        "value": "Yes"
+      },
+      {
+        "label": "Headphone/Headset Connectivity",
+        "value": "Bluetooth"
+      },
+      {
+        "label": "Operating System Compatibility",
+        "value": "Fire OS"
+      },
+      {
+        "label": "Remote Control Included",
+        "value": "Yes"
+      },
+      {
+        "label": "Storage Type",
+        "value": "Internal"
+      },
+      {
+        "label": "Storage Capacity",
+        "value": "16 gigabytes"
+      },
+      {
+        "label": "Power Source",
+        "value": "AC adapter"
+      },
+      {
+        "label": "Smart Capable",
+        "value": "Yes"
+      },
+      {
+        "label": "Remote Control Type",
+        "value": "Voice control"
+      },
+      {
+        "label": "Remote Control Features",
+        "value": "Voice Activated"
+      },
+      {
+        "label": "App Compatible",
+        "value": "Yes"
+      },
+      {
+        "label": "Bluetooth Enabled",
+        "value": "Yes"
+      },
+      {
+        "label": "Media Card Slot",
+        "value": "No"
+      },
+      {
+        "label": "Wireless Connectivity",
+        "value": "Wi-Fi"
+      },
+      {
+        "label": "Surround Sound Supported",
+        "value": "Dolby Atmos"
+      },
+      {
+        "label": "High Dynamic Range Format",
+        "value": "HDR 10"
+      },
+      {
+        "label": "Rechargeable Battery",
+        "value": "No"
+      },
+      {
+        "label": "Battery Chemistry",
+        "value": "Alkaline"
+      },
+      {
+        "label": "Battery Size",
+        "value": "AAA"
+      },
+      {
+        "label": "Number of Batteries Required",
+        "value": "2"
+      },
+      {
+        "label": "Number Of Batteries Included",
+        "value": "2"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Works With",
+        "value": "Amazon Alexa"
+      },
+      {
+        "label": "Year of Release",
+        "value": "2023"
+      },
+      {
+        "label": "Voice Assistant Built-in",
+        "value": "Amazon Alexa"
+      },
+      {
+        "label": "Series",
+        "value": "Amazon Fire TV Stick 2nd Gen 4K Max"
       }
     ],
     "gallery": [
       {
         "src": "/images/catalog/ceb-1300/01.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 1"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 1"
       },
       {
         "src": "/images/catalog/ceb-1300/02.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 2"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 2"
       },
       {
         "src": "/images/catalog/ceb-1300/03.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 3"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 3"
       },
       {
         "src": "/images/catalog/ceb-1300/04.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 4"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 4"
       },
       {
         "src": "/images/catalog/ceb-1300/05.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 5"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 5"
       },
       {
         "src": "/images/catalog/ceb-1300/06.jpg",
-        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) \u2014 view 6"
+        "alt": "Amazon Fire TV Stick 4K Max (2nd Generation) product photo 6"
       }
     ],
-    "included": [],
+    "included": [
+      "Fire TV 4K Max",
+      "Alexa Voice Remote Enhanced",
+      "Power Cable",
+      "Power Adapter",
+      "HDMI Extender",
+      "Quick Start Guide"
+    ],
     "sourceUrl": "https://www.bestbuy.com/product/amazon-fire-tv-stick-2nd-gen-4k-max-streaming-device-wi-fi-6e-ambient-experience-16gb-free-live-tv-2023-black/J39HW6PCWK/sku/6560338",
     "sourceSku": "6560338",
     "sourceModel": "B0BP9SNVH9",
     "sourceUpc": "840268907969",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T01:57:29Z",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Our most powerful streaming stick",
+        "value": "Elevate your entertainment experience with a powerful processor for lightning-fast app starts and fluid navigation."
+      },
+      {
+        "label": "Play Xbox games with no console required Stream Forza Motorsport, Starfield",
+        "value": "Palworld, and discover hundreds of other high-quality games directly on your Fire TV Stick 4K Max with Xbox Game Pass Ultimate via cloud gaming. To play Xbox games on Fire TV a Xbox Game Pass Ultimate subscription and compatible controller required. Each sold separately. *Terms and exclusions apply."
+      },
+      {
+        "label": "Lifelike picture and sound",
+        "value": "Enjoy the show in 4K Ultra HD, with support for Dolby Vision, HDR 10+, and immersive Dolby Atmos audio."
+      },
+      {
+        "label": "Wi-Fi 6E support",
+        "value": "Enjoy smoother 4K streaming, even when other devices are connected to your router."
+      },
+      {
+        "label": "Turn your living space into an art gallery",
+        "value": "The first-ever streaming stick with Fire TV Ambient Experience lets you display over 2,000 pieces of museum-quality art and photography."
+      },
+      {
+        "label": "Do more with your smart home",
+        "value": "Control compatible devices like cameras, lights, and more with your remote. Press and ask Alexa to check the weather or dim the lights."
+      },
+      {
+        "label": "The most storage in a Fire TV stick Fire TV Stick 4K",
+        "value": "Max has 16 GB of storage-double that of Fire TV Stick 4K and our other streaming sticks, for even more apps, games and downloads."
+      },
+      {
+        "label": "Endless entertainment",
+        "value": "Stream more than 1.5 million movies and TV episodes. Watch favorites from Netflix, Prime Video, Disney+, Max, and more, plus listen to millions of songs. Subscription fees may apply."
+      },
+      {
+        "label": "Alexa Voice Remote Enhanced",
+        "value": "Control your TV and connected devices with an upgraded remote that includes voice control, a recents button, and dedicated channel buttons to surf live TV."
+      },
+      {
+        "label": "Cloud gaming",
+        "value": "Enjoy fluid gameplay and fast-rendering graphics with a lightning-fast processor. Access popular games with an Amazon Luna subscription-no console required."
+      },
+      {
+        "label": "*Xbox Cloud Gaming (Beta) requires Xbox",
+        "value": "Game Pass Ultimate subscription Supported device (sold separately). Cloud playable games not included with Xbox Game Pass Ultimate are sold separately, and may be made available with Xbox Game Pass Ultimate in the future. Game catalog varies. Stream directly on Xbox consoles, or with the Xbox app or at xbox.com/play on supported devices."
+      },
+      {
+        "label": "Select regions (xbox.com/regions) and devices (xbox.com/cloud-devices).",
+        "value": "See cloud gaming library (xbox.com/play). **Requires Xbox Game Pass Ultimate (sold separately) and Xbox App, Xbox Cloud Gaming app and supported controller (sold separately) or Xbox.com/play access. Third party device shown. Game(s) shown coming soon, catalog varies by region and plan. See Xbox.com for details."
+      }
+    ]
   },
   {
     "productId": "ceb-1301",
@@ -105396,51 +105735,289 @@
   },
   {
     "productId": "ceb-1302",
-    "description": "Beats Studio Pro are wireless over-ear headphones with active noise cancellation and a Transparency mode. This Duotone Gray model supports Bluetooth, USB-C audio and a 3.5 mm wired connection.",
+    "description": "Feel every emotion with Beats Studio Pro's immersive listening experience. A fully custom acoustic platform provides powerful, balanced sound. Personalized Spatial Audio with dynamic head tracking delivers a 360 audio experience\u00b9. When you want to silence distractions, Active Noise Cancelling adapts in real-time to neutralize the world around you. And when you want a more natural experience, Transparency mode seamlessly mixes the world outside with what you're listening to. With up to 40 hours of battery life\u00b2, enhanced Apple and Android compatibility\u00b3, and flexible connectivity, every aspect of these headphones has been reimagined to keep you connected to the emotion behind the music longer.",
     "specs": [
       {
-        "label": "Color",
+        "label": "Brand",
+        "value": "Beats"
+      },
+      {
+        "label": "Model Number (MPN)",
+        "value": "MKFG4LL/A"
+      },
+      {
+        "label": "Best Buy SKU",
+        "value": "6397387"
+      },
+      {
+        "label": "UPC / GTIN",
+        "value": "195951371856"
+      },
+      {
+        "label": "Color / Finish",
         "value": "Duotone Gray"
       },
       {
-        "label": "Fit",
-        "value": "Over-ear"
+        "label": "Manufacturer Warranty - Parts",
+        "value": "1 year"
       },
       {
-        "label": "Listening modes",
-        "value": "Active Noise Cancellation and Transparency"
+        "label": "Manufacturer Warranty - Labor",
+        "value": "1 year"
       },
       {
-        "label": "Connections",
-        "value": "Bluetooth, USB-C audio, 3.5 mm"
+        "label": "Product Name",
+        "value": "Studio Pro - Wireless Noise Cancelling Over-the-Ear Headphones"
+      },
+      {
+        "label": "Noise Cancelling (Active)",
+        "value": "Yes"
+      },
+      {
+        "label": "Sound Isolating",
+        "value": "Yes"
+      },
+      {
+        "label": "Minimum Frequency Response",
+        "value": "20 hertz"
+      },
+      {
+        "label": "Integrated Amplifier",
+        "value": "No"
+      },
+      {
+        "label": "Sound Mode",
+        "value": "Dolby Atmos"
+      },
+      {
+        "label": "Driver Size",
+        "value": "40 millimeters"
+      },
+      {
+        "label": "Connection Type",
+        "value": "Wireless"
+      },
+      {
+        "label": "Wireless Connectivity",
+        "value": "Bluetooth"
+      },
+      {
+        "label": "True Wireless",
+        "value": "No"
+      },
+      {
+        "label": "Maximum Wireless Range",
+        "value": "100 feet"
+      },
+      {
+        "label": "Water Resistant",
+        "value": "No"
+      },
+      {
+        "label": "Waterproof",
+        "value": "No"
+      },
+      {
+        "label": "Built-In Microphone",
+        "value": "Yes"
+      },
+      {
+        "label": "Carrying Case",
+        "value": "Yes"
+      },
+      {
+        "label": "Controls",
+        "value": "Track selection"
+      },
+      {
+        "label": "Bone Conducting Technology",
+        "value": "No"
+      },
+      {
+        "label": "Customizable Lighting",
+        "value": "No"
+      },
+      {
+        "label": "Maximum Talk Time",
+        "value": "40 hours"
+      },
+      {
+        "label": "Headphone Fit",
+        "value": "Over-the-Ear"
+      },
+      {
+        "label": "Style",
+        "value": "Sports and Exercise"
+      },
+      {
+        "label": "Adjustable Headband",
+        "value": "Yes"
+      },
+      {
+        "label": "Foldable Design",
+        "value": "Yes"
+      },
+      {
+        "label": "Rechargeable",
+        "value": "Yes"
+      },
+      {
+        "label": "Battery Life",
+        "value": "40 hours"
+      },
+      {
+        "label": "Battery Charge Time",
+        "value": "2 hours"
+      },
+      {
+        "label": "Charging Accessory Included",
+        "value": "Cable"
+      },
+      {
+        "label": "Battery Life Provided by Charging Case",
+        "value": "16 hours"
+      },
+      {
+        "label": "Fast Charging",
+        "value": "Yes"
+      },
+      {
+        "label": "Charging Interface(s)",
+        "value": "USB-C"
+      },
+      {
+        "label": "On/Off Switch",
+        "value": "Yes"
+      },
+      {
+        "label": "Works With",
+        "value": "Google Home"
+      },
+      {
+        "label": "Ear Cushion Material",
+        "value": "UltraPlush"
+      },
+      {
+        "label": "Product Height",
+        "value": "7.125 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "3.1 inches"
+      },
+      {
+        "label": "Product Length",
+        "value": "17.8 inches"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "1 year"
+      },
+      {
+        "label": "Available Color Options",
+        "value": "Duotone Gray, Black, Sandstone, Deep Brown, Black/Gold, Navy"
       }
     ],
     "gallery": [
       {
         "src": "/images/catalog/ceb-1302/01.jpg",
-        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray \u2014 view 1"
+        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray product photo 1"
       },
       {
         "src": "/images/catalog/ceb-1302/02.jpg",
-        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray \u2014 view 2"
+        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray product photo 2"
       },
       {
         "src": "/images/catalog/ceb-1302/04.jpg",
-        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray \u2014 view 3"
+        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray product photo 3"
       },
       {
         "src": "/images/catalog/ceb-1302/06.jpg",
-        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray \u2014 view 4"
+        "alt": "Beats Studio Pro Wireless Headphones - Duotone Gray product photo 4"
       }
     ],
-    "included": [],
+    "included": [
+      "Beats Studio Pro Headphones",
+      "Carrying case",
+      "USB-C to USB-C cable for charging and audio",
+      "3.5mm analog audio cable",
+      "Quick Start Guide",
+      "Warranty Card",
+      "Black"
+    ],
     "sourceUrl": "https://www.bestbuy.com/product/beats-studio-pro-wireless-noise-cancelling-over-the-ear-headphones-duotone-gray/6397387",
     "sourceSku": "6397387",
     "sourceModel": "MKFG4LL/A",
     "sourceUpc": "195951371856",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T01:57:29Z",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Experience immersive listening with",
+        "value": "Beats' most powerful custom acoustic platform"
+      },
+      {
+        "label": "Sound that surrounds you with Personalized Spatial",
+        "value": "Audio and dynamic head tracking\u00b9"
+      },
+      {
+        "label": "Details",
+        "value": "Active Noise Cancelling (ANC) continuously optimizes for immersive listening"
+      },
+      {
+        "label": "Details",
+        "value": "Transparency mode blends your listening experience with the world around you"
+      },
+      {
+        "label": "Enhanced Apple and",
+        "value": "Android compatibility\u00b3 with one-touch pairing and deeper ecosystem integration"
+      },
+      {
+        "label": "More ways to connect: USB-C audio\u2074, Class 1",
+        "value": "Bluetooth, and 3.5mm audio input"
+      },
+      {
+        "label": "Two additional",
+        "value": "EQ-optimized sound profiles while using USB-C audio"
+      },
+      {
+        "label": "Details",
+        "value": "Listen longer with up to 40 hours of battery life (ANC off)\u00b2"
+      },
+      {
+        "label": "Details",
+        "value": "Voice targeting mics for clear call performance"
+      },
+      {
+        "label": "Details",
+        "value": "UltraPlush engineered leather cushions for extended comfort and durability"
+      },
+      {
+        "label": "\u00b9Compatible hardware and software required.",
+        "value": "Works with compatible content in supported apps. Not all content available in Dolby Atmos. iPhone with TrueDepth camera required to create a personal profile for Spatial Audio, which will sync across Apple devices running the latest"
+      },
+      {
+        "label": "Details",
+        "value": "operating system software, including iOS, iPadOS, macOS, and tvOS."
+      },
+      {
+        "label": "\u00b2Testing conducted by",
+        "value": "Apple in May 2023 using preproduction Beats Studio Pro units and software paired with iPhone 13 units and prerelease software. The playlist consisted of 358 unique audio tracks purchased from the iTunes Store (256-Kbps AAC encoding)."
+      },
+      {
+        "label": "Volume was set to 50% and Active Noise",
+        "value": "Cancellation and Transparency were turned off. Testing consisted of full Beats Studio Pro battery discharge while playing audio until Beats Studio Pro stopped playback. With Active Noise Cancellation turned on, listening time was up to 24 hours."
+      },
+      {
+        "label": "Details",
+        "value": "Battery life depends on device settings, environment, usage, and many other factors."
+      }
+    ]
   },
   {
     "productId": "ceb-1303",
@@ -105756,63 +106333,431 @@
   },
   {
     "productId": "ceb-1308",
-    "description": "The Seashell Yoga 7a pairs a 16-inch 2K OLED touchscreen with a 360-degree hinge that folds into laptop, tent, or tablet mode. This configuration combines AMD Ryzen AI 5 430 processing and Radeon 840M graphics with 8 GB of memory and a 512 GB SSD.",
+    "description": "Create anywhere, your way, with the Yoga 7a 2-in-1. Its 360\u00b0 convertible design and responsive touchscreen let you switch between tablet, tent, or laptop mode effortlessly. Add the optional Yoga Pen for smooth, precise control wherever inspiration strikes. Powered by a AMD Ryzen AI 5 430 processor and a 50 TOPS NPU, this Copilot+ PC is optimized by Lenovo's AI Core to immaculately balance power and performance. The 16\" PureSight OLED display, featuring a 60Hz refresh rate and Dolby Vision, delivers bold, vibrant colors that make your ideas pop.",
     "specs": [
       {
-        "label": "Display",
-        "value": "16-inch 2K OLED touchscreen, 60 Hz"
+        "label": "Brand",
+        "value": "Lenovo"
       },
       {
-        "label": "Processor",
-        "value": "AMD Ryzen AI 5 430"
+        "label": "Best Buy SKU",
+        "value": "6687118"
+      },
+      {
+        "label": "UPC / GTIN",
+        "value": "828132960869"
+      },
+      {
+        "label": "Manufacturer Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Manufacturer Warranty - Labor",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Model Number",
+        "value": "83TF0048US"
+      },
+      {
+        "label": "Product Name",
+        "value": "Yoga 7a 2-in-1 16\" 2K OLED Touchscreen Laptop - AMD Ryzen AI 5 430 2026- 8GB Memory - 512GB Storage - Copilot+ PC"
+      },
+      {
+        "label": "Color",
+        "value": "Seashell"
+      },
+      {
+        "label": "Display Type",
+        "value": "OLED"
+      },
+      {
+        "label": "Screen Size",
+        "value": "16 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "1920 x 1200 (WUXGA)"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "Yes"
+      },
+      {
+        "label": "Refresh Rate",
+        "value": "60Hz"
+      },
+      {
+        "label": "Brightness",
+        "value": "500 nits"
+      },
+      {
+        "label": "Processor Brand",
+        "value": "AMD"
+      },
+      {
+        "label": "Processor Model",
+        "value": "AMD Ryzen AI 400 Series"
+      },
+      {
+        "label": "Processor Model Number",
+        "value": "AI 5 430"
+      },
+      {
+        "label": "Processor Model Year of Release",
+        "value": "2026"
+      },
+      {
+        "label": "CPU Base Clock Frequency",
+        "value": "2 gigahertz"
+      },
+      {
+        "label": "CPU Boost Clock Frequency",
+        "value": "4.5 gigahertz"
+      },
+      {
+        "label": "Number of CPU Cores",
+        "value": "4-core (quad-core)"
+      },
+      {
+        "label": "Number of CPU Threads",
+        "value": "8"
+      },
+      {
+        "label": "CPU Cache Memory Level",
+        "value": "L2"
+      },
+      {
+        "label": "L2 Cache",
+        "value": "4 megabytes"
+      },
+      {
+        "label": "L3 Cache",
+        "value": "8 megabytes"
+      },
+      {
+        "label": "Neural Processing Unit (NPU)",
+        "value": "Yes"
+      },
+      {
+        "label": "Maximum NPU Performance",
+        "value": "50 trillions operations per second"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "512 gigabytes"
+      },
+      {
+        "label": "Solid State Drive Capacity",
+        "value": "512 gigabytes"
+      },
+      {
+        "label": "System Memory (RAM)",
+        "value": "8 gigabytes"
+      },
+      {
+        "label": "Type of Memory (RAM)",
+        "value": "LPDDR5X"
+      },
+      {
+        "label": "System Memory RAM Speed",
+        "value": "8000 megahertz"
+      },
+      {
+        "label": "Number Of Memory Slots",
+        "value": "0"
+      },
+      {
+        "label": "Graphics Type",
+        "value": "Integrated"
+      },
+      {
+        "label": "GPU Brand",
+        "value": "AMD Radeon"
       },
       {
         "label": "Graphics",
         "value": "AMD Radeon 840M"
       },
       {
-        "label": "Memory",
-        "value": "8 GB"
+        "label": "Operating System",
+        "value": "Windows 11 Home"
       },
       {
-        "label": "Storage",
-        "value": "512 GB SSD"
+        "label": "Display Connector(s)",
+        "value": "1 x HDMI 2.1"
       },
       {
-        "label": "Color",
-        "value": "Seashell"
+        "label": "Number of HDMI Outputs (Total)",
+        "value": "1"
+      },
+      {
+        "label": "Number of DisplayPort Outputs (Total)",
+        "value": "0"
+      },
+      {
+        "label": "Number of Thunderbolt Ports (Total)",
+        "value": "0"
+      },
+      {
+        "label": "DisplayPort Over USB-C",
+        "value": "DisplayPort 2.1"
+      },
+      {
+        "label": "USB Ports",
+        "value": "1 x USB-A 3.2"
+      },
+      {
+        "label": "Number of USB Ports (Total)",
+        "value": "3"
+      },
+      {
+        "label": "Number of USB-C Charging Ports",
+        "value": "2"
+      },
+      {
+        "label": "Headphone Jack",
+        "value": "Yes"
+      },
+      {
+        "label": "Microphone Input",
+        "value": "Yes"
+      },
+      {
+        "label": "Wireless Connectivity",
+        "value": "Wi-Fi"
+      },
+      {
+        "label": "Wireless Standard",
+        "value": "BE"
+      },
+      {
+        "label": "Wireless Networking Standard",
+        "value": "Wi-Fi 7"
+      },
+      {
+        "label": "Number Of Ethernet Ports",
+        "value": "0"
+      },
+      {
+        "label": "Power Supply Input",
+        "value": "USB-C"
+      },
+      {
+        "label": "Power Supply Maximum Wattage",
+        "value": "65 watts"
+      },
+      {
+        "label": "Battery Life (up to)",
+        "value": "16.5 hours"
+      },
+      {
+        "label": "Battery Cells",
+        "value": "4-cell"
+      },
+      {
+        "label": "Battery Capacity",
+        "value": "4525 milliampere hours"
+      },
+      {
+        "label": "Battery Chemistry",
+        "value": "Lithium-polymer"
+      },
+      {
+        "label": "Front-Facing Camera",
+        "value": "Yes"
+      },
+      {
+        "label": "Front Facing Camera Megapixels",
+        "value": "5 megapixels"
+      },
+      {
+        "label": "Built-In Microphone",
+        "value": "Yes"
+      },
+      {
+        "label": "2-in-1 Design",
+        "value": "Yes"
+      },
+      {
+        "label": "Backlit Keyboard",
+        "value": "Yes"
+      },
+      {
+        "label": "Customizable Keyboard Lighting",
+        "value": "No"
+      },
+      {
+        "label": "GPS Enabled",
+        "value": "Yes"
+      },
+      {
+        "label": "Touchpad Type",
+        "value": "Multi-touch"
+      },
+      {
+        "label": "Media Card Reader",
+        "value": "Yes"
+      },
+      {
+        "label": "Media Card Slot",
+        "value": "microSD"
+      },
+      {
+        "label": "Audio Technology",
+        "value": "High Definition (HD) Audio, Realtek ALC3306 codec"
+      },
+      {
+        "label": "Speaker Type",
+        "value": "4 stereo speakers, 2W x2 (woofers), 2W x2 (tweeters), optimized with Dolby Atmos, Smart Amplifier (AMP)"
+      },
+      {
+        "label": "Windows AI",
+        "value": "Copilot+ PC"
+      },
+      {
+        "label": "Security Features",
+        "value": "Privacy camera"
+      },
+      {
+        "label": "Cable Lock Slot",
+        "value": "None"
+      },
+      {
+        "label": "Casing Material",
+        "value": "Aluminum"
+      },
+      {
+        "label": "Product Height",
+        "value": "0.62 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "10.12 inches"
+      },
+      {
+        "label": "Product Depth",
+        "value": "14.17 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "3.9 pounds"
+      },
+      {
+        "label": "ENERGY STAR Certified",
+        "value": "Yes"
+      },
+      {
+        "label": "EPEAT Registered",
+        "value": "Yes"
+      },
+      {
+        "label": "EPEAT Level",
+        "value": "Gold"
+      },
+      {
+        "label": "Optical Drive Type",
+        "value": "None"
+      },
+      {
+        "label": "Numeric Keypad",
+        "value": "Yes"
+      },
+      {
+        "label": "Stylus Included",
+        "value": "No"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Year of Release",
+        "value": "2026"
+      },
+      {
+        "label": "Available Screen Size Options",
+        "value": "14\", 16\""
+      },
+      {
+        "label": "Available Storage Capacity Options",
+        "value": "512GB, 1000GB"
+      },
+      {
+        "label": "Available Memory (RAM) Options",
+        "value": "24GB, 16GB, 32GB, 8GB"
       }
     ],
     "gallery": [
       {
-        "src": "/images/catalog/ceb-1308/best-buy-01.jpg",
-        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell \u2014 front of the open laptop"
+        "src": "/images/catalog/ceb-1308/01.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 1"
       },
       {
-        "src": "/images/catalog/ceb-1308/best-buy-02.jpg",
-        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell \u2014 OLED display overview"
+        "src": "/images/catalog/ceb-1308/02.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 2"
       },
       {
-        "src": "/images/catalog/ceb-1308/best-buy-03.jpg",
-        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell \u2014 convertible hinge and usage modes"
+        "src": "/images/catalog/ceb-1308/03.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/04.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/05.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/06.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 6"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/07.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 7"
+      },
+      {
+        "src": "/images/catalog/ceb-1308/08.jpg",
+        "alt": "Lenovo Yoga 7a 16-inch 2-in-1 \u2013 Seashell product photo 8"
       }
     ],
-    "included": [],
+    "included": [
+      "Laptop",
+      "User Guide",
+      "65W USB-C Charger"
+    ],
     "sourceUrl": "https://www.bestbuy.com/product/lenovo-yoga-7a-2-in-1-16-2k-oled-touchscreen-laptop-amd-ryzen-ai-5-430-2026-8gb-memory-512gb-storage-seashell/J3PT7ZY9YK/sku/6687118",
     "sourceSku": "6687118",
     "sourceModel": "83TF0048US",
-    "sourceUpc": null,
+    "sourceUpc": "828132960869",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T04:46:27Z",
+    "verifiedAt": "2026-12-17",
     "publishStatus": "published",
     "features": [
       {
-        "label": "Convertible design",
-        "value": "The 360-degree hinge lets the touchscreen fold back for tablet or tent use."
+        "label": "Copilot+ PCs.",
+        "value": "A new AI era begins. New AI superpowers. Discover the power of Recall (preview), improved Windows search, and Click to Do (preview) on Copilot+ PCs. Effortlessly locate past content, perform natural searches, and interact with text and images - all while ensuring your data remains private and you stay productive*."
       },
       {
-        "label": "OLED display",
-        "value": "The 16-inch 2K touchscreen runs at 60 Hz and supports Dolby Vision."
+        "label": "Get a fresh perspective with Windows 11",
+        "value": "From a rejuvenated Start menu, to new ways to connect to your favorite people, news, games, and content-Windows 11 is the place to think, express, and create in a natural way."
+      },
+      {
+        "label": "AMD Ryzen AI Processor",
+        "value": "The Yoga 7a 2-in-1, powered by an AMD Ryzen AI 5 430 processor and a 50 TOPS NPU, delivers seamless performance with AI-powered efficiency, tailor-made for creators on the go."
+      },
+      {
+        "label": "Sharper, Brighter, Smoother. Always Stunning.",
+        "value": "See it all in spectacular detail with the PureSight OLED display - 1920 x 1200 resolution, up to 500 nits brightness, and a buttery-smooth 60Hz refresh. Create with pro-level color accuracy in 100% DCI-P3 and Dolby Vision, while TUV HW Low Blue Light tech keeps your eyes feeling fresh. Bold colors, epic clarity, and ultra-smooth visuals."
       }
     ]
   },
@@ -105884,99 +106829,421 @@
   },
   {
     "productId": "ceb-1310",
-    "description": "The 2026 Kindle in Graphite is a compact e-reader with a 6-inch glare-free display and adjustable front lighting for reading in daylight or at night. It has 16 GB of storage for downloaded books. This model is the lock-screen ad-supported edition.",
+    "description": "The redesigned Kindle - Now thinner, lighter, faster. New edge-to-edge color and a sleeker, 6\" front display. Books open 30% faster vs. the previous Kindle.",
     "specs": [
       {
-        "label": "Display",
-        "value": "6-inch glare-free display"
+        "label": "Brand",
+        "value": "Amazon"
       },
       {
-        "label": "Lighting",
-        "value": "Adjustable front light"
+        "label": "Best Buy SKU",
+        "value": "6690619"
       },
       {
-        "label": "Storage",
-        "value": "16 GB"
+        "label": "UPC / GTIN",
+        "value": "840414640955"
       },
       {
-        "label": "Edition",
-        "value": "2026, lock-screen ads"
+        "label": "Manufacturer Warranty - Parts",
+        "value": "1 year limited"
       },
       {
-        "label": "Battery life",
-        "value": "Up to six weeks, depending on use"
+        "label": "Manufacturer Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Model Number",
+        "value": "B0FXJ9PGSJ"
+      },
+      {
+        "label": "Product Name",
+        "value": "Kindle 16GB (newest model), Now thinner, lighter, and faster, 6\" display"
       },
       {
         "label": "Color",
         "value": "Graphite"
+      },
+      {
+        "label": "Screen Type",
+        "value": "E Ink"
+      },
+      {
+        "label": "Screen Size",
+        "value": "6 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "300 pixels per inch"
+      },
+      {
+        "label": "Backlit Display",
+        "value": "Yes"
+      },
+      {
+        "label": "Screen Display",
+        "value": "Black and white"
+      },
+      {
+        "label": "Glare-Free Screen",
+        "value": "Yes"
+      },
+      {
+        "label": "Adjustable Brightness",
+        "value": "Yes"
+      },
+      {
+        "label": "Adjustable Font Size",
+        "value": "Yes"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "16 gigabytes"
+      },
+      {
+        "label": "Voice Assistant Built-in",
+        "value": "Not Applicable"
+      },
+      {
+        "label": "Works With",
+        "value": "Amazon Alexa"
+      },
+      {
+        "label": "Wireless Connectivity",
+        "value": "Wi-Fi"
+      },
+      {
+        "label": "Interface(s)",
+        "value": "USB-C"
+      },
+      {
+        "label": "Charging Interface(s)",
+        "value": "USB-C"
+      },
+      {
+        "label": "Battery Capacity",
+        "value": "1040 milliampere hours"
+      },
+      {
+        "label": "Battery Chemistry",
+        "value": "Lithium-ion"
+      },
+      {
+        "label": "Waterproof",
+        "value": "No"
+      },
+      {
+        "label": "Audiobook Enabled",
+        "value": "Yes"
+      },
+      {
+        "label": "Product Height",
+        "value": "0.27 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "4.25 inches"
+      },
+      {
+        "label": "Product Depth",
+        "value": "6.01 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "0.3307 ounces"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Year of Release",
+        "value": "2026"
+      },
+      {
+        "label": "Available Color Options",
+        "value": "Ube, Graphite"
       }
     ],
     "gallery": [
       {
-        "src": "/images/catalog/ceb-1310/best-buy-01.jpg",
-        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite \u2014 front with reading display"
+        "src": "/images/catalog/ceb-1310/01.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 1"
       },
       {
-        "src": "/images/catalog/ceb-1310/best-buy-02.jpg",
-        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite \u2014 alternate product view"
+        "src": "/images/catalog/ceb-1310/02.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/03.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/04.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/05.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/06.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 6"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/07.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 7"
+      },
+      {
+        "src": "/images/catalog/ceb-1310/08.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Graphite product photo 8"
       }
     ],
-    "included": [],
+    "included": [
+      "Kindle",
+      "Quick Start Guide"
+    ],
     "sourceUrl": "https://www.bestbuy.com/product/amazon-kindle-16gb-now-thinner-lighter-and-faster-6-display-2026-graphite/J39TLS9763/sku/6690619",
     "sourceSku": "6690619",
     "sourceModel": "B0FXJ9PGSJ",
-    "sourceUpc": null,
+    "sourceUpc": "840414640955",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T04:46:27Z",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Up to 6 weeks on a single charge",
+        "value": "The display only uses power when you turn the page or use the front light."
+      },
+      {
+        "label": "Easy on the eyes",
+        "value": "Read comfortably in bright sunlight or at night on a high-contrast, glare-free display with adjustable brightness."
+      },
+      {
+        "label": "Your escape from the scroll",
+        "value": "No notifications, emails, or social media. Just you and a story you can get lost in."
+      },
+      {
+        "label": "Titles at your fingertips",
+        "value": "Read as much as you want with Kindle Unlimited, or shop millions of titles in the Kindle Store, including Kindle Exclusives."
+      },
+      {
+        "label": "Never lose the thread Story",
+        "value": "So Far gives you a spoiler-free recap where you left off. Coming soon: Ask This Book answers questions without spoilers."
+      }
+    ]
   },
   {
     "productId": "ceb-1311",
-    "description": "The 2026 Kindle in Ube is a compact e-reader with a 6-inch glare-free display and adjustable front lighting for reading in daylight or at night. It has 16 GB of storage for downloaded books. This model is the lock-screen ad-supported edition.",
+    "description": "The redesigned Kindle - Now thinner, lighter, faster. New edge-to-edge color and a sleeker, 6\" front display. Books open 30% faster vs. the previous Kindle.",
     "specs": [
       {
-        "label": "Display",
-        "value": "6-inch glare-free display"
+        "label": "Brand",
+        "value": "Amazon"
       },
       {
-        "label": "Lighting",
-        "value": "Adjustable front light"
+        "label": "Best Buy SKU",
+        "value": "6690617"
       },
       {
-        "label": "Storage",
-        "value": "16 GB"
+        "label": "UPC / GTIN",
+        "value": "840414675414"
       },
       {
-        "label": "Edition",
-        "value": "2026, lock-screen ads"
+        "label": "Manufacturer Warranty - Parts",
+        "value": "1 year limited"
       },
       {
-        "label": "Battery life",
-        "value": "Up to six weeks, depending on use"
+        "label": "Manufacturer Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Model Number",
+        "value": "B0FXJ8VZ39"
+      },
+      {
+        "label": "Product Name",
+        "value": "Kindle 16GB (newest model), Now thinner, lighter, and faster, 6\" display"
       },
       {
         "label": "Color",
         "value": "Ube"
+      },
+      {
+        "label": "Screen Type",
+        "value": "E Ink"
+      },
+      {
+        "label": "Screen Size",
+        "value": "6 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "300 pixels per inch"
+      },
+      {
+        "label": "Backlit Display",
+        "value": "Yes"
+      },
+      {
+        "label": "Screen Display",
+        "value": "Black and white"
+      },
+      {
+        "label": "Glare-Free Screen",
+        "value": "Yes"
+      },
+      {
+        "label": "Adjustable Brightness",
+        "value": "Yes"
+      },
+      {
+        "label": "Adjustable Font Size",
+        "value": "Yes"
+      },
+      {
+        "label": "Total Storage Capacity",
+        "value": "16 gigabytes"
+      },
+      {
+        "label": "Voice Assistant Built-in",
+        "value": "Not Applicable"
+      },
+      {
+        "label": "Works With",
+        "value": "Amazon Alexa"
+      },
+      {
+        "label": "Wireless Connectivity",
+        "value": "Wi-Fi"
+      },
+      {
+        "label": "Interface(s)",
+        "value": "USB-C"
+      },
+      {
+        "label": "Charging Interface(s)",
+        "value": "USB-C"
+      },
+      {
+        "label": "Battery Capacity",
+        "value": "1040 milliampere hours"
+      },
+      {
+        "label": "Battery Chemistry",
+        "value": "Lithium-ion"
+      },
+      {
+        "label": "Waterproof",
+        "value": "No"
+      },
+      {
+        "label": "Audiobook Enabled",
+        "value": "Yes"
+      },
+      {
+        "label": "Product Height",
+        "value": "0.27 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "4.25 inches"
+      },
+      {
+        "label": "Product Depth",
+        "value": "6.01 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "0.3307 ounces"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year limited"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "Not applicable"
+      },
+      {
+        "label": "Year of Release",
+        "value": "2026"
+      },
+      {
+        "label": "Available Color Options",
+        "value": "Ube, Graphite"
       }
     ],
     "gallery": [
       {
-        "src": "/images/catalog/ceb-1311/best-buy-01.jpg",
-        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube \u2014 front with reading display"
+        "src": "/images/catalog/ceb-1311/01.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 1"
       },
       {
-        "src": "/images/catalog/ceb-1311/best-buy-02.jpg",
-        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube \u2014 alternate product view"
+        "src": "/images/catalog/ceb-1311/02.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/03.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/04.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/05.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/06.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 6"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/07.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 7"
+      },
+      {
+        "src": "/images/catalog/ceb-1311/08.jpg",
+        "alt": "Amazon Kindle 6-inch 16 GB (2026) \u2013 Ube product photo 8"
       }
     ],
-    "included": [],
+    "included": [
+      "Kindle",
+      "Quick Start Guide"
+    ],
     "sourceUrl": "https://www.bestbuy.com/product/amazon-kindle-16gb-now-thinner-lighter-and-faster-6-display-2026-ube/J39TLSR3HR",
     "sourceSku": "6690617",
     "sourceModel": "B0FXJ8VZ39",
-    "sourceUpc": null,
+    "sourceUpc": "840414675414",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T04:46:27Z",
-    "publishStatus": "published"
+    "verifiedAt": "2026-12-17",
+    "publishStatus": "published",
+    "features": [
+      {
+        "label": "Up to 6 weeks on a single charge",
+        "value": "The display only uses power when you turn the page or use the front light."
+      },
+      {
+        "label": "Easy on the eyes",
+        "value": "Read comfortably in bright sunlight or at night on a high-contrast, glare-free display with adjustable brightness."
+      },
+      {
+        "label": "Your escape from the scroll",
+        "value": "No notifications, emails, or social media. Just you and a story you can get lost in."
+      },
+      {
+        "label": "Titles at your fingertips",
+        "value": "Read as much as you want with Kindle Unlimited, or shop millions of titles in the Kindle Store, including Kindle Exclusives."
+      },
+      {
+        "label": "Never lose the thread Story",
+        "value": "So Far gives you a spoiler-free recap where you left off. Coming soon: Ask This Book answers questions without spoilers."
+      }
+    ]
   },
   {
     "productId": "ceb-1312",
