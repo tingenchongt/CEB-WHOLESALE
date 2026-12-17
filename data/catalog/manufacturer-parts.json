@@ -326,5 +326,353 @@
   "ceb-1301": {
     "manufacturerPartNumber": "PRIME-RTX5070-O12G",
     "source": "https://www.pbtech.co.nz/product/VGAASU350701/ASUS-PRIME-NVIDIA-GeForce-RTX-5070-OC-12GB-GDDR7-G"
+  },
+  "ceb-033": {
+    "manufacturerPartNumber": "MDHE4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-034": {
+    "manufacturerPartNumber": "MDH74LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-035": {
+    "manufacturerPartNumber": "MDHH4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-037": {
+    "manufacturerPartNumber": "MDHA4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-038": {
+    "manufacturerPartNumber": "MDV94LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-039": {
+    "manufacturerPartNumber": "MDVD4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-040": {
+    "manufacturerPartNumber": "MHFD4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-041": {
+    "manufacturerPartNumber": "MHFF4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-042": {
+    "manufacturerPartNumber": "MHFA4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-047": {
+    "manufacturerPartNumber": "MJKY4LW/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-048": {
+    "manufacturerPartNumber": "MJKR4LW/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-049": {
+    "manufacturerPartNumber": "MJL94LW/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-052": {
+    "manufacturerPartNumber": "MJEA4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-053": {
+    "manufacturerPartNumber": "MJEF4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-054": {
+    "manufacturerPartNumber": "MJED4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-056": {
+    "manufacturerPartNumber": "MJEL4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=5"
+  },
+  "ceb-057": {
+    "manufacturerPartNumber": "MJEP4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=6"
+  },
+  "ceb-058": {
+    "manufacturerPartNumber": "MJEU4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=6"
+  },
+  "ceb-060": {
+    "manufacturerPartNumber": "MJEJ4LS/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=6"
+  },
+  "ceb-269": {
+    "manufacturerPartNumber": "MKFW4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=8"
+  },
+  "ceb-285": {
+    "manufacturerPartNumber": "MH394LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=3"
+  },
+  "ceb-286": {
+    "manufacturerPartNumber": "MH354LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=3"
+  },
+  "ceb-311": {
+    "manufacturerPartNumber": "MDHF4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-312": {
+    "manufacturerPartNumber": "MDHG4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-319": {
+    "manufacturerPartNumber": "MDVH4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-324": {
+    "manufacturerPartNumber": "MDVQ4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-327": {
+    "manufacturerPartNumber": "MHFH4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-329": {
+    "manufacturerPartNumber": "MHFJ4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=1"
+  },
+  "ceb-004": {
+    "manufacturerPartNumber": "MFHP4LL/A",
+    "source": "https://www.apple.com/education/purchase/contracts/docs/NASPO_PSS_Apple_Branded.pdf#page=8"
+  },
+  "ceb-100": {
+    "manufacturerPartNumber": "1000049888",
+    "source": "https://www.gamestop.com/consoles-hardware/playstation-5/consoles/products/sony-playstation-5-slim-console-1tb-disc-edition/402379.html"
+  },
+  "ceb-102": {
+    "manufacturerPartNumber": "3840R",
+    "source": "https://www.provantage.com/roku-3840r~7ROKU015.htm"
+  },
+  "ceb-104": {
+    "manufacturerPartNumber": "02535001",
+    "source": "https://www.maxwarehouse.com/products/starlink-mini-satellite-internet-kit-1-pk?variant=45435706703923"
+  },
+  "ceb-422": {
+    "manufacturerPartNumber": "90NR0L58-M00010",
+    "source": "https://cdn.cyberpuerta.mx/storage/articles/multimedia/697/a64/7ea/697a647ea87b47.71955118.pdf#page=1"
+  },
+  "ceb-657": {
+    "manufacturerPartNumber": "GAMING A16 5THP3US893SH",
+    "source": "https://nfshop.com.py/producto/notebook-gigabyte-a16-amd-ryzen-7-170-16gb-512gb-16%E2%80%B3-ips-wuxga-165hz-rtx-5050/"
+  },
+  "ceb-770": {
+    "manufacturerPartNumber": "E33XBUA#ABA",
+    "source": "https://files.bbystatic.com/hfAZyBItsBuyiNDghMVp4g%3D%3D/75047604-74be-4f1a-a2fa-d1d2053158ef.pdf#page=2"
+  },
+  "ceb-784": {
+    "manufacturerPartNumber": "CL2U7UA#ABA",
+    "source": "https://files.bbystatic.com/p4VIK5plO8D0KHHpPDMoMg%3D%3D/edd1b5f6-d6ee-4e28-8d31-8adea499d47e#page=2"
+  },
+  "ceb-991": {
+    "manufacturerPartNumber": "83JT0047US",
+    "source": "https://www.veeltec.com.ar/producto/notebook-2-en-1-lenovo-yoga-7i-83jt0047us-16-touchscreen-intel-core-ultra-7-256v"
+  },
+  "ceb-1014": {
+    "manufacturerPartNumber": "83VK0068US",
+    "source": "https://www.veeltec.com.ar/producto/notebook-gamer-lenovo-legion-5-83vk0068us-15-3-core-7-245hx-16-gb-512-gb-ssd-gef"
+  },
+  "ceb-1015": {
+    "manufacturerPartNumber": "83Y80000US",
+    "source": "https://psref.lenovo.com/detail/LOQ_15IPH11E?M=83Y80000US"
+  },
+  "ceb-1076": {
+    "manufacturerPartNumber": "1000038005",
+    "source": "https://www.gamestop.com/video-games/playstation-5/products/marvels-spider-man-2---playstation-5/394826.html"
+  },
+  "ceb-1304": {
+    "manufacturerPartNumber": "NX.DRZAA.001",
+    "source": "https://www.acer.com/us-en/laptops/aspire/aspire-lite/pdp/NX.DRZAA.001"
+  },
+  "ceb-1305": {
+    "manufacturerPartNumber": "D43R0UA#ABA",
+    "source": "https://cdn.cs.1worldsync.com/syndication/mediaserverredirect/93b12391ad6b29e78a16c86b3a686bce/original.pdf#page=2"
+  },
+  "ceb-1308": {
+    "manufacturerPartNumber": "83TF0048US",
+    "source": "https://masuspanama.com/oferta/lenovo-yoga-7a-2-in-1-16-2k-oled-touchscreen-laptop-amd-ryze-ab4a8c"
+  },
+  "ceb-044": {
+    "manufacturerPartNumber": "MHWT4LL/A",
+    "source": "https://www.microcenter.com/product/718414/apple-macbook-pro-14-mhwt4ll-a-%28late-2026%29-142-laptop-computer-space-black"
+  },
+  "ceb-067": {
+    "manufacturerPartNumber": "LDX13260-5953SKY-PUS",
+    "source": "https://www.veeltec.com.ar/producto/notebook-dell-xps-ldx13260-5953sky-pus-13-4-core-5-series-3-320-8-gb-512-gb-ssd-"
+  },
+  "ceb-069": {
+    "manufacturerPartNumber": "010-04675-00",
+    "source": "https://www.heartratemonitorsusa.com/collections/multi-sport-am/products/garmin-cirqa"
+  },
+  "ceb-070": {
+    "manufacturerPartNumber": "010-04675-02",
+    "source": "https://www.heartratemonitorsusa.com/collections/multi-sport-am/products/garmin-cirqa"
+  },
+  "ceb-071": {
+    "manufacturerPartNumber": "010-04675-13",
+    "source": "https://www.heartratemonitorsusa.com/collections/multi-sport-am/products/garmin-cirqa"
+  },
+  "ceb-072": {
+    "manufacturerPartNumber": "010-04675-12",
+    "source": "https://www.heartratemonitorsusa.com/collections/multi-sport-am/products/garmin-cirqa"
+  },
+  "ceb-076": {
+    "manufacturerPartNumber": "D0SN6UA#ABA",
+    "source": "https://distritech.com/collections/los-mas-vendidos/products/hpp-d0sn6uaaba-s"
+  },
+  "ceb-081": {
+    "manufacturerPartNumber": "DR5E9UA#ABA",
+    "source": "https://www.shi.com/product/52182695/HP-OmniBook-3-Laptop-14-ht0103dx"
+  },
+  "ceb-085": {
+    "manufacturerPartNumber": "D31MLUA#ABA",
+    "source": "https://files.bbystatic.com/YUIXwUa3qOG2VZDnOSQtpA%3D%3D/3eae08bf-e092-4038-a58f-2eec5a873617.pdf#page=2"
+  },
+  "ceb-087": {
+    "manufacturerPartNumber": "D0SN5UA#ABA",
+    "source": "https://distritech.com/collections/clearance/products/db-hpp-d0sn5ua-aba-s"
+  },
+  "ceb-088": {
+    "manufacturerPartNumber": "B5UJ1UA",
+    "source": "https://support.hp.com/us-en/product/product-specs/hp-omnibook-x-flip-14-inch-2-in-1-laptop-next-gen-ai-pc-14-fm0000/model/2102686821?sku=B5UJ1UA"
+  },
+  "ceb-089": {
+    "manufacturerPartNumber": "B95WHUA",
+    "source": "https://qr.inc.hp.com/qr/?cc=us&ll=en&pn=B95WHUA"
+  },
+  "ceb-096": {
+    "manufacturerPartNumber": "SK-1000927-01",
+    "source": "https://www.connection.com/product/meta-quest-3s-256gb/sk-1000927-01/42085302"
+  },
+  "ceb-028": {
+    "manufacturerPartNumber": "B0G4XRP464",
+    "source": "https://www.shi.com/product/52516960/AMAZON-FIRE-TV-STICK-4K-SELECT-%282026%29"
+  },
+  "ceb-029": {
+    "manufacturerPartNumber": "B0F7Z4QZTT",
+    "source": "https://www.shi.com/product/50889926/FIRE-TV-STICK-4K-PL"
+  },
+  "ceb-031": {
+    "manufacturerPartNumber": "B0DJGDC3BD",
+    "source": "https://www.shi.com/product/51672450/UPGRADE-YOUR-TV%2C-INSTANTLY"
+  },
+  "ceb-439": {
+    "manufacturerPartNumber": "90NB1A01-M000Y0",
+    "source": "https://qutech.mv/product/asus-vivobook-16-x1652da-laptop-amd-ryzen-5-3501u-8gb-ddr4-ram-256gb-ssd-16-wuxga-display-windows-11-home-cool-silver"
+  },
+  "ceb-1083": {
+    "manufacturerPartNumber": "SK-1000926-01",
+    "source": "https://nextgendistribution.bg/products/item/meta-quest-3s-128gb-the-walking-dead-saints-sinners-bundle/"
+  },
+  "ceb-1089": {
+    "manufacturerPartNumber": "SK-1001153-01",
+    "source": "https://www.grelly.uk/itm/meta-ray-ban-display-ai-glasses-shiny-black-standard-frame-neural-band-size-2-358920099415"
+  },
+  "ceb-1300": {
+    "manufacturerPartNumber": "B0BP9SNVH9",
+    "source": "https://distritech.com/products/amz-b0bp9snvh9-b"
+  },
+  "ceb-006": {
+    "manufacturerPartNumber": "B09B8V1LZ3",
+    "source": "https://nextgendistribution.nl/amazon-echo-dot-5th-charcoal/"
+  },
+  "ceb-007": {
+    "manufacturerPartNumber": "B09B93ZDG4",
+    "source": "https://distritech.com/products/amz-b09b93zdg4"
+  },
+  "ceb-008": {
+    "manufacturerPartNumber": "B09B94RL1R",
+    "source": "https://distritech.com/products/amz-b09b94rl1r"
+  },
+  "ceb-010": {
+    "manufacturerPartNumber": "B09B96PMLY",
+    "source": "https://www.compsource.com/buy/B09B96PMLY/Amazon-5594/Amazon-Echo-Dot-Kids-Bluetooth-Smart-Speaker--Alexa-Supported--Dragon--Wireless-LAN-B09B96PMLY/"
+  },
+  "ceb-011": {
+    "manufacturerPartNumber": "B09B9CD1YB",
+    "source": "https://distritech.com/products/db-amz-b09b9cd1yb-g"
+  },
+  "ceb-012": {
+    "manufacturerPartNumber": "B0D6V1H9PM",
+    "source": "https://nextgendistribution.bg/products/item/amazon-echo-dot-max/"
+  },
+  "ceb-016": {
+    "manufacturerPartNumber": "B09B2SBHQK",
+    "source": "https://nextgendistribution.nl/amazon-echo-show-5-2023-black-blue-white-bulk-wholesale-offer/"
+  },
+  "ceb-017": {
+    "manufacturerPartNumber": "B09B2SRGXH",
+    "source": "https://distritech.com/collections/smart-home/products/amz-b09b2srgxh-c"
+  },
+  "ceb-018": {
+    "manufacturerPartNumber": "B09B2QTGFY",
+    "source": "https://nextgendistribution.nl/amazon-echo-show-5-2023-black-blue-white-bulk-wholesale-offer/"
+  },
+  "ceb-023": {
+    "manufacturerPartNumber": "B0BFC7WQ6R",
+    "source": "https://www.compsource.com/buy/B0BFC7WQ6R/Amazon-5594"
+  },
+  "ceb-026": {
+    "manufacturerPartNumber": "B0BFC8DR7C",
+    "source": "https://distritech.com/products/amz-b0bfc8dr7c-b"
+  },
+  "ceb-078": {
+    "manufacturerPartNumber": "D0SN8UA#ABA",
+    "source": "https://www.thepcwholesale.com/product/hp-14-dq6104-intel-n150-128gb-ufs-4gb-14-1366x768-win11-honey-lavender-4/"
+  },
+  "ceb-834": {
+    "manufacturerPartNumber": "D8KM4UA#ABA",
+    "source": "https://www.publicsector.shidirect.com/product/51692581/OMEN-Transcend-by-HP-Laptop-14-fb1053dx"
+  },
+  "ceb-1087": {
+    "manufacturerPartNumber": "SK-1001156-01",
+    "source": "https://www.ebay.com/itm/177879557402"
+  },
+  "ceb-1088": {
+    "manufacturerPartNumber": "SK-1001157-01",
+    "source": "https://www.grelly.com/itm/ray-ban-meta-display-neural-band-shiny-black-transitions-ai-smart-glasses-398435280243"
+  },
+  "ceb-1090": {
+    "manufacturerPartNumber": "SK-1001154-01",
+    "source": "https://www.grelly.com/itm/ray-ban-meta-display-neural-band-shiny-black-transitions-ai-smart-glasses-237069723040"
+  },
+  "ceb-1110": {
+    "manufacturerPartNumber": "EP2-45742",
+    "source": "https://www.ebay.com/itm/327463312731"
+  },
+  "ceb-1303": {
+    "manufacturerPartNumber": "NX.JRRAA.003",
+    "source": "https://www.idcmayoristas.com/producto/acer-aspire-go-ag15-72p-5759-coretm-5-120u-256gb-ssd-8gb-15-6-1920x1080-win11-pure-silver-w-sleeve/"
+  },
+  "ceb-013": {
+    "manufacturerPartNumber": "B0D6SZKGT4",
+    "source": "https://www.dell.com/en-us/shop/homeentertainment/apd/amazon-echo-dot-max-bluetooth-smart-speaker-alexa-supported-glacier-white/76jtyn/b0d6szkgt4"
+  },
+  "ceb-014": {
+    "manufacturerPartNumber": "B0D6SX8VLQ",
+    "source": "https://www.dell.com/en-us/shop/-/apd/-/kht720/B0D6SX8VLQ"
+  },
+  "ceb-020": {
+    "manufacturerPartNumber": "B0DC93K4NW",
+    "source": "https://www.dell.com/en-us/shop/amazon-echo-show-8-smart-home-assistant-alexa-ieee-80211a-b-g-n-ac-zigbee-sidewalk-bluetooth-glacier-white/apd/ad528453/home-automation"
+  },
+  "ceb-021": {
+    "manufacturerPartNumber": "B0DC8ZMR1P",
+    "source": "https://www.dell.com/en-us/shop/trendingelectronics/apd/amazon-echo-show-8-smart-home-assistant-alexa-ieee-80211a-b-g-n-ac-zigbee-sidewalk-bluetooth-graphite/4w096t/b0dc8zmr1p"
+  },
+  "ceb-024": {
+    "manufacturerPartNumber": "B0BFCBKXWL",
+    "source": "https://www.dell.com/en-us/shop/amazon-echo-spot-smart-home-hub-alexa-ieee-80211a-b-g-n-ac-sidewalk-bluetooth-glacier-white/apd/ad101886/home-automation"
+  },
+  "ceb-068": {
+    "manufacturerPartNumber": "LDX13260-7386STR-PUS",
+    "source": "https://www.silicon-prime.com/catalog/all/"
   }
 }

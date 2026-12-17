@@ -55,10 +55,14 @@ describe("stock catalog", () => {
   it("preserves full quantities, leading-zero UPCs, and hides invalid identifiers", () => {
     assert.equal(rows.find((row) => row.upc === "840414613300")?.stock, 1411);
     assert.equal(rows.some((row) => row.upc === "045496886707"), true);
-    const invalid = publicCards(rows).find((row) => row.id === "ceb-054");
+    const corrected = rows.find((row) => row.id === "ceb-054");
+    assert.ok(corrected);
+    assert.equal(corrected.upc, "195951374031");
+    const invalidSource = { ...corrected, upc: "19595137403" };
+    const [invalid] = publicCards([invalidSource]);
     assert.ok(invalid);
     assert.equal(invalid.upc, null);
-    assert.equal(isVerifiedUpc(rows.find((row) => row.id === "ceb-054")?.upc), false);
+    assert.equal(isVerifiedUpc(invalidSource.upc), false);
     assert.equal(inquiryMessage(invalid).split("\n").some((line) => line.startsWith("UPC:")), false);
     assert.doesNotMatch(inquiryMessage(invalid), /Listed stock/);
   });

@@ -28,7 +28,8 @@ export function listingIdentity(product: Pick<PublicDetail, "brand" | "name" | "
   const model = (product.id ? catalogIdentifiers(product).modelNumber : null) ?? partNumber(product.model);
   const fromDescription = lineFromDescription(product.description, brand, model);
   const fromName = lineFromName(product.name, brand, model);
-  const productLine = specific(fromName) ? fromName : specific(fromDescription) ? fromDescription : "";
+  const productLineSpec = product.specs.find(({ label }) => /^product (line|series)$/i.test(label))?.value;
+  const productLine = specific(fromName) ? fromName : (productLineSpec?.trim() || (specific(fromDescription) ? fromDescription : ""));
   const ambiguous = !productLine;
   const line = productLine || (model ?? fallbackLine(product.category));
   const keySpec = gpuFromName(product.name, line)
@@ -213,7 +214,7 @@ function gpuFromName(name: string, line: string): string | null {
 }
 
 function stripInventoryLabels(name: string, model: string | null): string {
-  let text = clean(name);
+  let text = clean(name).replace(/\((?:newest|latest) model\)/gi, "");
   text = text.replace(/\b(?:SKU|UPC|Item|P\/N)\s*:?\s*\S+/gi, "");
   text = text.replace(/SKU\s*:?\s*\d+/gi, "");
   if (model) text = text.replace(new RegExp(`\\bModel\\s*:?\\s*${escapeRegExp(model)}`, "i"), "");
