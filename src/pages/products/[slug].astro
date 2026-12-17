@@ -10,7 +10,7 @@ import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, listPublicDetails, type PublicDetail } from "../../lib/product-content";
 import { catalogIdentifiers } from "../../lib/product-identifiers";
 import { relatedProducts } from "../../lib/related-products";
-import { catalogSlug, jsonLd, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs } from "../../lib/product-seo";
+import { catalogSlug, jsonLd, productHeading, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
   const ids = new Set((await listPublicProducts()).map((card) => card.id));
@@ -36,13 +36,11 @@ if (!product && !marketing) Astro.response.status = 404;
 const identifiers = product ? catalogIdentifiers(product) : null;
 const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
 const structured = product ? productStructuredData(product, pageUrl) : null;
-const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights).slice(0, 4) : [];
 const specList = product ? publishedSpecs(product) : [];
 const energy = specList.filter((spec) => /energy star|epeat|energy guide|estimated annual|annual energy/i.test(spec.label));
 const about = product && product.description.length > 80 && !/wholesale pricing is confirmed/i.test(product.description) ? product.description : "";
-const summary = product ? productIdentifierSummary(product) : "";
 const heading = product ? productHeading(product) : "";
-const visibleHeading = heading.replaceAll("-", "\u2011");
+const visibleHeading = heading;
 const suggestions = product ? relatedProducts(product, catalog) : [];
 
 function imageVariant(src: string | undefined, suffix: string): string {
@@ -117,8 +115,12 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
           <div class="pdp-info">
             <p class="pdp-eyebrow"><a href={`/products/brand/${catalogSlug(product.brand)}/`}>{product.brand}</a> / <a href={`/products/category/${catalogSlug(product.category)}/`}>{product.category}</a></p>
             <h1>{visibleHeading}</h1>
-            {summary && <p class="pdp-summary">{summary}</p>}
-            {about && <p class="pdp-about">{about}</p>}
+            {about && (
+              <div class="pdp-about">
+                <h2>About this product</h2>
+                <p>{about}</p>
+              </div>
+            )}
             {identifiers && (identifiers.manufacturerPartNumber || identifiers.modelNumber || identifiers.upc) && (
               <section class="pdp-identifiers" aria-labelledby="product-identifiers">
                 <h2 id="product-identifiers">Product identifiers</h2>
@@ -130,16 +132,6 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
                   {identifiers.catalogSku && identifiers.catalogSku !== identifiers.bestBuySku && <div><dt>Catalog SKU</dt><dd>{identifiers.catalogSku}</dd></div>}
                 </dl>
               </section>
-            )}
-            {visibleSpecs.length > 0 && (
-              <dl class="pdp-highlights">
-                {visibleSpecs.map((spec) => (
-                  <div>
-                    <dt>{spec.label}</dt>
-                    <dd>{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
             )}
             {product.bestBuyUrl && <a class="pdp-source" href={product.bestBuyUrl} target="_blank" rel="noopener noreferrer">View Best Buy listing</a>}
             <p class="pdp-price">Wholesale pricing available on request.</p>
@@ -162,98 +154,59 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
             </div>
           </div>
         </div>
-        <div class="pdp-details">
-          <div class="pdp-accordions">
-            <section>
-              <h2>
-                <button type="button" id="pdp-overview-button" data-accordion aria-expanded="true" aria-controls="pdp-overview">
-                  Product overview <span class="pdp-acc-icon" aria-hidden="true"></span>
-                </button>
-              </h2>
-              <div id="pdp-overview" data-accordion-panel role="region" aria-labelledby="pdp-overview-button">
-                <div class="pdp-reading"><p>{product.description}</p></div>
-              </div>
+        <div class="pdp-sheet">
+          {!!product.features?.length && (
+            <section aria-labelledby="pdp-features-heading">
+              <h2 id="pdp-features-heading">Features</h2>
+              <ul class="pdp-features">
+                {product.features.map((feature) => (
+                  <li>
+                    {feature.label && <strong>{feature.label}</strong>}
+                    <p>{feature.value}</p>
+                  </li>
+                ))}
+              </ul>
             </section>
-            {!!product.features?.length && (
-              <section>
-                <h2>
-                  <button type="button" id="pdp-features-button" data-accordion aria-expanded="true" aria-controls="pdp-features">
-                    Features <span class="pdp-acc-icon" aria-hidden="true"></span>
-                  </button>
-                </h2>
-                <div id="pdp-features" data-accordion-panel role="region" aria-labelledby="pdp-features-button">
-                  <ul class="pdp-features">
-                    {product.features.map((feature) => <li><strong>{feature.label}</strong><p>{feature.value}</p></li>)}
-                  </ul>
-                </div>
-              </section>
+          )}
+          <section aria-labelledby="pdp-specs-heading">
+            <h2 id="pdp-specs-heading">Specifications</h2>
+            {specList.length ? (
+              <dl class="pdp-spec-rows">
+                {specList.map((spec) => (
+                  <div>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
             )}
-            <section>
-              <h2>
-                <button type="button" id="pdp-specs-button" data-accordion aria-expanded="true" aria-controls="pdp-specs">
-                  Specifications <span class="pdp-acc-icon" aria-hidden="true"></span>
-                </button>
-              </h2>
-              <div id="pdp-specs" data-accordion-panel role="region" aria-labelledby="pdp-specs-button">
-                {specList.length ? (
-                  <dl class="pdp-specs">
-                    {specList.map((spec) => (
-                      <div>
-                        <dt>{spec.label}</dt>
-                        <dd>{spec.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
-                )}
-              </div>
+          </section>
+          {product.included.length > 0 && (
+            <section aria-labelledby="pdp-included-heading">
+              <h2 id="pdp-included-heading">What’s included</h2>
+              <ul class="pdp-included">{product.included.map((item) => <li>{item}</li>)}</ul>
             </section>
-            {product.included.length > 0 && (
-              <section>
-                <h2>
-                  <button type="button" id="pdp-included-button" data-accordion aria-expanded="true" aria-controls="pdp-included">
-                    What’s included <span class="pdp-acc-icon" aria-hidden="true"></span>
-                  </button>
-                </h2>
-                <div id="pdp-included" data-accordion-panel role="region" aria-labelledby="pdp-included-button">
-                  <ul>{product.included.map((item) => <li>{item}</li>)}</ul>
-                </div>
-              </section>
-            )}
-            {energy.length > 0 && (
-              <section>
-                <h2>
-                  <button type="button" id="pdp-energy-button" data-accordion aria-expanded="true" aria-controls="pdp-energy">
-                    Energy ratings <span class="pdp-acc-icon" aria-hidden="true"></span>
-                  </button>
-                </h2>
-                <div id="pdp-energy" data-accordion-panel role="region" aria-labelledby="pdp-energy-button">
-                  <dl class="pdp-specs">
-                    {energy.map((spec) => (
-                      <div>
-                        <dt>{spec.label}</dt>
-                        <dd>{spec.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </section>
-            )}
-            <section>
-              <h2>
-                <button type="button" id="pdp-wholesale-button" data-accordion aria-expanded="false" aria-controls="pdp-wholesale">
-                  Wholesale inquiries <span class="pdp-acc-icon" aria-hidden="true"></span>
-                </button>
-              </h2>
-              <div id="pdp-wholesale" data-accordion-panel role="region" aria-labelledby="pdp-wholesale-button" hidden>
-                <div class="pdp-reading">
-                  <p>Wholesale pricing is available on request. Add this product to a quote and CEB will confirm pricing and availability. This page does not place an order.</p>
-                </div>
-              </div>
+          )}
+          {energy.length > 0 && (
+            <section aria-labelledby="pdp-energy-heading">
+              <h2 id="pdp-energy-heading">Energy ratings</h2>
+              <dl class="pdp-spec-rows">
+                {energy.map((spec) => (
+                  <div>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
-          </div>
+          )}
         </div>
+        <section class="pdp-note">
+          <h2>Wholesale inquiries</h2>
+          <p>Wholesale pricing is available on request. Add this product to a quote and CEB will confirm pricing and availability. This page does not place an order.</p>
+        </section>
         {suggestions.length > 0 && (
           <section class="pdp-related" aria-labelledby="related-products">
             <div class="pdp-related-head">
@@ -341,23 +294,23 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
     font-family: Manrope, Inter, sans-serif;
     padding: 12px 20px 72px;
   }
-  .pdp-wrap { width: min(1160px, 100%); margin: 0 auto; }
-  .pdp-crumb { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; color: var(--muted); font-size: 13px; }
+  .pdp-wrap { width: min(1120px, 100%); margin: 0 auto; }
+  .pdp-crumb { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; color: var(--muted); font-size: 13px; }
   .pdp-crumb a { color: inherit; text-decoration: none; }
   .pdp-crumb a:hover { color: var(--blue); }
-  .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr); gap: 36px; align-items: start; }
-  .pdp-gallery { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; min-width: 0; }
+  .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr); gap: 28px; align-items: start; }
+  .pdp-gallery { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; min-width: 0; }
   .pdp-gallery:not(:has(.pdp-thumbs)) { grid-template-columns: 1fr; }
   .pdp-thumbs { display: grid; align-content: start; gap: 10px; }
   .pdp-thumb {
-    width: 72px; height: 72px; padding: 6px; border: 1px solid var(--line); border-radius: 12px;
+    width: 64px; height: 64px; padding: 4px; border: 1px solid var(--line); border-radius: 6px;
     background: #fff; cursor: pointer;
   }
   .pdp-thumb img { width: 100%; height: 100%; object-fit: contain; }
   .pdp-thumb.is-selected { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
   .pdp-stage {
     position: relative; display: grid; place-items: center; aspect-ratio: 1;
-    border-radius: 18px; background: #fff; overflow: hidden;
+    max-height: 520px; border-radius: 8px; background: #fff; overflow: hidden;
   }
   .pdp-stage img { width: 100%; height: 100%; object-fit: contain; }
   .pdp-zoom {
@@ -365,24 +318,25 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
     border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
     font: 600 13px/1 Manrope, Inter, sans-serif; cursor: pointer;
   }
-  .pdp-eyebrow { margin: 0; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pdp-eyebrow { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
   .pdp-eyebrow a { color: inherit; text-decoration: none; }
   .pdp-eyebrow a:hover { text-decoration: underline; }
   .pdp-directory { margin: 22px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   .pdp-directory a { color: var(--ink); font-weight: 600; text-decoration: none; }
   .pdp-directory a:hover { color: var(--blue); }
-  .pdp h1 { margin: 8px 0 0; font-size: clamp(32px, 4vw, 44px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: normal; hyphens: none; }
-  .pdp-summary { margin: 12px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
-  .pdp-about { margin: 12px 0 0; color: var(--ink); font-size: 15px; line-height: 1.55; }
+  .pdp h1 { margin: 8px 0 0; max-width: 34rem; font-size: 22px; font-weight: 700; letter-spacing: 0; line-height: 1.35; overflow-wrap: break-word; hyphens: manual; }
+  .pdp-about { margin: 14px 0 0; max-width: 38rem; }
+  .pdp-about h2 { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
+  .pdp-about p { margin: 0; color: #243033; font-size: 14px; line-height: 1.5; }
   .pdp-identifiers { margin: 14px 0 0; }
   .pdp-identifiers h2 {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
-  .pdp-identifiers dl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0; }
+  .pdp-identifiers dl { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
   .pdp-identifiers div { min-width: 0; max-width: 100%; }
   .pdp-identifiers dt { color: var(--muted); font-size: 12px; }
-  .pdp-identifiers dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  .pdp-identifiers dd { margin: 1px 0 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
   .pdp-copy { margin: 16px 0 0; color: var(--ink); font-size: 15px; line-height: 1.5; }
   .pdp-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 16px 0 0; }
   .pdp-highlights div { display: grid; gap: 2px; min-width: 0; }
@@ -402,28 +356,24 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
   .pdp-secondary { grid-column: 1 / -1; border: 1px solid var(--line); background: #fff; color: var(--ink); }
   .pdp-primary:hover { background: #005fc3; text-decoration: none; }
   .pdp-secondary:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
-  .pdp-details { margin-top: 36px; }
-  .pdp-source { display: inline-flex; margin-top: 12px; color: #405c70; font-size: 14px; text-underline-offset: 3px; }
-  .pdp-features { display: grid; gap: 16px; padding-left: 20px; margin: 0; max-width: 76ch; }
-  .pdp-features strong { color: var(--ink); }
-  .pdp-features p { margin: 2px 0 0; }
-  .pdp-accordions { border-top: 1px solid var(--line); }
-  .pdp-accordions section { border-bottom: 1px solid var(--line); }
-  .pdp-accordions h2 { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; }
-  .pdp-accordions button {
-    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px;
-    padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 16px/1.3 Manrope, Inter, sans-serif; text-align: left; cursor: pointer;
+  .pdp-source { display: inline-flex; margin-top: 10px; color: #405c70; font-size: 13px; text-underline-offset: 3px; }
+  .pdp-sheet {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); gap: 28px 40px;
+    margin-top: 28px; padding: 24px 28px; border-radius: 8px; background: #fff;
   }
-  .pdp-acc-icon { display: grid; width: 28px; height: 28px; flex: none; place-items: center; color: var(--ink); font-size: 22px; font-weight: 500; }
-  .pdp-acc-icon::before { content: "+"; }
-  .pdp-accordions button[aria-expanded="true"] .pdp-acc-icon::before { content: "−"; }
-  .pdp-reading { max-width: 68ch; }
-  .pdp-accordions p, .pdp-accordions li { color: var(--muted); font-size: 15px; line-height: 1.6; }
-  .pdp-accordions [data-accordion-panel] { padding-bottom: 18px; }
-  .pdp-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; margin: 0; }
-  .pdp-specs div { display: grid; gap: 3px; min-width: 0; padding-top: 10px; border-top: 1px solid var(--line); }
-  .pdp-specs dt { color: var(--muted); font-size: 12px; }
-  .pdp-specs dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .pdp-sheet h2 { margin: 0 0 14px; font-size: 20px; font-weight: 700; letter-spacing: 0; }
+  .pdp-features { display: grid; gap: 14px; margin: 0; padding-left: 18px; }
+  .pdp-features strong { display: block; color: var(--ink); font-size: 14px; line-height: 1.35; }
+  .pdp-features p { margin: 2px 0 0; color: #3b494c; font-size: 14px; line-height: 1.45; }
+  .pdp-spec-rows { margin: 0; }
+  .pdp-spec-rows div { display: grid; grid-template-columns: minmax(108px, 46%) minmax(0, 1fr); gap: 12px; align-items: start; padding: 9px 12px; }
+  .pdp-spec-rows div:nth-child(odd) { background: #f3f5f6; }
+  .pdp-spec-rows dt { color: var(--ink); font-size: 14px; font-weight: 700; }
+  .pdp-spec-rows dd { margin: 0; color: #243033; font-size: 14px; font-weight: 400; overflow-wrap: anywhere; }
+  .pdp-included { margin: 0; padding-left: 18px; color: #3b494c; font-size: 14px; line-height: 1.5; }
+  .pdp-note { margin-top: 18px; padding: 16px 20px; border-radius: 8px; background: #fff; }
+  .pdp-note h2 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .pdp-note p { margin: 0; max-width: 68ch; color: #3b494c; font-size: 14px; line-height: 1.5; }
   .pdp-related { margin-top: 42px; }
   .pdp-related-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .pdp-related h2 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; }
@@ -454,18 +404,17 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
   .pdp :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   @media (max-width: 960px) {
     .pdp { padding-inline: 16px; }
-    .pdp-grid, .pdp-highlights, .pdp-specs { grid-template-columns: 1fr; }
+    .pdp-grid, .pdp-sheet { grid-template-columns: 1fr; }
     .pdp-gallery { grid-template-columns: 1fr; }
     .pdp-thumbs { display: flex; overflow-x: auto; }
     .pdp-stage { order: -1; }
     .pdp-actions { grid-template-columns: 1fr; }
     .pdp-primary { grid-column: auto; }
-    .pdp h1 { font-size: 32px; }
+    .pdp h1 { font-size: 20px; }
     .pdp { overflow-x: clip; }
     .pdp-info { display: flex; flex-direction: column; }
     .pdp-price { order: 3; }
     .pdp-actions { order: 4; }
-    .pdp-highlights { order: 5; }
     .pdp-stage { aspect-ratio: 4 / 3; max-height: 240px; }
     .pdp-stage img { object-fit: contain; }
     .pdp-related-nav { display: none; }
