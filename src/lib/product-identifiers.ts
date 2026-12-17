@@ -30,12 +30,13 @@ export function catalogIdentifiers(product: Pick<PublicDetail, "id" | "name" | "
   };
 }
 
-function verifiedPart(product: Pick<PublicDetail, "id" | "specs">, catalogSku: string | null, bestBuySku: string | null): string | null {
+function verifiedPart(product: Pick<PublicDetail, "id" | "specs" | "upc">, catalogSku: string | null, bestBuySku: string | null): string | null {
   const fromFile = manufacturerPartNumber(product.id);
   const fromSpecs = product.specs.find((spec) => PART_LABEL.test(spec.label))?.value;
   const value = text(fromFile) ?? text(fromSpecs);
   if (!value || value === catalogSku || value === bestBuySku) return null;
-  if (/^\d{8,14}$/.test(value)) return null;
+  if (value === text(product.upc)) return null;
+  if (!fromFile && /^\d{8,14}$/.test(value)) return null;
   return value;
 }
 

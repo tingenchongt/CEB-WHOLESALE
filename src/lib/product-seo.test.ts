@@ -100,6 +100,19 @@ describe("product SEO", () => {
     assert.doesNotMatch(wholesaleCopy(product), /\$|Best Buy/);
   });
 
+  it("keeps catalog qualifiers balanced when the name contains a stock model label", () => {
+    const listing = { ...product, name: "Amazon Echo Dot Kids (newest model) - Dragon Model: B09B96PMLY", brand: "Amazon", model: "B09B96PMLY" };
+    assert.equal(productHeading(listing), "Amazon Echo Dot Kids (B09B96PMLY)");
+  });
+
+  it("publishes a sourced numeric manufacturer part number independently of the UPC and retailer SKU", () => {
+    const listing = { ...product, id: "ceb-1076", model: null, upc: "711719567653", sku: "6566050", bestBuySku: "6566050" };
+    const identifiers = catalogIdentifiers(listing);
+    assert.equal(identifiers.manufacturerPartNumber, "1000038005");
+    assert.equal(identifiers.upc, "711719567653");
+    assert.equal(identifiers.modelNumber, null);
+  });
+
   it("emits Product and BreadcrumbList data without an offer or review", () => {
     const data = productStructuredData(product, "https://cebwholesaleinc.com/products/ceb-111/");
     assert.equal(data.product["@type"], "Product");
