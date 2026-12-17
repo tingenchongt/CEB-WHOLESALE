@@ -73,11 +73,15 @@ export function productMetaDescription(product: Pick<PublicDetail, "brand" | "na
     return `${summary}${upc}${ending}`.replace(/\s+/g, " ").trim();
   }
   const identity = listingIdentity(product);
-  const facts = [identity.keySpec, product.upc ? `UPC ${product.upc}` : ""].filter(Boolean);
-  const lead = facts.length ? `${identity.heading}. ${facts.join(". ")}.` : `${identity.heading}.`;
-  const room = 160 - ending.length;
-  const trimmed = lead.length <= room ? lead : `${lead.slice(0, room).replace(/\s+\S*$/, "").replace(/[.,;:\s]+$/, "")}.`;
-  return `${trimmed}${ending}`.replace(/\s+/g, " ").trim();
+  const upc = product.upc ? ` UPC ${product.upc}.` : "";
+  const room = 160 - ending.length - upc.length;
+  const lead = [identity.heading, identity.keySpec].filter(Boolean).join(". ");
+  const shortened = lead.length < room
+    ? lead
+    : identity.heading.length < room
+      ? identity.heading
+      : lead.slice(0, room - 1).replace(/\s+\S*$/, "").replace(/[.,;:\s]+$/, "");
+  return `${shortened}.${upc}${ending}`.replace(/\s+/g, " ").trim();
 }
 
 export function wholesaleCopy(product: Pick<PublicDetail, "brand" | "name" | "model" | "category" | "upc" | "description" | "specs" | "highlights">): string {
@@ -235,9 +239,10 @@ function nameQualifier(name: string, brand: string, model: string | null, line: 
 }
 
 function chooseKeySpec(specs: Spec[], line: string): string | null {
+  const normalizedLine = line.replace(/(\d)\s+(?=[GT]B\b)/gi, "$1");
   const ranked = specs
     .map((spec) => ({ spec, text: shortenSpec(spec), score: specScore(spec) }))
-    .filter((item) => item.text && item.score > 0 && !contains(line, item.text))
+    .filter((item) => item.text && item.score > 0 && !contains(normalizedLine, item.text))
     .sort((a, b) => b.score - a.score);
   return ranked[0]?.text ?? null;
 }
