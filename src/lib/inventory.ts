@@ -242,16 +242,15 @@ export async function applyInventorySnapshot(run: Query): Promise<void> {
   const snapshot = await loadInventorySnapshot();
   const file = path.join(process.cwd(), "data", "inventory", "stock-products.json");
   const archive = buildCatalog(JSON.parse(await readFile(file, "utf8")) as StockRow[]);
-  const archiveById = new Map(archive.map((group, order) => [group.id, { group, order }]));
+  const archiveIds = new Set(archive.map((group) => group.id));
   for (const id of snapshot.ids) {
-    if (!archiveById.has(id) || isRetiredProduct(id)) throw new Error(`Invalid current-stock product: ${id}`);
+    if (!archiveIds.has(id) || isRetiredProduct(id)) throw new Error(`Invalid current-stock product: ${id}`);
   }
   const existing = new Set((await run<{ id: string }>("SELECT id FROM products")).map(({ id }) => id));
   const now = new Date().toISOString();
-  for (const id of snapshot.ids) {
-    if (existing.has(id)) continue;
-    const entry = archiveById.get(id)!;
-    await insertArchiveProduct(run, entry.group, entry.order, now, "archived");
+  for (const [order, group] of archive.entries()) {
+    if (existing.has(group.id)) continue;
+    await insertArchiveProduct(run, group, order, now, "archived");
   }
   // Archive sales listings by changing visibility. Product content and quote history retain their IDs.
   await run(

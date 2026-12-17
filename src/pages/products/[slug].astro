@@ -10,7 +10,7 @@ import { listPublicProducts } from "../../lib/inventory";
 import { getPublicProduct, listPublicDetails, type PublicDetail } from "../../lib/product-content";
 import { catalogIdentifiers } from "../../lib/product-identifiers";
 import { relatedProducts } from "../../lib/related-products";
-import { catalogSlug, jsonLd, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs, wholesaleCopy } from "../../lib/product-seo";
+import { catalogSlug, jsonLd, productHeading, productIdentifierSummary, productMetaDescription, productPageTitle, productStructuredData, publishedSpecs, variantSpecs } from "../../lib/product-seo";
 
 export async function getStaticPaths() {
   const ids = new Set((await listPublicProducts()).map((card) => card.id));
@@ -38,7 +38,6 @@ const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href :
 const structured = product ? productStructuredData(product, pageUrl) : null;
 const visibleSpecs = product ? variantSpecs(product.specs.length ? product.specs : product.highlights).slice(0, 4) : [];
 const specList = product ? publishedSpecs(product) : [];
-const copy = product ? wholesaleCopy(product) : "";
 const summary = product ? productIdentifierSummary(product) : "";
 const heading = product ? productHeading(product) : "";
 const visibleHeading = heading.replaceAll("-", "\u2011");
@@ -139,6 +138,7 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
                 ))}
               </dl>
             )}
+            {product.bestBuyUrl && <a class="pdp-source" href={product.bestBuyUrl} target="_blank" rel="noopener noreferrer">View Best Buy listing</a>}
             <p class="pdp-price">Wholesale pricing available on request.</p>
             <div class="pdp-actions stock-cart">
               <div class="pdp-qty">
@@ -163,18 +163,32 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
           <div class="pdp-accordions">
             <section>
               <h2>
-                <button type="button" id="pdp-overview-button" data-accordion aria-expanded="false" aria-controls="pdp-overview">
+                <button type="button" id="pdp-overview-button" data-accordion aria-expanded="true" aria-controls="pdp-overview">
                   Product overview <span class="pdp-acc-icon" aria-hidden="true"></span>
                 </button>
               </h2>
-              <div id="pdp-overview" data-accordion-panel role="region" aria-labelledby="pdp-overview-button" hidden>
-                <div class="pdp-reading"><p>{copy}</p></div>
+              <div id="pdp-overview" data-accordion-panel role="region" aria-labelledby="pdp-overview-button">
+                <div class="pdp-reading"><p>{product.description}</p></div>
               </div>
             </section>
+            {!!product.features?.length && (
+              <section>
+                <h2>
+                  <button type="button" id="pdp-features-button" data-accordion aria-expanded="true" aria-controls="pdp-features">
+                    Features <span class="pdp-acc-icon" aria-hidden="true"></span>
+                  </button>
+                </h2>
+                <div id="pdp-features" data-accordion-panel role="region" aria-labelledby="pdp-features-button">
+                  <ul class="pdp-features">
+                    {product.features.map((feature) => <li><strong>{feature.label}</strong><p>{feature.value}</p></li>)}
+                  </ul>
+                </div>
+              </section>
+            )}
             <section>
               <h2>
                 <button type="button" id="pdp-specs-button" data-accordion aria-expanded="false" aria-controls="pdp-specs">
-                  Technical specifications <span class="pdp-acc-icon" aria-hidden="true"></span>
+                  Specifications <span class="pdp-acc-icon" aria-hidden="true"></span>
                 </button>
               </h2>
               <div id="pdp-specs" data-accordion-panel role="region" aria-labelledby="pdp-specs-button" hidden>
@@ -366,6 +380,10 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
   .pdp-primary:hover { background: #005fc3; text-decoration: none; }
   .pdp-secondary:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
   .pdp-details { margin-top: 36px; }
+  .pdp-source { display: inline-flex; margin-top: 12px; color: #405c70; font-size: 14px; text-underline-offset: 3px; }
+  .pdp-features { display: grid; gap: 16px; padding-left: 20px; margin: 0; max-width: 76ch; }
+  .pdp-features strong { color: var(--ink); }
+  .pdp-features p { margin: 2px 0 0; }
   .pdp-accordions { border-top: 1px solid var(--line); }
   .pdp-accordions section { border-bottom: 1px solid var(--line); }
   .pdp-accordions h2 { margin: 0; font-size: inherit; font-weight: inherit; letter-spacing: 0; }

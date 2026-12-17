@@ -1,0 +1,1 @@
+ALTER TABLE product_content ADD COLUMN IF NOT EXISTS features TEXT NOT NULL DEFAULT '[]';

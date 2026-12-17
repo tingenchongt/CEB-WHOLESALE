@@ -86,6 +86,27 @@ describe("product content", () => {
     assert.equal((await getPublicProduct("ceb-001"))?.bestBuySku, verified.sourceSku);
   });
 
+  it("keeps an archived configuration ready for publication when it returns to stock", async () => {
+    const id = "ceb-1312";
+    assert.equal(await getPublicProduct(id), null);
+    const archived = await sql<{ features: string; gallery: string; source_url: string }>(
+      "SELECT features, gallery, source_url FROM product_content WHERE product_id = $1", [id],
+    );
+    assert.match(archived[0]?.features ?? "", /RTX 5060/);
+    assert.equal(JSON.parse(archived[0]?.gallery ?? "[]").length, 8);
+    await sql("UPDATE products SET visibility = 'visible' WHERE id = $1", [id]);
+    try {
+      const product = await getPublicProduct(id);
+      assert.equal(product?.bestBuySku, "12699015");
+      assert.equal(product?.bestBuyUrl, archived[0]?.source_url);
+      assert.match(product?.features?.[1]?.value ?? "", /RTX 5060/);
+      await saveAdminContent(id, { description: product?.description, publishStatus: "published" });
+      assert.equal((await getPublicProduct(id))?.images.length, 8);
+    } finally {
+      await sql("UPDATE products SET visibility = 'archived' WHERE id = $1", [id]);
+    }
+  });
+
   it("does not publish one configuration for a mixed-model name", () => {
     const mixed = customerDetail({
       id: "mixed-lot",
