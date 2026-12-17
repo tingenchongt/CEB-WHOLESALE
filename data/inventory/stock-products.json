@@ -14102,5 +14102,28 @@
     "reviewFlags": [
       "Availability was supplied as a direct catalog addition. Exact wholesale quantity and price were not provided."
     ]
+  },
+  {
+    "id": "ceb-1312",
+    "name": "Lenovo Legion 5a 15.3-inch OLED Gaming Laptop with RTX 5060",
+    "sourceTitle": "Lenovo Legion 5a 15.3-inch OLED Gaming Laptop with RTX 5060 — Best Buy SKU 12699015",
+    "brand": "Lenovo",
+    "category": "Laptops",
+    "sourceCategory": "Laptops",
+    "model": null,
+    "sku": "12699015",
+    "upc": null,
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1312/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-17",
+    "reviewFlags": [
+      "Archived by SKU pending CEB stock confirmation. Manufacturer part number and UPC require independent confirmation."
+    ]
   }
 ]

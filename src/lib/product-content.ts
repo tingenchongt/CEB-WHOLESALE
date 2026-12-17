@@ -13,6 +13,7 @@ export type EnrichmentInput = {
   productId: string;
   description?: string | null;
   specs?: Spec[];
+  features?: Spec[];
   gallery?: GalleryImage[];
   included?: string[];
   sourceUrl?: string | null;
@@ -38,6 +39,8 @@ export type PublicDetail = {
   images: GalleryImage[];
   description: string;
   highlights: Spec[];
+  features?: Spec[];
+  bestBuyUrl?: string | null;
   specs: Spec[];
   included: string[];
   mixed: boolean;
@@ -58,6 +61,7 @@ type ProductIdentity = {
 type ContentRow = {
   description: string | null;
   specs: string;
+  features?: string;
   gallery: string;
   included_items: string;
   source_url: string | null;
@@ -81,9 +85,12 @@ export function customerDetail(product: ProductIdentity, content: ContentRow | n
   const published = content?.publish_status === "published";
   const verified = content?.match_status === "verified" && published && !mixed;
   const specs = verified ? parseSpecs(content?.specs) : [];
+  const features = verified ? parseSpecs(content?.features) : [];
   const included = verified ? parseList(content?.included_items) : [];
   const gallery = verified ? parseGallery(content?.gallery) : [];
   const images = gallery.length ? gallery : [{ src: product.image, alt: product.model ? `${product.name}, model ${product.model}` : product.name }];
+  const bestBuyUrl = verified && /^https:\/\/www\.bestbuy\.com\/(?:product|site)\//i.test(content?.source_url ?? "")
+    ? content?.source_url ?? null : null;
   const storedDescription = published && content?.description?.trim() && !mixed ? content.description.trim() : "";
   return {
     id: product.id,
@@ -95,7 +102,9 @@ export function customerDetail(product: ProductIdentity, content: ContentRow | n
     upc: isVerifiedUpc(product.upc) ? product.upc : null,
     item: product.item,
     bestBuySku: verified ? content?.source_sku?.trim() || null : null,
+    bestBuyUrl,
     images,
+    features,
     description: mixed
       ? "This listing covers more than one model. Ask which configuration you need when you request a quote."
       : storedDescription || fallbackDescription(product),
@@ -156,7 +165,7 @@ export async function listPublicDetails(): Promise<Array<PublicDetail & { order:
      FROM products WHERE visibility = 'visible' ORDER BY sort_order, name`,
   );
   const content = await sql<ContentRow & { product_id: string }>(
-    `SELECT product_id, description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+    `SELECT product_id, description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
             match_status, verified_at, publish_status, updated_at
      FROM product_content`,
   );
@@ -178,7 +187,7 @@ export async function getPublicProduct(slug: string): Promise<PublicDetail | nul
   const product = rows[0];
   if (!product) return null;
   const content = await sql<ContentRow>(
-    `SELECT description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+    `SELECT description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
             match_status, verified_at, publish_status, updated_at
      FROM product_content WHERE product_id = $1`,
     [product.id],
@@ -190,6 +199,8 @@ export type AdminContent = {
   productId: string;
   description: string;
   specs: Spec[];
+  features: Spec[];
+  gallery: GalleryImage[];
   included: string[];
   sourceUrl: string | null;
   sourceSku: string | null;
@@ -202,7 +213,7 @@ export type AdminContent = {
 
 export async function getAdminContent(productId: string): Promise<AdminContent | null> {
   const rows = await sql<ContentRow & { product_id: string }>(
-    `SELECT product_id, description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+    `SELECT product_id, description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
             match_status, verified_at, publish_status, updated_at
      FROM product_content WHERE product_id = $1`,
     [productId],
@@ -215,6 +226,8 @@ export async function getAdminContent(productId: string): Promise<AdminContent |
       productId,
       description: "",
       specs: [],
+      features: [],
+      gallery: [],
       included: [],
       sourceUrl: null,
       sourceSku: null,
@@ -229,6 +242,8 @@ export async function getAdminContent(productId: string): Promise<AdminContent |
     productId: row.product_id,
     description: row.description ?? "",
     specs: parseSpecs(row.specs),
+    features: parseSpecs(row.features),
+    gallery: parseGallery(row.gallery),
     included: parseList(row.included_items),
     sourceUrl: row.source_url,
     sourceSku: row.source_sku,
@@ -256,8 +271,9 @@ export async function saveAdminContent(
     productId,
     description,
     specs: current.specs,
+    features: current.features,
     included: current.included,
-    gallery: [],
+    gallery: current.gallery,
     sourceUrl: current.sourceUrl,
     sourceSku: current.sourceSku,
     sourceModel: current.sourceModel,
@@ -356,6 +372,7 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
     if (checks < 2) return { error: "A verified match needs two identifiers that already belong to this product." };
   }
   const specs = mixed ? [] : (input.specs ?? []).filter((spec) => spec.label.trim() && spec.value.trim());
+  const features = mixed ? [] : (input.features ?? []).filter((feature) => feature.label.trim() && feature.value.trim());
   const included = mixed ? [] : (input.included ?? []).map((item) => item.trim()).filter(Boolean);
   const gallery = (input.gallery ?? []).filter((image) => image.src.startsWith("/images/") || image.src.startsWith("/product-images/"));
   const description = mixed
@@ -365,6 +382,7 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
   const next = {
     description,
     specs: JSON.stringify(specs),
+    features: JSON.stringify(features),
     gallery: JSON.stringify(gallery),
     included: JSON.stringify(included),
     sourceUrl: mixed ? null : input.sourceUrl ?? null,
@@ -376,7 +394,7 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
     publishStatus: mixed ? "draft" as const : publishStatus,
   };
   const current = await run<ContentRow>(
-    `SELECT description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+    `SELECT description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
             match_status, verified_at, publish_status, updated_at
      FROM product_content WHERE product_id = $1`,
     [product.id],
@@ -386,13 +404,14 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
   const now = new Date().toISOString();
   await run(
     `INSERT INTO product_content (
-      product_id, description, specs, gallery, included_items, source_url, source_sku, source_model, source_upc,
+      product_id, description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
       match_status, verified_at, publish_status, updated_at
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
     ON CONFLICT (product_id) DO UPDATE SET
       description = EXCLUDED.description,
       specs = EXCLUDED.specs,
       gallery = EXCLUDED.gallery,
+      features = EXCLUDED.features,
       included_items = EXCLUDED.included_items,
       source_url = EXCLUDED.source_url,
       source_sku = EXCLUDED.source_sku,
@@ -407,6 +426,7 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
       next.description,
       next.specs,
       next.gallery,
+      next.features,
       next.included,
       next.sourceUrl,
       next.sourceSku,
@@ -425,6 +445,7 @@ function sameContent(previous: ContentRow, next: {
   description: string | null;
   specs: string;
   gallery: string;
+  features: string;
   included: string;
   sourceUrl: string | null;
   sourceSku: string | null;
@@ -437,6 +458,7 @@ function sameContent(previous: ContentRow, next: {
   return previous.description === next.description
     && previous.specs === next.specs
     && previous.gallery === next.gallery
+    && previous.features === next.features
     && previous.included_items === next.included
     && previous.source_url === next.sourceUrl
     && previous.source_sku === next.sourceSku
