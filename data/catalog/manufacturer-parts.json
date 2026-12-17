@@ -674,5 +674,873 @@
   "ceb-068": {
     "manufacturerPartNumber": "LDX13260-7386STR-PUS",
     "source": "https://www.silicon-prime.com/catalog/all/"
+  },
+  "ceb-003": {
+    "manufacturerPartNumber": "SFA14-I31-58V8",
+    "source": "https://www.bestbuy.com/product/acer-swift-air-14-14-2k-lcd-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-storage-sage/JJ8V8HYC65"
+  },
+  "ceb-027": {
+    "manufacturerPartNumber": "B09BZZ3MM7",
+    "source": "https://www.bestbuy.com/product/amazon-fire-tv-cube-3rd-gen-streaming-media-player-with-4k-ultra-hd-wi-fi-6e-and-alexa-voice-remote-black/6522377"
+  },
+  "ceb-030": {
+    "manufacturerPartNumber": "B0C6W3D4RM",
+    "source": "https://www.bestbuy.com/product/amazon-fire-tv-stick-4k-select-1st-gen-streaming-device-streaming-in-4k-ai-powered-search-8gb-free-live-tv-2025-black/J39HW66YJK"
+  },
+  "ceb-032": {
+    "manufacturerPartNumber": "MD4A4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-128gb-blue/JJGCQG36LS"
+  },
+  "ceb-036": {
+    "manufacturerPartNumber": "MDHJ4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-13-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-memory-1tb-ssd-sky-blue/JJGCQLKGLG"
+  },
+  "ceb-043": {
+    "manufacturerPartNumber": "MGDR4LL/A",
+    "source": "https://www.bestbuy.com/product/macbook-pro-14-laptop-m5-pro-24gb-memory-1tb-ssd-space-black/6615860"
+  },
+  "ceb-059": {
+    "manufacturerPartNumber": "MJE74LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-42mm-aluminum-case-with-navy-blue-sport-band-s-m-space-gray/6572726"
+  },
+  "ceb-065": {
+    "manufacturerPartNumber": "LD15261-5508BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-15-3-2k-touchscreen-laptop-intel-core-5-series-3-2026-8gb-memory-512gb-storage-celestial-blue/6690170"
+  },
+  "ceb-066": {
+    "manufacturerPartNumber": "LDC15250-5434BLK-PUS",
+    "source": "https://www.bestbuy.com/product/dell-15-6-2k-touchscreen-laptop-intel-core-i5-1334u-2023-8gb-memory-512gb-storage-carbon-black/J3K4L6QW5Y/sku/6668953"
+  },
+  "ceb-074": {
+    "manufacturerPartNumber": "GA11016-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-air-screenless-fitness-and-health-tracking-works-with-android-and-ios-berry-2026/J39TC8CYSR"
+  },
+  "ceb-073": {
+    "manufacturerPartNumber": "GAMING A16 CVHI3US864SH",
+    "source": "https://www.bestbuy.com/site/sku/6632143.p?skuId=6632143"
+  },
+  "ceb-075": {
+    "manufacturerPartNumber": "GA09509-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-air-screenless-fitness-health-tracker-works-with-android-and-ios-obsidian-2026/6674689"
+  },
+  "ceb-077": {
+    "manufacturerPartNumber": "D0SN7UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-storage-willow-green/JJGW3FGF97"
+  },
+  "ceb-082": {
+    "manufacturerPartNumber": "DR5F1UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-14-2k-touchscreen-laptop-intel-core-3-304-2026-8gb-memory-128gb-storage-glacier-silver/J3PPHF9ZSQ"
+  },
+  "ceb-083": {
+    "manufacturerPartNumber": "D31MHUA#ABA",
+    "source": "https://www.bestbuy.com/product/xyz/6668002"
+  },
+  "ceb-093": {
+    "manufacturerPartNumber": "83RR0000US",
+    "source": "https://www.bestbuy.com/product/xyz/6679017"
+  },
+  "ceb-097": {
+    "manufacturerPartNumber": "EP2-82140",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/JJGXP39ZFY"
+  },
+  "ceb-094": {
+    "manufacturerPartNumber": "83RR00LSUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3i-15-3-2k-touchscreen-laptop-intel-core-5-processor-320-2026-8gb-memory-256gb-storage-cosmic-blue/6684931"
+  },
+  "ceb-092": {
+    "manufacturerPartNumber": "82XQ012GUS",
+    "source": "https://www.bestbuy.com/product/db/6668500"
+  },
+  "ceb-1002": {
+    "manufacturerPartNumber": "83RRS00000",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3i-15-3-2k-touchscreen-laptop-intel-core-3-304-8gb-memory-256gb-ssd/6690117"
+  },
+  "ceb-1004": {
+    "manufacturerPartNumber": "83S0007FUS",
+    "source": "https://www.bestbuy.com/product/lenovo-loq-15-6-gaming-laptop-amd-ryzen-7-170-2025-16gb-memory-nvidia-geforce-rtx-4050-512gb-storage-luna-grey/6673554"
+  },
+  "ceb-1003": {
+    "manufacturerPartNumber": "83RU004AUS",
+    "source": "https://www.bestbuy.com/site/sku/6673558.p?skuId=6673558"
+  },
+  "ceb-1006": {
+    "manufacturerPartNumber": "83SE0001US",
+    "source": "https://www.bestbuy.com/product/p/6671632"
+  },
+  "ceb-1001": {
+    "manufacturerPartNumber": "83RR00LQUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3i-15-3-2k-laptop-core-5-processor-320-2026-8gb-memory-256gb-storage-luna-grey/JJGH3FHYJR/sku/6684934"
+  },
+  "ceb-1007": {
+    "manufacturerPartNumber": "83SN0004US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-pro-7i-aura-edition-15-3-2-5k-165hz-oled-laptop-core-ultra-7-356h-2026-nvidia-rtx-5050-32gb-memory-1tb-storage-luna-grey/6671627"
+  },
+  "ceb-1005": {
+    "manufacturerPartNumber": "83SC007RUS",
+    "source": "https://www.bestbuy.com/product/a/6673549"
+  },
+  "ceb-1009": {
+    "manufacturerPartNumber": "83TC003XUS",
+    "source": "https://www.bestbuy.com/product/xyz/6671007"
+  },
+  "ceb-1008": {
+    "manufacturerPartNumber": "83TC0003US",
+    "source": "https://www.bestbuy.com/product/6672160/6672160"
+  },
+  "ceb-1012": {
+    "manufacturerPartNumber": "83TE001NUS",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-16-2k-lcd-touchscreen-laptop-intel-core-ultra-7-355-2026-16gb-memory-512gb-storage-luna-grey/6671008"
+  },
+  "ceb-104": {
+    "manufacturerPartNumber": "2535001",
+    "source": "https://www.bestbuy.com/site/sku/6589861.p?skuId=6589861"
+  },
+  "ceb-105": {
+    "manufacturerPartNumber": "BEESKB6NE",
+    "source": "https://www.bestbuy.com/product/switch-2-mario-kart-world-bundle/6689812"
+  },
+  "ceb-1013": {
+    "manufacturerPartNumber": "83VA001PUS",
+    "source": "https://www.bestbuy.com/product/lenovo-loq-15-6-2k-gaming-laptop-amd-ryzen-7-170-2025-16gb-memory-nvidia-geforce-rtx-5050-512gb-storage-eclipse-black/6673556"
+  },
+  "ceb-1010": {
+    "manufacturerPartNumber": "83TC009UUS",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-14-2k-oled-touchscreen-laptop-intel-core-ultra-5-processor-322-2026-8gb-memory-512gb-storage-luna-grey/J3PT7K8V5G/sku/6687120"
+  },
+  "ceb-1011": {
+    "manufacturerPartNumber": "83TD0000US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7a-2-in-1-14-2k-oled-touchscreen-laptop-amd-ryzen-ai-5-430-2026-16gb-memory-512gb-storage-copilot-pc-seashell/JJGH36L8FL/sku/6672159"
+  },
+  "ceb-1080": {
+    "manufacturerPartNumber": "SK-1001904-01",
+    "source": "https://www.bestbuy.com/product/db/6677844"
+  },
+  "ceb-1081": {
+    "manufacturerPartNumber": "SK-1001903-01",
+    "source": "https://www.bestbuy.com/product/db/6677849"
+  },
+  "ceb-1034": {
+    "manufacturerPartNumber": "83F3000HUS",
+    "source": "https://www.bestbuy.com/product/product/JJGSHXJRCS"
+  },
+  "ceb-1082": {
+    "manufacturerPartNumber": "899-00583-01",
+    "source": "https://www.bestbuy.com/site/meta-quest-3-512gb-dive-into-mixed-reality-get-a-3-month-trial-of-meta-horizon-included-white/6554912.p"
+  },
+  "ceb-1093": {
+    "manufacturerPartNumber": "EP2-59499",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-laptop-13-8-2k-touchscreen-snapdragon-x2-elite-12-core-2026-16gb-512gb-storage-black/6677282"
+  },
+  "ceb-1103": {
+    "manufacturerPartNumber": "EP2-59045",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-laptop-13-8-snapdragon-x2-plus-16gb-ram-512gb-ssd-black/6677268"
+  },
+  "ceb-1098": {
+    "manufacturerPartNumber": "EP2-59296",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-laptop-13-8-2k-touchscreen-snapdragon-x2-elite-12-core-2026-16gb-1tb-storage-black/6677266"
+  },
+  "ceb-1097": {
+    "manufacturerPartNumber": "EP2-45955",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-13-touchscreen-snapdragon-x-plus-16gb-memory-512gb-ssd-device-with-keyboard-platinum/6690460"
+  },
+  "ceb-1096": {
+    "manufacturerPartNumber": "EP2-59507",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-laptop-13-8-2k-touchscreen-snapdragon-x2-elite-12-core-2026-16gb-512gb-storage-dune/6677264"
+  },
+  "ceb-1109": {
+    "manufacturerPartNumber": "EP2-33676",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-12-touch-screen-snapdragon-x-plus-16gb-memory-512gb-ufs-device-only-latest-model-ocean/JJGXPXT3VH/sku/6623673"
+  },
+  "ceb-1112": {
+    "manufacturerPartNumber": "EP2-73275",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-13-touchscreen-snapdragon-x2-plus-10-core-2026-16gb-memory-512gb-ssd-device-only-black/6677316"
+  },
+  "ceb-1108": {
+    "manufacturerPartNumber": "EP2-33077",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-12-keyboard-for-pro-12-with-slim-pen-ocean/JJGXPXH4WK/sku/6625046"
+  },
+  "ceb-1111": {
+    "manufacturerPartNumber": "EP2-65141",
+    "source": "https://www.bestbuy.com/product/a/6677314"
+  },
+  "ceb-1113": {
+    "manufacturerPartNumber": "ZHY-00019",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-13-snapdragon-x-plus-10-core-16gb-memory-512gb-ssd-device-only-11th-edition-black/6582844"
+  },
+  "ceb-1163": {
+    "manufacturerPartNumber": "MUWA3AM/A",
+    "source": "https://www.bestbuy.com/product/apple-pencil-usb-c-white/JJGCQXK6ZJ"
+  },
+  "ceb-114": {
+    "manufacturerPartNumber": "AG15-42P-R917",
+    "source": "https://www.bestbuy.com/product/acer-aspire-go-15-15-6-fhd-laptop-amd-ryzen-7-7730u-2023-amd-radeon-graphics-16gb-ddr4-512gb-pcie-storage-pure-silver/6667612"
+  },
+  "ceb-1156": {
+    "manufacturerPartNumber": "BEESKB6AA",
+    "source": "https://www.bestbuy.com/product/switch-2-system/J7GSL57TGH"
+  },
+  "ceb-1190": {
+    "manufacturerPartNumber": "MZ-V9P1T0B/AM",
+    "source": "https://www.bestbuy.com/product/samsung-990-pro-1tb-internal-ssd-pcle-gen-4x4-nvme/J3ZYG28J3X"
+  },
+  "ceb-1183": {
+    "manufacturerPartNumber": "RC73YA-XB_ALLY.Z2A.16",
+    "source": "https://www.bestbuy.com/product/rog-xbox-ally-7-fhd-120hz-gaming-handheld-3-month-xbox-game-pass-premium-amd-ryzen-z2-a-16gb-ram-512gb-ssd-windows/JJGHGPGFL4/sku/6642251"
+  },
+  "ceb-1165": {
+    "manufacturerPartNumber": "X5004/84",
+    "source": "https://www.bestbuy.com/product/philips-norelco-shaver-5000x-rechargeable-wet-dry-shaver-with-precision-trimmer-silver-black/6530121"
+  },
+  "ceb-1114": {
+    "manufacturerPartNumber": "ZHY-00042",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-13-touchscreen-snapdragon-x-plus-16gb-memory-512gb-ssd-device-only-11th-ed-dune/JJGXPX7K3S"
+  },
+  "ceb-1197": {
+    "manufacturerPartNumber": "MZ-V9P2T0B/AM",
+    "source": "https://www.bestbuy.com/product/samsung-990-pro-2tb-internal-ssd-pcle-gen-4x4-nvme/J3ZYG28J3S"
+  },
+  "ceb-1232": {
+    "manufacturerPartNumber": "TFMTXT2615VSS3PWP",
+    "source": "https://www.bestbuy.com/product/tracfone-moto-g-play-2026-5g-64gb-prepaid-teal/JXJCJKC7CP"
+  },
+  "ceb-1231": {
+    "manufacturerPartNumber": "TOSAS166VC3PWP",
+    "source": "https://www.bestbuy.com/product/total-wireless-samsung-galaxy-a16-5g-128gb-prepaid-black-verizon/6615805"
+  },
+  "ceb-1234": {
+    "manufacturerPartNumber": "TFSAS166VC3PWP",
+    "source": "https://www.bestbuy.com/product/tracfone-samsung-galaxy-a16-128gb-prepaid-black/6670076"
+  },
+  "ceb-1225": {
+    "manufacturerPartNumber": "EP2-33674",
+    "source": "https://www.bestbuy.com/product/microsoft-surface-pro-copilot-pc-12-touchscreen-snapdragon-x-plus-16gb-memory-512gb-ufs-device-only-violet/JJGXPXT3FW"
+  },
+  "ceb-122": {
+    "manufacturerPartNumber": "PHN16S-71-98RF",
+    "source": "https://www.bestbuy.com/product/acer-predator-helios-neo-16s-ai-gaming-laptop-16-oled-165hz-intel-core-ultra-9-nvidia-geforce-rtx-5070ti-32gb-1tb-obsidian-black/JJ8V8H38XT"
+  },
+  "ceb-125": {
+    "manufacturerPartNumber": "ANV15-51-789J",
+    "source": "https://www.bestbuy.com/product/acer-nitro-15-6-fhd-ips-144hz-gaming-laptop-13th-gen-intel-core-i7-nvidia-geforce-rtx-4060-16gb-ddr5-512gb-ssd-obsidian-black/JJ8V8H74LZ"
+  },
+  "ceb-1246": {
+    "manufacturerPartNumber": "WDBYVG0020BBK-WESN",
+    "source": "https://www.bestbuy.com/product/wd-my-passport-2tb-external-usb-3-0-portable-hard-drive-black/JXTHCJFHXJ"
+  },
+  "ceb-1192": {
+    "manufacturerPartNumber": "MZ-77E1T0B/AM",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/J3ZYGCHH2Z"
+  },
+  "ceb-1267": {
+    "manufacturerPartNumber": "973-002-000",
+    "source": "https://www.bestbuy.com/product/whoop-mg-life-health-and-fitness-tracker-12-month-membership-obsidian-titanium/6621045"
+  },
+  "ceb-1251": {
+    "manufacturerPartNumber": "WD80EFPX",
+    "source": "https://www.bestbuy.com/product/wd-red-plus-8tb-nas-internal-hard-drive/JXTHCC7RTT"
+  },
+  "ceb-1273": {
+    "manufacturerPartNumber": "RRT-00001",
+    "source": "https://www.bestbuy.com/site/sku/6428324.p"
+  },
+  "ceb-1268": {
+    "manufacturerPartNumber": "973-004-000",
+    "source": "https://www.bestbuy.com/product/whoop-5-0-peak-health-and-fitness-tracker-12-month-membership-obsidian-2025/J3GW3TK8GT/sku/6621043"
+  },
+  "ceb-137": {
+    "manufacturerPartNumber": "CB315-8H-85UW",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/JJ8V8HG45X"
+  },
+  "ceb-184": {
+    "manufacturerPartNumber": "LDA15265-7724BLK-PUS",
+    "source": "https://www.bestbuy.com/product/alienware-15-3-2k-gaming-laptop-amd-ryzen-200-series-r7-260-2026-16gb-memory-nvidia-geforce-rtx-5050-8gb-1tb-storage-black/J3K4L6QR6V/sku/6674559"
+  },
+  "ceb-1265": {
+    "manufacturerPartNumber": "WD80EAAZ",
+    "source": "https://www.bestbuy.com/product/wd-8tb-pc-internal-hard-drive-for-desktops/JXTHCC79L4/sku/6584860"
+  },
+  "ceb-187": {
+    "manufacturerPartNumber": "LAA16250-9499BLU-PUS",
+    "source": "https://www.bestbuy.com/product/alienware-area-51-16-240hz-gaming-laptop-wqxga-intel-core-ultra-9-275hx-with-32gb-memory-nvidia-geforce-rtx-5070-ti-2tb-ssd-liquid-teal/6632697"
+  },
+  "ceb-182": {
+    "manufacturerPartNumber": "LDA15260-7823BLK-PUS",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/J3K4L6QK9F"
+  },
+  "ceb-200": {
+    "manufacturerPartNumber": "B0FXN2JWST",
+    "source": "https://www.bestbuy.com/product/amazon-echo-dot-2026-release-compact-smart-speaker-with-brilliant-sound-and-smart-home-hub-designed-for-alexa-graphite/J39TLSSS72/sku/6694642"
+  },
+  "ceb-199": {
+    "manufacturerPartNumber": "B0GFQH35ZY",
+    "source": "https://www.bestbuy.com/product/amazon-echo-dot-2026-release-compact-smart-speaker-with-brilliant-sound-and-smart-home-hub-designed-for-alexa-glacier-white/6694659"
+  },
+  "ceb-197": {
+    "manufacturerPartNumber": "B0GFPRVHV2",
+    "source": "https://www.bestbuy.com/product/amazon-echo-dot-2026-release-compact-smart-speaker-with-brilliant-sound-and-smart-home-hub-designed-for-alexa-agave-green/J39TLSP2QH"
+  },
+  "ceb-198": {
+    "manufacturerPartNumber": "B0GFQ141KD",
+    "source": "https://www.bestbuy.com/product/amazon-echo-dot-2026-release-compact-smart-speaker-with-brilliant-sound-and-smart-home-hub-designed-for-alexa-coral-pink/J39TLSYTY3/sku/6694649"
+  },
+  "ceb-248": {
+    "manufacturerPartNumber": "MD4P4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-256gb-pink/JJGCQG3Q6Q"
+  },
+  "ceb-215": {
+    "manufacturerPartNumber": "B0CB9NS29Q",
+    "source": "https://www.bestbuy.com/product/amazon-kids-echo-pop-smart-speaker-with-alexa-marvels-avengers/J39HW6QL42"
+  },
+  "ceb-255": {
+    "manufacturerPartNumber": "MD4E4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-128gb-blue/6578270"
+  },
+  "ceb-253": {
+    "manufacturerPartNumber": "MWW53AM/A",
+    "source": "https://www.bestbuy.com/product/apple-airpods-max-usb-c-starlight/6550077"
+  },
+  "ceb-250": {
+    "manufacturerPartNumber": "MWW43AM/A",
+    "source": "https://www.bestbuy.com/product/apple-airpods-max-usb-c-midnight/JJGCQ3ZZ3Q"
+  },
+  "ceb-256": {
+    "manufacturerPartNumber": "MD3Y4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-128gb-silver/6578266"
+  },
+  "ceb-257": {
+    "manufacturerPartNumber": "MD4P4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-256gb-pink/JJGCQG3Q6Q/sku/6578274"
+  },
+  "ceb-214": {
+    "manufacturerPartNumber": "B0CB9PF1N6",
+    "source": "https://www.bestbuy.com/product/amazon-kids-echo-pop-smart-speaker-with-alexa-disney-princess/J39HW66YHY"
+  },
+  "ceb-260": {
+    "manufacturerPartNumber": "MH314LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-128gb-blue/6586896"
+  },
+  "ceb-259": {
+    "manufacturerPartNumber": "MH7F4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-cellular-256gb-starlight-unlocked/6458060"
+  },
+  "ceb-261": {
+    "manufacturerPartNumber": "MH344LL/A",
+    "source": "https://www.bestbuy.com/product/6586898/6586898"
+  },
+  "ceb-262": {
+    "manufacturerPartNumber": "MH304LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-128gb-space-gray/JJGCQYCTW2"
+  },
+  "ceb-263": {
+    "manufacturerPartNumber": "MH334LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-128gb-starlight/JCQ6HZFG6Y"
+  },
+  "ceb-258": {
+    "manufacturerPartNumber": "MH7D4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-cellular-256gb-space-gray-unlocked/6458058"
+  },
+  "ceb-273": {
+    "manufacturerPartNumber": "MHWK4AM/A",
+    "source": "https://www.bestbuy.com/product/apple-airpods-max-2/JJGCQYH99P"
+  },
+  "ceb-264": {
+    "manufacturerPartNumber": "MD2T4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-imac-24-inch-all-in-one-m4-chip-built-for-apple-intelligence-10-core-cpu-10-core-gpu-24gb-memory-512gb-ssd-blue/6461491"
+  },
+  "ceb-278": {
+    "manufacturerPartNumber": "MFEA4LL/A",
+    "source": "https://www.bestbuy.com/product/6377586/6377586"
+  },
+  "ceb-276": {
+    "manufacturerPartNumber": "MHWP4AM/A",
+    "source": "https://www.bestbuy.com/product/6550086/6550086"
+  },
+  "ceb-275": {
+    "manufacturerPartNumber": "MHWN4AM/A",
+    "source": "https://www.bestbuy.com/product/apple-airpods-max-2-usb-c-orange/JJGCQYH6C2"
+  },
+  "ceb-280": {
+    "manufacturerPartNumber": "MDH44LL/A",
+    "source": "https://www.bestbuy.com/product/apple-homeview-rose-pink/6688396"
+  },
+  "ceb-277": {
+    "manufacturerPartNumber": "MHWL4AM/A",
+    "source": "https://www.bestbuy.com/product/apple-airpods-max-2-usb-c-starlight/JJGCQYH9TL"
+  },
+  "ceb-284": {
+    "manufacturerPartNumber": "MH364LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-256gb-blue/6586900"
+  },
+  "ceb-287": {
+    "manufacturerPartNumber": "MH374LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-air-m4-chip-wi-fi-256gb-starlight/JJGCQYCKFG"
+  },
+  "ceb-302": {
+    "manufacturerPartNumber": "MK1H4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-iphone-duo-512gb-verizon/JCQ6HQT4XW"
+  },
+  "ceb-300": {
+    "manufacturerPartNumber": "MK1F4LL/A",
+    "source": "https://www.bestbuy.com/product/product/JCQ6HQT436"
+  },
+  "ceb-304": {
+    "manufacturerPartNumber": "MU9D3LL/A",
+    "source": "https://www.bestbuy.com/product/6566918/6566918"
+  },
+  "ceb-282": {
+    "manufacturerPartNumber": "MDH24LL/A",
+    "source": "https://www.bestbuy.com/product/apple-homeview-space-gray/6648270"
+  },
+  "ceb-283": {
+    "manufacturerPartNumber": "MDH34LL/A",
+    "source": "https://www.bestbuy.com/product/apple-homeview-starlight/6648272"
+  },
+  "ceb-281": {
+    "manufacturerPartNumber": "MDH14LL/A",
+    "source": "https://www.bestbuy.com/product/apple-homeview-silver/6648269"
+  },
+  "ceb-305": {
+    "manufacturerPartNumber": "MU9E3LL/A",
+    "source": "https://www.bestbuy.com/product/apple-mac-mini-desktop-latest-model-m4-chip-built-for-apple-intelligence-16gb-memory-512gb-ssd-silver/6566919"
+  },
+  "ceb-306": {
+    "manufacturerPartNumber": "MHQN4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-mac-mini-desktop-m5-pro-chip-24gb-memory-512gb-ssd-silver/JJGCQYQPQ2"
+  },
+  "ceb-307": {
+    "manufacturerPartNumber": "MHQM4LL/A",
+    "source": "https://www.bestbuy.com/product/mac-mini-desktop-apple-m6-chip-with-24gb-memory-and-512gb-ssd-silver/6566936"
+  },
+  "ceb-314": {
+    "manufacturerPartNumber": "MDH84LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-13-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-memory-1tb-ssd-silver/JJGCQLK7RY"
+  },
+  "ceb-316": {
+    "manufacturerPartNumber": "MDHD4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-13-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-24gb-memory-1tb-ssd-starlight/JJGCQLK2R3"
+  },
+  "ceb-315": {
+    "manufacturerPartNumber": "MDHC4LL/A",
+    "source": "https://www.bestbuy.com/product/13-inch-macbook-air-apple-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-memory-1tb-ssd-starlight/JJGCQLKCZH"
+  },
+  "ceb-321": {
+    "manufacturerPartNumber": "MDVN4LL/A",
+    "source": "https://www.bestbuy.com/product/15-inch-macbook-air-apple-m5-chip-with-10-core-cpu-and-10-core-gpu-24gb-memory-1tb-ssd-midnight/JJGCQLKHZ5"
+  },
+  "ceb-320": {
+    "manufacturerPartNumber": "MDVK4LL/A",
+    "source": "https://www.bestbuy.com/product/15-inch-macbook-air-apple-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-memory-1tb-ssd-midnight/JJGCQLKHCJ/sku/6571044"
+  },
+  "ceb-322": {
+    "manufacturerPartNumber": "MDVA4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-15-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-16gb-memory-1tb-ssd-silver/6455390"
+  },
+  "ceb-323": {
+    "manufacturerPartNumber": "MDVC4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-15-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-24gb-memory-1tb-ssd-silver/JJGCQLK9L3"
+  },
+  "ceb-325": {
+    "manufacturerPartNumber": "MDVU4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-air-15-inch-laptop-m5-chip-with-10-core-cpu-and-10-core-gpu-24gb-memory-1tb-ssd-sky-blue/JJGCQLKKCG"
+  },
+  "ceb-326": {
+    "manufacturerPartNumber": "MDVF4LL/A",
+    "source": "https://www.bestbuy.com/product/6571039/6571039"
+  },
+  "ceb-330": {
+    "manufacturerPartNumber": "MHFE4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-neo-13-inch-laptop-a18-pro-chip-with-6core-cpu-and-5core-gpu-8gb-memory-512gb-ssd-citrus/JJGCQYX6Q4"
+  },
+  "ceb-331": {
+    "manufacturerPartNumber": "MHFG4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-neo-13-inch-laptop-a18-pro-chip-with-6core-cpu-and-5core-gpu-8gb-memory-512gb-ssd-indigo/6615876"
+  },
+  "ceb-335": {
+    "manufacturerPartNumber": "MQDP3LL/A",
+    "source": "https://www.bestbuy.com/product/apple-magic-keyboard-folio-for-ipad-a16-and-ipad-10-9-inch-10th-generation-white/JJ8ZH6WTHX/sku/6340391"
+  },
+  "ceb-334": {
+    "manufacturerPartNumber": "MGEA4LL/A",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/JJGCQLZWR4"
+  },
+  "ceb-332": {
+    "manufacturerPartNumber": "MHFC4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-macbook-neo-13-inch-laptop-a18-pro-chip-with-6core-cpu-and-5core-gpu-8gb-memory-512gb-ssd-silver/JJGCQYX92P"
+  },
+  "ceb-336": {
+    "manufacturerPartNumber": "MX2D3AM/A",
+    "source": "https://www.bestbuy.com/product/apple-pencil-pro-white/6535042"
+  },
+  "ceb-337": {
+    "manufacturerPartNumber": "MX2D3AM/A",
+    "source": "https://www.bestbuy.com/product/apple-pencil-pro-white/6535042"
+  },
+  "ceb-348": {
+    "manufacturerPartNumber": "MJL54LW/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-se-3-gps-44mm-aluminum-case-with-sand-sport-band-m-l-starlight-2026/6572723"
+  },
+  "ceb-350": {
+    "manufacturerPartNumber": "MEHJ4LW/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-se-3-gps-44mm-starlight-aluminum-case-with-starlight-sport-band-m-l-starlight-2025/JJGCQGVZR5"
+  },
+  "ceb-363": {
+    "manufacturerPartNumber": "MJEC4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-42mm-aluminum-case-with-black-sport-band-m-l-black-2026/6572729"
+  },
+  "ceb-365": {
+    "manufacturerPartNumber": "MJEE4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-42mm-aluminum-case-with-sand-sport-band-m-l-light-gold-2026/6572731"
+  },
+  "ceb-358": {
+    "manufacturerPartNumber": "MEU04LW/A",
+    "source": "https://www.bestbuy.com/product/6572706/6572706"
+  },
+  "ceb-368": {
+    "manufacturerPartNumber": "MJEK4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-46mm-aluminum-case-with-black-sport-band-s-m-black-2026/JJGCQP9F6W"
+  },
+  "ceb-366": {
+    "manufacturerPartNumber": "MJE94LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-42mm-aluminum-case-with-navy-blue-sport-band-m-l-space-gray-2026/6572727"
+  },
+  "ceb-364": {
+    "manufacturerPartNumber": "MJEG4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-42mm-aluminum-case-with-olive-sport-band-m-l-dark-bronze-2026/JJGCQP9F99"
+  },
+  "ceb-353": {
+    "manufacturerPartNumber": "MEV74LW/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-11-gps-46mm-rose-gold-aluminum-case-with-light-blush-sport-band-m-l-rose-gold-2025/6572715"
+  },
+  "ceb-376": {
+    "manufacturerPartNumber": "GA403UM-G14.R9H5060",
+    "source": "https://www.bestbuy.com/product/asus-rog-zephyrus-g14-14-3k-oled-120hz-gaming-laptop-amd-ryzen-9-270-16gb-memory-geforce-rtx-5060-1tb-storage-platinum-white/JJGGLH72GT/sku/6629420"
+  },
+  "ceb-369": {
+    "manufacturerPartNumber": "MJEQ4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-46mm-aluminum-case-with-olive-sport-band-s-m-dark-bronze-2026/6572740"
+  },
+  "ceb-385": {
+    "manufacturerPartNumber": "GU605CP-G16.U95070",
+    "source": "https://www.bestbuy.com/product/asus-rog-zephyrus-g16-16-oled-2-5k-240hz-gaming-laptop-intel-core-ultra-9-16gb-ram-nvidia-geforce-rtx-5070-1tb-ssd-eclipse-gray/JJGGLHJXQK"
+  },
+  "ceb-421": {
+    "manufacturerPartNumber": "G614PR-G16.R95070TI",
+    "source": "https://www.bestbuy.com/product/asus-rog-strix-g16-16-fhd-165hz-gaming-laptop-amd-ryzen-9-8940hx-16gb-memory-geforce-rtx-5070-ti-1tb-storage-eclipse-grey/JJGGLHJLTS"
+  },
+  "ceb-418": {
+    "manufacturerPartNumber": "FX608JMR-F16.I75060",
+    "source": "https://www.bestbuy.com/product/asus-tuf-gaming-f16-16-fhd-165hz-gaming-laptop-intel-core-i7-14650hx-32gb-memory-geforce-rtx-5060-1tb-storage-jaeger-gray/JJGGLH8LZ5"
+  },
+  "ceb-414": {
+    "manufacturerPartNumber": "FA608PP-TF/A16_97",
+    "source": "https://www.bestbuy.com/site/sku/6673585.p?skuId=6673585"
+  },
+  "ceb-370": {
+    "manufacturerPartNumber": "MJEN4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-46mm-aluminum-case-with-sand-sport-band-s-m-light-gold-2026/6572738"
+  },
+  "ceb-427": {
+    "manufacturerPartNumber": "GU605CX-G16.U9X5090",
+    "source": "https://www.bestbuy.com/product/asus-rog-zephyrus-g16-16-oled-2-5k-240hz-gaming-laptop-intel-core-ultra-9-32gb-ram-nvidia-geforce-rtx-5090-2tb-ssd-eclipse-gray/6613959"
+  },
+  "ceb-428": {
+    "manufacturerPartNumber": "GZ302EA-R9641TB",
+    "source": "https://www.bestbuy.com/product/asus-rog-flow-z13-13-4-2-5k-180hz-touch-screen-gaming-laptop-copilot-pc-amd-ryzen-ai-max-395-64gb-memory-1tb-storage-off-black/JJGGLHG8X9"
+  },
+  "ceb-432": {
+    "manufacturerPartNumber": "UM3405GA-ZB_70",
+    "source": "https://www.bestbuy.com/product/asus-zenbook-14-14-2k-oled-touchscreen-laptop-amd-ryzen-ai-9-465-2026-16gb-memory-512gb-storage-copilot-pc-jasper-gray/JJGHGSC4GZ"
+  },
+  "ceb-371": {
+    "manufacturerPartNumber": "MJEH4LS/A",
+    "source": "https://www.bestbuy.com/product/apple-watch-series-12-gps-46mm-aluminum-case-with-navy-blue-sport-band-s-m-space-gray-2026/6572734"
+  },
+  "ceb-424": {
+    "manufacturerPartNumber": "G815LW-G18.U95080",
+    "source": "https://www.bestbuy.com/product/asus-rog-strix-g18-18-2-5k-240hz-gaming-laptop-intel-core-ultra-9-hx-32gb-ram-nvidia-geforce-rtx-5080-2tb-ssd-eclipse-gray/6613958"
+  },
+  "ceb-426": {
+    "manufacturerPartNumber": "GU605CW-G16.U95080",
+    "source": "https://www.bestbuy.com/product/asus-rog-zephyrus-g16-16-oled-2-5k-240hz-gaming-laptop-intel-core-ultra-9-32gb-memory-geforce-rtx-5080-2tb-storage-eclipse-gray/6613960"
+  },
+  "ceb-434": {
+    "manufacturerPartNumber": "UX5406AA-ZB/S14_90",
+    "source": "https://www.bestbuy.com/product/asus-zenbook-s14-14-oled-3k-touchscreen-intel-core-ultra-9-processor-2026-32gb-ram-1tb-ssd-copilot-pc-scandinavian-white/JJGHGS78FR"
+  },
+  "ceb-485": {
+    "manufacturerPartNumber": "SM-A166U",
+    "source": "https://www.bestbuy.com/product/at-t-prepaid-samsung-galaxy-a16-5g-128gb-prepaid-blue-black/6624234"
+  },
+  "ceb-433": {
+    "manufacturerPartNumber": "UX3407QA-X1P512",
+    "source": "https://www.bestbuy.com/site/asus-zenbook-a14-14-fhd-oled-laptop-copilot-pc-qualcomm-snapdragon-x-plus-16gb-ram-512gb-ssd-zabriskie-beige/6615728.p"
+  },
+  "ceb-435": {
+    "manufacturerPartNumber": "V3607VH-VS/V16_75",
+    "source": "https://www.bestbuy.com/product/asus-v16-16-2k-gaming-laptop-intel-core-7-processor-240h-with-nvidia-geforce-rtx-5050-8gb-memory-512gb-ssd-black/6683982"
+  },
+  "ceb-508": {
+    "manufacturerPartNumber": "CT2K32G56C46S5",
+    "source": "https://www.bestbuy.com/product/crucial-64gb-kit-2x32gb-ddr5-5600mhz-c46-sodimm-laptop-memory-black/6559255"
+  },
+  "ceb-533": {
+    "manufacturerPartNumber": "G5530-7388GRY-PUS",
+    "source": "https://www.bestbuy.com/product/dell-g15-15-6-2k-gaming-laptop-intel-13th-generation-core-i7-2023-16gb-memory-nvidia-geforce-rtx-4060-1tb-storage-dark-shadow-gray/J3K4L6J976"
+  },
+  "ceb-438": {
+    "manufacturerPartNumber": "X1504VAP-C38128",
+    "source": "https://www.bestbuy.com/product/asus-vivobook-15-15-6-fhd-laptop-intel-core-3-100u-2024-8gb-memory-128gb-storage-quiet-blue/6669596"
+  },
+  "ceb-490": {
+    "manufacturerPartNumber": "MQTR3LL/A",
+    "source": "https://www.bestbuy.com/product/item/JJ8ZHR9KSJ"
+  },
+  "ceb-544": {
+    "manufacturerPartNumber": "LDB04250-7632BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-plus-14-2k-2-in-1-laptop-intel-core-ultra-7-series-2-256v-2026-16gb-memory-512gb-storage-copilot-pc-ice-blue/6683770"
+  },
+  "ceb-543": {
+    "manufacturerPartNumber": "LDB04250-7137BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-plus-2-in-1-14-2k-touch-screen-laptop-intel-core-ultra-7-copilot-pc-with-16gb-memory-1tb-ssd-ice/J3K4L6XF79"
+  },
+  "ceb-542": {
+    "manufacturerPartNumber": "I7445-5333BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-inspiron-14-14-2k-2-in-1-touchscreen-laptop-amd-ryzen-5-8000-series-8640hs-2023-8gb-memory-512-gb-storage-midnight-blue/J3K4L6JSFL"
+  },
+  "ceb-545": {
+    "manufacturerPartNumber": "LDB04255-A369BLU-PUS",
+    "source": "https://www.bestbuy.com/product/dell-plus-14-2k-2-in-1-touchscreen-laptop-amd-ryzen-ai-300-series-ai-7-350-2025-16gb-memory-1tb-storage-copilot-pc-midnight-blue/6625647"
+  },
+  "ceb-550": {
+    "manufacturerPartNumber": "LDC15250-7427BLK-PUS",
+    "source": "https://www.bestbuy.com/site/sku/6668952.p?skuId=6668952"
+  },
+  "ceb-551": {
+    "manufacturerPartNumber": "LDX13260-5960SKY-PUS",
+    "source": "https://www.bestbuy.com/product/dell-xps-13-4-3k-touchscreen-laptop-intel-core-5-series-3-320-2026-16gb-memory-512gb-storage-sky/J3K4L6QKWP"
+  },
+  "ceb-640": {
+    "manufacturerPartNumber": "GA05183-NA",
+    "source": "https://www.bestbuy.com/product/p/6559662"
+  },
+  "ceb-558": {
+    "manufacturerPartNumber": "XPS9350-7715BLK-PUS",
+    "source": "https://www.bestbuy.com/product/dell-xps-13-13-4-2k-laptop-intel-core-ultra-7-series-2-256v-2024-16gb-memory-512-gb-storage-copilot-pc-graphite/6598704"
+  },
+  "ceb-641": {
+    "manufacturerPartNumber": "GA05185-NA",
+    "source": "https://www.bestbuy.com/product/google-fitbit-charge-6-advanced-fitness-health-tracker-porcelain-2023/J39TC3VT3Y/sku/6559674"
+  },
+  "ceb-638": {
+    "manufacturerPartNumber": "GA05184-NA",
+    "source": "https://www.bestbuy.com/product/google-charge-6-advanced-fitness-health-tracker-works-with-android-and-ios-coral-2023/J39TC3VHZF"
+  },
+  "ceb-653": {
+    "manufacturerPartNumber": "010-04675-03",
+    "source": "https://www.bestbuy.com/product/garmin-cirqa-smart-band-captain-blue-l-xl-captain-blue-2026/JXF9YV7P27"
+  },
+  "ceb-655": {
+    "manufacturerPartNumber": "010-04675-10",
+    "source": "https://www.bestbuy.com/product/garmin-cirqa-smart-band-black-s-m-black-2026/JXF9YV7768/sku/6687028"
+  },
+  "ceb-656": {
+    "manufacturerPartNumber": "010-04675-11",
+    "source": "https://www.bestbuy.com/product/garmin-cirqa-smart-band-adjustable-french-gray-s-m-french-gray-2026/6687032"
+  },
+  "ceb-663": {
+    "manufacturerPartNumber": "GA11551-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-air-special-edition-stephen-curry-screenless-fitness-and-health-tracking-works-with-android-and-ios-rye-2026/J39TC8CW4K"
+  },
+  "ceb-664": {
+    "manufacturerPartNumber": "GA11586-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-edge-advanced-fitness-health-tracker-with-colored-display-works-with-android-and-ios-canyon-2026/6689385"
+  },
+  "ceb-666": {
+    "manufacturerPartNumber": "GA11583-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-edge-advanced-fitness-health-tracker-with-colored-display-works-with-android-and-ios-obsidian-2026/J39TC826ZP"
+  },
+  "ceb-660": {
+    "manufacturerPartNumber": "GA11015-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-air-screenless-fitness-health-tracker-works-with-android-and-ios-fog-2026/6689211"
+  },
+  "ceb-665": {
+    "manufacturerPartNumber": "GA11584-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-edge-advanced-fitness-health-tracker-with-colored-display-works-with-android-and-ios-fog-2026/6689380"
+  },
+  "ceb-667": {
+    "manufacturerPartNumber": "GA11585-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-edge-advanced-fitness-health-tracker-with-colored-display-works-with-android-and-ios-olive-2026/J39TC826TP"
+  },
+  "ceb-661": {
+    "manufacturerPartNumber": "GA11014-US",
+    "source": "https://www.bestbuy.com/product/google-fitbit-air-screenless-fitness-health-tracker-works-with-android-and-ios-lavender-2026/J39TC8CYPC"
+  },
+  "ceb-670": {
+    "manufacturerPartNumber": "GA10555-US",
+    "source": "https://www.bestbuy.com/product/google-home-speaker-smart-speaker-with-gemini-for-home-voice-assistant-and-360-degree-sound-jade/J39TC8JG7R/sku/6642293"
+  },
+  "ceb-669": {
+    "manufacturerPartNumber": "GA10554-US",
+    "source": "https://www.bestbuy.com/product/google-home-speaker-smart-speaker-with-gemini-for-home-voice-assistant-and-360-degree-sound-hazel/J39TC8JG7G"
+  },
+  "ceb-678": {
+    "manufacturerPartNumber": "GA03030-US",
+    "source": "https://www.bestbuy.com/product/google-nest-wifi-pro-6e-axe5400-mesh-router-snow/JJ8T5CC73T"
+  },
+  "ceb-671": {
+    "manufacturerPartNumber": "GA09978-US",
+    "source": "https://www.bestbuy.com/product/google-home-speaker-coming-spring-2026-smart-speaker-with-gemini-for-home-voice-assistant-and-360-degree-sound-porcelain/J39TC8J854/sku/6642294"
+  },
+  "ceb-679": {
+    "manufacturerPartNumber": "GA09561-US",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/J39TC8CKQW"
+  },
+  "ceb-668": {
+    "manufacturerPartNumber": "GA10556-US",
+    "source": "https://www.bestbuy.com/product/google-home-speaker-coming-spring-2026-smart-speaker-with-gemini-for-home-voice-assistant-and-360-degree-sound-berry/J39TC8JG74"
+  },
+  "ceb-683": {
+    "manufacturerPartNumber": "GA05802-US",
+    "source": "https://www.bestbuy.com/product/google-tv-streamer-4k-fast-streaming-entertainment-device-in-4k-hdr-32-gb-of-storage-hazel/J3GT5ZSHC5/sku/6642280"
+  },
+  "ceb-685": {
+    "manufacturerPartNumber": "GA05662-US",
+    "source": "https://www.bestbuy.com/product/google-tv-streamer-4k-fast-streaming-device-in-4k-hdr-32-gb-of-storage-porcelain/J3GT5ZSHCQ"
+  },
+  "ceb-761": {
+    "manufacturerPartNumber": "14-DQ3000DX",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-celeron-n4500-2021-4gb-memory-64gb-emmc-snowflake-white/6612254"
+  },
+  "ceb-766": {
+    "manufacturerPartNumber": "14-FP0023DX",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-5-flip-2-in-1-14-2k-touch-screen-laptop-intel-core-7-150u-2024-16gb-memory-512gb-ssd-glacier-silver/6614107"
+  },
+  "ceb-780": {
+    "manufacturerPartNumber": "16-AS0023DX",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-16-2k-touchscreen-laptop-intel-core-ultra-7-2024-16gb-memory-1tb-storage-copilot-pc-eclipse-gray/JJGQJRKGR5"
+  },
+  "ceb-695": {
+    "manufacturerPartNumber": "D33CRUA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/JJGWKY4466"
+  },
+  "ceb-769": {
+    "manufacturerPartNumber": "D33CSUA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-14-2k-touchscreen-laptop-intel-core-ultra-5-322-2026-16gb-memory-512gb-storage-atmospheric-blue/6667987"
+  },
+  "ceb-772": {
+    "manufacturerPartNumber": "15-FB3093DX/BM4X8UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-victus-15-6-144hd-gaming-laptop-amd-ryzen-7-7445hs-2023-16gb-memory-nvidia-geforce-rtx-4050-512gb-ssd-mica-silver/JJGH2L8JVV"
+  },
+  "ceb-774": {
+    "manufacturerPartNumber": "E0RM7UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-15-6-full-hd-touchscreen-laptop-amd-ryzen-7-2023-16gb-memory-512gb-ssd-natural-silver/J3KSTFF867"
+  },
+  "ceb-786": {
+    "manufacturerPartNumber": "DY1U9UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-16-2k-touchscreen-laptop-intel-core-5-320-2026-8gb-memory-256gb-storage-mica-silver/J3PPHV93GQ"
+  },
+  "ceb-790": {
+    "manufacturerPartNumber": "D10E8UA#ABA",
+    "source": "https://www.bestbuy.com/product/a/6667884"
+  },
+  "ceb-789": {
+    "manufacturerPartNumber": "D7NF2UA#ABA",
+    "source": "https://www.bestbuy.com/product/x/6672900"
+  },
+  "ceb-799": {
+    "manufacturerPartNumber": "C0CL9UA#ABA",
+    "source": "https://www.bestbuy.com/site/sku/6636439.p?skuId=6636439"
+  },
+  "ceb-787": {
+    "manufacturerPartNumber": "DJ6K5UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-16-2k-touchscreen-laptop-intel-core-5-320-2026-8gb-memory-512gb-storage-mica-silver/6681652"
+  },
+  "ceb-792": {
+    "manufacturerPartNumber": "D31MNUA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-x-flip-2-in-1-16-2k-oled-touchscreen-laptop-amd-ryzen-ai-5-430-2026-16gb-memory-512gb-ssd-copilot-meteor-silver/6667999"
+  },
+  "ceb-810": {
+    "manufacturerPartNumber": "D0SN9UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-storage-pale-rose-gold/JJGW3FGF9T"
+  },
+  "ceb-835": {
+    "manufacturerPartNumber": "B69J2UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omen-max-16-240hz-gaming-laptop-intel-core-ultra-9-275hx-2025-32gb-memory-nvidia-geforce-rtx-5080-1tb-ssd-shadow-black/JJGQJR54WT"
+  },
+  "ceb-847": {
+    "manufacturerPartNumber": "D7NF0UA#ABA",
+    "source": "https://www.bestbuy.com/product/db/6672898"
+  },
+  "ceb-848": {
+    "manufacturerPartNumber": "D7NF1UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-16-2k-touchscreen-laptop-intel-core-ultra-5-2025-8gb-memory-512gb-ssd-mica-silver/J3YH84S237"
+  },
+  "ceb-873": {
+    "manufacturerPartNumber": "16-AM2013DX/D5CD0UA#ABA",
+    "source": "https://www.bestbuy.com/product/hyperx-hp-omen-16-165hz-2k-gaming-laptop-intel-core-ultra-7-356h-2026-16gb-memory-nvidia-geforce-rtx-5060-512gb-ssd-shadow-black/6672947"
+  },
+  "ceb-884": {
+    "manufacturerPartNumber": "MD4E4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-128gb-blue/6578270"
+  },
+  "ceb-850": {
+    "manufacturerPartNumber": "D10F0UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omnibook-3-17-3-full-hd-laptop-amd-ryzen-5-40-25-8gb-memory-512gb-ssd-glacier-silver/JJGWKLZ8SW"
+  },
+  "ceb-875": {
+    "manufacturerPartNumber": "15-GA0003DX/DC8A3UA#ABA",
+    "source": "https://www.bestbuy.com/product/hyperx-hp-omen-15-3-2k-165hz-gaming-laptop-intel-core-ultra-7-255h-2025-12gb-ram-geforce-rtx-5050-512gb-storage-shadow-black/J3YH8556FH"
+  },
+  "ceb-924": {
+    "manufacturerPartNumber": "83K700TUUS",
+    "source": "https://www.bestbuy.com/product/db/6674708"
+  },
+  "ceb-890": {
+    "manufacturerPartNumber": "MD4J4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-11-inch-ipad-a16-chip-with-wi-fi-256gb-yellow/6578273"
+  },
+  "ceb-885": {
+    "manufacturerPartNumber": "MD4D4LL/A",
+    "source": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/JJGCQG36TQ"
+  },
+  "ceb-836": {
+    "manufacturerPartNumber": "16-AP0053DX / BP1Q1UA#ABA",
+    "source": "https://www.bestbuy.com/product/hp-omen-16-2k-144hz-gaming-laptop-amd-ryzen-9-8940hx-32gb-ddr5-memory-nvidia-geforce-rtx-5060-1tb-ssd-shadow-black/JJGH2L954G/sku/6626057"
+  },
+  "ceb-929": {
+    "manufacturerPartNumber": "ZAFR0929US",
+    "source": "https://www.bestbuy.com/product/xyz/6642810"
+  },
+  "ceb-940": {
+    "manufacturerPartNumber": "83SN0003US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-pro-7i-aura-edition-15-3-3k-oled-laptop-core-ultra-9-386h-2026-nvidia-geforce-rtx-5060-32gb-memory-1tb-storage-luna-grey/JJGH3RXHJ7"
+  },
+  "ceb-902": {
+    "manufacturerPartNumber": "MCNK4LL/A",
+    "source": "https://www.bestbuy.com/product/apple-13-inch-ipad-air-m3-chip-built-for-apple-intelligence-wi-fi-128gb-starlight/6578299"
+  },
+  "ceb-928": {
+    "manufacturerPartNumber": "F0JX0008US",
+    "source": "https://www.bestbuy.com/product/lenovo-ideacentre-aio-23-8-2k-ips-all-in-one-desktop-core-ultra-5-processor-226v-2024-16gb-memory-512gb-storage-luna-grey/6686319"
+  },
+  "ceb-989": {
+    "manufacturerPartNumber": "83JT0000US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-copilot-pc-16-2k-touchscreen-laptop-intel-core-ultra-5-processor-16gb-memory-512gb-ssd-luna-grey/6615769"
+  },
+  "ceb-974": {
+    "manufacturerPartNumber": "82XJ0000US",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3-chromebook-laptop-14-full-hd-touchscreen-laptop-mediatek-kompanio-520-4gb-memory-64gb-emmc-abyss-blue/JJG8CHVGY6/sku/6531742"
+  },
+  "ceb-988": {
+    "manufacturerPartNumber": "83JR00D9US",
+    "source": "https://www.bestbuy.com/product/lenovo-yoga-7-2-in-1-14-2k-oled-touchscreen-laptop-amd-ryzen-ai-5-330-2025-8gb-memory-512gb-storage-seashell/J3PT7ZYPW7/sku/6687119"
+  },
+  "ceb-994": {
+    "manufacturerPartNumber": "83KY0003US",
+    "source": "https://www.bestbuy.com/product/lenovo-legion-7i-16-2-5k-oled-gaming-laptop-intel-core-ultra-9-275hx-2025-32gb-memory-nvidia-geforce-rtx-5070-1tb-ssd-glacier-white/6617095"
+  },
+  "ceb-996": {
+    "manufacturerPartNumber": "83L7002NUS",
+    "source": "https://www.bestbuy.com/product/lenovo-ideapad-slim-3i-15-6-full-hd-laptop-intel-processor-n355-2025-8gb-memory-128gb-ufs-arctic-grey/JJGH3RGRLY/sku/6668409"
   }
 }
