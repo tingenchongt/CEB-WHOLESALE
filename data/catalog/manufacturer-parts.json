@@ -310,5 +310,21 @@
   "ceb-103": {
     "manufacturerPartNumber": "02534001",
     "source": "https://www.bestbuy.com/product/starlink-standard-kit-ax-tri-band-wi-fi-system-white/6571727"
+  },
+  "ceb-1309": {
+    "manufacturerPartNumber": "83Q700AGUS",
+    "source": "https://psreftest.lenovo.com/Detail/Legion_5_15AHP11?M=83Q700AGUS"
+  },
+  "ceb-1310": {
+    "manufacturerPartNumber": "B0FXJ9PGSJ",
+    "source": "https://www.shi.com/product/52568788/THE-REDESIGNED-KINDLE"
+  },
+  "ceb-1311": {
+    "manufacturerPartNumber": "B0FXJ8VZ39",
+    "source": "https://www.shi.com/product/52568787/THE-REDESIGNED-KINDLE"
+  },
+  "ceb-1301": {
+    "manufacturerPartNumber": "PRIME-RTX5070-O12G",
+    "source": "https://www.pbtech.co.nz/product/VGAASU350701/ASUS-PRIME-NVIDIA-GeForce-RTX-5070-OC-12GB-GDDR7-G"
   }
 }
