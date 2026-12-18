@@ -1,6 +1,6 @@
 # Archived catalog enrichment, December 18, 2026
 
-The archive contains 549 canonical products. This update researched 51 saved retailer sources and imported 31 records that matched the inventory model or UPC. It saved 76 source images, with successful decoding and visual contact-sheet review. Seven sources with conflicting UPCs or different product conditions now require review.
+The archive contains 549 canonical products. This update researched 51 saved retailer sources and imported 31 records that matched the inventory model or UPC. It saved 76 source images, with successful decoding and visual contact-sheet review. Seven sources with conflicting UPCs, different product conditions or uncertain bundles now require review.
 
 All 549 saved source URLs were also checked against cached pages. There were 479 exact model-string matches, 32 model strings requiring review, 32 sources without a readable cached identity, and six alternate retailer sources. Combined model strings and manufacturer part numbers can cause a review flag even for the same product. This check does not establish full listing completeness. The results are in `data/catalog/archive-cached-source-checks.json`.
 
