@@ -14125,5 +14125,28 @@
     "reviewFlags": [
       "Archived by SKU pending CEB stock confirmation. Manufacturer part number and UPC require independent confirmation."
     ]
+  },
+  {
+    "id": "ceb-1313",
+    "name": "Apple - AirPods 5 True Wireless Active Noise Cancelling Earbuds with Wireless Charging Case - White",
+    "sourceTitle": "Apple - AirPods 5 True Wireless Active Noise Cancelling Earbuds with Wireless Charging Case - White",
+    "brand": "Apple",
+    "category": "Audio",
+    "sourceCategory": "Audio",
+    "model": "MKFT4LL/A",
+    "sku": "6376564",
+    "upc": "195951378657",
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1313/best-buy-01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-18",
+    "reviewFlags": [
+      "Featured by request. Wholesale quantity and price were not supplied."
+    ]
   }
 ]

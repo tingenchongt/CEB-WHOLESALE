@@ -20,11 +20,18 @@ const highlightDuration = 14 * 24 * 60 * 60 * 1000;
 
 export async function activeHighlightExpiries(now = Date.now()): Promise<Map<string, number>> {
   const file = path.join(process.cwd(), "data/catalog/first-published.json");
-  const dates = JSON.parse(await readFile(file, "utf8")) as Record<string, string>;
+  const featuredFile = path.join(process.cwd(), "data/catalog/highlighted.json");
+  const [firstPublished, featured] = await Promise.all([
+    readFile(file, "utf8"),
+    readFile(featuredFile, "utf8"),
+  ]);
+  const publicationDates = JSON.parse(firstPublished) as Record<string, string>;
+  const featuredDates = JSON.parse(featured) as Record<string, string>;
+  const dates = { ...publicationDates, ...featuredDates };
   return new Map(Object.entries(dates).flatMap(([id, date]): [string, number][] => {
     const first = Date.parse(date);
     if (!validId.test(id) || !date.endsWith("Z") || !Number.isFinite(first)) {
-      throw new Error(`Invalid first publication record for ${id}`);
+      throw new Error(`Invalid product highlight date for ${id}`);
     }
     const expiresAt = first + highlightDuration;
     return first <= now && now < expiresAt ? [[id, expiresAt]] : [];
