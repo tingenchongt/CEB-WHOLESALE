@@ -22,3 +22,7 @@ Use the newest complete **Cards_InStock** export to select the live catalog. A p
 Run `node scripts/audit-catalog-content.mjs --json` for the per-product content gaps. Run the same command without `--json` for counts. Check the exact saved retailer link for each gap. A blank field means the archive needs verification or the retailer does not identify that detail.
 
 The [December 14 reconciliation](inventory-reconciliation-2026-12-14.md) shows the format for a daily review.
+
+## Archived product enrichment
+
+The [December 18 archive report](archive-enrichment-2026-12-18.md) records progress, source conflicts, importer usage and remaining gaps. Consult `data/catalog/archive-content-status.json` for every archived listing and `data/catalog/archive-source-review.json` for checked sources and saved photo provenance. Field coverage alone does not establish a complete retailer listing.
