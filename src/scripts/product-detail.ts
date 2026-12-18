@@ -59,6 +59,16 @@ export function mountProductDetail(root: HTMLElement): void {
   });
   lightbox?.querySelector("[data-lightbox-close]")?.addEventListener("click", () => lightbox.close());
 
+  root.querySelectorAll<HTMLDialogElement>("[data-detail-dialog]").forEach((dialog) => {
+    root.querySelector<HTMLButtonElement>(`[data-detail-open="${dialog.dataset.detailDialog}"]`)?.addEventListener("click", () => dialog.showModal());
+    dialog.querySelector("[data-detail-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+    });
+  });
+
   const setQuantity = (next: number) => {
     if (!quantity) return;
     quantity.value = String(Math.max(1, next));
