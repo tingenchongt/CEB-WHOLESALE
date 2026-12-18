@@ -37,6 +37,23 @@ const identifiers = product ? catalogIdentifiers(product) : null;
 const pageUrl = product ? new URL(`/products/${product.id}/`, Astro.site).href : "";
 const structured = product ? productStructuredData(product, pageUrl) : null;
 const specList = product ? publishedSpecs(product) : [];
+const specCategories = [
+  ["Display", /screen|display|resolution|refresh|brightness|glare|backlit display/i],
+  ["Processor", /processor|cpu|clock|cores/i],
+  ["Storage and memory", /storage|memory|ram|ssd|hard drive/i],
+  ["Graphics", /graphics|gpu|video memory/i],
+  ["Connectivity", /wi-fi|wifi|bluetooth|ports?|connector|wireless|ethernet|usb|hdmi/i],
+  ["Power", /battery|power|charging|watt/i],
+  ["Dimensions", /width|height|depth|weight|dimensions/i],
+  ["Warranty", /warranty/i],
+] as const;
+const specGroups = new Map<string, typeof specList>();
+for (const spec of specList) {
+  const category = specCategories.find(([, pattern]) => pattern.test(spec.label))?.[0] ?? "General";
+  const rows = specGroups.get(category) ?? [];
+  rows.push(spec);
+  specGroups.set(category, rows);
+}
 const energy = specList.filter((spec) => /energy star|epeat|energy guide|estimated annual|annual energy/i.test(spec.label));
 const about = product && product.description.length > 80 && !/wholesale pricing is confirmed/i.test(product.description) ? product.description : "";
 const heading = product ? productHeading(product) : "";
@@ -159,26 +176,30 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
             <section aria-labelledby="pdp-features-heading">
               <h2 id="pdp-features-heading">Features</h2>
               <ul class="pdp-features">
-                {product.features.map((feature) => (
+                {product.features.slice(0, 2).map((feature) => (
                   <li>
                     {feature.label && <strong>{feature.label}</strong>}
                     <p>{feature.value}</p>
                   </li>
                 ))}
               </ul>
+              <button class="pdp-see-all" type="button" data-detail-open="features" aria-haspopup="dialog">See all features</button>
             </section>
           )}
           <section aria-labelledby="pdp-specs-heading">
             <h2 id="pdp-specs-heading">Specifications</h2>
             {specList.length ? (
+              <>
               <dl class="pdp-spec-rows">
-                {specList.map((spec) => (
+                {specList.slice(0, 6).map((spec) => (
                   <div>
                     <dt>{spec.label}</dt>
                     <dd>{spec.value}</dd>
                   </div>
                 ))}
               </dl>
+              <button class="pdp-see-all" type="button" data-detail-open="specifications" aria-haspopup="dialog">See all specifications</button>
+              </>
             ) : (
               <p>{product.mixed ? "Specifications vary because this listing covers mixed models." : "Detailed specifications have not been published for this listing yet."}</p>
             )}
@@ -228,6 +249,23 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
           </section>
         )}
       </div>
+      <dialog class="pdp-detail-dialog" data-detail-dialog="specifications" aria-labelledby="all-specifications-title">
+        <header><h2 id="all-specifications-title">Specifications</h2><button type="button" data-detail-close aria-label="Close specifications">Close ×</button></header>
+        <div class="pdp-detail-body">
+          <nav aria-label="Specification sections">{[...specGroups.keys()].map((group, index) => <a href={`#spec-group-${index}`}>{group}</a>)}</nav>
+          <div>{[...specGroups].map(([group, rows], index) => (
+            <section id={`spec-group-${index}`}><h3>{group}</h3><dl class="pdp-spec-rows">{rows.map((spec) => <div><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></section>
+          ))}</div>
+        </div>
+      </dialog>
+      <dialog class="pdp-detail-dialog" data-detail-dialog="features" aria-labelledby="all-features-title">
+        <header><h2 id="all-features-title">Features</h2><button type="button" data-detail-close aria-label="Close features">Close ×</button></header>
+        <div class="pdp-detail-features">
+          {about && <section><h3>About this product</h3><p>{about}</p></section>}
+          <ul class="pdp-features">{product.features?.map((feature) => <li>{feature.label && <strong>{feature.label}</strong>}<p>{feature.value}</p></li>)}</ul>
+          {product.included.length > 0 && <section><h3>What’s included</h3><ul class="pdp-included">{product.included.map((item) => <li>{item}</li>)}</ul></section>}
+        </div>
+      </dialog>
       <dialog class="pdp-lightbox" data-product-lightbox aria-label="Larger product image">
         <button type="button" data-lightbox-close>Close</button>
         <img data-lightbox-photo alt="" width="1200" height="1200" />
@@ -301,7 +339,7 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
   .pdp-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr); gap: 28px; align-items: start; }
   .pdp-gallery { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; min-width: 0; }
   .pdp-gallery:not(:has(.pdp-thumbs)) { grid-template-columns: 1fr; }
-  .pdp-thumbs { display: grid; align-content: start; gap: 10px; }
+  .pdp-thumbs { display: grid; align-content: start; gap: 10px; max-height: 520px; overflow-y: auto; }
   .pdp-thumb {
     width: 64px; height: 64px; padding: 4px; border: 1px solid var(--line); border-radius: 6px;
     background: #fff; cursor: pointer;
@@ -312,7 +350,7 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
     position: relative; display: grid; place-items: center; aspect-ratio: 1;
     max-height: 520px; border-radius: 8px; background: #fff; overflow: hidden;
   }
-  .pdp-stage img { width: 100%; height: 100%; object-fit: contain; }
+  .pdp-stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 16px 16px 52px; box-sizing: border-box; }
   .pdp-zoom {
     position: absolute; right: 12px; bottom: 12px; min-height: 36px; padding: 0 12px;
     border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
@@ -397,6 +435,27 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
   .pdp-related-name, .pdp-related-model { display: block; padding: 0 14px; overflow-wrap: anywhere; }
   .pdp-related-name { font-size: 15px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.3; }
   .pdp-related-model { margin-top: 6px; padding-bottom: 14px; color: var(--muted); font-size: 12px; }
+  .pdp-see-all { margin-top: 18px; padding: 8px 0; border: 0; background: transparent; color: #34576a; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .pdp-detail-dialog { position: fixed; inset: 16px 16px 16px auto; width: min(940px, calc(100% - 32px)); max-width: none; height: calc(100dvh - 32px); max-height: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); overflow: hidden; }
+  .pdp-detail-dialog[open] { display: flex; flex-direction: column; }
+  .pdp-detail-dialog::backdrop { background: rgb(24 36 38 / 55%); }
+  .pdp-detail-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+  .pdp-detail-dialog h2 { margin: 0; font-size: 24px; }
+  .pdp-detail-dialog header button { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  .pdp-detail-body { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 24px; padding: 24px; overflow-y: auto; }
+  .pdp-detail-body nav { display: flex; flex-direction: column; gap: 16px; align-self: start; position: sticky; top: 0; }
+  .pdp-detail-body nav a { color: #34576a; font-size: 14px; font-weight: 600; }
+  .pdp-detail-dialog section { margin-bottom: 28px; scroll-margin-top: 12px; }
+  .pdp-detail-dialog h3 { margin: 0 0 16px; font-size: 18px; }
+  .pdp-detail-features { padding: 24px; overflow-y: auto; }
+  .pdp-detail-features .pdp-features { margin-bottom: 28px; }
+  :global(body:has(.pdp-detail-dialog[open])), :global(body:has(.pdp-lightbox[open])) { overflow: hidden; }
+  @media (max-width: 600px) {
+    .pdp-detail-body { display: block; padding: 16px; }
+    .pdp-detail-body nav { position: static; flex-direction: row; flex-wrap: wrap; margin-bottom: 24px; gap: 12px 18px; }
+    .pdp-detail-dialog header { padding: 16px; }
+    .pdp-detail-features { padding: 16px; }
+  }
   .pdp-lightbox { width: min(920px, calc(100% - 32px)); border: 0; border-radius: 18px; background: #fff; padding: 16px; }
   .pdp-lightbox::backdrop { background: rgba(24, 36, 38, 0.55); }
   .pdp-lightbox img { width: 100%; height: min(70vh, 720px); object-fit: contain; background: #fff; }
@@ -406,7 +465,8 @@ const socialImage = lead ? new URL(lead, Astro.site).href : "";
     .pdp { padding-inline: 16px; }
     .pdp-grid, .pdp-sheet { grid-template-columns: 1fr; }
     .pdp-gallery { grid-template-columns: 1fr; }
-    .pdp-thumbs { display: flex; overflow-x: auto; }
+    .pdp-thumbs { display: flex; overflow-x: auto; max-height: none; }
+    .pdp-thumb { flex: 0 0 64px; }
     .pdp-stage { order: -1; }
     .pdp-actions { grid-template-columns: 1fr; }
     .pdp-primary { grid-column: auto; }
