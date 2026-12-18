@@ -1,0 +1,1038 @@
+[
+  {
+    "productId": "ceb-002",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-chromebook-plus-514-14-full-hd-touchscreen-laptop-intel-core-3-8gb-memory-512gb-storage-google-ai-steel-gray/JJ8HLQ8RSH",
+    "checkedAt": "2026-12-18T13:23:43.900Z",
+    "sourceModel": "CB514-6HT-368E",
+    "sourceUpc": "193199321541",
+    "sourceSku": "13316503",
+    "conflicts": [
+      "UPC conflict"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-062",
+    "sourceUrl": "https://distritech.com/products/asu-g615jmr-as74-g-1",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-079",
+    "sourceUrl": "https://distritech.com/products/hpp-dx5c0uaaba-j",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-080",
+    "sourceUrl": "https://distritech.com/products/hpp-dr5e7uaaba-s",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-086",
+    "sourceUrl": "https://www.phonix-usa.com/product/hp-omnibook-3-ai-16-ct0010wm",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-090",
+    "sourceUrl": "https://www.bestbuy.com/product/p/JJGW34Z7HR",
+    "checkedAt": "2026-12-18T13:24:38.412Z",
+    "sourceModel": "15-gb0090wm",
+    "sourceUpc": "199764375414",
+    "sourceSku": "13383107",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 5,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/37146c5e-7d18-49d8-a930-a4c46c78fbb3.jpg",
+        "src": "/images/catalog/ceb-090/source-adb24dc2315aa520.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/82717a45-c25b-46c0-8103-66f79526b7cf.jpg",
+        "src": "/images/catalog/ceb-090/source-f7a87e9ebbd4defa.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9d48cf4e-12e8-4143-b33b-89e02c71abbe.jpg",
+        "src": "/images/catalog/ceb-090/source-025c3b840088ccff.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/1721e2e9-7070-469a-b623-4db11ceb67a5.jpg",
+        "src": "/images/catalog/ceb-090/source-85c3b8d54fd021bb.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/7aa88422-7b55-4b5b-9409-3c8fc8b3b031.jpg",
+        "src": "/images/catalog/ceb-090/source-b350dc7aa2176c1f.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-091",
+    "sourceUrl": "https://www.bestbuy.com/product/lego-classic-medium-creative-brick-box-building-set-10696/JXPLL23FWQ",
+    "checkedAt": "2026-12-18T13:24:54.318Z",
+    "sourceModel": "6102212",
+    "sourceUpc": "673419233590",
+    "sourceSku": "6252643",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-095",
+    "sourceUrl": "https://www.bestbuy.com/product/lenovo-yoga-7i-2-in-1-aura-edition-2026-laptop-with-intel-core-ultra-5-322-processor-14-oled-touchscreen-1tb-ssd-83tc0006us-luna-grey/JJGH36CC49",
+    "checkedAt": "2026-12-18T13:25:02.682Z",
+    "sourceModel": "83TC0006US",
+    "sourceUpc": "199272689287",
+    "sourceSku": "13413212",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 11,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9dfc06db-e695-42a7-9dc0-72354725a735.jpg",
+        "src": "/images/catalog/ceb-095/source-6aa05d45e9940117.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/07cd9ffa-f386-492c-b5d5-7400a960ce7d.jpg",
+        "src": "/images/catalog/ceb-095/source-d9ab51be28e8db9f.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/42815b5d-87e7-4dcb-bc8b-be4665e03dea.jpg",
+        "src": "/images/catalog/ceb-095/source-3ad0eed97d0a7daa.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/99a34bfb-ba87-4162-a7de-01ade28d6969.jpg",
+        "src": "/images/catalog/ceb-095/source-f63bac5772ad8521.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/811beb1e-4db6-46b5-9f4a-1f870017af21.jpg",
+        "src": "/images/catalog/ceb-095/source-e1c3358e53b14b6e.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/2b14b10d-f261-47b6-ab06-2b605e7564e1.jpg",
+        "src": "/images/catalog/ceb-095/source-264c5881cf6bc690.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/a74f6d79-ff9d-465f-aaee-cb74d14f4e5d.jpg",
+        "src": "/images/catalog/ceb-095/source-691d6a809e40de75.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6a9aa263-4927-4e22-9ce6-19be54fa8898.jpg",
+        "src": "/images/catalog/ceb-095/source-d6cef9d47ebf05d8.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/28e514ec-af06-43e7-8df3-acdea403ff36.jpg",
+        "src": "/images/catalog/ceb-095/source-54cf7f4a974bae3f.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/dc12acf2-6c65-42e9-9f2b-ecfa6959e853.jpg",
+        "src": "/images/catalog/ceb-095/source-7cd5c3b71d99fb34.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/ffacabef-df15-45f1-a66f-4293331e8086.jpg",
+        "src": "/images/catalog/ceb-095/source-63ba35eafc437585.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-098",
+    "sourceUrl": "https://www.costco.com/p/-/2059078",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-099",
+    "sourceUrl": "https://www.walmart.com/ip/20071300256",
+    "checkedAt": null,
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Authoritative alternate source requires exact Best Buy search",
+    "missing": []
+  },
+  {
+    "productId": "ceb-101",
+    "sourceUrl": "https://www.bestbuy.com/product/playstation-5-slim-digital-edition/6646420",
+    "checkedAt": "2026-12-18T13:25:22.819Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review"
+    ],
+    "captureError": "Error: Timed out after 3000ms evaluating selector internal:role=dialog[name=\"Specifications\"s]: Browser Use encountered an error interacting with this webpage: Error: No element ma",
+    "missing": []
+  },
+  {
+    "productId": "ceb-111",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-with-charging-case-2nd-generation-white/JJ8XJYTG92",
+    "checkedAt": "2026-12-18T13:25:38.870Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Retailer condition differs from inventory"
+    ],
+    "captureError": "Error: Timed out after 3000ms evaluating selector internal:role=dialog[name=\"Specifications\"s]: Playwright selector deadline exceeded",
+    "missing": []
+  },
+  {
+    "productId": "ceb-121",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-predator-helios-18-gaming-laptop-18-2560-x-1600-ips-240hz-intel-i9-14900hx-geforce-rtx-4090-32gb-ddr5-1tb-ssd-abyssal-black/JJ8V8HCLQC",
+    "checkedAt": "2026-12-18T13:25:57.020Z",
+    "sourceModel": "PH18-72-924C",
+    "sourceUpc": "195133239752",
+    "sourceSku": "6576632",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-123",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-aspire-go-15-laptop-15-3-wuxga-1920-x-1200-ips-intel-i5-1334u-intel-uhd-graphics-8gb-ddr4-256gb-pcie-gen4-ssd-steel-gray/JJ8V8HCJJ9/sku/6617160",
+    "checkedAt": "2026-12-18T13:26:27.291Z",
+    "sourceModel": "AG15-51P-510U",
+    "sourceUpc": "195133235037",
+    "sourceSku": "6617160",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-129",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-acer-aspire-vero-15-6-full-hd-eco-friendly-laptop-intel-i5-1335u-with-8gb-lpddr5-512gb-pcie-gen4-ssd-cobblestone-gray-cobblestone-gray/6553054",
+    "checkedAt": "2026-12-18T13:26:34.733Z",
+    "sourceModel": "AV15-53P-54MV",
+    "sourceUpc": "195133214469",
+    "sourceSku": "6553054",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-132",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-aspire-lite-15-laptop-15-6-fhd-ips-intel-core-3-series-1-n350-intel-graphics-8gb-onboard-128gb-pcie-ssd-light-silver/JJ8V8H8627/sku/6663816",
+    "checkedAt": "2026-12-18T13:26:48.799Z",
+    "sourceModel": "AL15-36P-32XP",
+    "sourceUpc": "195133305075",
+    "sourceSku": "6663816",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-141",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-predator-helios-neo-16s-ai-gaming-laptop-16-oled-240hz-intel-core-ultra-9-nvidia-geforce-rtx-5060-16gb-1tb-obsidian-black/6634659",
+    "checkedAt": "2026-12-18T13:26:58.596Z",
+    "sourceModel": "PHN16S-71-91AW",
+    "sourceUpc": "195133319645",
+    "sourceSku": "6634659",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-143",
+    "sourceUrl": "https://www.bestbuy.com/product/-/11287506",
+    "checkedAt": "2026-12-18T13:27:53.742Z",
+    "sourceModel": "",
+    "sourceUpc": "195133286114",
+    "sourceSku": "11287506",
+    "conflicts": [],
+    "captureError": "Error: Playwright selector deadline exceeded",
+    "missing": [
+      "Box contents unavailable in captured source",
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-145",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-predator-helios-neo-16-wqxga-ips-gaming-laptop-intel-core-i9-14900hx-nvidia-geforce-rtx-4070-16gb-ddr5-1tb-ssd-abyssal-black/JJ8V8H2CVP",
+    "checkedAt": "2026-12-18T13:28:09.699Z",
+    "sourceModel": "PHN16-72-91P6",
+    "sourceUpc": "195133251860",
+    "sourceSku": "6585161",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-149",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-predator-helios-neo-16-wuxga-ips-gaming-laptop-intel-core-i9-14900hx-nvidia-geforce-rtx-4060-16gb-ddr5-1tb-ssd-abyssal-black/JJ8V8HCLHJ/sku/6576933",
+    "checkedAt": "2026-12-18T13:28:16.659Z",
+    "sourceModel": "PHN16-72-99PA",
+    "sourceUpc": "195133239776",
+    "sourceSku": "6576933",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-150",
+    "sourceUrl": "https://www.bestbuy.com/product/p/JJ8V8H6C63",
+    "checkedAt": "2026-12-18T13:28:24.140Z",
+    "sourceModel": "195133310055",
+    "sourceUpc": "195133407830",
+    "sourceSku": "12616438",
+    "conflicts": [
+      "UPC conflict"
+    ],
+    "captureError": "Error: Error: Node with given id does not belong to the document\nwaiting on click for selector internal:role=dialog[name=\"Specifications\"s] >> internal:role=button[name=\"Close\"s]\nL",
+    "missing": []
+  },
+  {
+    "productId": "ceb-156",
+    "sourceUrl": "https://www.bestbuy.com/product/acer-predator-helios-300-15-6-fhd-165hz-gaming-laptop-intel-core-i7-16gb-ddr5-nvidia-geforce-rtx-3060-512gb-ssd-abyss-black/JJ8V8QQSXP/sku/6504563",
+    "checkedAt": "2026-12-18T20:28:15.635Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-158",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-3rd-generation-with-lightning-charging-case-white/JJ8ZH69WSY/sku/13323068",
+    "checkedAt": "2026-12-18T20:28:32.943Z",
+    "sourceModel": "MPNY3AM/A",
+    "sourceUpc": "194253324034",
+    "sourceSku": "13323068",
+    "conflicts": [
+      "Retailer bundle requires review"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-160",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-lightning-pink/JJ8ZHPWTCR",
+    "checkedAt": "2026-12-18T20:28:50.535Z",
+    "sourceModel": "MGYM3AM/A",
+    "sourceUpc": "194252245064",
+    "sourceSku": "12922257",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 7,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546_sd.jpg",
+        "src": "/images/catalog/ceb-160/source-972f479e04c8707a.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv11d.jpg",
+        "src": "/images/catalog/ceb-160/source-d739bb8d10b46b10.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv12d.jpg",
+        "src": "/images/catalog/ceb-160/source-27030430ee09e82b.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv13d.jpg",
+        "src": "/images/catalog/ceb-160/source-c9bdaffce1fc1986.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv14d.jpg",
+        "src": "/images/catalog/ceb-160/source-d6bd0804a6c31654.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv15d.jpg",
+        "src": "/images/catalog/ceb-160/source-9528601cf74b0a47.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376546cv16d.jpg",
+        "src": "/images/catalog/ceb-160/source-a5ee598f23feffde.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-161",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-lightning-silver/JJ8ZHPWHV7",
+    "checkedAt": "2026-12-18T20:29:05.263Z",
+    "sourceModel": "MGYJ3AM/A",
+    "sourceUpc": "194252244975",
+    "sourceSku": "6373463",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6373/6373463_sd.jpg",
+        "src": "/images/catalog/ceb-161/source-4bf736d507265fe2.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-162",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-lightning-space-gray/6373460/instore",
+    "checkedAt": "2026-12-18T20:29:16.334Z",
+    "sourceModel": "MGYH3AM/A",
+    "sourceUpc": "",
+    "sourceSku": "6373460",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-163",
+    "sourceUrl": "https://www.bestbuy.com/product/-/JJ8ZHPWTJL",
+    "checkedAt": "2026-12-18T20:29:34.020Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Retailer condition differs from inventory"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-164",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-lightning-green/JJ8ZHPWT2Z",
+    "checkedAt": "2026-12-18T20:29:47.597Z",
+    "sourceModel": "MGYN3AM/A",
+    "sourceUpc": "194252245095",
+    "sourceSku": "6376549",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6376/6376549_sd.jpg",
+        "src": "/images/catalog/ceb-164/source-988133134e4f9e8b.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-166",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-pro-2nd-generation-with-magsafe-case-usbc-white/JJGCQXRLVY/sku/10145828",
+    "checkedAt": "2026-12-18T20:30:03.640Z",
+    "sourceModel": "MTJV3AM/A",
+    "sourceUpc": "195949052484",
+    "sourceSku": "10145828",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/12b84196-e730-46ee-86e8-ec687c653473.jpg",
+        "src": "/images/catalog/ceb-166/source-3c927bbb99dced4f.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-167",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-4-with-active-noise-cancellation-white/6447385",
+    "checkedAt": "2026-12-18T20:30:21.967Z",
+    "sourceModel": "MXP93LL/A",
+    "sourceUpc": "195949689604",
+    "sourceSku": "6447385",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 9,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/ed0cfc76-5b94-4e84-af82-a3cc7cff60e4.jpg",
+        "src": "/images/catalog/ceb-167/source-9ff66290174c5e2c.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/16b6ca0a-6220-478a-a15f-2aaa0ee080b0.jpg",
+        "src": "/images/catalog/ceb-167/source-c84961ddd3576303.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/b65fd6b3-46ec-4349-8ae4-fc597c38b2ea.jpg",
+        "src": "/images/catalog/ceb-167/source-15611a80036bb1bc.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/adaf545a-5f7f-42fd-b74e-624c2d972ee6.jpg",
+        "src": "/images/catalog/ceb-167/source-fbe5cbd7e8cf5d48.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/9fc972d9-5ecc-4cb9-8e51-4fad3ad43f8c.jpg",
+        "src": "/images/catalog/ceb-167/source-353fb2228c3a5ddd.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/bdb6b44e-964f-43a8-bb96-b0a5d0c4c668.jpg",
+        "src": "/images/catalog/ceb-167/source-27f166a4ecf4eca9.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/2553b1d5-5c4a-4798-b565-87905628d1ec.jpg",
+        "src": "/images/catalog/ceb-167/source-6010307b3fdf2c51.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0d0401fb-07dd-453c-8b3c-1e4e056ef2f1.jpg",
+        "src": "/images/catalog/ceb-167/source-7d88c29035325bc8.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0c1cdb12-4e11-4ef4-acc7-15279b9d70ba.jpg",
+        "src": "/images/catalog/ceb-167/source-d768b5630d76fc77.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-169",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airtag-4-pack-multi/JJ8XJP89PP",
+    "checkedAt": "2026-12-18T20:30:39.385Z",
+    "sourceModel": "MX542AM/A",
+    "sourceUpc": "190199320260",
+    "sourceSku": "12223855",
+    "conflicts": [
+      "UPC conflict"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-170",
+    "sourceUrl": "https://www.bestbuy.com/product/alienware-m16-r2-16-2-5k-gaming-laptop-intel-core-ultra-7-155h-2023-16gb-memory-nvidia-geforce-rtx-4070-1tb-storage-dark-metallic-moon/J3K4L6JL87/sku/6571484",
+    "checkedAt": "2026-12-18T20:30:55.126Z",
+    "sourceModel": "AWM16-7025BLK-PUS",
+    "sourceUpc": "884116427025",
+    "sourceSku": "6571484",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/93a4cf24-4104-46b9-a60c-b50c59999d6a.jpg",
+        "src": "/images/catalog/ceb-170/source-f1640dd5f83812a9.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-173",
+    "sourceUrl": "https://www.bestbuy.com/product/dell-alienware-aurora-16-wqxga-120hz-copilot-pc-gaming-laptop-intel-core-7-240h-16gb-ram-1tb-ssd-nvidia-geforce-rtx-5050-interstellar-indigo/J3K4L6J6GW",
+    "checkedAt": "2026-12-18T20:32:22.133Z",
+    "sourceModel": "LAC16250-7193BLU-PUS",
+    "sourceUpc": "884116430193",
+    "sourceSku": "13380111",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 9,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/f5ae6a47-fe02-482f-9313-a1444e397d73.jpg",
+        "src": "/images/catalog/ceb-173/source-b5946144ae57a41b.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/ec4fd309-b0fe-48f5-94c9-59169b766fd8.jpg",
+        "src": "/images/catalog/ceb-173/source-c5bbc698137c4f3d.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/faca6997-d3e3-497e-ae48-ea13efb74e10.jpg",
+        "src": "/images/catalog/ceb-173/source-5a99cb871129f027.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/4699bb82-cf6d-452d-bae4-735fe74f04c3.jpg",
+        "src": "/images/catalog/ceb-173/source-4910b7a9126380ee.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/19cf5962-ccf7-4b4c-83c7-506d0e2ff671.jpg",
+        "src": "/images/catalog/ceb-173/source-e818655172efb357.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/a758e7e9-72e2-4b7b-83a1-766aebf2d020.png",
+        "src": "/images/catalog/ceb-173/source-aad94b251f179b8a.png"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d2b11f3e-4c37-4469-a2f4-1c2debb6739e.png",
+        "src": "/images/catalog/ceb-173/source-fd372d921925fa10.png"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/a3602837-1be4-4a0e-9835-573a009e06a7.png",
+        "src": "/images/catalog/ceb-173/source-7ff646a992bf8727.png"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/91972b17-590c-48df-9377-db4207b3a608.png",
+        "src": "/images/catalog/ceb-173/source-7585408561358f11.png"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-178",
+    "sourceUrl": "https://www.bestbuy.com/product/Alienware%20-%20m16%20R2%20Gaming%20Laptop%20QHD%20240Hz%20-%20Intel%20Core%20Ultra%209%20-%20NVIDIA%20GeForce%20RTX%204070%20-%2032GB%20Memory%20-%201TB%20SSD%20-%20Dark%20Metallic%20Moon/6576922",
+    "checkedAt": "2026-12-18T20:32:42.859Z",
+    "sourceModel": "AWm16R-9487BLK-PUS",
+    "sourceUpc": "884116461487",
+    "sourceSku": "6576922",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/4ac9d18b-0adf-4d18-bc02-c34a3bd6b9e8.jpg",
+        "src": "/images/catalog/ceb-178/source-ebc64b818cb52fcf.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-181",
+    "sourceUrl": "https://www.bestbuy.com/product/alienware-16x-aurora-16-2-5k-gaming-laptop-intel-core-ultra-9-series-2-275hx-2025-32gb-memory-nvidia-geforce-rtx-5070-2tb-storage-interstellar-indigo/J3K4L6J6FG/sku/6631435",
+    "checkedAt": "2026-12-18T20:33:01.482Z",
+    "sourceModel": "LAC16251-9582BLU-PUS",
+    "sourceUpc": "884116430582",
+    "sourceSku": "6631435",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/665a5e9e-3233-4f7a-853c-1742589e38d0.jpg",
+        "src": "/images/catalog/ceb-181/source-aa32f11c612b8456.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-185",
+    "sourceUrl": "https://www.bestbuy.com/product/alienware-m18-18-480hz-gaming-laptop-fhd-amd-ryzen-9-7000-series-with-32gb-memory-nvidia-geforce-rtx-4070-1tb-ssd-dark-metallic-moon/J3K4L6JP7Z",
+    "checkedAt": "2026-12-18T20:33:19.724Z",
+    "sourceModel": "AWM18-A145BLK-PUS",
+    "sourceUpc": "884116428145",
+    "sourceSku": "12731107",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/bf38a65e-4b11-4e99-b787-350a135f6066.jpg",
+        "src": "/images/catalog/ceb-185/source-00f891ed38178c0a.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-186",
+    "sourceUrl": "https://www.bestbuy.com/product/alienware-m18-r2-18-165-hz-notebook-2560-x-1600-full-hd-14th-gen-intel-corei9-with-32-gb-memory-nvidia-geforce-dark-metallic-moon/6572635",
+    "checkedAt": "2026-12-18T20:33:37.308Z",
+    "sourceModel": "AWM18R-9494BLK-PUS",
+    "sourceUpc": "884116461494",
+    "sourceSku": "6572635",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0d0ffc4f-4803-419a-9ab4-817c32ce89bc.jpg",
+        "src": "/images/catalog/ceb-186/source-e263948ff406f6f8.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-193",
+    "sourceUrl": "https://www.bestbuy.com/product/amazon-echo-show-11-vibrant-full-hd-11-display-with-more-viewing-area-and-spatial-audio-designed-for-alexa-graphite/6642851",
+    "checkedAt": "2026-12-18T20:35:31.497Z",
+    "sourceModel": "B0DC91H3JK",
+    "sourceUpc": "840414663046",
+    "sourceSku": "6642851",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 7,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/c9704dff-8ed2-4a51-95b6-6135990c27fb.jpg",
+        "src": "/images/catalog/ceb-193/source-2810b43c0cadf7f3.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/29d61ab3-97f7-448b-a3ce-53ed319de053.jpg",
+        "src": "/images/catalog/ceb-193/source-dfeffb63074764ce.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0af0a72c-f773-485f-a6ee-c76307e3a254.jpg",
+        "src": "/images/catalog/ceb-193/source-f08e28d0a0735d4d.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/217cbfee-fcca-400f-b8ff-493abc1180b6.jpg",
+        "src": "/images/catalog/ceb-193/source-fc4927811be43f1c.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d38de27c-634c-4fe7-a65f-023bb36474a4.jpg",
+        "src": "/images/catalog/ceb-193/source-e5afac29242fa961.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/f3f728ef-99de-4e7b-a913-e772984c3b2f.jpg",
+        "src": "/images/catalog/ceb-193/source-76ab5be33ee16309.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d7c18f28-739f-4f56-83e3-fc7d0f56478a.jpg",
+        "src": "/images/catalog/ceb-193/source-8f3dd8e6c04d391d.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-194",
+    "sourceUrl": "https://www.bestbuy.com/product/hp-14-laptop-intel-n150-processor-4gb-memory-128gb-ufs-pale-rose-gold/J39TLS62GJ",
+    "checkedAt": "2026-12-18T20:35:36.669Z",
+    "sourceModel": "B0DC96PPZK",
+    "sourceUpc": "840414658301",
+    "sourceSku": "6642850",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 7,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d254a732-38b0-4dc0-bfbb-1023e686a3c5.jpg",
+        "src": "/images/catalog/ceb-194/source-2581f2c402b0a4e0.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/f1fd0a30-46bd-46d6-bff2-4bd4731e3a9e.jpg",
+        "src": "/images/catalog/ceb-194/source-d81950b54418c79a.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0af0a72c-f773-485f-a6ee-c76307e3a254.jpg",
+        "src": "/images/catalog/ceb-194/source-f08e28d0a0735d4d.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/217cbfee-fcca-400f-b8ff-493abc1180b6.jpg",
+        "src": "/images/catalog/ceb-194/source-fc4927811be43f1c.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d38de27c-634c-4fe7-a65f-023bb36474a4.jpg",
+        "src": "/images/catalog/ceb-194/source-e5afac29242fa961.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/f3f728ef-99de-4e7b-a913-e772984c3b2f.jpg",
+        "src": "/images/catalog/ceb-194/source-76ab5be33ee16309.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d7c18f28-739f-4f56-83e3-fc7d0f56478a.jpg",
+        "src": "/images/catalog/ceb-194/source-8f3dd8e6c04d391d.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-249",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-usb-c-blue/6550078",
+    "checkedAt": "2026-12-18T20:35:58.804Z",
+    "sourceModel": "MWW63AM/A",
+    "sourceUpc": "195949544170",
+    "sourceSku": "6550078",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5b2e7bde-1b66-47e4-a994-0dd20c89b9bf.jpg",
+        "src": "/images/catalog/ceb-249/source-c506fae8b1f79726.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-251",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-usb-c-orange/6550079/instore",
+    "checkedAt": "2026-12-18T20:36:07.067Z",
+    "sourceModel": "MWW73AM/A",
+    "sourceUpc": "",
+    "sourceSku": "6550079",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 0
+  },
+  {
+    "productId": "ceb-252",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-usb-c-purple/6550080",
+    "checkedAt": "2026-12-18T20:36:21.091Z",
+    "sourceModel": "MWW83AM/A",
+    "sourceUpc": "195949544453",
+    "sourceSku": "6550080",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/be666bc6-464a-406d-a83e-e1458b995ea9.jpg",
+        "src": "/images/catalog/ceb-252/source-4f36286997dbfb1b.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-268",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-4-white/JJGCQ83JQ5/sku/6447384",
+    "checkedAt": "2026-12-18T20:36:35.492Z",
+    "sourceModel": "MXP63LL/A",
+    "sourceUpc": "195949688522",
+    "sourceSku": "6447384",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/ed0cfc76-5b94-4e84-af82-a3cc7cff60e4.jpg",
+        "src": "/images/catalog/ceb-268/source-9ff66290174c5e2c.webp"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-272",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-2-usb-c-blue/12772907",
+    "checkedAt": "2026-12-18T20:37:05.617Z",
+    "sourceModel": "MHWM4AM/A",
+    "sourceUpc": "195951039305",
+    "sourceSku": "12772907",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [],
+    "sourcePhotoCount": 9,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6e423296-5b08-407d-be12-3d118ace591c.jpg",
+        "src": "/images/catalog/ceb-272/source-f001fadbf5865ce6.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/b1cb8b18-0993-41f7-959d-1b9b9ac745cf.jpg",
+        "src": "/images/catalog/ceb-272/source-7d3d1a2e6c3ed544.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/b48b7fae-0160-4b3b-aa0a-e15bdfd4c474.jpg",
+        "src": "/images/catalog/ceb-272/source-713fb416111e8498.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/5fb08686-e160-42ae-88e5-7aed00ef2ee0.jpg",
+        "src": "/images/catalog/ceb-272/source-9ce8fec3445545c0.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/e83cf610-0531-479a-a9ba-9abb2c67ac9c.jpg",
+        "src": "/images/catalog/ceb-272/source-b13951ca38e5bd43.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/24429e2e-52a6-43d2-a5dc-a65da6ba60b4.jpg",
+        "src": "/images/catalog/ceb-272/source-af1e804b6f60325b.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/da3f38b2-36c5-4aab-930c-0cff6c6c2e3f.jpg",
+        "src": "/images/catalog/ceb-272/source-4158946930288e21.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/d67a0ff4-e41a-4261-b266-5e0280020a54.jpg",
+        "src": "/images/catalog/ceb-272/source-a3755e64f2fcd2ad.jpg"
+      },
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/7d261cb5-013e-47e8-90aa-cb0a6909a1f9.jpg",
+        "src": "/images/catalog/ceb-272/source-940fccd486a8a187.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-289",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-11-inch-ipad-pro-m5-chip-wi-fi-256gb-with-oled-space-black/JJGCQL7GHK/sku/12243148",
+    "checkedAt": "2026-12-18T20:39:43.611Z",
+    "sourceModel": "MDWK4LL/A",
+    "sourceUpc": "195950395419",
+    "sourceSku": "12243148",
+    "conflicts": [],
+    "captureError": null,
+    "missing": [
+      "Full gallery unavailable in captured source"
+    ],
+    "sourcePhotoCount": 1,
+    "savedPhotos": [
+      {
+        "sourceUrl": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/0f74b014-942c-4df4-aac4-0402480e74a9.jpg",
+        "src": "/images/catalog/ceb-289/source-8550a38b24770f07.jpg"
+      }
+    ]
+  },
+  {
+    "productId": "ceb-290",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-iphone-18-pro-max-256gb-black-verizon/6473194",
+    "checkedAt": "2026-12-18T20:39:53.196Z",
+    "sourceModel": "MJW44LL/A",
+    "sourceUpc": "400064731948",
+    "sourceSku": "6473194",
+    "conflicts": [
+      "UPC conflict"
+    ],
+    "captureError": null,
+    "missing": []
+  },
+  {
+    "productId": "ceb-291",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-iphone-17-pro-max-256gb-burgundy-verizon/JCQ6HQT4JT",
+    "checkedAt": "2026-12-18T20:40:08.670Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Error: Browser Use cannot open https://www.bestbuy.com/product/apple-iphone-17-pro-max-256gb-burgundy-verizon/JCQ6HQT4JT in tab 4. Browser reported: n",
+    "missing": []
+  },
+  {
+    "productId": "ceb-292",
+    "sourceUrl": "https://www.bestbuy.com/product/product/JCQ6HQT4J7",
+    "checkedAt": "2026-12-18T20:40:09.733Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Error: Blocked browser navigation by Browser Use URL policy: data:text/html;charset=utf-8,%3C!DOCTYPE%20html%3E%0A%3Chtml%20dir%3D%22ltr%22%20lang%3D%",
+    "missing": []
+  },
+  {
+    "productId": "ceb-294",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-iphone-18-pro-max-256gb-silver-verizon/JCQ6HQT4JV",
+    "checkedAt": "2026-12-18T20:40:18.373Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Error: Blocked browser navigation by Browser Use URL policy: data:text/html;charset=utf-8,%3C!DOCTYPE%20html%3E%0A%3Chtml%20dir%3D%22ltr%22%20lang%3D%",
+    "missing": []
+  },
+  {
+    "productId": "ceb-295",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-iphone-18-pro-max-512gb-black-at-t/JCQ6HRFTLQ",
+    "checkedAt": "2026-12-18T20:40:18.870Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Error: Blocked browser navigation by Browser Use URL policy: data:text/html;charset=utf-8,%3C!DOCTYPE%20html%3E%0A%3Chtml%20dir%3D%22ltr%22%20lang%3D%",
+    "missing": []
+  },
+  {
+    "productId": "ceb-296",
+    "sourceUrl": "https://www.bestbuy.com/product/product/JCQ6HRFTGP",
+    "checkedAt": "2026-12-18T20:40:20.388Z",
+    "sourceModel": "",
+    "sourceUpc": "",
+    "sourceSku": "",
+    "conflicts": [
+      "Exact UPC or model requires review",
+      "Exact Best Buy page requires research"
+    ],
+    "captureError": "Error: Blocked browser navigation by Browser Use URL policy: data:text/html;charset=utf-8,%3C!DOCTYPE%20html%3E%0A%3Chtml%20dir%3D%22ltr%22%20lang%3D%",
+    "missing": []
+  }
+]
