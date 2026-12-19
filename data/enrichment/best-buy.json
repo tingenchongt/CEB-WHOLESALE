@@ -115612,7 +115612,7 @@
     "verifiedAt": "2026-12-18T20:00:00Z",
     "publishStatus": "published"
   },
-      {
+        {
     "productId": "ceb-1314",
     "description": "This Straight Talk Samsung Galaxy A16 is a black prepaid 5G phone with 128GB of storage, locked to Straight Talk. It has a 6.7-inch FHD+ Super AMOLED display, a 50MP triple rear camera, a 13MP front camera, and a 5,000mAh battery with 25W fast charging.",
     "features": [
@@ -115635,6 +115635,10 @@
       {
         "label": "Storage",
         "value": "128GB of internal storage, expandable with microSD."
+      },
+      {
+        "label": "Memory",
+        "value": "The Walmart specifications list 8GB of RAM."
       }
     ],
     "specs": [
@@ -115675,6 +115679,10 @@
         "value": "128GB"
       },
       {
+        "label": "Memory",
+        "value": "8GB"
+      },
+      {
         "label": "Processor",
         "value": "Exynos 1330 octa-core"
       },
@@ -115699,15 +115707,24 @@
         "value": "5G"
       },
       {
-        "label": "Warranty",
-        "value": "1 year"
+        "label": "Resolution",
+        "value": "385 ppi"
+      },
+      {
+        "label": "SIM",
+        "value": "Nano SIM"
+      },
+      {
+        "label": "Weight",
+        "value": "7.05 oz"
+      },
+      {
+        "label": "Water Resistant",
+        "value": "Yes"
       }
     ],
     "included": [
-      "Galaxy A16 5G",
-      "USB-C data cable",
-      "SIM tray ejector pin",
-      "Documentation"
+      "C to C cable"
     ],
     "gallery": [
       {
@@ -115717,6 +115734,22 @@
       {
         "src": "/images/catalog/ceb-1314/02.jpg",
         "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1314/03.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1314/04.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1314/05.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1314/06.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 6"
       }
     ],
     "sourceUrl": "https://www.walmart.com/ip/Straight-Talk-Samsung-Galaxy-A16-128GB-5G-Black-Prepaid-Smartphone-Locked-to-Straight-Talk/12024768241",
@@ -115727,7 +115760,7 @@
     "verifiedAt": "2026-12-19T13:00:00Z",
     "publishStatus": "published"
   },
-      {
+        {
     "productId": "ceb-1315",
     "description": "The MSI Cyborg 15 is a 15.6-inch gaming laptop in Platinum Gray. This configuration uses an Intel Core 7 240H processor, NVIDIA GeForce RTX 5060 graphics with 8GB, 16GB of DDR5 memory, and a 1TB NVMe SSD, with a 144Hz FHD display and Windows 11.",
     "features": [
@@ -115863,6 +115896,14 @@
       {
         "src": "/images/catalog/ceb-1315/05.jpg",
         "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/06.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 6"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/07.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 7"
       }
     ],
     "sourceUrl": "https://business.walmart.com/ip/MSI-Cyborg-15-6-144Hz-Gaming-Laptop-Intel-Core-7-240H-NVIDIA-GeForce-RTX-5060-16GB-RAM-1TB-SSD-2026/20566065108",
