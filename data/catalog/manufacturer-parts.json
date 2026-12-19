@@ -1546,5 +1546,13 @@
   "ceb-1313": {
     "manufacturerPartNumber": "MKFT4LL/A",
     "source": "https://www.bhphotovideo.com/c/product/2001063-REG/apple_mkft4ll_a_airpods_5_with_wireless.html"
+  },
+  "ceb-1314": {
+    "manufacturerPartNumber": "STSAS166VCPWP",
+    "source": "https://www.walmart.com/ip/Straight-Talk-Samsung-Galaxy-A16-128GB-5G-Black-Prepaid-Smartphone-Locked-to-Straight-Talk/12024768241"
+  },
+  "ceb-1315": {
+    "manufacturerPartNumber": "C2WF-253US",
+    "source": "https://business.walmart.com/ip/MSI-Cyborg-15-6-144Hz-Gaming-Laptop-Intel-Core-7-240H-NVIDIA-GeForce-RTX-5060-16GB-RAM-1TB-SSD-2026/20566065108"
   }
 }

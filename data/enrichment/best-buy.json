@@ -39099,157 +39099,102 @@
       }
     ]
   },
-  {
+        {
     "productId": "ceb-272",
-    "description": "Apple - AirPods Max 2 (USB-C) - Blue. Model MHWM4AM/A.",
+    "description": "AirPods Max 2 in Blue are over-ear headphones with the Apple H2 chip, Active Noise Cancellation, Adaptive Audio, Transparency, and Personalized Spatial Audio. USB-C supports charging and lossless audio, and a full charge lasts up to 20 hours with Active Noise Cancellation and Spatial Audio enabled.",
+    "features": [
+      {
+        "label": "High-fidelity audio",
+        "value": "The H2 chip delivers high-fidelity audio with deep bass, expansive mids, and crisp highs."
+      },
+      {
+        "label": "Active Noise Cancellation",
+        "value": "Up to 1.5x more Active Noise Cancellation than the previous generation."
+      },
+      {
+        "label": "Adaptive Audio and Transparency",
+        "value": "Adaptive Audio adjusts noise control to the environment. Conversation Awareness lowers playback so you can talk, and Transparency lets outside sound in."
+      },
+      {
+        "label": "Personalized Spatial Audio",
+        "value": "Spatial Audio with dynamic head tracking is tuned to your ear shape."
+      },
+      {
+        "label": "Live Translation",
+        "value": "Press and hold the listening mode button to use Live Translation with Apple Intelligence."
+      },
+      {
+        "label": "USB-C lossless audio",
+        "value": "Connect with USB-C for lossless audio and charge with the same cable used for other Apple devices."
+      },
+      {
+        "label": "Battery life",
+        "value": "Up to 20 hours of listening or movie watching on a single charge with Active Noise Cancellation and Spatial Audio enabled."
+      }
+    ],
     "specs": [
-      {
-        "label": "Best Buy SKU",
-        "value": "12772907"
-      },
-      {
-        "label": "Connection Type",
-        "value": "Wireless"
-      },
-      {
-        "label": "Wireless Connectivity",
-        "value": "Bluetooth"
-      },
-      {
-        "label": "True Wireless",
-        "value": "No"
-      },
-      {
-        "label": "Water Resistant",
-        "value": "No"
-      },
-      {
-        "label": "Built-In Microphone",
-        "value": "Yes"
-      },
-      {
-        "label": "Carrying Case",
-        "value": "Yes"
-      },
-      {
-        "label": "Microphone Features",
-        "value": "Fixed, Noise cancelling, Voice Activated"
-      },
-      {
-        "label": "Headphone Fit",
-        "value": "Over-the-Ear"
-      },
-      {
-        "label": "Adjustable Headband",
-        "value": "Yes"
-      },
-      {
-        "label": "Battery Life",
-        "value": "20 hours"
-      },
-      {
-        "label": "Voice Assistant Built-in",
-        "value": "Siri"
-      },
       {
         "label": "Brand",
         "value": "Apple"
+      },
+      {
+        "label": "Product Name",
+        "value": "Apple - AirPods Max 2 (USB-C) - Blue"
       },
       {
         "label": "Model Number",
         "value": "MHWM4AM/A"
       },
       {
-        "label": "Product Name",
-        "value": "AirPods Max 2 (USB-C)"
+        "label": "Best Buy SKU",
+        "value": "6550083"
+      },
+      {
+        "label": "UPC",
+        "value": "195951039305"
       },
       {
         "label": "Color",
         "value": "Blue"
       },
       {
-        "label": "Series",
-        "value": "AirPods Max 2"
+        "label": "Headphone Fit",
+        "value": "Over-the-ear"
       },
       {
-        "label": "Sound Isolating",
-        "value": "Yes"
+        "label": "Chip",
+        "value": "Apple H2"
       },
       {
-        "label": "Integrated Amplifier",
-        "value": "Yes"
+        "label": "Bluetooth",
+        "value": "Bluetooth 5.3"
       },
       {
-        "label": "Bluetooth Version",
-        "value": "5.3"
-      },
-      {
-        "label": "Controls",
-        "value": "Call, Mute, Track selection, Volume, Camera"
-      },
-      {
-        "label": "Bone Conducting Technology",
-        "value": "No"
-      },
-      {
-        "label": "AI Translation",
-        "value": "Language translation"
-      },
-      {
-        "label": "Style",
-        "value": "Pro"
-      },
-      {
-        "label": "Foldable Design",
-        "value": "No"
-      },
-      {
-        "label": "Rechargeable",
-        "value": "Yes"
-      },
-      {
-        "label": "Charging Accessory Included",
-        "value": "Cable, Case"
-      },
-      {
-        "label": "Charging Interface(s)",
+        "label": "Connector",
         "value": "USB-C"
       },
       {
-        "label": "Headband Material",
-        "value": "Breathable knit mesh with stainless steel frame"
+        "label": "Battery Life",
+        "value": "Up to 20 hours with Active Noise Cancellation enabled"
       },
       {
-        "label": "Product Height",
-        "value": "7.37 inches"
+        "label": "Weight",
+        "value": "13.6 ounces (386.2 grams)"
       },
       {
-        "label": "Product Width",
-        "value": "3.28 inches"
+        "label": "Microphones",
+        "value": "Nine microphones"
       },
       {
-        "label": "Product Length",
-        "value": "6.64 inches"
-      },
-      {
-        "label": "Product Weight",
-        "value": "0.85 pounds"
-      },
-      {
-        "label": "Warranty - Parts",
-        "value": "1 year limited warrany"
-      },
-      {
-        "label": "Warranty - Labor",
-        "value": "1 year limited warranty"
-      },
-      {
-        "label": "UPC",
-        "value": "195951039305"
+        "label": "Water Resistant",
+        "value": "No"
       }
     ],
     "included": [
-      "AirPods Max 2, Smart Case, USB-C Charge Cable, Documentation"
+      "AirPods Max 2",
+      "Smart Case",
+      "USB-C Charge Cable",
+      "Documentation"
     ],
     "gallery": [
       {
@@ -39289,47 +39234,13 @@
         "alt": "Apple - AirPods Max 2 (USB-C) - Blue"
       }
     ],
-    "matchStatus": "verified",
-    "verifiedAt": "2026-12-18",
-    "publishStatus": "published",
-    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-2-usb-c-blue/12772907",
-    "sourceSku": "12772907",
+    "sourceUrl": "https://www.bestbuy.com/product/apple-airpods-max-2-usb-c-blue/JJGCQYH953/sku/6550083",
+    "sourceSku": "6550083",
     "sourceModel": "MHWM4AM/A",
     "sourceUpc": "195951039305",
-    "features": [
-      {
-        "label": "Audio",
-        "value": "Sound Isolating is Yes. Integrated Amplifier is Yes."
-      },
-      {
-        "label": "Connectivity",
-        "value": "Connection Type is Wireless. Wireless Connectivity is Bluetooth. True Wireless is No. Bluetooth Version is 5.3."
-      },
-      {
-        "label": "Features",
-        "value": "Water Resistant is No. Built-In Microphone is Yes. Carrying Case is Yes. Microphone Features is Fixed, Noise cancelling, Voice Activated. Controls is Call, Mute, Track selection, Volume, Camera. Bone Conducting Technology is No. AI Translation is Language translation."
-      },
-      {
-        "label": "Design",
-        "value": "Headphone Fit is Over-the-Ear. Style is Pro. Adjustable Headband is Yes. Foldable Design is No."
-      },
-      {
-        "label": "Power",
-        "value": "Rechargeable is Yes. Battery Life is 20 hours. Charging Accessory Included is Cable, Case. Charging Interface(s) is USB-C."
-      },
-      {
-        "label": "Compatibility",
-        "value": "Voice Assistant Built-in is Siri."
-      },
-      {
-        "label": "Material",
-        "value": "Headband Material is Breathable knit mesh with stainless steel frame."
-      },
-      {
-        "label": "Dimensions",
-        "value": "Product Height is 7.37 inches. Product Width is 3.28 inches. Product Length is 6.64 inches. Product Weight is 0.85 pounds."
-      }
-    ]
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-19T13:00:00Z",
+    "publishStatus": "published"
   },
   {
     "productId": "ceb-273",
@@ -114495,71 +114406,203 @@
       }
     ]
   },
-  {
+        {
     "productId": "ceb-1309",
-    "description": "This Eclipse Black Legion 5a is configured for PC gaming with a Ryzen 7 253 processor, GeForce RTX 5050 laptop graphics, and a 165 Hz OLED display. It ships in the 16 GB memory and 512 GB SSD configuration.",
+    "description": "The Lenovo Legion 5a is a 15.3-inch gaming notebook in Eclipse Black. It combines an AMD Ryzen 7 253 processor, NVIDIA GeForce RTX 5050 graphics, 16GB of DDR5 memory, and a 512GB SSD with a 165Hz WQXGA OLED display.",
+    "features": [
+      {
+        "label": "Powerful Performance",
+        "value": "AMD Ryzen 7 253 octa-core processor, 16GB DDR5 RAM, and 512GB M.2 SSD."
+      },
+      {
+        "label": "Advanced Graphics",
+        "value": "NVIDIA GeForce RTX 5050 with 8GB GDDR7 dedicated graphics for gaming and creative workloads."
+      },
+      {
+        "label": "Premium Display",
+        "value": "15.3-inch WQXGA OLED display with 2560 x 1600 resolution, 165Hz refresh rate, and 500 nits brightness."
+      },
+      {
+        "label": "Modern Connectivity",
+        "value": "Wi-Fi 7, Bluetooth 5.4, HDMI 2.1, dual USB-C 4.0 ports, and Gigabit Ethernet."
+      },
+      {
+        "label": "Gaming-Ready Design",
+        "value": "NVIDIA G-SYNC, Advanced Optimus, 1-zone RGB keyboard backlighting, and an 80Wh battery."
+      }
+    ],
     "specs": [
       {
-        "label": "Display",
-        "value": "15.3-inch WQXGA OLED, 165 Hz"
+        "label": "Brand",
+        "value": "Lenovo"
+      },
+      {
+        "label": "Product Name",
+        "value": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black"
+      },
+      {
+        "label": "Model Number",
+        "value": "83Q700AGUS"
+      },
+      {
+        "label": "Best Buy SKU",
+        "value": "13233738"
+      },
+      {
+        "label": "UPC",
+        "value": "828132711287"
+      },
+      {
+        "label": "Color",
+        "value": "Eclipse Black"
+      },
+      {
+        "label": "Screen Size",
+        "value": "15.3 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "2560 x 1600"
+      },
+      {
+        "label": "Display Type",
+        "value": "OLED"
+      },
+      {
+        "label": "Refresh Rate",
+        "value": "165Hz"
+      },
+      {
+        "label": "Brightness",
+        "value": "500 nits"
+      },
+      {
+        "label": "Touch Screen",
+        "value": "No"
       },
       {
         "label": "Processor",
         "value": "AMD Ryzen 7 253"
       },
       {
+        "label": "Processor Cores",
+        "value": "8"
+      },
+      {
+        "label": "Processor Threads",
+        "value": "16"
+      },
+      {
+        "label": "Base Clock",
+        "value": "3.6 GHz"
+      },
+      {
+        "label": "Max Turbo",
+        "value": "4.9 GHz"
+      },
+      {
         "label": "Graphics",
         "value": "NVIDIA GeForce RTX 5050 Laptop GPU"
       },
       {
+        "label": "Graphics Memory",
+        "value": "8GB GDDR7"
+      },
+      {
         "label": "Memory",
-        "value": "16 GB"
+        "value": "16GB DDR5-5600"
       },
       {
         "label": "Storage",
-        "value": "512 GB SSD"
+        "value": "512GB M.2 SSD"
       },
       {
-        "label": "Color",
-        "value": "Eclipse Black"
+        "label": "Operating System",
+        "value": "Windows 11 Home"
+      },
+      {
+        "label": "Wireless",
+        "value": "Wi-Fi 7, Bluetooth 5.4"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI 2.1, 2 USB-C 4.0, 3 USB 3.2 Type-A, Gigabit Ethernet, 3.5 mm combo jack"
+      },
+      {
+        "label": "Webcam",
+        "value": "5MP with privacy shutter"
+      },
+      {
+        "label": "Keyboard",
+        "value": "1-zone RGB backlight"
+      },
+      {
+        "label": "Battery",
+        "value": "80Wh, up to 11 hours"
+      },
+      {
+        "label": "Power Adapter",
+        "value": "245W"
+      },
+      {
+        "label": "Weight",
+        "value": "4.12 lbs"
+      },
+      {
+        "label": "Warranty",
+        "value": "1 year limited parts and labor"
       }
+    ],
+    "included": [
+      "Computer",
+      "User Guide",
+      "245W Slim Tip Charger"
     ],
     "gallery": [
       {
         "src": "/images/catalog/ceb-1309/best-buy-01.jpg",
-        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop \u2013 Eclipse Black \u2014 front of the open laptop"
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 1"
       },
       {
         "src": "/images/catalog/ceb-1309/best-buy-02.jpg",
-        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop \u2013 Eclipse Black \u2014 three-quarter view"
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 2"
       },
       {
         "src": "/images/catalog/ceb-1309/best-buy-03.jpg",
-        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop \u2013 Eclipse Black \u2014 alternate three-quarter view"
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 3"
       },
       {
         "src": "/images/catalog/ceb-1309/best-buy-04.jpg",
-        "alt": "Lenovo Legion 5a 15.3-inch Gaming Laptop \u2013 Eclipse Black \u2014 hinge and keyboard view"
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-05.jpg",
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-06.jpg",
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 6"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-07.jpg",
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 7"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-08.jpg",
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 8"
+      },
+      {
+        "src": "/images/catalog/ceb-1309/best-buy-09.jpg",
+        "alt": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black photo 9"
       }
     ],
-    "included": [],
     "sourceUrl": "https://www.bestbuy.com/product/lenovo-legion-5a-15-3-wqxga-oled-165hz-gaming-laptop-amd-ryzen-7-253-nvidia-geforce-rtx-5050-16gb-ram-512gb-ssd-eclipse-black/J3PT7KW6J9/sku/13233738",
     "sourceSku": "13233738",
     "sourceModel": "83Q700AGUS",
-    "sourceUpc": null,
+    "sourceUpc": "828132711287",
     "matchStatus": "verified",
-    "verifiedAt": "2026-12-15T04:46:27Z",
-    "publishStatus": "published",
-    "features": [
-      {
-        "label": "Display",
-        "value": "The OLED panel runs at 165 Hz at WQXGA resolution."
-      },
-      {
-        "label": "Gaming hardware",
-        "value": "The Ryzen 7 253 is paired with a discrete GeForce RTX 5050 Laptop GPU."
-      }
-    ]
+    "verifiedAt": "2026-12-19T13:00:00Z",
+    "publishStatus": "published"
   },
   {
     "productId": "ceb-1310",
@@ -115567,6 +115610,267 @@
     "sourceUpc": "195951378657",
     "matchStatus": "verified",
     "verifiedAt": "2026-12-18T20:00:00Z",
+    "publishStatus": "published"
+  },
+      {
+    "productId": "ceb-1314",
+    "description": "This Straight Talk Samsung Galaxy A16 is a black prepaid 5G phone with 128GB of storage, locked to Straight Talk. It has a 6.7-inch FHD+ Super AMOLED display, a 50MP triple rear camera, a 13MP front camera, and a 5,000mAh battery with 25W fast charging.",
+    "features": [
+      {
+        "label": "6.7-inch Super AMOLED display",
+        "value": "The 1080 x 2340 FHD+ Super AMOLED screen refreshes at 90Hz."
+      },
+      {
+        "label": "Triple rear camera",
+        "value": "50MP main camera, 5MP ultra-wide camera, and 2MP macro camera, plus a 13MP front camera."
+      },
+      {
+        "label": "5,000mAh battery",
+        "value": "The battery supports 25W fast charging. A wall charger is sold separately."
+      },
+      {
+        "label": "Straight Talk prepaid",
+        "value": "The phone is locked to Straight Talk and works with Straight Talk prepaid plans. A service plan is required for activation."
+      },
+      {
+        "label": "Storage",
+        "value": "128GB of internal storage, expandable with microSD."
+      }
+    ],
+    "specs": [
+      {
+        "label": "Brand",
+        "value": "Samsung"
+      },
+      {
+        "label": "Product Name",
+        "value": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black"
+      },
+      {
+        "label": "Model Number",
+        "value": "STSAS166VCPWP"
+      },
+      {
+        "label": "UPC",
+        "value": "616960559061"
+      },
+      {
+        "label": "Color",
+        "value": "Black"
+      },
+      {
+        "label": "Carrier",
+        "value": "Straight Talk, prepaid, locked"
+      },
+      {
+        "label": "Screen Size",
+        "value": "6.7 inches"
+      },
+      {
+        "label": "Display",
+        "value": "FHD+ Super AMOLED, 1080 x 2340, 90Hz"
+      },
+      {
+        "label": "Storage",
+        "value": "128GB"
+      },
+      {
+        "label": "Processor",
+        "value": "Exynos 1330 octa-core"
+      },
+      {
+        "label": "Rear Camera",
+        "value": "50MP + 5MP + 2MP"
+      },
+      {
+        "label": "Front Camera",
+        "value": "13MP"
+      },
+      {
+        "label": "Battery",
+        "value": "5,000mAh, 25W fast charging"
+      },
+      {
+        "label": "Operating System",
+        "value": "Android"
+      },
+      {
+        "label": "Network",
+        "value": "5G"
+      },
+      {
+        "label": "Warranty",
+        "value": "1 year"
+      }
+    ],
+    "included": [
+      "Galaxy A16 5G",
+      "USB-C data cable",
+      "SIM tray ejector pin",
+      "Documentation"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1314/01.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 1"
+      },
+      {
+        "src": "/images/catalog/ceb-1314/02.jpg",
+        "alt": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black photo 2"
+      }
+    ],
+    "sourceUrl": "https://www.walmart.com/ip/Straight-Talk-Samsung-Galaxy-A16-128GB-5G-Black-Prepaid-Smartphone-Locked-to-Straight-Talk/12024768241",
+    "sourceSku": null,
+    "sourceModel": "STSAS166VCPWP",
+    "sourceUpc": "616960559061",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-19T13:00:00Z",
+    "publishStatus": "published"
+  },
+      {
+    "productId": "ceb-1315",
+    "description": "The MSI Cyborg 15 is a 15.6-inch gaming laptop in Platinum Gray. This configuration uses an Intel Core 7 240H processor, NVIDIA GeForce RTX 5060 graphics with 8GB, 16GB of DDR5 memory, and a 1TB NVMe SSD, with a 144Hz FHD display and Windows 11.",
+    "features": [
+      {
+        "label": "Intel Core 7 240H",
+        "value": "The Intel Core 7 240H processor has 10 cores and 16 threads, with turbo up to 5.2 GHz."
+      },
+      {
+        "label": "GeForce RTX 5060",
+        "value": "NVIDIA GeForce RTX 5060 laptop graphics with 8GB GDDR7."
+      },
+      {
+        "label": "144Hz display",
+        "value": "15.6-inch FHD IPS-level display with a 144Hz refresh rate and 100% sRGB typical coverage."
+      },
+      {
+        "label": "Memory and storage",
+        "value": "16GB DDR5 memory and a 1TB NVMe SSD."
+      },
+      {
+        "label": "Keyboard and wireless",
+        "value": "White backlit 99-key keyboard, Wi-Fi 6E, and Bluetooth."
+      }
+    ],
+    "specs": [
+      {
+        "label": "Brand",
+        "value": "MSI"
+      },
+      {
+        "label": "Product Name",
+        "value": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray"
+      },
+      {
+        "label": "Model Number",
+        "value": "C2WF-253US"
+      },
+      {
+        "label": "UPC",
+        "value": "824142464144"
+      },
+      {
+        "label": "Color",
+        "value": "Platinum Gray"
+      },
+      {
+        "label": "Screen Size",
+        "value": "15.6 inches"
+      },
+      {
+        "label": "Screen Resolution",
+        "value": "1920 x 1080"
+      },
+      {
+        "label": "Refresh Rate",
+        "value": "144Hz"
+      },
+      {
+        "label": "Display",
+        "value": "FHD IPS-level, 100% sRGB typical"
+      },
+      {
+        "label": "Processor",
+        "value": "Intel Core 7 240H"
+      },
+      {
+        "label": "Graphics",
+        "value": "NVIDIA GeForce RTX 5060 Laptop GPU"
+      },
+      {
+        "label": "Graphics Memory",
+        "value": "8GB GDDR7"
+      },
+      {
+        "label": "Memory",
+        "value": "16GB DDR5"
+      },
+      {
+        "label": "Storage",
+        "value": "1TB NVMe SSD"
+      },
+      {
+        "label": "Operating System",
+        "value": "Windows 11"
+      },
+      {
+        "label": "Wireless",
+        "value": "Wi-Fi 6E, Bluetooth 5.3"
+      },
+      {
+        "label": "Keyboard",
+        "value": "White backlit, 99 keys, anti-ghosting"
+      },
+      {
+        "label": "Webcam",
+        "value": "HD 720p"
+      },
+      {
+        "label": "Battery",
+        "value": "53.5Wh"
+      },
+      {
+        "label": "Weight",
+        "value": "4.36 lbs"
+      },
+      {
+        "label": "Ports",
+        "value": "HDMI 2.1, USB-C with DisplayPort and Power Delivery, 2 USB 3.2 Type-A, Gigabit Ethernet, audio combo jack"
+      },
+      {
+        "label": "Warranty",
+        "value": "1 year limited"
+      }
+    ],
+    "included": [],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1315/01.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 1"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/02.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/03.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/04.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1315/05.jpg",
+        "alt": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray photo 5"
+      }
+    ],
+    "sourceUrl": "https://business.walmart.com/ip/MSI-Cyborg-15-6-144Hz-Gaming-Laptop-Intel-Core-7-240H-NVIDIA-GeForce-RTX-5060-16GB-RAM-1TB-SSD-2026/20566065108",
+    "sourceSku": null,
+    "sourceModel": "C2WF-253US",
+    "sourceUpc": "824142464144",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-19T13:00:00Z",
     "publishStatus": "published"
   }
 ]

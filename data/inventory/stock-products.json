@@ -3398,7 +3398,7 @@
     "category": "Audio",
     "sourceCategory": "Audio",
     "model": "MHWM4AM/A",
-    "sku": "12772907",
+    "sku": "6550083",
     "upc": "195951039305",
     "rawIdentifier": null,
     "item": null,
@@ -14036,8 +14036,8 @@
   },
   {
     "id": "ceb-1309",
-    "name": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black",
-    "sourceTitle": "Lenovo Legion 5a 15.3-inch Gaming Laptop – Eclipse Black",
+    "name": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black",
+    "sourceTitle": "Lenovo - Legion 5a 15.3\" WQXGA OLED 165Hz Gaming Laptop AMD Ryzen 7 253 NVIDIA GeForce RTX 5050 16GB RAM 512GB SSD - Eclipse Black",
     "brand": "Lenovo",
     "category": "Laptops",
     "sourceCategory": "Laptops",
@@ -14147,6 +14147,52 @@
     "snapshotDate": "2026-12-18",
     "reviewFlags": [
       "Featured by request. Wholesale quantity and price were not supplied."
+    ]
+  },
+      {
+    "id": "ceb-1314",
+    "name": "Samsung - Galaxy A16 128GB 5G - Straight Talk Prepaid - Black",
+    "sourceTitle": "Straight Talk Samsung Galaxy A16, 128GB, 5G, Black - Prepaid Smartphone [Locked to Straight Talk]",
+    "brand": "Samsung",
+    "category": "Phones",
+    "sourceCategory": "Phones",
+    "model": "STSAS166VCPWP",
+    "sku": null,
+    "upc": "616960559061",
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1314/01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-19",
+    "reviewFlags": [
+      "Quantity was not supplied. Saved off the public catalog until stock is above zero."
+    ]
+  },
+      {
+    "id": "ceb-1315",
+    "name": "MSI - Cyborg 15.6\" 144Hz Gaming Laptop - Intel Core 7 240H - NVIDIA GeForce RTX 5060 - 16GB RAM - 1TB SSD (2026) - Platinum Gray",
+    "sourceTitle": "MSI Cyborg 15.6\" 144Hz Gaming Laptop, Intel Core 7 240H, NVIDIA GeForce RTX 5060, 16GB RAM, 1TB SSD (2026)",
+    "brand": "MSI",
+    "category": "Laptops",
+    "sourceCategory": "Laptops",
+    "model": "C2WF-253US",
+    "sku": null,
+    "upc": "824142464144",
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 65,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1315/01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-19",
+    "reviewFlags": [
+      "Stock quantity 65 was supplied with the listing request. Retail price is not stored."
     ]
   }
 ]
