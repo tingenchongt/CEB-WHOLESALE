@@ -83,6 +83,7 @@ export default defineConfig({
         if (path.startsWith("/ring-carousel")) return false;
         if (path.startsWith("/quote/received")) return false;
         if (path.startsWith("/privacy-policy") || path.startsWith("/terms-of-use")) return false;
+        if (path === "/sitemap.xml" || path === "/sitemap.xml/") return false;
         return !page.includes("?");
       },
     }),
