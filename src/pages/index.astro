@@ -28,8 +28,33 @@ const featured = (await listPublicDetails())
   });
 
 ---
-<Base title={company.name} description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
-  <link slot="head" rel="preload" as="image" href="/images/hero-warehouse.webp" type="image/webp" fetchpriority="high" />
+<Base fullTitle title="Wholesale Electronics for Retailers | CEB Wholesale Inc" description="CEB Wholesale Inc supplies U.S. retailers and resellers with brand-name electronics. Request a wholesale quote.">
+  <Fragment slot="head">
+    <link rel="preload" as="image" href="/images/hero-warehouse.webp" type="image/webp" fetchpriority="high" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: company.name,
+      url: "https://cebwholesaleinc.com/",
+      logo: "https://cebwholesaleinc.com/images/ceb-mark.png",
+      email: company.emails[0],
+      telephone: company.phoneTel,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: company.addressLines[0],
+        addressLocality: "Floral Park",
+        addressRegion: "NY",
+        postalCode: "11001",
+        addressCountry: "US",
+      },
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: company.name,
+      url: "https://cebwholesaleinc.com/",
+    })} />
+  </Fragment>
   <HomeHero featured={featured} />
   {featured.length > 0 && (
     <div class="ceb-featured-handoff" data-featured-handoff>

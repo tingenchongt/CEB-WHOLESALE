@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 const { category } = Astro.props;
 const products = (await listPublicDetails()).filter((product) => product.category === category);
 ---
-<Base fullTitle title={`Wholesale ${category} | CEB Wholesale`} description={`Wholesale ${category.toLowerCase()} from CEB Wholesale Inc. Open a model and request a quote.`}>
+<Base fullTitle title={`Wholesale ${category} | CEB Wholesale`} description={`Wholesale ${category} from CEB Wholesale Inc. Open a model and request a quote.`}>
   <section class="pdp">
     <div class="pdp-wrap">
       <nav class="pdp-crumb" aria-label="Breadcrumb">

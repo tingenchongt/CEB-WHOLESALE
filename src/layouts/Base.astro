@@ -17,10 +17,13 @@ interface Props {
   fullTitle?: boolean;
   /** Keep utility pages out of search results. */
   noindex?: boolean;
+  /** Absolute or site-relative image used for link previews. */
+  image?: string;
 }
-const { title, description, admin = false, fullTitle = false, noindex = false } = Astro.props;
+const { title, description, admin = false, fullTitle = false, noindex = false, image } = Astro.props;
 const pageTitle = fullTitle || title === company.name ? title : `${title} · ${company.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image || "/images/hero-warehouse.webp", Astro.site).href;
 const isHome = !admin && Astro.url.pathname === "/";
 ---
 <!doctype html>
@@ -33,6 +36,20 @@ const isHome = !admin && Astro.url.pathname === "/";
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical.href} />
+    {!admin && (
+      <>
+        <meta property="og:site_name" content={company.name} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical.href} />
+        <meta property="og:image" content={socialImage} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={socialImage} />
+      </>
+    )}
     <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="32x32" />
     <link rel="icon" type="image/png" href="/favicon-192.png?v=2" sizes="192x192" />

@@ -252,6 +252,7 @@ function stripInventoryLabels(name: string, model: string | null): string {
   let text = clean(name).replace(/\((?:newest|latest) model\)/gi, "");
   text = text.replace(/\b(?:SKU|UPC|Item|P\/N)\s*:?\s*\S+/gi, "");
   text = text.replace(/SKU\s*:?\s*\d+/gi, "");
+  text = text.replace(/\bU\d{11,14}\b/g, "");
   if (model) text = text.replace(new RegExp(`\\bModel\\s*:?\\s*${escapeRegExp(model)}`, "i"), "");
   text = text.replace(/\bModel\s*:?\s*\S+/gi, "");
   return clean(text.replace(/\s+[-–—:]\s*$/g, ""));
@@ -263,6 +264,7 @@ function nameQualifier(name: string, brand: string, model: string | null, line: 
     part.length > 1
     && part.length <= 28
     && !/^\(?20\d\d\)?$/.test(part)
+    && !/^U?\d{11,14}$/.test(part)
     && !/works with|android|ios|advanced|fitness|tracker|display/i.test(part)
   ));
   const storage = parts.find((part) => /ssd|storage/i.test(part) && /\b\d+\s?(?:GB|TB)\b/i.test(part))
