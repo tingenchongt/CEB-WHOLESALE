@@ -14215,7 +14215,7 @@
     "sourceStockPage": null,
     "snapshotDate": "2026-12-20",
     "reviewFlags": [
-      "Quantity was not supplied. Saved off the public catalog until stock is above zero.",
+      "Published on the public catalog at the user's request. Quantity was not supplied, so stock stays 0. Retail price is not stored.",
       "Screenshot named both Digital and Disc editions. This row is the disc edition."
     ]
   },
@@ -14239,7 +14239,7 @@
     "sourceStockPage": null,
     "snapshotDate": "2026-12-20",
     "reviewFlags": [
-      "Quantity was not supplied. Saved off the public catalog until stock is above zero.",
+      "Published on the public catalog at the user's request. Quantity was not supplied, so stock stays 0. Retail price is not stored.",
       "Screenshot named both Digital and Disc editions. This row is the digital edition."
     ]
   }
