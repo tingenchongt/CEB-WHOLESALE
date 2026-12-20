@@ -115921,5 +115921,389 @@
     "matchStatus": "verified",
     "verifiedAt": "2026-12-19T13:00:00Z",
     "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1316",
+    "description": "The PS5 console unleashes new gaming possibilities that you never anticipated. Experience lightning fast loading with an ultra-high speed SSD, deeper immersion with support for haptic feedback, adaptive triggers, and 3D Audio, and an all-new generation of incredible PlayStation games. 3D audio via built-in TV speakers or analog/USB stereo headphones. Set up and latest system software update required.",
+    "features": [
+      {
+        "label": "Integrated I/O",
+        "value": "The custom integration of the PS5 console's systems lets creators pull data from the SSD so quickly that they can design games in ways never before possible."
+      },
+      {
+        "label": "Stunning games",
+        "value": "Marvel at incredible graphics and experience new PS5 features."
+      },
+      {
+        "label": "Ultra-high speed SSD",
+        "value": "Maximize your play sessions with near-instant load times for installed PS5 games."
+      },
+      {
+        "label": "HDR technology",
+        "value": "With an HDR TV, supported PS5 games display an unbelievably vibrant and lifelike range of colors."
+      },
+      {
+        "label": "Game Boost",
+        "value": "The PS5 console can play over 4,000 PS4 games. Enjoy faster and smoother frame rates in some of the PS4 console’s greatest games."
+      },
+      {
+        "label": "4K TV gaming",
+        "value": "Play your favorite PS5 games on your stunning 4K TV."
+      },
+      {
+        "label": "Up to 120 fps with 120Hz output",
+        "value": "Enjoy smooth and fluid high frame rate gameplay at up to 120 fps for compatible games, with support for 120Hz output on 4K displays."
+      },
+      {
+        "label": "Tempest 3D AudioTech",
+        "value": "Immerse yourself in soundscapes where it feels as if the sound comes from every direction. Through your headphones or TV speakers, your surroundings truly come alive with Tempest 3D AudioTech in supported games."
+      },
+      {
+        "label": "Haptic feedback",
+        "value": "Experience a haptic feedback via the DualSense wireless controller in select PS5 titles, and feel the effects and impact of your in-game actions through the dynamic sensory feedback."
+      },
+      {
+        "label": "Adaptive triggers",
+        "value": "Get to grips with immersive adaptive triggers, featuring dynamic resistance levels which simulate the physical impact of in-game activities in select PS5 games."
+      }
+    ],
+    "specs": [
+      {
+        "label": "Brand",
+        "value": "Sony"
+      },
+      {
+        "label": "Product Name",
+        "value": "PlayStation 5 Console - 825GB"
+      },
+      {
+        "label": "Model Number",
+        "value": "1000031652"
+      },
+      {
+        "label": "Best Buy SKU",
+        "value": "6523167"
+      },
+      {
+        "label": "UPC",
+        "value": "711719556169"
+      },
+      {
+        "label": "Color",
+        "value": "White"
+      },
+      {
+        "label": "Compatible Platform(s)",
+        "value": "PlayStation 5"
+      },
+      {
+        "label": "Console Type",
+        "value": "System Video Game Consoles"
+      },
+      {
+        "label": "Optical Drive Type",
+        "value": "4K UHD Blu-ray Player"
+      },
+      {
+        "label": "Surround Sound Supported",
+        "value": "Tempest 3D AudioTech"
+      },
+      {
+        "label": "High Dynamic Range (HDR)",
+        "value": "true"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Storage Capacity",
+        "value": "825 gigabytes"
+      },
+      {
+        "label": "Product Height",
+        "value": "16.89 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "4.1 inches"
+      },
+      {
+        "label": "Product Length",
+        "value": "8.5 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "10.6 pounds"
+      },
+      {
+        "label": "Smart Capable",
+        "value": "true"
+      },
+      {
+        "label": "Number of USB Port(s)",
+        "value": "2"
+      },
+      {
+        "label": "Games Included",
+        "value": "false"
+      },
+      {
+        "label": "Power Source",
+        "value": "Plug-in"
+      },
+      {
+        "label": "AC Adapter Included",
+        "value": "true"
+      },
+      {
+        "label": "Number Of Controllers Included",
+        "value": "1"
+      },
+      {
+        "label": "Cable(s) Included",
+        "value": "AC power, HDMI, USB"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "1 year"
+      }
+    ],
+    "included": [
+      "Sony PlayStation 5 Console",
+      "Wireless controller",
+      "HDMI cable",
+      "AC power cord",
+      "USB cable",
+      "Printed materials",
+      "ASTRO's PLAYROOM"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1316/01.jpg",
+        "alt": "Sony - PlayStation 5 Console - 825GB - White"
+      },
+      {
+        "src": "/images/catalog/ceb-1316/02.jpg",
+        "alt": "Sony - PlayStation 5 Console - 825GB - White, horizontal view, photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1316/03.jpg",
+        "alt": "Sony - PlayStation 5 Console - 825GB - White, disc drive side, photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1316/04.jpg",
+        "alt": "Sony - PlayStation 5 Console - 825GB - White, side view, photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1316/05.jpg",
+        "alt": "Sony - PlayStation 5 Console - 825GB - White, included items, photo 5"
+      }
+    ],
+    "sourceUrl": "https://www.bestbuy.com/product/playstation-5-console-playstation-5/JXHQ3CJR4K",
+    "sourceSku": "6523167",
+    "sourceModel": "1000031652",
+    "sourceUpc": "711719556169",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-20",
+    "publishStatus": "published"
+  },
+  {
+    "productId": "ceb-1317",
+    "description": "The PS5 console unleashes new gaming possibilities that you never anticipated. Experience lightning fast loading with an ultra-high speed SSD, deeper immersion with support for haptic feedback, adaptive triggers, and 3D Audio, and an all-new generation of incredible PlayStation games. PS5 Digital Edition is an all-digital version of the PS5 console with no disc drive. Sign into your account for PlayStation Network and go to PlayStation Store to buy and download games. 3D audio via built-in TV speakers or analog/USB stereo headphones. Set up and latest system software update required.",
+    "features": [
+      {
+        "label": "Integrated I/O",
+        "value": "The custom integration of the PS5 console's systems lets creators pull data from the SSD so quickly that they can design games in ways never before possible."
+      },
+      {
+        "label": "Stunning games",
+        "value": "Marvel at incredible graphics and experience new PS5 features."
+      },
+      {
+        "label": "Ultra-high speed SSD",
+        "value": "Maximize your play sessions with near-instant load times for installed PS5 games."
+      },
+      {
+        "label": "HDR technology",
+        "value": "With an HDR TV, supported PS5 games display an unbelievably vibrant and lifelike range of colors."
+      },
+      {
+        "label": "Game Boost",
+        "value": "The PS5 console can play over 4,000 PS4 games. Enjoy faster and smoother frame rates in some of the PS4 console’s greatest games."
+      },
+      {
+        "label": "4K TV gaming",
+        "value": "Play your favorite PS5 games on your stunning 4K TV."
+      },
+      {
+        "label": "Up to 120 fps with 120Hz output",
+        "value": "Enjoy smooth and fluid high frame rate gameplay at up to 120 fps for compatible games, with support for 120Hz output on 4K displays."
+      },
+      {
+        "label": "Tempest 3D AudioTech",
+        "value": "Immerse yourself in soundscapes where it feels as if the sound comes from every direction. Through your headphones or TV speakers, your surroundings truly come alive with Tempest 3D AudioTech in supported games."
+      },
+      {
+        "label": "Haptic feedback",
+        "value": "Experience a haptic feedback via the DualSense wireless controller in select PS5 titles, and feel the effects and impact of your in-game actions through the dynamic sensory feedback."
+      },
+      {
+        "label": "Adaptive triggers",
+        "value": "Get to grips with immersive adaptive triggers, featuring dynamic resistance levels which simulate the physical impact of in-game activities in select PS5 games."
+      }
+    ],
+    "specs": [
+      {
+        "label": "Brand",
+        "value": "Sony"
+      },
+      {
+        "label": "Product Name",
+        "value": "PlayStation 5 Digital Edition Console - 825GB"
+      },
+      {
+        "label": "Model Number",
+        "value": "1000031650"
+      },
+      {
+        "label": "Best Buy SKU",
+        "value": "12322892"
+      },
+      {
+        "label": "UPC",
+        "value": "711719556176"
+      },
+      {
+        "label": "Color",
+        "value": "White"
+      },
+      {
+        "label": "Compatible Platform(s)",
+        "value": "PlayStation 5"
+      },
+      {
+        "label": "Console Type",
+        "value": "System Video Game Consoles"
+      },
+      {
+        "label": "Optical Drive Type",
+        "value": "None"
+      },
+      {
+        "label": "Surround Sound Supported",
+        "value": "Tempest 3D AudioTech"
+      },
+      {
+        "label": "High Dynamic Range (HDR)",
+        "value": "true"
+      },
+      {
+        "label": "Storage Type",
+        "value": "SSD"
+      },
+      {
+        "label": "Storage Capacity",
+        "value": "825 gigabytes"
+      },
+      {
+        "label": "Product Height",
+        "value": "16.89 inches"
+      },
+      {
+        "label": "Product Width",
+        "value": "6.94 inches"
+      },
+      {
+        "label": "Product Length",
+        "value": "18.5 inches"
+      },
+      {
+        "label": "Product Weight",
+        "value": "12.23 pounds"
+      },
+      {
+        "label": "Smart Capable",
+        "value": "true"
+      },
+      {
+        "label": "Number of USB Port(s)",
+        "value": "2"
+      },
+      {
+        "label": "Games Included",
+        "value": "false"
+      },
+      {
+        "label": "Power Source",
+        "value": "Plug-in"
+      },
+      {
+        "label": "AC Adapter Included",
+        "value": "true"
+      },
+      {
+        "label": "Number Of Controllers Included",
+        "value": "1"
+      },
+      {
+        "label": "Cable(s) Included",
+        "value": "AC power, HDMI, USB"
+      },
+      {
+        "label": "Warranty - Parts",
+        "value": "1 year"
+      },
+      {
+        "label": "Warranty - Labor",
+        "value": "1 year"
+      }
+    ],
+    "included": [
+      "Sony PlayStation 5 Digital Edition Console",
+      "Wireless controller",
+      "HDMI cable",
+      "AC power cord",
+      "USB cable",
+      "Printed materials",
+      "ASTRO's PLAYROOM"
+    ],
+    "gallery": [
+      {
+        "src": "/images/catalog/ceb-1317/01.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White"
+      },
+      {
+        "src": "/images/catalog/ceb-1317/02.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White, horizontal view, photo 2"
+      },
+      {
+        "src": "/images/catalog/ceb-1317/03.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White, front view, photo 3"
+      },
+      {
+        "src": "/images/catalog/ceb-1317/04.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White, front ports, photo 4"
+      },
+      {
+        "src": "/images/catalog/ceb-1317/05.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White, side view, photo 5"
+      },
+      {
+        "src": "/images/catalog/ceb-1317/06.jpg",
+        "alt": "Sony - PlayStation 5 Digital Edition Console - 825GB - White, included items, photo 6"
+      }
+    ],
+    "sourceUrl": "https://www.bestbuy.com/product/playstation-5-digital-edition-console-playstation-5/JXHQ3CJR5J",
+    "sourceSku": "12322892",
+    "sourceModel": "1000031650",
+    "sourceUpc": "711719556176",
+    "matchStatus": "verified",
+    "verifiedAt": "2026-12-20",
+    "publishStatus": "published"
   }
 ]

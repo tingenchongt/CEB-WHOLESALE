@@ -14194,5 +14194,53 @@
     "reviewFlags": [
       "Stock quantity 65 was supplied with the listing request. Retail price is not stored."
     ]
+  },
+  {
+    "id": "ceb-1316",
+    "name": "Sony - PlayStation 5 Console - 825GB - White",
+    "sourceTitle": "PlayStation 5 Console",
+    "brand": "Sony",
+    "category": "Gaming & VR",
+    "sourceCategory": "Gaming & VR",
+    "model": "1000031652",
+    "sku": "6523167",
+    "upc": "711719556169",
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1316/01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-20",
+    "reviewFlags": [
+      "Quantity was not supplied. Saved off the public catalog until stock is above zero.",
+      "Screenshot named both Digital and Disc editions. This row is the disc edition."
+    ]
+  },
+  {
+    "id": "ceb-1317",
+    "name": "Sony - PlayStation 5 Digital Edition Console - 825GB - White",
+    "sourceTitle": "PlayStation 5 Digital Edition Console",
+    "brand": "Sony",
+    "category": "Gaming & VR",
+    "sourceCategory": "Gaming & VR",
+    "model": "1000031650",
+    "sku": "12322892",
+    "upc": "711719556176",
+    "rawIdentifier": null,
+    "item": null,
+    "stock": 0,
+    "stockUnit": "pcs",
+    "priceUSD": 0,
+    "image": "/images/catalog/ceb-1317/01.jpg",
+    "sourceCardPage": null,
+    "sourceStockPage": null,
+    "snapshotDate": "2026-12-20",
+    "reviewFlags": [
+      "Quantity was not supplied. Saved off the public catalog until stock is above zero.",
+      "Screenshot named both Digital and Disc editions. This row is the digital edition."
+    ]
   }
 ]

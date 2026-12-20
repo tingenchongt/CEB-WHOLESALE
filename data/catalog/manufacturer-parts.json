@@ -1554,5 +1554,13 @@
   "ceb-1315": {
     "manufacturerPartNumber": "CYBORG15C2253",
     "source": "https://business.walmart.com/ip/MSI-Cyborg-15-6-144Hz-Gaming-Laptop-Intel-Core-7-240H-NVIDIA-GeForce-RTX-5060-16GB-RAM-1TB-SSD-2026/20566065108"
+  },
+  "ceb-1316": {
+    "manufacturerPartNumber": "1000031652",
+    "source": "https://www.bestbuy.com/product/playstation-5-console-playstation-5/JXHQ3CJR4K"
+  },
+  "ceb-1317": {
+    "manufacturerPartNumber": "1000031650",
+    "source": "https://www.bestbuy.com/product/playstation-5-digital-edition-console-playstation-5/JXHQ3CJR5J"
   }
 }
