@@ -212,8 +212,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-empty) { margin: 12px 0 0; color: var(--muted); }
   :global(.quote-line) { display: grid; grid-template-columns: 92px 1fr; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
   :global(.quote-line.is-missing) { border-color: #e3c1c1; }
-  :global(.quote-line-photo) { display: flex; align-items: center; justify-content: center; height: 92px; border-radius: 12px; background: #fff; }
-  :global(.quote-line img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-line-photo) { display: flex; align-items: center; justify-content: center; height: 92px; overflow: hidden; border-radius: 12px; background: #fff; }
+  :global(.quote-line img) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
   :global(.quote-line h3), :global(.picker-card h3) { margin: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
   :global(.quote-line p), :global(.picker-card p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
   :global(.quote-missing) { color: #8a2b2b; }
@@ -226,8 +226,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   :global(.quote-preview) { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
   :global(.quote-preview-line) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
   :global(.quote-preview-line:has(.quote-preview-photo)) { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; }
-  :global(.quote-preview-photo) { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; background: #fff; }
-  :global(.quote-preview-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-preview-photo) { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; background: #fff; }
+  :global(.quote-preview-photo img) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
   :global(.quote-preview-line strong) { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; overflow-wrap: break-word; }
   :global(.quote-preview-line span) { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; overflow-wrap: break-word; }
   :global(.quote-preview-qty) { color: var(--ink); font-size: 13px; font-weight: 700; white-space: nowrap; padding-top: 1px; }
@@ -530,8 +530,8 @@ const note = starterMessage(Astro.url.searchParams.get("inquiry")?.trim() ?? "")
   }
   .quote-editor-body { flex: 1 1 auto; min-height: 0; margin-top: 16px; overflow: auto; }
   :global(.quote-editor-line) { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; margin-bottom: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
-  :global(.quote-editor-photo) { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 10px; background: #fff; }
-  :global(.quote-editor-photo img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.quote-editor-photo) { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; overflow: hidden; border-radius: 10px; background: #fff; }
+  :global(.quote-editor-photo img) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
   :global(.quote-editor-line h3) { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
   :global(.quote-editor-line p) { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
   :global(.quote-editor-line label) { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; font-weight: 700; }

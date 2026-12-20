@@ -7,11 +7,14 @@ import { productHeading } from "../../lib/product-seo";
 const allowed = new Set(publicProductKeys());
 
 export const GET: APIRoute = async () => {
-  const titles = new Map((await listPublicDetails()).map((product) => [product.id, productHeading(product)]));
+  const details = await listPublicDetails();
+  const titles = new Map(details.map((product) => [product.id, productHeading(product)]));
+  const images = new Map(details.map((product) => [product.id, product.images[0]?.src]));
   const products = (await listPublicProducts()).map((product) => {
     const safe: Record<string, unknown> = {};
     for (const key of allowed) safe[key] = product[key];
     safe.name = titles.get(product.id) ?? product.name;
+    safe.image = images.get(product.id) || product.image;
     return safe;
   });
   return new Response(JSON.stringify({ products }), {
