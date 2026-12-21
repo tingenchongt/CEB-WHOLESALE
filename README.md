@@ -2,6 +2,9 @@
 
 Public website for CEB Wholesale Inc. Pages use Astro, the shared header and footer, and the routes already in `src/pages`.
 
+For the shared Supabase free-plan database and StockFlow connection, see
+[CEB Supabase setup](docs/supabase-ceb-setup.md).
+
 For daily Cards_InStock updates, see the [inventory and listing archive workflow](docs/inventory-workflow.md).
 
 ```sh
