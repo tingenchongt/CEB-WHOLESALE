@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, describe, it } from "node:test";
 import { PDFDocument } from "pdf-lib";
 import { quotePdfCopy, renderQuotePdf } from "./quote-pdf.ts";
+import currentStock from "../../data/inventory/current-stock.json" with { type: "json" };
 
 const dir = await mkdtemp(path.join(tmpdir(), "ceb-quote-"));
 process.env.DATABASE_URL = "";
@@ -28,8 +29,8 @@ const contact = {
   inquiryType: "cart" as const,
   idempotencyKey: "22222222-2222-4222-8222-222222222222",
   items: [
-    { productId: "ceb-004", quantity: 2 },
-    { productId: "ceb-005", quantity: 5 },
+    { productId: currentStock.ids[0], quantity: 2 },
+    { productId: currentStock.ids[1], quantity: 5 },
   ],
 };
 

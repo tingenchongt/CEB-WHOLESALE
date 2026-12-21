@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { catalogImageUrl } from "./catalog-assets.ts";
 import type { Query } from "./db.ts";
 import { sql } from "./db.ts";
 import { hashPassword } from "./auth.ts";
@@ -146,7 +147,7 @@ export function toPublicProduct(row: ProductRow): PublicProduct {
     sku: row.sku,
     upc: isVerifiedUpc(row.upc) ? row.upc : null,
     item: row.item,
-    image: row.image,
+    image: catalogImageUrl(row.image),
     sourceTitle: row.source_title,
     order: row.sort_order,
   };
