@@ -98,7 +98,9 @@ describe("product content", () => {
     try {
       const product = await getPublicProduct(id);
       assert.equal(product?.bestBuySku, "12699015");
-      assert.equal(product?.bestBuyUrl, archived[0]?.source_url);
+      assert.ok(archived[0]?.source_url);
+      assert.equal(Object.hasOwn(product ?? {}, 'bestBuyUrl'), false);
+      assert.equal(JSON.stringify(product).includes(archived[0].source_url), false);
       assert.match(product?.features?.[1]?.value ?? "", /RTX 5060/);
       await saveAdminContent(id, { description: product?.description, publishStatus: "published" });
       assert.equal((await getPublicProduct(id))?.images.length, 8);
