@@ -2,6 +2,35 @@
 
 Prepared 2026-12-20. No production cutover has taken place.
 
+## Verified cloud checkpoint, 2026-12-21
+
+- Dedicated project: `ceb-wholesale` (`onwhazbkijcrojdldhqf`) in StockFlow,
+  US East. The existing StockFlow staging project was preserved.
+- The current versioned catalog baseline has 671 products, including 556 archived
+  records and 115 visible records, plus 676 inventory source rows. Every field
+  in products, source rows, product/source links and content was compared with
+  the Supabase copy. Recent catalog updates through `388a66f` are included.
+- Storage contains 7,710 saved image files, totaling 1,053,698,262 bytes. Uploaded
+  files were downloaded and checked against SHA-256 digests. `catalog_assets`
+  retains the original path, object key, byte size and verification digest.
+- Three missing legacy image paths were restored from the corresponding saved
+  product galleries. Original saved image paths and local copies remain intact.
+- Serial-number tables and duplicate prevention were verified. There are no
+  actual serialized unit records in this saved catalog baseline. Any live-host
+  serial records still require export. No serial numbers were fabricated.
+- Public tables have RLS enabled. Staff access policies added separately for
+  products and serialized inventory remain in place. The temporary photo upload
+  function was replaced with a closed endpoint after verification.
+- Backup files, both baseline snapshots, the photo manifest and a delta archive
+  are in the session outputs directory under `supabase-migration-2026-12-21`.
+- All 51 application tests and the production build passed. Website changes are
+  prepared in PR 28; production connection settings have not been switched.
+
+The current Render sign-in exposes only the APSCOTX.COM workspace and its two
+APSCOTX services. Access to the workspace containing the CEB website is required
+before the live database, host uploads and admin-only changes can be backed up,
+reconciled into Supabase and validated for cutover.
+
 ## Backup scope
 
 The preflight archive in the session outputs directory contains local data files,
