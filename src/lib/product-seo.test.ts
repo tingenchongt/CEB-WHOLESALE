@@ -100,6 +100,23 @@ describe("product SEO", () => {
     assert.doesNotMatch(wholesaleCopy(product), /\$|Best Buy/);
   });
 
+  it("keeps a stray UPC token out of the product title", () => {
+    const listing = {
+      ...product,
+      id: "ceb-053",
+      name: "Apple Watch Series 12 (GPS) 42mm S/M - Dark Bronze Model: MJEF4LS/A SKU: 6572732 U195951374055",
+      brand: "Apple",
+      category: "Wearables",
+      model: "MJEF4LS/A",
+      sku: "6572732",
+      upc: "195951374055",
+      description: "",
+      specs: [],
+    };
+    assert.equal(productPageTitle(listing), "Apple Watch Series 12 (GPS) 42mm S/M MJEF4LS/A Dark Bronze Wholesale | CEB Wholesale");
+    assert.doesNotMatch(productPageTitle(listing), /195951374055/);
+  });
+
   it("keeps catalog qualifiers balanced when the name contains a stock model label", () => {
     const listing = { ...product, name: "Amazon Echo Dot Kids (newest model) - Dragon Model: B09B96PMLY", brand: "Amazon", model: "B09B96PMLY" };
     assert.equal(productHeading(listing), "Amazon Echo Dot Kids (B09B96PMLY)");

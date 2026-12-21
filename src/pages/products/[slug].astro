@@ -73,17 +73,10 @@ const leadDisplay = imageVariant(lead, "-1200");
 const socialImage = lead ? new URL(lead, Astro.site).href : "";
 ---
 {product && structured ? (
-  <Base fullTitle title={productPageTitle(product)} description={productMetaDescription(product)}>
+  <Base fullTitle title={productPageTitle(product)} description={productMetaDescription(product)} image={socialImage || undefined}>
     <Fragment slot="head">
       <script type="application/ld+json" set:html={jsonLd(structured.product)} />
       <script type="application/ld+json" set:html={jsonLd(structured.breadcrumb)} />
-      {socialImage && (
-        <>
-          <meta property="og:image" content={socialImage} />
-          <meta name="twitter:card" content="summary_large_image" />
-          <meta name="twitter:image" content={socialImage} />
-        </>
-      )}
     </Fragment>
     <section class="pdp" data-product-detail>
       <div class="pdp-wrap">

@@ -253,6 +253,22 @@ export async function applyInventorySnapshot(run: Query): Promise<void> {
     if (existing.has(group.id)) continue;
     await insertArchiveProduct(run, group, order, now, "archived");
   }
+  // Keep corrected archive identities on rows that were already stored.
+  for (const id of ["ceb-272", "ceb-1309"]) {
+    const group = archive.find((row) => row.id === id);
+    if (!group || !existing.has(id)) continue;
+    await run(
+      `UPDATE products SET name = $2, brand = $3, category = $4, model = $5, sku = $6, upc = $7,
+              source_title = $8, image = $9, updated_at = $10
+       WHERE id = $1`,
+      [id, group.name, group.brand, group.category, group.model, group.sku, group.upc, group.sourceTitle, publicImage(group.image), now],
+    );
+    await run(
+      `UPDATE source_rows SET source_title = $2, name = $3, brand = $4, category = $5, model = $6, sku = $7, upc = $8, image = $9
+       WHERE id = $1`,
+      [id, group.sourceTitle, group.name, group.brand, group.category, group.model, group.sku, group.upc, publicImage(group.image)],
+    );
+  }
   // Archive sales listings by changing visibility. Product content and quote history retain their IDs.
   await run(
     `UPDATE products SET visibility = 'archived', updated_at = $2
