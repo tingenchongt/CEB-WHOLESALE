@@ -5,10 +5,31 @@ import pg from "pg";
 
 export type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
 let pool: pg.Pool | undefined;
 let local: Promise<PGlite> | undefined;
 let ready: Promise<void> | undefined;
+
+function databaseUrl(): string {
+  return process.env.DATABASE_URL?.trim() ?? "";
+}
+
+function poolConfig(connectionString: string): pg.PoolConfig {
+  const config: pg.PoolConfig = { connectionString, max: 5 };
+  try {
+    const host = new URL(connectionString).hostname;
+    if (host.endsWith(".supabase.co") || host.endsWith(".pooler.supabase.com")) {
+      config.ssl = { rejectUnauthorized: true };
+    }
+  } catch {
+    // Keep the connection string unchanged when it is not a URL.
+  }
+  return config;
+}
+
+function getPool(): pg.Pool {
+  pool ??= new pg.Pool(poolConfig(databaseUrl()));
+  return pool;
+}
 
 async function localDatabase(): Promise<PGlite> {
   local ??= startLocal().catch((error: unknown) => {
@@ -24,9 +45,8 @@ async function startLocal(): Promise<PGlite> {
 }
 
 const query: Query = async (text, params = []) => {
-  if (databaseUrl !== "") {
-    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    const result = await pool.query(text, params);
+  if (databaseUrl() !== "") {
+    const result = await getPool().query(text, params);
     return result.rows;
   }
   const result = await (await localDatabase()).query(text, params);
@@ -53,9 +73,8 @@ export async function withTransaction<T>(task: (run: Query) => Promise<T>): Prom
 }
 
 async function transaction<T>(task: (run: Query) => Promise<T>): Promise<T> {
-  if (databaseUrl !== "") {
-    pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
-    const client = await pool.connect();
+  if (databaseUrl() !== "") {
+    const client = await getPool().connect();
     const run: Query = async (text, params = []) => (await client.query(text, params)).rows;
     try {
       await client.query("BEGIN");
@@ -98,9 +117,8 @@ function unquote(value: string): string {
   return trimmed;
 }
 
-/** Fill admin sign-in settings from .env when the process was started without them. */
+/** Fill database and admin settings from .env when the process was started without them. */
 async function loadLocalEnv(): Promise<void> {
-  if (process.env.ADMIN_EMAIL?.trim() && (process.env.ADMIN_PASSWORD ?? "").trim().length >= 12) return;
   let text = "";
   try {
     text = await readFile(path.join(process.cwd(), ".env"), "utf8");

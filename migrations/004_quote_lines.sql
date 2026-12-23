@@ -1,16 +1,16 @@
-ALTER TABLE quote_requests ADD COLUMN reference TEXT;
-ALTER TABLE quote_requests ADD COLUMN status TEXT DEFAULT 'new';
-ALTER TABLE quote_requests ADD COLUMN internal_note TEXT;
-ALTER TABLE quote_requests ADD COLUMN idempotency_key TEXT;
-ALTER TABLE quote_requests ADD COLUMN download_token TEXT;
-ALTER TABLE quote_requests ADD COLUMN updated_at TEXT;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS reference TEXT;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'new';
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS internal_note TEXT;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS download_token TEXT;
+ALTER TABLE quote_requests ADD COLUMN IF NOT EXISTS updated_at TEXT;
 
 UPDATE quote_requests SET status = 'new' WHERE status IS NULL;
 UPDATE quote_requests SET updated_at = created_at WHERE updated_at IS NULL;
 UPDATE quote_requests SET reference = 'QR-LEGACY-' || replace(id, '-', '') WHERE reference IS NULL;
 
-CREATE UNIQUE INDEX quote_requests_reference_uidx ON quote_requests (reference);
-CREATE UNIQUE INDEX quote_requests_idempotency_uidx ON quote_requests (idempotency_key);
+CREATE UNIQUE INDEX IF NOT EXISTS quote_requests_reference_uidx ON quote_requests (reference);
+CREATE UNIQUE INDEX IF NOT EXISTS quote_requests_idempotency_uidx ON quote_requests (idempotency_key);
 
 CREATE TABLE IF NOT EXISTS quote_request_items (
   id TEXT PRIMARY KEY,

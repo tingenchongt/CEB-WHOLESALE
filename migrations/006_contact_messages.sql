@@ -12,4 +12,4 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   updated_at TEXT NOT NULL
 );
 
-CREATE UNIQUE INDEX contact_messages_idempotency_uidx ON contact_messages (idempotency_key);
+CREATE UNIQUE INDEX IF NOT EXISTS contact_messages_idempotency_uidx ON contact_messages (idempotency_key);
