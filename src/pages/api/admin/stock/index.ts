@@ -2,18 +2,25 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { listStockRecords, receiveUnit, searchListings } from "../../../../lib/stock-records";
+import { listSerialGrid, receiveUnit, searchListings } from "../../../../lib/stock-records";
 
 export const GET: APIRoute = async ({ cookies, url }) => {
   const headers = privateNoStore();
   const admin = await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   const query = url.searchParams.get("q") ?? "";
-  const [records, listings] = await Promise.all([
-    listStockRecords(query),
+  const [grid, listings] = await Promise.all([
+    listSerialGrid({
+      q: query,
+      brand: url.searchParams.get("brand") ?? "",
+      status: url.searchParams.get("status") ?? "",
+      sort: url.searchParams.get("sort") ?? "date",
+      dir: url.searchParams.get("dir") ?? "desc",
+      page: Number(url.searchParams.get("page") ?? "1"),
+    }),
     query.trim().length >= 2 ? searchListings(query) : Promise.resolve([]),
   ]);
-  return new Response(JSON.stringify({ records, listings }), { status: 200, headers });
+  return new Response(JSON.stringify({ ...grid, listings }), { status: 200, headers });
 };
 
 export const POST: APIRoute = async ({ request, cookies }) => {

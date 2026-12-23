@@ -8,98 +8,106 @@ import { readSession } from "../../lib/auth";
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 ---
-<Base admin title="Stock records" description="CEB Wholesale stock records for website listings.">
+<Base admin title="Serial numbers" description="CEB Wholesale serial number database.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <meta slot="head" name="csrf-token" content={admin.csrf} />
   <AdminShell section="stock">
-    <section class="admin-stock" data-admin-stock>
-      <div class="admin-bar">
-        <div>
-          <p class="admin-kicker">Admin</p>
-          <h1>Stock records</h1>
+    <section class="serial-app" data-serial-grid>
+      <aside class="serial-views">
+        <p class="serial-kicker">Devices</p>
+        <button type="button" data-view="" aria-current="page">Grid view</button>
+        <div id="serial-view-list"></div>
+      </aside>
+      <div class="serial-main">
+        <header class="serial-bar">
+          <div>
+            <p class="serial-kicker">Admin</p>
+            <h1>Serial numbers</h1>
+          </div>
+          <button type="button" id="serial-add">Add</button>
+        </header>
+        <p class="serial-note">Serial numbers stay on this admin page. Customers do not see them.</p>
+        <p id="serial-notice" role="status" hidden></p>
+        <div class="serial-tools">
+          <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
+          <label>Status
+            <select id="serial-status">
+              <option value="">All statuses</option>
+              <option value="received">Received</option>
+              <option value="available">Available</option>
+              <option value="reserved">Reserved</option>
+              <option value="sold">Sold</option>
+              <option value="returned">Returned</option>
+              <option value="damaged">Damaged</option>
+              <option value="retired">Retired</option>
+            </select>
+          </label>
+          <label>Sort
+            <select id="serial-sort">
+              <option value="date-desc">Date newest</option>
+              <option value="date-asc">Date oldest</option>
+              <option value="serial-asc">Serial A–Z</option>
+              <option value="serial-desc">Serial Z–A</option>
+              <option value="brand-asc">Brand A–Z</option>
+              <option value="model-asc">Model A–Z</option>
+              <option value="cost-desc">Cost high–low</option>
+              <option value="cost-asc">Cost low–high</option>
+            </select>
+          </label>
+          <details class="serial-fields">
+            <summary>Hide fields</summary>
+            <label><input type="checkbox" data-field="status" checked /> Status</label>
+            <label><input type="checkbox" data-field="model" checked /> Model#</label>
+            <label><input type="checkbox" data-field="brand" checked /> Brand name</label>
+            <label><input type="checkbox" data-field="cost" checked /> Cost</label>
+            <label><input type="checkbox" data-field="date" checked /> Date/scan</label>
+            <label><input type="checkbox" data-field="scanner" checked /> Scanner</label>
+            <label><input type="checkbox" data-field="vendor" checked /> Vendor</label>
+            <label><input type="checkbox" data-field="sku" checked /> SKU</label>
+            <label><input type="checkbox" data-field="upc" checked /> UPC</label>
+          </details>
         </div>
-        <button type="button" id="stock-record">Record unit</button>
-      </div>
-      <p class="admin-private-note">Search a website listing by name, model, SKU, UPC, or CEB ID, then record the serial against that listing. Serials stay admin-only. Recording a unit does not change the listing quantity.</p>
-      <p id="stock-notice" role="status" hidden></p>
-      <div class="admin-filters">
-        <label>Find listing or serial<input id="stock-search" type="search" placeholder="Name, model, SKU, UPC, CEB ID, or serial" autocomplete="off" /></label>
-      </div>
-      <h2>Matching listings</h2>
-      <p id="stock-listing-count">Type at least 2 characters to find a listing.</p>
-      <div class="admin-scroll admin-scroll-short">
-        <table>
-          <thead>
-            <tr>
-              <th>Listing</th>
-              <th>CEB ID</th>
-              <th>Brand</th>
-              <th>Model</th>
-              <th>SKU</th>
-              <th>UPC</th>
-              <th>Listing stock <span class="admin-hidden-note">(hidden)</span></th>
-              <th>Recorded units <span class="admin-hidden-note">(hidden)</span></th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="stock-listings"></tbody>
-        </table>
-      </div>
-      <h2>Recorded units</h2>
-      <p id="stock-count">Loading stock records…</p>
-      <div class="admin-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Serial</th>
-              <th>Listing</th>
-              <th>CEB ID</th>
-              <th>Model</th>
-              <th>SKU</th>
-              <th>UPC</th>
-              <th>Status</th>
-              <th>Warehouse</th>
-              <th>Listing stock <span class="admin-hidden-note">(hidden)</span></th>
-              <th>Recorded</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="stock-rows"></tbody>
-        </table>
+        <div class="serial-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Serial Number</th>
+                <th data-field="status">Status</th>
+                <th data-field="model">Model#</th>
+                <th data-field="brand">Brand name</th>
+                <th data-field="cost">Cost</th>
+                <th data-field="date">Date/scan</th>
+                <th data-field="scanner">Scanner</th>
+                <th data-field="vendor">Vendor</th>
+                <th data-field="sku">SKU</th>
+                <th data-field="upc">UPC</th>
+              </tr>
+            </thead>
+            <tbody id="serial-rows"></tbody>
+          </table>
+        </div>
+        <footer class="serial-foot">
+          <span id="serial-count">Loading serial numbers…</span>
+          <span id="serial-cost"></span>
+          <span class="serial-pager">
+            <button type="button" id="serial-prev">Previous</button>
+            <span id="serial-page"></span>
+            <button type="button" id="serial-next">Next</button>
+          </span>
+        </footer>
       </div>
 
-      <dialog id="stock-dialog">
-        <form id="stock-form">
-          <h2>Record unit</h2>
-          <p id="stock-listing-label">Choose a listing first.</p>
+      <dialog id="serial-dialog">
+        <form id="serial-form">
+          <h2 id="serial-form-title">Add serial</h2>
+          <input type="hidden" name="id" />
           <input type="hidden" name="productId" />
-          <div class="admin-form-grid">
-            <label>Serial number<input name="serialNumber" required autocomplete="off" /></label>
-            <label>Warehouse<input name="warehouse" autocomplete="off" /></label>
-            <label>Bin<input name="binLocation" autocomplete="off" /></label>
-            <label>Condition<input name="condition" autocomplete="off" /></label>
-            <label>Supplier reference<input name="supplierReference" autocomplete="off" /></label>
-            <label>Purchase order<input name="purchaseOrderReference" autocomplete="off" /></label>
-          </div>
-          <label>Notes<textarea name="notes" rows="3"></textarea></label>
-          <p id="stock-form-error" role="alert" hidden></p>
-          <div class="admin-form-actions">
-            <button type="button" id="stock-cancel">Cancel</button>
-            <button type="submit" id="stock-save">Save record</button>
-          </div>
-        </form>
-      </dialog>
-
-      <dialog id="stock-detail">
-        <form id="stock-status-form">
-          <h2>Unit record</h2>
-          <div id="stock-detail-body" class="admin-notes"></div>
-          <div class="admin-form-grid">
+          <div class="serial-form-grid">
+            <label>Serial Number<input name="serialNumber" required autocomplete="off" /></label>
             <label>Status
               <select name="status">
-                <option value="received">Received</option>
                 <option value="available">Available</option>
+                <option value="received">Received</option>
                 <option value="reserved">Reserved</option>
                 <option value="sold">Sold</option>
                 <option value="returned">Returned</option>
@@ -107,14 +115,19 @@ if (!admin) return Astro.redirect("/admin-login/");
                 <option value="retired">Retired</option>
               </select>
             </label>
-            <label>Sales order<input name="salesOrderReference" autocomplete="off" /></label>
+            <label>Model#<input name="model" autocomplete="off" /></label>
+            <label>Brand name<input name="brand" autocomplete="off" /></label>
+            <label>Cost<input name="costUsd" inputmode="decimal" /></label>
+            <label>Date/scan<input name="scannedAt" type="date" /></label>
+            <label>Scanner<input name="scanner" autocomplete="off" /></label>
+            <label>Vendor<input name="supplierReference" autocomplete="off" /></label>
           </div>
-          <label>Notes<textarea name="notes" rows="3"></textarea></label>
-          <div id="stock-history" class="admin-notes"></div>
-          <p id="stock-detail-error" role="alert" hidden></p>
-          <div class="admin-form-actions">
-            <button type="button" id="stock-detail-cancel">Close</button>
-            <button type="submit" id="stock-status-save">Save status</button>
+          <label>Find listing<input id="serial-listing-search" type="search" placeholder="CEB ID, SKU, UPC, or name" autocomplete="off" /></label>
+          <div id="serial-listing-matches" class="serial-matches"></div>
+          <p id="serial-form-error" role="alert" hidden></p>
+          <div class="serial-form-actions">
+            <button type="button" id="serial-cancel">Cancel</button>
+            <button type="submit" id="serial-save">Save</button>
           </div>
         </form>
       </dialog>
@@ -122,47 +135,53 @@ if (!admin) return Astro.redirect("/admin-login/");
   </AdminShell>
 </Base>
 <script>
-  import { mountAdminStock } from "../../scripts/admin-stock";
-  mountAdminStock(document.querySelector<HTMLElement>("[data-admin-stock]"));
+  import { mountSerialGrid } from "../../scripts/admin-serial-grid";
+  mountSerialGrid(document.querySelector<HTMLElement>("[data-serial-grid]"));
 </script>
 <style>
-  .admin-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-  .admin-stock h1 { margin: 2px 0 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
-  .admin-stock h2 { margin: 18px 0 6px; font-size: 18px; font-weight: 600; }
-  .admin-bar, .admin-filters, .admin-form-actions { display: flex; align-items: center; gap: 10px; }
-  .admin-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
-  .admin-private-note { margin: 0 0 10px; color: #627071; font-size: 14px; }
-  .admin-stock button, .admin-stock input, .admin-stock select, .admin-stock textarea {
-    border: 1px solid #d5d9d3; border-radius: 8px; background: #fff; color: #182426; font: 13px/1.3 Manrope, Inter, sans-serif;
-  }
-  .admin-stock button { min-height: 34px; padding: 0 12px; cursor: pointer; }
-  #stock-record, #stock-save, #stock-status-save { background: #0171e2; border-color: #0171e2; color: #fff; }
-  .admin-filters { flex-wrap: wrap; margin: 8px 0; }
-  .admin-filters label, dialog label { display: grid; gap: 4px; color: #627071; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-  .admin-filters input { height: 36px; min-width: 320px; padding: 0 8px; }
-  #stock-listing-count, #stock-count, #stock-notice { margin: 8px 0; color: #627071; font-size: 13px; }
-  #stock-notice[data-tone="bad"] { color: #8a2b2b; }
-  #stock-notice[data-tone="ok"] { color: #1f6b3a; }
-  .admin-scroll { overflow: auto; max-height: calc(100svh - 420px); border: 1px solid #d9ddd6; border-radius: 12px; background: #fff; }
-  .admin-scroll-short { max-height: 240px; }
+  .serial-app { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; min-height: calc(100svh - 120px); }
+  .serial-kicker { margin: 0 0 8px; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .serial-views { border-right: 1px solid #e4e8e2; padding-right: 10px; }
+  .serial-views button { display: block; width: 100%; margin: 0 0 4px; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; color: #182426; text-align: left; font: 13px/1.3 Manrope, Inter, sans-serif; cursor: pointer; }
+  .serial-views button[aria-current="page"] { background: #e8f2fc; color: #0171e2; font-weight: 700; }
+  .serial-main h1 { margin: 0; font-size: 28px; font-weight: 500; letter-spacing: -0.04em; }
+  .serial-bar, .serial-tools, .serial-foot, .serial-form-actions, .serial-pager { display: flex; align-items: center; gap: 10px; }
+  .serial-bar { justify-content: space-between; margin-bottom: 6px; }
+  .serial-note, #serial-notice, #serial-count, #serial-cost { color: #627071; font-size: 13px; }
+  .serial-note { margin: 0 0 10px; }
+  #serial-notice[data-tone="bad"] { color: #8a2b2b; }
+  #serial-notice[data-tone="ok"] { color: #1f6b3a; }
+  .serial-tools { flex-wrap: wrap; margin-bottom: 10px; }
+  .serial-tools label, .serial-form-grid label, #serial-dialog > form > label { display: grid; gap: 4px; color: #627071; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .serial-app input, .serial-app select, .serial-app button, .serial-app summary { border: 1px solid #d5d9d3; border-radius: 8px; background: #fff; color: #182426; font: 13px/1.3 Manrope, Inter, sans-serif; }
+  .serial-app input, .serial-app select { height: 36px; padding: 0 8px; }
+  .serial-app button, .serial-fields summary { min-height: 34px; padding: 0 12px; cursor: pointer; }
+  #serial-add, #serial-save { background: #0171e2; border-color: #0171e2; color: #fff; }
+  #serial-search { min-width: 280px; }
+  .serial-fields { position: relative; }
+  .serial-fields summary { display: flex; align-items: center; list-style: none; }
+  .serial-fields[open] { padding-bottom: 8px; }
+  .serial-fields label { display: flex; align-items: center; gap: 6px; margin-top: 6px; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .serial-scroll { overflow: auto; max-height: calc(100svh - 280px); border: 1px solid #d9ddd6; background: #fff; }
   table { width: 100%; min-width: 1100px; border-collapse: collapse; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid #eef1ec; text-align: left; font-size: 13px; white-space: nowrap; color: #182426; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #eef1ec; border-right: 1px solid #f3f5f1; text-align: left; font-size: 13px; white-space: nowrap; color: #182426; }
   th { position: sticky; top: 0; z-index: 1; background: #f7f8f6; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #627071; }
-  .admin-hidden-note { font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #8b9490; }
-  td:nth-child(1), td:nth-child(2) { white-space: normal; }
-  dialog { width: min(760px, calc(100% - 24px)); border: 1px solid #d9ddd6; border-radius: 16px; padding: 20px; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f7fbff; }
+  .serial-foot { justify-content: space-between; margin-top: 10px; }
+  .serial-pager { margin-left: auto; }
+  dialog { width: min(720px, calc(100% - 24px)); border: 1px solid #d9ddd6; border-radius: 16px; padding: 20px; }
   dialog::backdrop { background: rgba(24, 36, 38, 0.45); }
   dialog h2 { margin: 0 0 12px; font-size: 22px; }
-  .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  dialog input, dialog select { height: 38px; padding: 8px; }
-  dialog textarea { min-height: 72px; padding: 8px; font: 13px/1.4 Manrope, Inter, sans-serif; }
-  dialog label { margin-top: 10px; }
-  .admin-notes { margin-top: 12px; color: #627071; font-size: 12px; }
-  .admin-notes p { margin: 0 0 4px; }
-  #stock-form-error, #stock-detail-error { color: #8a2b2b; }
-  .admin-form-actions { justify-content: flex-end; margin-top: 12px; }
-  @media (max-width: 720px) {
-    .admin-bar, .admin-form-grid { display: grid; }
-    .admin-filters input { width: 100%; min-width: 0; }
+  .serial-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #serial-dialog > form > label { margin-top: 10px; }
+  .serial-matches { display: grid; gap: 6px; margin-top: 8px; }
+  .serial-matches button { text-align: left; }
+  #serial-form-error { color: #8a2b2b; }
+  .serial-form-actions { justify-content: flex-end; margin-top: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    .serial-app, .serial-form-grid { grid-template-columns: 1fr; }
+    .serial-views { border-right: 0; border-bottom: 1px solid #e4e8e2; padding: 0 0 10px; }
   }
 </style>

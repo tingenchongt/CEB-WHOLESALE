@@ -31,6 +31,8 @@ export type StockRecord = {
   supplierReference: string | null;
   purchaseOrderReference: string | null;
   salesOrderReference: string | null;
+  costCents: number | null;
+  scanner: string | null;
   receivedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -160,6 +162,8 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
     supplier_reference: string | null;
     purchase_order_reference: string | null;
     sales_order_reference: string | null;
+    cost_cents: number | null;
+    scanner: string | null;
     received_at: string | null;
     created_at: string;
     updated_at: string;
@@ -174,7 +178,7 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
   }>(
     `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
             u.supplier_reference, u.purchase_order_reference, u.sales_order_reference,
-            u.received_at, u.created_at, u.updated_at,
+            u.cost_cents, u.scanner, u.received_at, u.created_at, u.updated_at,
             p.name, p.brand, p.model, p.sku, p.upc, p.stock_qty, p.visibility,
             ARRAY(
               SELECT s.stock FROM product_sources ps
@@ -191,6 +195,9 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
         OR COALESCE(p.sku, '') ILIKE $1
         OR COALESCE(p.upc, '') ILIKE $1
         OR COALESCE(u.warehouse, '') ILIKE $1
+        OR COALESCE(u.scanner, '') ILIKE $1
+        OR COALESCE(u.supplier_reference, '') ILIKE $1
+        OR COALESCE(p.brand, '') ILIKE $1
      ORDER BY u.created_at DESC, u.id DESC
      LIMIT 200`,
     [like],
@@ -206,6 +213,8 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
     supplierReference: row.supplier_reference,
     purchaseOrderReference: row.purchase_order_reference,
     salesOrderReference: row.sales_order_reference,
+    costCents: row.cost_cents == null ? null : Number(row.cost_cents),
+    scanner: row.scanner,
     receivedAt: row.received_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -253,32 +262,209 @@ export async function listUnitEvents(unitId: string): Promise<StockEvent[]> {
   }));
 }
 
+const GRID_SORT: Record<string, string> = {
+  serial: "u.serial_number",
+  status: "u.status",
+  model: "p.model",
+  brand: "p.brand",
+  cost: "u.cost_cents",
+  date: "COALESCE(u.received_at, u.created_at)",
+  scanner: "u.scanner",
+  vendor: "u.supplier_reference",
+};
+
+function scanStamp(value: string | null, fallback: string): string {
+  if (!value) return fallback;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T12:00:00.000Z`;
+  return Number.isNaN(Date.parse(value)) ? fallback : new Date(value).toISOString();
+}
+
+function dollarsToCents(value: unknown): number | null | { error: string } {
+  if (value == null || value === "") return null;
+  const text = String(value).trim().replace(/[$,]/g, "");
+  if (!text) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) return { error: "Enter cost as dollars, for example 120.00." };
+  return Math.round(Number(text) * 100);
+}
+
+export type SerialGridQuery = {
+  q?: string;
+  brand?: string;
+  status?: string;
+  sort?: string;
+  dir?: string;
+  page?: number;
+};
+
+export async function listSerialGrid(query: SerialGridQuery): Promise<{
+  rows: StockRecord[];
+  total: number;
+  costCents: number;
+  page: number;
+  pageSize: number;
+  views: Array<{ brand: string; count: number }>;
+}> {
+  const pageSize = 100;
+  const page = Math.max(1, Number(query.page) || 1);
+  const needle = (query.q ?? "").trim();
+  const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
+  const brand = (query.brand ?? "").trim() || null;
+  const status = (query.status ?? "").trim() || null;
+  const sortKey = GRID_SORT[query.sort ?? ""] ? (query.sort as string) : "date";
+  const direction = query.dir === "asc" ? "ASC" : "DESC";
+  const where = `WHERE ($1::text IS NULL
+        OR u.serial_number ILIKE $1
+        OR u.product_id ILIKE $1
+        OR p.name ILIKE $1
+        OR COALESCE(p.model, '') ILIKE $1
+        OR COALESCE(p.sku, '') ILIKE $1
+        OR COALESCE(p.upc, '') ILIKE $1
+        OR COALESCE(p.brand, '') ILIKE $1
+        OR COALESCE(u.scanner, '') ILIKE $1
+        OR COALESCE(u.supplier_reference, '') ILIKE $1
+        OR COALESCE(u.status, '') ILIKE $1)
+      AND ($2::text IS NULL OR p.brand = $2)
+      AND ($3::text IS NULL OR u.status = $3)`;
+  const totals = await sql<{ total: number | string; cost_cents: number | string | null }>(
+    `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
+     FROM inventory_units u
+     JOIN products p ON p.id = u.product_id
+     ${where}`,
+    [like, brand, status],
+  );
+  const rows = await sql<{
+    id: string;
+    product_id: string;
+    serial_number: string;
+    status: UnitStatus;
+    condition: string | null;
+    warehouse: string | null;
+    bin_location: string | null;
+    supplier_reference: string | null;
+    purchase_order_reference: string | null;
+    sales_order_reference: string | null;
+    cost_cents: number | null;
+    scanner: string | null;
+    received_at: string | null;
+    created_at: string;
+    updated_at: string;
+    name: string;
+    brand: string;
+    model: string | null;
+    sku: string | null;
+    upc: string | null;
+    stock_qty: number | null;
+    visibility: "visible" | "archived";
+    source_stocks: Array<number | string> | null;
+  }>(
+    `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
+            u.supplier_reference, u.purchase_order_reference, u.sales_order_reference,
+            u.cost_cents, u.scanner, u.received_at, u.created_at, u.updated_at,
+            p.name, p.brand, p.model, p.sku, p.upc, p.stock_qty, p.visibility,
+            ARRAY(
+              SELECT s.stock FROM product_sources ps
+              JOIN source_rows s ON s.id = ps.source_id
+              WHERE ps.product_id = p.id
+            ) AS source_stocks
+     FROM inventory_units u
+     JOIN products p ON p.id = u.product_id
+     ${where}
+     ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
+     LIMIT $4 OFFSET $5`,
+    [like, brand, status, pageSize, (page - 1) * pageSize],
+  );
+  const views = await sql<{ brand: string; count: number | string }>(
+    `SELECT p.brand, COUNT(*) AS count
+     FROM inventory_units u
+     JOIN products p ON p.id = u.product_id
+     GROUP BY p.brand
+     ORDER BY p.brand`,
+  );
+  return {
+    rows: rows.map((row) => ({
+      id: row.id,
+      productId: row.product_id,
+      serialNumber: row.serial_number,
+      status: row.status,
+      condition: row.condition,
+      warehouse: row.warehouse,
+      binLocation: row.bin_location,
+      supplierReference: row.supplier_reference,
+      purchaseOrderReference: row.purchase_order_reference,
+      salesOrderReference: row.sales_order_reference,
+      costCents: row.cost_cents == null ? null : Number(row.cost_cents),
+      scanner: row.scanner,
+      receivedAt: row.received_at,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      name: row.name,
+      brand: row.brand,
+      model: row.model,
+      sku: row.sku,
+      upc: row.upc,
+      listingStock: listingStock(row.stock_qty, row.source_stocks),
+      visibility: row.visibility,
+    })),
+    total: Number(totals[0]?.total ?? 0),
+    costCents: Number(totals[0]?.cost_cents ?? 0),
+    page,
+    pageSize,
+    views: views.map((row) => ({ brand: row.brand, count: Number(row.count) })),
+  };
+}
+
 export async function receiveUnit(input: {
   productId?: unknown;
+  model?: unknown;
+  brand?: unknown;
   serialNumber?: unknown;
   warehouse?: unknown;
   condition?: unknown;
   binLocation?: unknown;
   supplierReference?: unknown;
   purchaseOrderReference?: unknown;
+  costUsd?: unknown;
+  scanner?: unknown;
+  scannedAt?: unknown;
+  status?: unknown;
   notes?: unknown;
 }, admin: AdminActor): Promise<{ error: string } | { record: StockRecord }> {
-  const productId = textOrNull(input.productId) ?? "";
+  let productId = textOrNull(input.productId) ?? "";
+  const model = textOrNull(input.model);
+  const brand = textOrNull(input.brand);
   const serialNumber = textOrNull(input.serialNumber) ?? "";
   const warehouse = textOrNull(input.warehouse);
   const condition = textOrNull(input.condition);
   const binLocation = textOrNull(input.binLocation);
   const supplierReference = textOrNull(input.supplierReference);
   const purchaseOrderReference = textOrNull(input.purchaseOrderReference);
+  const scanner = textOrNull(input.scanner) ?? admin.email.split("@")[0] ?? admin.email;
+  const scannedAt = textOrNull(input.scannedAt);
+  const status = textOrNull(input.status) ?? "available";
   const notes = textOrNull(input.notes);
-  if (!productId) return { error: "Choose a website listing before recording a unit." };
+  const cost = dollarsToCents(input.costUsd);
+  if (cost && typeof cost === "object") return cost;
+  if (!productId && model) {
+    const matches = await sql<{ id: string }>(
+      `SELECT id FROM products
+       WHERE model = $1 AND ($2::text IS NULL OR brand = $2)
+       ORDER BY id
+       LIMIT 3`,
+      [model, brand],
+    );
+    if (matches.length === 1) productId = matches[0]?.id ?? "";
+    else if (matches.length > 1) return { error: "More than one listing uses that model. Choose the listing." };
+  }
+  if (!productId) return { error: "Enter a model that matches one listing, or choose the listing." };
   if (!serialNumber) return { error: "Enter the serial number." };
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
+  if (!isStatus(status)) return { error: "Choose a valid status." };
   if ((warehouse?.length ?? 0) > 120 || (binLocation?.length ?? 0) > 120) return { error: "Warehouse or bin is too long." };
   if ((condition?.length ?? 0) > 80) return { error: "Condition is too long." };
   if ((supplierReference?.length ?? 0) > 120 || (purchaseOrderReference?.length ?? 0) > 120) {
-    return { error: "Supplier or purchase order reference is too long." };
+    return { error: "Vendor or purchase order reference is too long." };
   }
+  if (scanner.length > 80) return { error: "Scanner name is too long." };
   if ((notes?.length ?? 0) > 500) return { error: "Notes are too long." };
 
   try {
@@ -291,19 +477,20 @@ export async function receiveUnit(input: {
       );
       if (duplicate[0]) throw new Error("That serial number is already recorded.");
       const now = stamp();
+      const scanned = scanStamp(scannedAt, now);
       const id = randomUUID();
       await run(
         `INSERT INTO inventory_units (
            id, product_id, serial_number, status, condition, warehouse, bin_location,
-           supplier_reference, purchase_order_reference, received_at, created_at, updated_at
-         ) VALUES ($1, $2, $3, 'available', $4, $5, $6, $7, $8, $9, $9, $9)`,
-        [id, productId, serialNumber, condition, warehouse, binLocation, supplierReference, purchaseOrderReference, now],
+           supplier_reference, purchase_order_reference, cost_cents, scanner, received_at, created_at, updated_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13)`,
+        [id, productId, serialNumber, status, condition, warehouse, binLocation, supplierReference, purchaseOrderReference, cost, scanner, scanned, now],
       );
       await run(
         `INSERT INTO inventory_unit_events (
            id, unit_id, event_type, previous_status, new_status, actor_reference, notes, created_at
-         ) VALUES ($1, $2, 'receive', NULL, 'available', $3, $4, $5)`,
-        [randomUUID(), id, admin.email, notes ?? "Received in website admin", now],
+         ) VALUES ($1, $2, 'receive', NULL, $3, $4, $5, $6)`,
+        [randomUUID(), id, status, admin.email, notes ?? "Received in website admin", now],
       );
       return id;
     });
@@ -322,13 +509,24 @@ export async function receiveUnit(input: {
 export async function updateUnitStatus(unitId: string, input: {
   status?: unknown;
   salesOrderReference?: unknown;
+  supplierReference?: unknown;
+  costUsd?: unknown;
+  scanner?: unknown;
+  scannedAt?: unknown;
   notes?: unknown;
 }, admin: AdminActor): Promise<{ error: string } | { record: StockRecord; events: StockEvent[] }> {
   const status = textOrNull(input.status) ?? "";
   const salesOrderReference = textOrNull(input.salesOrderReference);
+  const supplierReference = textOrNull(input.supplierReference);
+  const scanner = textOrNull(input.scanner);
+  const scannedAt = textOrNull(input.scannedAt);
   const notes = textOrNull(input.notes);
+  const cost = dollarsToCents(input.costUsd);
+  if (cost && typeof cost === "object") return cost;
   if (!isStatus(status)) return { error: "Choose a valid status." };
   if ((salesOrderReference?.length ?? 0) > 120) return { error: "Sales order reference is too long." };
+  if ((supplierReference?.length ?? 0) > 120) return { error: "Vendor is too long." };
+  if ((scanner?.length ?? 0) > 80) return { error: "Scanner name is too long." };
   if ((notes?.length ?? 0) > 500) return { error: "Notes are too long." };
 
   try {
@@ -339,17 +537,19 @@ export async function updateUnitStatus(unitId: string, input: {
       );
       const current = rows[0];
       if (!current) throw new Error("Unit not found.");
-      if (current.status === status && salesOrderReference == null && notes == null) {
-        throw new Error("No status change to save.");
-      }
       const now = stamp();
+      const scanned = scannedAt ? scanStamp(scannedAt, now) : null;
       await run(
         `UPDATE inventory_units
          SET status = $2,
              sales_order_reference = COALESCE($3, sales_order_reference),
-             updated_at = $4
+             supplier_reference = COALESCE($4, supplier_reference),
+             cost_cents = COALESCE($5, cost_cents),
+             scanner = COALESCE($6, scanner),
+             received_at = COALESCE($7, received_at),
+             updated_at = $8
          WHERE id = $1`,
-        [unitId, status, salesOrderReference, now],
+        [unitId, status, salesOrderReference, supplierReference, cost, scanner, scanned, now],
       );
       await run(
         `INSERT INTO inventory_unit_events (

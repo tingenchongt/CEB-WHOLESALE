@@ -14,7 +14,7 @@ process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { listStockRecords, listUnitEvents, receiveUnit, searchListings, updateUnitStatus } = await import("./stock-records.ts");
+const { listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, updateUnitStatus } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -71,6 +71,13 @@ describe("stock records", () => {
     const product = adminRows.find((row) => row.id === "ceb-1316");
     assert.equal(product?.recordedUnits, 1);
     assert.equal(product?.availableUnits, 0);
+
+    const grid = await listSerialGrid({ q: "00PS5TEST01", sort: "serial", dir: "asc" });
+    assert.equal(grid.total, 1);
+    assert.equal(grid.rows[0]?.serialNumber, "00PS5TEST01");
+    assert.equal(grid.rows[0]?.model, "1000031652");
+    assert.equal(grid.rows[0]?.brand, "Sony");
+    assert.equal(grid.views.some((view) => view.brand === "Sony"), true);
   });
 
   it("rejects a serial for a listing that does not exist", async () => {

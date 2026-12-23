@@ -1,0 +1,1 @@
+ALTER TABLE inventory_units ADD COLUMN IF NOT EXISTS scanner TEXT;
