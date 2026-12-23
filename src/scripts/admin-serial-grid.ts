@@ -14,12 +14,25 @@ type SerialRow = {
   upc: string | null;
 };
 
-type Listing = { id: string; name: string; brand: string; model: string | null; sku: string | null };
+type Draft = {
+  serialNumber: string;
+  status: string;
+  model: string;
+  brand: string;
+  costUsd: string;
+  scannedAt: string;
+  scanner: string;
+  vendor: string;
+};
 
+const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+type Column = (typeof COLUMNS)[number];
 const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
+const EMPTY_ROWS = 16;
 
 function text(value: string | null | undefined): string {
-  return value == null || value === "" ? "" : value;
+  return value == null ? "" : value;
 }
 
 function money(cents: number | null): string {
@@ -29,9 +42,20 @@ function money(cents: number | null): string {
 
 function scanDate(value: string | null): string {
   if (!value) return "";
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return `${Number(match[2])}/${Number(match[3])}/${match[1]}`;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", year: "numeric" }).format(date);
+}
+
+function dateInput(value: string | null): string {
+  const match = (value ?? "").match(/^(\d{4}-\d{2}-\d{2})/);
+  return match?.[1] ?? "";
+}
+
+function emptyDraft(): Draft {
+  return { serialNumber: "", status: "available", model: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "" };
 }
 
 export function mountSerialGrid(root: HTMLElement | null): () => void {
@@ -48,20 +72,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const prev = root.querySelector<HTMLButtonElement>("#serial-prev");
   const next = root.querySelector<HTMLButtonElement>("#serial-next");
   const notice = root.querySelector<HTMLElement>("#serial-notice");
-  const dialog = root.querySelector<HTMLDialogElement>("#serial-dialog");
-  const form = root.querySelector<HTMLFormElement>("#serial-form");
-  const formError = root.querySelector<HTMLElement>("#serial-form-error");
-  const listingSearch = root.querySelector<HTMLInputElement>("#serial-listing-search");
-  const listingMatches = root.querySelector<HTMLElement>("#serial-listing-matches");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !dialog || !form || !listingSearch || !listingMatches) {
-    return () => {};
-  }
+  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next) return () => {};
 
   let brand = "";
   let page = 1;
   let pages = 1;
-  let editing: SerialRow | null = null;
+  let rows: SerialRow[] = [];
+  let drafts: Draft[] = Array.from({ length: EMPTY_ROWS }, emptyDraft);
   let timer = 0;
+  let loadId = 0;
+  let saving = false;
+  let active: { row: number; col: number } | null = null;
 
   const showNotice = (message: string, bad = false) => {
     if (!notice) return;
@@ -70,17 +91,61 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     notice.dataset.tone = bad ? "bad" : "ok";
   };
 
+  const fieldName = (column: Column): keyof Draft | null => {
+    if (column === "serial") return "serialNumber";
+    if (column === "cost") return "costUsd";
+    if (column === "date") return "scannedAt";
+    if (column === "vendor") return "vendor";
+    if (column === "status" || column === "model" || column === "brand" || column === "scanner") return column;
+    return null;
+  };
+
+  const savedValue = (row: SerialRow, column: Column): string => {
+    if (column === "serial") return row.serialNumber;
+    if (column === "status") return row.status;
+    if (column === "model") return text(row.model);
+    if (column === "brand") return row.brand;
+    if (column === "cost") return money(row.costCents);
+    if (column === "date") return scanDate(row.receivedAt ?? row.createdAt);
+    if (column === "scanner") return text(row.scanner);
+    if (column === "vendor") return text(row.supplierReference);
+    if (column === "sku") return text(row.sku);
+    return text(row.upc);
+  };
+
+  const draftValue = (draft: Draft, column: Column): string => {
+    if (column === "serial") return draft.serialNumber;
+    if (column === "status") return draft.status;
+    if (column === "model") return draft.model;
+    if (column === "brand") return draft.brand;
+    if (column === "cost") return draft.costUsd;
+    if (column === "date") return draft.scannedAt;
+    if (column === "scanner") return draft.scanner;
+    if (column === "vendor") return draft.vendor;
+    return "";
+  };
+
   const applyFields = () => {
     for (const field of FIELDS) {
       const shown = root.querySelector<HTMLInputElement>(`input[data-field="${field}"]`)?.checked ?? true;
       root.querySelectorAll<HTMLElement>(`[data-field="${field}"]`).forEach((node) => {
-        if (node instanceof HTMLInputElement) return;
+        if (node instanceof HTMLInputElement && node.type === "checkbox") return;
         node.hidden = !shown;
       });
     }
   };
 
+  const visibleColumns = () => COLUMNS.filter((column) => {
+    if (column === "serial") return true;
+    const box = root.querySelector<HTMLInputElement>(`input[data-field="${column}"]`);
+    return box?.checked ?? true;
+  });
+
   const renderViews = (views: Array<{ brand: string; count: number }>) => {
+    const signature = views.map((view) => `${view.brand}:${view.count}`).join("|");
+    if (viewList.dataset.signature === signature && viewList.dataset.brand === brand) return;
+    viewList.dataset.signature = signature;
+    viewList.dataset.brand = brand;
     viewList.replaceChildren();
     for (const view of views) {
       const button = document.createElement("button");
@@ -90,47 +155,230 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       button.addEventListener("click", () => {
         brand = view.brand;
         page = 1;
-        root.querySelector('.serial-views > button')?.removeAttribute("aria-current");
         void load();
       });
       viewList.append(button);
     }
-    const all = root.querySelector<HTMLButtonElement>('.serial-views > button');
+    const all = root.querySelector<HTMLButtonElement>(".serial-views > button");
     if (all) {
       if (brand === "") all.setAttribute("aria-current", "page");
       else all.removeAttribute("aria-current");
     }
   };
 
-  const renderRows = (rows: SerialRow[]) => {
-    body.replaceChildren();
-    for (const row of rows) {
+  const cellEditor = (column: Column, value: string): HTMLInputElement | HTMLSelectElement => {
+    if (column === "status") {
+      const select = document.createElement("select");
+      for (const item of STATUSES) select.append(new Option(item, item, false, item === value));
+      return select;
+    }
+    const input = document.createElement("input");
+    input.value = column === "date" ? dateInput(value) || value : value.replace(/^\$/, "").replace(/,/g, "");
+    input.autocomplete = "off";
+    if (column === "date") input.type = "date";
+    if (column === "cost") input.inputMode = "decimal";
+    return input;
+  };
+
+  const paint = () => {
+    const fragment = document.createDocumentFragment();
+    const columns = visibleColumns();
+    rows.forEach((row, rowIndex) => {
       const tr = document.createElement("tr");
-      const values: Array<[string | null, string]> = [
-        [null, row.serialNumber],
-        ["status", row.status],
-        ["model", text(row.model)],
-        ["brand", row.brand],
-        ["cost", money(row.costCents)],
-        ["date", scanDate(row.receivedAt ?? row.createdAt)],
-        ["scanner", text(row.scanner)],
-        ["vendor", text(row.supplierReference)],
-        ["sku", text(row.sku)],
-        ["upc", text(row.upc)],
-      ];
-      for (const [field, value] of values) {
+      tr.dataset.kind = "saved";
+      tr.dataset.index = String(rowIndex);
+      const num = document.createElement("td");
+      num.className = "serial-rownum";
+      num.textContent = String((page - 1) * 100 + rowIndex + 1);
+      tr.append(num);
+      for (const column of columns) {
         const td = document.createElement("td");
-        if (field) td.dataset.field = field;
-        td.textContent = value;
+        td.dataset.col = column;
+        if (column !== "serial") td.dataset.field = column;
+        const span = document.createElement("span");
+        span.textContent = savedValue(row, column);
+        td.append(span);
         tr.append(td);
       }
-      tr.addEventListener("click", () => openForm(row));
-      body.append(tr);
-    }
+      fragment.append(tr);
+    });
+    drafts.forEach((draft, draftIndex) => {
+      const tr = document.createElement("tr");
+      tr.className = "serial-draft";
+      tr.dataset.kind = "draft";
+      tr.dataset.index = String(draftIndex);
+      const num = document.createElement("td");
+      num.className = "serial-rownum";
+      num.textContent = String(rows.length + draftIndex + 1);
+      tr.append(num);
+      for (const column of columns) {
+        const td = document.createElement("td");
+        td.dataset.col = column;
+        if (column !== "serial") td.dataset.field = column;
+        const span = document.createElement("span");
+        span.textContent = draftValue(draft, column);
+        td.append(span);
+        tr.append(td);
+      }
+      fragment.append(tr);
+    });
+    body.replaceChildren(fragment);
     applyFields();
+    if (active) focusCell(active.row, active.col, false);
+  };
+
+  const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row < rows.length ? row : row - rows.length}"][data-kind="${row < rows.length ? "saved" : "draft"}"]`);
+
+  const focusCell = (row: number, col: number, edit: boolean) => {
+    const columns = visibleColumns();
+    const column = columns[col];
+    const tr = rowElement(row);
+    const td = column ? tr?.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`) : null;
+    if (!td || !column) return;
+    body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+    td.classList.add("serial-active");
+    active = { row, col };
+    if (!edit) return;
+    const editable = row >= rows.length || !["sku", "upc", "model", "brand", "serial"].includes(column);
+    if (!editable) return;
+    const current = row < rows.length ? savedValue(rows[row]!, column) : draftValue(drafts[row - rows.length]!, column);
+    const editor = cellEditor(column, current);
+    td.replaceChildren(editor);
+    editor.focus();
+    if (editor instanceof HTMLInputElement) editor.select();
+    const commit = (move: "down" | "right" | "none") => {
+      const value = editor.value;
+      void saveCell(row, column, value).then(() => {
+        if (move === "down") focusCell(Math.min(row + 1, rows.length + drafts.length - 1), col, true);
+        else if (move === "right") focusCell(row, Math.min(col + 1, columns.length - 1), true);
+      });
+    };
+    editor.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        commit("down");
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        commit(event.shiftKey ? "none" : "right");
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        paint();
+      }
+    });
+    editor.addEventListener("blur", () => {
+      window.setTimeout(() => {
+        if (td.contains(document.activeElement)) return;
+        void saveCell(row, column, editor.value);
+      }, 0);
+    });
+  };
+
+  const saveCell = async (row: number, column: Column, value: string) => {
+    if (saving) return;
+    saving = true;
+    try {
+      await saveCellNow(row, column, value);
+    } finally {
+      saving = false;
+    }
+  };
+
+  const saveCellNow = async (row: number, column: Column, value: string) => {
+    if (row < rows.length) {
+      const current = rows[row];
+      if (!current) return;
+      const key = fieldName(column);
+      if (!key || column === "serial" || column === "model" || column === "brand") {
+        paint();
+        return;
+      }
+      const nextValue = value.trim();
+      const previous = column === "cost"
+        ? (current.costCents == null ? "" : (current.costCents / 100).toFixed(2))
+        : column === "date"
+          ? dateInput(current.receivedAt ?? current.createdAt)
+          : savedValue(current, column);
+      if (nextValue === previous || (column === "cost" && nextValue === previous)) {
+        paint();
+        return;
+      }
+      const tr = rowElement(row);
+      tr?.classList.add("serial-saving");
+      const response = await fetch(`/api/admin/stock/${encodeURIComponent(current.id)}/`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({
+          csrf,
+          status: column === "status" ? nextValue : current.status,
+          costUsd: column === "cost" ? nextValue : (current.costCents == null ? "" : (current.costCents / 100).toFixed(2)),
+          scannedAt: column === "date" ? nextValue : dateInput(current.receivedAt ?? current.createdAt),
+          scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
+          supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
+        }),
+      });
+      const payload = await response.json() as { error?: string; record?: SerialRow };
+      if (!response.ok || !payload.record) {
+        showNotice(payload.error ?? "That cell could not be saved.", true);
+        paint();
+        return;
+      }
+      rows[row] = payload.record;
+      paint();
+      return;
+    }
+
+    const draft = drafts[row - rows.length];
+    const key = fieldName(column);
+    if (!draft || !key) return;
+    draft[key] = value.trim();
+    if (!draft.serialNumber || !draft.model) {
+      paint();
+      return;
+    }
+    const tr = rowElement(row);
+    tr?.classList.add("serial-saving");
+    const response = await fetch("/api/admin/stock/", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        csrf,
+        serialNumber: draft.serialNumber,
+        status: draft.status || "available",
+        model: draft.model,
+        brand: draft.brand,
+        costUsd: draft.costUsd,
+        scannedAt: draft.scannedAt,
+        scanner: draft.scanner,
+        supplierReference: draft.vendor,
+      }),
+    });
+    const payload = await response.json() as { error?: string; record?: SerialRow };
+    if (!response.ok || !payload.record) {
+      showNotice(payload.error ?? "That row could not be saved.", true);
+      paint();
+      return;
+    }
+    const draftIndex = row - rows.length;
+    rows.push(payload.record);
+    drafts.splice(draftIndex, 1);
+    if (drafts.length < EMPTY_ROWS) drafts.push(emptyDraft());
+    showNotice(`Saved serial ${payload.record.serialNumber}.`);
+    paint();
+    void refreshTotals();
+  };
+
+  const refreshTotals = async () => {
+    const params = new URLSearchParams({ q: search.value.trim(), brand, status: status.value, page: String(page) });
+    const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
+    if (!response.ok) return;
+    const payload = await response.json() as { total?: number; costCents?: number; views?: Array<{ brand: string; count: number }> };
+    renderViews(payload.views ?? []);
+    count.textContent = `${(payload.total ?? 0).toLocaleString("en-US")} devices`;
+    cost.textContent = money(payload.costCents ?? 0);
   };
 
   const load = async () => {
+    const requestId = ++loadId;
     const [sortKey, dir] = sort.value.split("-");
     const params = new URLSearchParams({
       q: search.value.trim(),
@@ -141,6 +389,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       page: String(page),
     });
     const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
+    if (requestId !== loadId) return;
     if (!response.ok) {
       showNotice("Serial numbers could not be loaded.", true);
       return;
@@ -149,16 +398,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       rows?: SerialRow[];
       total?: number;
       costCents?: number;
-      page?: number;
       pageSize?: number;
       views?: Array<{ brand: string; count: number }>;
     };
+    if (requestId !== loadId) return;
+    rows = payload.rows ?? [];
     const total = payload.total ?? 0;
     const pageSize = payload.pageSize ?? 100;
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
     renderViews(payload.views ?? []);
-    renderRows(payload.rows ?? []);
+    paint();
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
     pageLabel.textContent = `Page ${page} of ${pages}`;
@@ -166,113 +416,38 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     next.disabled = page >= pages;
   };
 
-  const openForm = (row: SerialRow | null) => {
-    editing = row;
-    form.reset();
-    const title = root.querySelector("#serial-form-title");
-    if (title) title.textContent = row ? "Edit serial" : "Add serial";
-    const set = (name: string, value: string) => {
-      const input = form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
-      if (input) input.value = value;
-    };
-    set("id", row?.id ?? "");
-    set("productId", row?.productId ?? "");
-    set("serialNumber", row?.serialNumber ?? "");
-    set("status", row?.status ?? "available");
-    set("model", row?.model ?? "");
-    set("brand", row?.brand ?? "");
-    set("costUsd", row?.costCents == null ? "" : (row.costCents / 100).toFixed(2));
-    set("scannedAt", (row?.receivedAt ?? "").slice(0, 10));
-    set("scanner", row?.scanner ?? "");
-    set("supplierReference", row?.supplierReference ?? "");
-    const serialInput = form.querySelector<HTMLInputElement>('[name="serialNumber"]');
-    if (serialInput) serialInput.readOnly = Boolean(row);
-    listingSearch.value = "";
-    listingMatches.replaceChildren();
-    if (formError) formError.hidden = true;
-    dialog.showModal();
-  };
+  body.addEventListener("mousedown", (event) => {
+    const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
+    const tr = td?.parentElement as HTMLTableRowElement | null;
+    if (!td || !tr) return;
+    const kind = tr.dataset.kind;
+    const index = Number(tr.dataset.index);
+    const row = kind === "draft" ? rows.length + index : index;
+    const col = visibleColumns().indexOf(td.dataset.col as Column);
+    if (col < 0) return;
+    event.preventDefault();
+    focusCell(row, col, true);
+  });
 
-  const findListings = async () => {
-    const query = listingSearch.value.trim();
-    listingMatches.replaceChildren();
-    if (query.length < 2) return;
-    const response = await fetch(`/api/admin/stock/?q=${encodeURIComponent(query)}`, { headers: { accept: "application/json" } });
-    if (!response.ok) return;
-    const payload = await response.json() as { listings?: Listing[] };
-    for (const listing of payload.listings ?? []) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = `${listing.name} · ${listing.id} · ${listing.model ?? "no model"}`;
-      button.addEventListener("click", () => {
-        const productId = form.querySelector<HTMLInputElement>('[name="productId"]');
-        const model = form.querySelector<HTMLInputElement>('[name="model"]');
-        const brandInput = form.querySelector<HTMLInputElement>('[name="brand"]');
-        if (productId) productId.value = listing.id;
-        if (model) model.value = listing.model ?? "";
-        if (brandInput) brandInput.value = listing.brand;
-        listingMatches.replaceChildren();
-      });
-      listingMatches.append(button);
-    }
-  };
-
-  root.querySelector('.serial-views > button')?.addEventListener("click", () => {
+  root.querySelector(".serial-views > button")?.addEventListener("click", () => {
     brand = "";
     page = 1;
     void load();
   });
   search.addEventListener("input", () => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => { page = 1; void load(); }, 180);
+    timer = window.setTimeout(() => { page = 1; void load(); }, 220);
   });
   status.addEventListener("change", () => { page = 1; void load(); });
   sort.addEventListener("change", () => { page = 1; void load(); });
   prev.addEventListener("click", () => { page -= 1; void load(); });
   next.addEventListener("click", () => { page += 1; void load(); });
-  root.querySelector("#serial-add")?.addEventListener("click", () => openForm(null));
-  root.querySelector("#serial-cancel")?.addEventListener("click", () => dialog.close());
-  listingSearch.addEventListener("input", () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => { void findListings(); }, 180);
+  root.querySelector("#serial-add")?.addEventListener("click", () => {
+    focusCell(rows.length, 0, true);
+    rowElement(rows.length)?.scrollIntoView({ block: "nearest" });
   });
   root.querySelectorAll<HTMLInputElement>("input[data-field]").forEach((input) => {
-    input.addEventListener("change", applyFields);
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (formError) formError.hidden = true;
-    const data = new FormData(form);
-    const id = String(data.get("id") ?? "");
-    const payload = {
-      csrf,
-      productId: String(data.get("productId") ?? ""),
-      serialNumber: String(data.get("serialNumber") ?? ""),
-      status: String(data.get("status") ?? ""),
-      model: String(data.get("model") ?? ""),
-      brand: String(data.get("brand") ?? ""),
-      costUsd: String(data.get("costUsd") ?? ""),
-      scannedAt: String(data.get("scannedAt") ?? ""),
-      scanner: String(data.get("scanner") ?? ""),
-      supplierReference: String(data.get("supplierReference") ?? ""),
-    };
-    const response = await fetch(id ? `/api/admin/stock/${encodeURIComponent(id)}/` : "/api/admin/stock/", {
-      method: id ? "PATCH" : "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const result = await response.json() as { error?: string };
-    if (!response.ok) {
-      if (formError) {
-        formError.hidden = false;
-        formError.textContent = result.error ?? "The serial could not be saved.";
-      }
-      return;
-    }
-    dialog.close();
-    showNotice(id ? `Updated serial ${payload.serialNumber}.` : `Saved serial ${payload.serialNumber}.`);
-    await load();
+    input.addEventListener("change", () => paint());
   });
 
   void load();
