@@ -13,6 +13,8 @@ type Product = {
   image: string;
   priceUsd: string | null;
   stockQty: number | null;
+  recordedUnits: number;
+  availableUnits: number;
   snapshotDate: string | null;
   inventoryUpdatedAt: string | null;
   visibility: "visible" | "archived";
@@ -161,6 +163,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
         text(product.upc),
         priceText(product),
         stockText(product),
+        `${(product.availableUnits ?? 0).toLocaleString("en-US")} available / ${(product.recordedUnits ?? 0).toLocaleString("en-US")} recorded`,
       ];
       const thumb = document.createElement("td");
       const img = document.createElement("img");
@@ -173,7 +176,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       for (const [index, value] of cells.entries()) {
         const td = document.createElement("td");
         td.textContent = value;
-        if (index >= cells.length - 2) td.className = "admin-figure";
+        if (index >= cells.length - 3) td.className = "admin-figure";
         tr.append(td);
       }
       const updatedCell = document.createElement("td");

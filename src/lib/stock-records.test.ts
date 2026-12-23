@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, describe, it } from "node:test";
+
+const directory = await mkdtemp(path.join(tmpdir(), "ceb-stock-"));
+const password = `test-${randomBytes(18).toString("base64url")}`;
+process.env.PGLITE_DIR = directory;
+process.env.DATABASE_URL = "";
+process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
+process.env.ADMIN_PASSWORD = password;
+
+const { sql } = await import("./db.ts");
+const { listAdminProducts } = await import("./inventory.ts");
+const { listStockRecords, listUnitEvents, receiveUnit, searchListings, updateUnitStatus } = await import("./stock-records.ts");
+
+const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
+
+describe("stock records", () => {
+  before(async () => {
+    await sql("SELECT 1");
+  });
+
+  after(async () => {
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  it("finds a website listing by SKU and records a serial against that listing", async () => {
+    const listings = await searchListings("ceb-1316");
+    const listing = listings.find((row) => row.id === "ceb-1316");
+    assert.ok(listing, "PS5 listing should match its CEB ID");
+    assert.equal(listing?.model, "1000031652");
+    assert.equal(listing?.sku, "6523167");
+
+    const before = await sql<{ stock_qty: number | null }>("SELECT stock_qty FROM products WHERE id = $1", ["ceb-1316"]);
+    const saved = await receiveUnit({
+      productId: "ceb-1316",
+      serialNumber: "  00PS5TEST01  ",
+      warehouse: "Main",
+      notes: "Opening serial",
+    }, admin);
+    assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
+    if ("error" in saved) return;
+    assert.equal(saved.record.serialNumber, "00PS5TEST01");
+    assert.equal(saved.record.productId, "ceb-1316");
+    assert.equal(saved.record.status, "available");
+
+    const duplicate = await receiveUnit({ productId: "ceb-1316", serialNumber: "00ps5test01" }, admin);
+    assert.equal("error" in duplicate && duplicate.error, "That serial number is already recorded.");
+
+    const after = await sql<{ stock_qty: number | null }>("SELECT stock_qty FROM products WHERE id = $1", ["ceb-1316"]);
+    assert.equal(after[0]?.stock_qty ?? null, before[0]?.stock_qty ?? null);
+
+    const records = await listStockRecords("00PS5TEST01");
+    assert.equal(records.length, 1);
+    assert.equal(records[0]?.name.includes("PlayStation 5"), true);
+
+    const events = await listUnitEvents(saved.record.id);
+    assert.equal(events[0]?.eventType, "receive");
+    assert.equal(events[0]?.actorReference, admin.email);
+
+    const updated = await updateUnitStatus(saved.record.id, { status: "reserved", notes: "Held for a quote" }, admin);
+    assert.ok(!("error" in updated));
+    if ("error" in updated) return;
+    assert.equal(updated.record.status, "reserved");
+    assert.equal(updated.events[0]?.newStatus, "reserved");
+
+    const adminRows = await listAdminProducts();
+    const product = adminRows.find((row) => row.id === "ceb-1316");
+    assert.equal(product?.recordedUnits, 1);
+    assert.equal(product?.availableUnits, 0);
+  });
+
+  it("rejects a serial for a listing that does not exist", async () => {
+    const result = await receiveUnit({ productId: "ceb-missing", serialNumber: "ABC123" }, admin);
+    assert.equal("error" in result && result.error, "Listing not found.");
+  });
+});

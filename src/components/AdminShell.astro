@@ -3,7 +3,7 @@ import { countNewMessages } from "../lib/contact-messages";
 import { countNewQuotes } from "../lib/quote-requests";
 
 interface Props {
-  section: "dashboard" | "inventory" | "quotes" | "messages" | "account";
+  section: "dashboard" | "inventory" | "stock" | "quotes" | "messages" | "account";
 }
 
 const { section } = Astro.props;
@@ -12,6 +12,7 @@ const newMessages = await countNewMessages().catch(() => 0);
 const links = [
   { id: "dashboard", href: "/admin/dashboard/", label: "Dashboard" },
   { id: "inventory", href: "/admin/inventory/", label: "Inventory" },
+  { id: "stock", href: "/admin/stock/", label: "Stock records" },
   { id: "quotes", href: "/admin/quotes/", label: "Quotes" },
   { id: "messages", href: "/admin/messages/", label: "Messages" },
   { id: "account", href: "/admin/account/", label: "Account" },
