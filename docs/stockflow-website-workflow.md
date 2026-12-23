@@ -1,0 +1,74 @@
+# StockFlow and CEB Wholesale website workflow
+
+This is the operating workflow for CEB Wholesale. Cursor, ChatGPT, and any other agent working in this repository or in `stockflow-ios` must follow it.
+
+## Intended workflow
+
+StockFlow is the main place staff work with products.
+
+1. Add and maintain products in StockFlow.
+2. Scan or type serial numbers in StockFlow. Each serial is saved against the matching product.
+3. Choose which products are highlighted.
+4. The public CEB Wholesale website shows only the highlighted products.
+5. The website admin page can view the same StockFlow product and serial records.
+6. Customers never see serial numbers, warehouse locations, costs, or stock quantities.
+
+The website admin inventory is not the main place to add products. Website listing pages, photos, and quote requests still belong to the website. Product entry, serial scanning, and highlight selection belong to StockFlow.
+
+## Database
+
+Use one shared CEB database for this workflow.
+
+- Supabase project: `ceb-wholesale`
+- Project ID: `onwhazbkijcrojdldhqf`
+- Region: `us-east-1`
+
+`stockflow-staging` is a separate StockFlow test database. Do not put CEB website listings, customer quotes, or live serial records there.
+
+The website reads that shared database only when the server has `DATABASE_URL` set to the `ceb-wholesale` Session pooler connection string. Keep the password and connection string out of Git, chat, screenshots, and browser code.
+
+StockFlow’s CEB inventory uses the same `ceb-wholesale` project. The generic StockFlow demo and the staging workspace stay separate.
+
+## What each app does
+
+### StockFlow
+
+- Add products.
+- Scan or enter serial numbers.
+- Record serial status and history.
+- Choose which products are highlighted for the website.
+
+### Public website
+
+- Show highlighted products only.
+- Keep product pages, photos, brands, categories, and quote requests.
+- Do not show serial numbers, costs, or private stock counts.
+
+### Website admin
+
+- Sign in separately from StockFlow.
+- View StockFlow products, highlights, and serial records.
+- Do not treat the website admin inventory as the main product-entry screen.
+
+## Current status
+
+This intended workflow is not fully built yet.
+
+- The public website catalog still comes from the website listing archive and `data/inventory/current-stock.json`.
+- The current website admin can record serials against existing website listing IDs.
+- The StockFlow CEB inventory branch can read those website listing IDs and save scanned serials.
+- StockFlow does not yet add new website products or choose the public website highlights.
+- The live website still needs the shared `DATABASE_URL` and a Node server before admin pages and StockFlow records can be read from the same database.
+
+Until the StockFlow highlight flow is live, keep using [the listing archive workflow](inventory-workflow.md) for the current public catalog. Do not remove that archive process early.
+
+## Rules for agents
+
+- Read this file before changing inventory, catalog visibility, serials, or StockFlow connection work.
+- Keep one product identity. Reuse the existing CEB product ID when the listing already exists.
+- Preserve SKU, UPC, model, and serial values as strings. Keep leading zeros.
+- Match serials and product identifiers exactly. Do not guess a missing digit.
+- Do not publish a product on the website unless it is highlighted for the public catalog.
+- Do not show serials or private stock data on public pages, public APIs, sitemaps, or customer emails.
+- Do not apply StockFlow’s generic `backend/001_inventory.sql` schema to the CEB database. That schema does not match the website `products` table.
+- Do not commit database passwords, connection strings, service-role keys, or customer data.
