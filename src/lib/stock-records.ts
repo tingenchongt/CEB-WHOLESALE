@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { manufacturerPartNumber, manufacturerParts } from "./catalog-policy.ts";
 import { sql, withTransaction } from "./db.ts";
 
 export const UNIT_STATUSES = ["received", "available", "reserved", "sold", "returned", "damaged", "retired"] as const;
@@ -41,8 +42,19 @@ export type StockRecord = {
   model: string | null;
   sku: string | null;
   upc: string | null;
+  partNumber: string | null;
   listingStock: number | null;
   visibility: "visible" | "archived";
+};
+
+export type ListingLookup = {
+  id: string;
+  brand: string;
+  model: string | null;
+  sku: string | null;
+  upc: string | null;
+  partNumber: string | null;
+  costCents: number | null;
 };
 
 export type StockEvent = {
@@ -69,6 +81,10 @@ function stamp(): string {
 
 function isStatus(value: string): value is UnitStatus {
   return (UNIT_STATUSES as readonly string[]).includes(value);
+}
+
+function listingPartNumber(productId: string, model: string | null): string | null {
+  return manufacturerPartNumber(productId) ?? (model?.trim() || null);
 }
 
 function listingStock(confirmed: number | null, sourceStocks: Array<number | string> | null): number | null {
@@ -256,6 +272,7 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
     model: row.model,
     sku: row.sku,
     upc: row.upc,
+    partNumber: listingPartNumber(row.product_id, row.model),
     listingStock: listingStock(row.stock_qty, row.source_stocks),
     visibility: row.visibility,
   }));
@@ -445,6 +462,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
       model: row.model,
       sku: row.sku,
       upc: row.upc,
+      partNumber: listingPartNumber(row.product_id, row.model),
       listingStock: listingStock(row.stock_qty, row.source_stocks),
       visibility: row.visibility,
     })),
@@ -456,12 +474,77 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   };
 }
 
+async function listingCostCents(productId: string): Promise<number | null> {
+  const previous = await sql<{ cost_cents: number | string }>(
+    `SELECT cost_cents FROM inventory_units
+     WHERE product_id = $1 AND cost_cents IS NOT NULL AND cost_cents > 0
+     ORDER BY updated_at DESC, id DESC
+     LIMIT 1`,
+    [productId],
+  );
+  if (previous[0]) return Number(previous[0].cost_cents);
+  const prices = await sql<{ price_cents: number | string }>(
+    `SELECT DISTINCT s.price_cents
+     FROM product_sources ps
+     JOIN source_rows s ON s.id = ps.source_id
+     WHERE ps.product_id = $1 AND s.price_cents IS NOT NULL AND s.price_cents > 0`,
+    [productId],
+  );
+  if (prices.length !== 1 || !prices[0]) return null;
+  return Number(prices[0].price_cents);
+}
+
+export async function lookupListing(query: string): Promise<{ error: string } | { match: ListingLookup | null }> {
+  const needle = query.trim();
+  if (!needle) return { match: null };
+  const partIds = Object.entries(manufacturerParts)
+    .filter(([, row]) => row.manufacturerPartNumber.trim().toLowerCase() === needle.toLowerCase())
+    .map(([id]) => id);
+  const rows = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null }>(
+    `SELECT id, brand, model, sku, upc
+     FROM products
+     WHERE lower(COALESCE(sku, '')) = lower($1)
+        OR COALESCE(upc, '') = $1
+        OR lower(COALESCE(model, '')) = lower($1)
+     ORDER BY id
+     LIMIT 5`,
+    [needle],
+  );
+  const ids = new Set(rows.map((row) => row.id));
+  for (const id of partIds) {
+    if (ids.has(id)) continue;
+    const extra = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null }>(
+      "SELECT id, brand, model, sku, upc FROM products WHERE id = $1",
+      [id],
+    );
+    if (extra[0]) {
+      rows.push(extra[0]);
+      ids.add(extra[0].id);
+    }
+  }
+  if (rows.length === 0) return { match: null };
+  if (rows.length > 1) return { error: "More than one listing matches that model, part number, or UPC." };
+  const row = rows[0]!;
+  return {
+    match: {
+      id: row.id,
+      brand: row.brand,
+      model: row.model,
+      sku: row.sku,
+      upc: row.upc,
+      partNumber: listingPartNumber(row.id, row.model),
+      costCents: await listingCostCents(row.id),
+    },
+  };
+}
+
 async function resolveListingId(input: {
   productId?: unknown;
   model?: unknown;
   brand?: unknown;
   sku?: unknown;
   upc?: unknown;
+  partNumber?: unknown;
 }): Promise<{ error: string } | { productId: string }> {
   const productId = textOrNull(input.productId);
   if (productId) {
@@ -473,10 +556,16 @@ async function resolveListingId(input: {
   const sku = textOrNull(input.sku);
   const upc = textOrNull(input.upc);
   const model = textOrNull(input.model);
+  const partNumber = textOrNull(input.partNumber);
   const brand = textOrNull(input.brand);
   const lookups: Array<{ label: string; sql: string; params: unknown[] }> = [];
   if (sku) lookups.push({ label: "SKU", sql: "SELECT id FROM products WHERE sku = $1 ORDER BY id LIMIT 3", params: [sku] });
   if (upc) lookups.push({ label: "UPC", sql: "SELECT id FROM products WHERE upc = $1 ORDER BY id LIMIT 3", params: [upc] });
+  if (partNumber) {
+    const found = await lookupListing(partNumber);
+    if ("error" in found) return found;
+    if (found.match) return { productId: found.match.id };
+  }
   if (model) {
     lookups.push({
       label: "model",
@@ -484,14 +573,14 @@ async function resolveListingId(input: {
       params: [model, brand],
     });
   }
-  if (lookups.length === 0) return { error: "Enter a model, SKU, or UPC that matches one listing." };
+  if (lookups.length === 0) return { error: "Enter a model, part number, SKU, or UPC that matches one listing." };
 
   for (const lookup of lookups) {
     const matches = await sql<{ id: string }>(lookup.sql, lookup.params);
     if (matches.length === 1 && matches[0]) return { productId: matches[0].id };
     if (matches.length > 1) return { error: `More than one listing uses that ${lookup.label}. Enter a more specific listing.` };
   }
-  return { error: "Enter a model, SKU, or UPC that matches one listing." };
+  return { error: "Enter a model, part number, SKU, or UPC that matches one listing." };
 }
 
 export async function receiveUnit(input: {
@@ -500,6 +589,7 @@ export async function receiveUnit(input: {
   brand?: unknown;
   sku?: unknown;
   upc?: unknown;
+  partNumber?: unknown;
   serialNumber?: unknown;
   warehouse?: unknown;
   condition?: unknown;
@@ -584,6 +674,7 @@ export async function updateSerialUnit(unitId: string, input: {
   brand?: unknown;
   sku?: unknown;
   upc?: unknown;
+  partNumber?: unknown;
   status?: unknown;
   salesOrderReference?: unknown;
   supplierReference?: unknown;
@@ -600,13 +691,14 @@ export async function updateSerialUnit(unitId: string, input: {
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
 
   let productId = current.productId;
-  if (input.productId !== undefined || input.model !== undefined || input.sku !== undefined || input.upc !== undefined || input.brand !== undefined) {
+  if (input.productId !== undefined || input.model !== undefined || input.sku !== undefined || input.upc !== undefined || input.partNumber !== undefined || input.brand !== undefined) {
     const listing = await resolveListingId({
       productId: input.productId,
       model: input.model ?? current.model,
       brand: input.brand ?? current.brand,
       sku: input.sku ?? current.sku,
       upc: input.upc ?? current.upc,
+      partNumber: input.partNumber ?? current.partNumber,
     });
     if ("error" in listing) return listing;
     productId = listing.productId;

@@ -14,6 +14,17 @@ type SerialRow = {
   model: string | null;
   sku: string | null;
   upc: string | null;
+  partNumber: string | null;
+};
+
+type ListingMatch = {
+  id: string;
+  brand: string;
+  model: string | null;
+  sku: string | null;
+  upc: string | null;
+  partNumber: string | null;
+  costCents: number | null;
 };
 
 type Draft = {
@@ -27,15 +38,16 @@ type Draft = {
   vendor: string;
   sku: string;
   upc: string;
+  partNumber: string;
 };
 
 type ViewRow =
   | { kind: "saved"; row: SerialRow }
   | { kind: "draft"; draft: Draft };
 
-const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const COLUMNS = ["serial", "status", "model", "part", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
 type Column = (typeof COLUMNS)[number];
-const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const FIELDS = ["status", "model", "part", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
 const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
 const EMPTY_ROWS = 16;
 
@@ -50,24 +62,67 @@ function money(cents: number | null): string {
 
 function scanDate(value: string | null): string {
   if (!value) return "";
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (match) return `${Number(match[2])}/${Number(match[3])}/${match[1]}`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return match ? `${Number(match[2])}/${Number(match[3])}/${match[1]}` : value;
+  }
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    month: "numeric",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function nyParts(value: string): Record<string, string> {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return {};
+  return Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date).map((part) => [part.type, part.value]));
 }
 
 function dateInput(value: string | null): string {
-  const match = (value ?? "").match(/^(\d{4}-\d{2}-\d{2})/);
-  return match?.[1] ?? "";
+  if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00`;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return value;
+  const parts = nyParts(value);
+  if (!parts.year) return "";
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+function scannedAtValue(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(trimmed)) {
+    const wanted = trimmed.slice(0, 16);
+    let utc = Date.parse(`${wanted}:00Z`);
+    for (let step = 0; step < 4; step += 1) {
+      const shown = dateInput(new Date(utc).toISOString());
+      if (shown === wanted) return new Date(utc).toISOString();
+      utc += Date.parse(`${wanted}:00Z`) - Date.parse(`${shown}:00Z`);
+    }
+    return new Date(utc).toISOString();
+  }
+  return trimmed;
 }
 
 function emptyDraft(): Draft {
-  return { serialNumber: "", status: "available", model: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "", sku: "", upc: "" };
+  return { serialNumber: "", status: "available", model: "", partNumber: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "", sku: "", upc: "" };
 }
 
 function draftFilled(draft: Draft): boolean {
-  return Boolean(draft.serialNumber || draft.model || draft.sku || draft.upc || draft.brand || draft.costUsd || draft.scanner || draft.vendor || draft.scannedAt);
+  return Boolean(draft.serialNumber || draft.model || draft.partNumber || draft.sku || draft.upc || draft.brand || draft.costUsd || draft.scanner || draft.vendor || draft.scannedAt);
 }
 
 export function mountSerialGrid(root: HTMLElement | null): () => void {
@@ -164,6 +219,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "cost") return "costUsd";
     if (column === "date") return "scannedAt";
     if (column === "vendor") return "vendor";
+    if (column === "part") return "partNumber";
     if (column === "status" || column === "model" || column === "brand" || column === "scanner" || column === "sku" || column === "upc") return column;
     return null;
   };
@@ -174,6 +230,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "serial") return savedSerial(row);
     if (column === "status") return row.status;
     if (column === "model") return text(row.model);
+    if (column === "part") return text(row.partNumber);
     if (column === "brand") return row.brand;
     if (column === "cost") return money(row.costCents);
     if (column === "date") return scanDate(row.receivedAt ?? row.createdAt);
@@ -187,6 +244,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "serial") return draft.serialNumber;
     if (column === "status") return draftFilled(draft) ? draft.status : "";
     if (column === "model") return draft.model;
+    if (column === "part") return draft.partNumber;
     if (column === "brand") return draft.brand;
     if (column === "cost") return draft.costUsd;
     if (column === "date") return draft.scannedAt ? scanDate(draft.scannedAt) : "";
@@ -197,15 +255,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return "";
   };
 
-  const draftReady = (draft: Draft) => Boolean(draft.serialNumber && (draft.model || draft.sku || draft.upc));
+  const draftReady = (draft: Draft) => Boolean(draft.serialNumber && (draft.model || draft.partNumber || draft.sku || draft.upc));
 
   const draftFromSaved = (row: SerialRow): Draft => ({
     serialNumber: savedSerial(row),
     status: row.status || "available",
     model: text(row.model),
+    partNumber: text(row.partNumber),
     brand: row.brand,
     costUsd: row.costCents == null ? "" : (row.costCents / 100).toFixed(2),
-    scannedAt: dateInput(row.receivedAt ?? row.createdAt),
+    scannedAt: row.receivedAt ?? row.createdAt,
     scanner: text(row.scanner),
     vendor: text(row.supplierReference),
     sku: text(row.sku),
@@ -222,6 +281,24 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (localDuplicates().has(key)) return true;
     const remoteId = remoteTaken.get(key);
     return Boolean(remoteId && remoteId !== selfId);
+  };
+
+  const lookupListing = async (query: string) => {
+    const response = await fetch(`/api/admin/stock/?lookup=${encodeURIComponent(query.trim())}`, {
+      headers: { accept: "application/json" },
+    });
+    const payload = await response.json() as { error?: string; match?: ListingMatch | null };
+    if (!response.ok) return { error: payload.error ?? "That listing could not be looked up." };
+    return { match: payload.match ?? null };
+  };
+
+  const applyListing = (draft: Draft, match: ListingMatch) => {
+    draft.model = text(match.model);
+    draft.partNumber = text(match.partNumber);
+    draft.brand = match.brand;
+    draft.sku = text(match.sku);
+    draft.upc = text(match.upc);
+    if (match.costCents != null) draft.costUsd = (match.costCents / 100).toFixed(2);
   };
 
   const lookupRemoteSerial = async (serial: string, excludeId?: string) => {
@@ -332,7 +409,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const input = document.createElement("input");
     input.value = column === "date" ? dateInput(value) || value : value.replace(/^\$/, "").replace(/,/g, "");
     input.autocomplete = "off";
-    if (column === "date") input.type = "date";
+    if (column === "date") input.type = "datetime-local";
     if (column === "cost") input.inputMode = "decimal";
     return input;
   };
@@ -507,17 +584,33 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         paint();
         return;
       }
-      const nextValue = value.trim();
+      const nextValue = column === "date" ? scannedAtValue(value) : value.trim();
       const previous = column === "cost"
         ? (current.costCents == null ? "" : (current.costCents / 100).toFixed(2))
         : column === "date"
-          ? dateInput(current.receivedAt ?? current.createdAt)
+          ? (current.receivedAt ?? current.createdAt)
           : column === "serial"
             ? savedSerial(current)
             : savedValue(current, column);
-      if (nextValue === previous || (column === "cost" && nextValue === previous)) {
+      const sameScan = column === "date" && dateInput(nextValue) === dateInput(previous);
+      if (nextValue === previous || sameScan || (column === "cost" && nextValue === previous)) {
         paint();
         return;
+      }
+      let listing: ListingMatch | null = null;
+      if (column === "model" || column === "part" || column === "sku" || column === "upc") {
+        const found = await lookupListing(nextValue);
+        if ("error" in found) {
+          showNotice(found.error ?? "That listing could not be looked up.", true);
+          paint();
+          return;
+        }
+        if (!found.match) {
+          showNotice("No listing matches that model, part number, SKU, or UPC.", true);
+          paint();
+          return;
+        }
+        listing = found.match;
       }
       if (column === "serial") {
         pendingSerials.set(current.id, nextValue);
@@ -540,12 +633,25 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           csrf,
           serialNumber: column === "serial" ? nextValue : savedSerial(current),
           status: column === "status" ? nextValue : current.status,
-          ...(column === "model" ? { model: nextValue, brand: current.brand } : {}),
+          ...(listing ? {
+            productId: listing.id,
+            model: listing.model ?? "",
+            brand: listing.brand,
+            sku: listing.sku ?? "",
+            upc: listing.upc ?? "",
+            partNumber: listing.partNumber ?? "",
+          } : {}),
+          ...(column === "model" && !listing ? { model: nextValue, brand: current.brand } : {}),
           ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
-          ...(column === "sku" ? { sku: nextValue } : {}),
-          ...(column === "upc" ? { upc: nextValue } : {}),
-          costUsd: column === "cost" ? nextValue : (current.costCents == null ? "" : (current.costCents / 100).toFixed(2)),
-          scannedAt: column === "date" ? nextValue : dateInput(current.receivedAt ?? current.createdAt),
+          ...(column === "sku" && !listing ? { sku: nextValue } : {}),
+          ...(column === "upc" && !listing ? { upc: nextValue } : {}),
+          ...(column === "part" && !listing ? { partNumber: nextValue } : {}),
+          costUsd: column === "cost"
+            ? nextValue
+            : listing?.costCents != null && current.costCents == null
+              ? (listing.costCents / 100).toFixed(2)
+              : (current.costCents == null ? "" : (current.costCents / 100).toFixed(2)),
+          scannedAt: column === "date" ? nextValue : (current.receivedAt ?? current.createdAt),
           scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
           supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
         }),
@@ -572,7 +678,22 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const draft = item.draft;
     const key = fieldName(column);
     if (!key) return;
-    draft[key] = value.trim();
+    draft[key] = column === "date" ? scannedAtValue(value) : value.trim();
+    if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
+    if ((column === "model" || column === "part" || column === "sku" || column === "upc") && draft[key]) {
+      const found = await lookupListing(draft[key]);
+      if ("error" in found) {
+        showNotice(found.error ?? "That listing could not be looked up.", true);
+        paint();
+        return;
+      }
+      if (!found.match) {
+        paint();
+        showNotice("No listing matches that model, part number, SKU, or UPC.", true);
+        return;
+      }
+      applyListing(draft, found.match);
+    }
     if (draft.serialNumber) {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
       const remoteHit = await lookupRemoteSerial(draft.serialNumber);
@@ -583,7 +704,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     if (!draftReady(draft)) {
       paint();
-      if (draft.serialNumber) showNotice("Enter a matching model, SKU, or UPC to save this row to the database.", true);
+      if (draft.serialNumber) showNotice("Enter a matching model, part number, SKU, or UPC to save this row to the database.", true);
       return;
     }
     const tr = rowElement(row);
@@ -596,11 +717,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         serialNumber: draft.serialNumber,
         status: draft.status || "available",
         model: draft.model,
+        partNumber: draft.partNumber,
         brand: draft.brand,
         sku: draft.sku,
         upc: draft.upc,
         costUsd: draft.costUsd,
-        scannedAt: draft.scannedAt,
+        scannedAt: draft.scannedAt || new Date().toISOString(),
         scanner: draft.scanner,
         supplierReference: draft.vendor,
       }),

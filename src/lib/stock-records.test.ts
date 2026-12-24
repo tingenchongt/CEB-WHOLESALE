@@ -14,7 +14,7 @@ process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
+const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -106,6 +106,30 @@ describe("stock records", () => {
     assert.equal(stored[0]?.serial_number, "00PS5TEST02");
     assert.equal(stored[0]?.status, "sold");
     assert.equal(Number(stored[0]?.cost_cents), 41000);
+  });
+
+  it("fills brand, SKU, part number, and cost from a model, part number, or UPC", async () => {
+    const byModel = await lookupListing("ANV16-I31-70WA");
+    assert.ok(!("error" in byModel) && byModel.match, "error" in byModel ? byModel.error : "model lookup missed");
+    if ("error" in byModel || !byModel.match) return;
+    assert.equal(byModel.match.brand, "Acer");
+    assert.equal(byModel.match.sku, "6675842");
+    assert.equal(byModel.match.upc, "195133178556");
+    assert.equal(byModel.match.partNumber, "NH.U5EAA.005");
+    assert.equal(byModel.match.costCents, 105000);
+
+    const byPart = await lookupListing("NH.U5EAA.005");
+    assert.ok(!("error" in byPart) && byPart.match?.id === byModel.match.id);
+
+    const byUpc = await lookupListing("195133178556");
+    assert.ok(!("error" in byUpc) && byUpc.match?.id === byModel.match.id);
+
+    const saved = await receiveUnit({ partNumber: "NH.U5EAA.005", serialNumber: "PART-TEST-01", scannedAt: "2026-12-24T19:31:00.000Z" }, admin);
+    assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
+    if ("error" in saved) return;
+    assert.equal(saved.record.productId, byModel.match.id);
+    assert.equal(saved.record.partNumber, "NH.U5EAA.005");
+    assert.equal(saved.record.receivedAt, "2026-12-24T19:31:00.000Z");
   });
 
   it("rejects a serial for a listing that does not exist", async () => {
