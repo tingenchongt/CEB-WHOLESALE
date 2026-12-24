@@ -283,6 +283,40 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return Boolean(remoteId && remoteId !== selfId);
   };
 
+  const scanCount = (value: string) => value.trim().length;
+
+  const columnScanError = async (column: Column, value: string) => {
+    const scanned = value.trim();
+    if (!scanned) return null;
+    if (column === "upc") {
+      if (!/^\d{12}$/.test(scanned)) return `UPC must be 12 digits. This entry has ${scanCount(scanned)}.`;
+      return null;
+    }
+    if (column !== "serial" && column !== "part") return null;
+    if (column === "serial" && /^\d{12}$/.test(scanned)) {
+      return `That scan has 12 digits, which is a UPC count. Scan it in the UPC column.`;
+    }
+    const found = await lookupListing(scanned);
+    if ("error" in found) return column === "part" ? (found.error ?? "That part number could not be looked up.") : null;
+    const match = found.match;
+    if (column === "part") {
+      if (!match) return `No part number matches ${scanned}. This entry has ${scanCount(scanned)} characters.`;
+      const key = scanned.toLowerCase();
+      const part = (match.partNumber ?? "").toLowerCase();
+      const model = (match.model ?? "").toLowerCase();
+      if (key !== part && key !== model) return "That value is not a part number. Scan the part number in the Part number column.";
+      return null;
+    }
+    if (!match) return null;
+    const key = scanned.toLowerCase();
+    if ((match.upc ?? "") === scanned) return "That scan is a UPC. Scan it in the UPC column.";
+    if ((match.partNumber ?? "").toLowerCase() === key || (match.model ?? "").toLowerCase() === key) {
+      return "That scan is a part number. Scan it in the Part number column.";
+    }
+    if ((match.sku ?? "").toLowerCase() === key) return "That scan is a SKU. Scan it in the SKU column.";
+    return null;
+  };
+
   const lookupListing = async (query: string) => {
     const response = await fetch(`/api/admin/stock/?lookup=${encodeURIComponent(query.trim())}`, {
       headers: { accept: "application/json" },
@@ -585,6 +619,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return;
       }
       const nextValue = column === "date" ? scannedAtValue(value) : value.trim();
+      const scanError = await columnScanError(column, nextValue);
+      if (scanError) {
+        showNotice(scanError, true);
+        paint();
+        return;
+      }
       const previous = column === "cost"
         ? (current.costCents == null ? "" : (current.costCents / 100).toFixed(2))
         : column === "date"
@@ -678,7 +718,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const draft = item.draft;
     const key = fieldName(column);
     if (!key) return;
-    draft[key] = column === "date" ? scannedAtValue(value) : value.trim();
+    const incoming = column === "date" ? scannedAtValue(value) : value.trim();
+    const scanError = await columnScanError(column, incoming);
+    if (scanError) {
+      showNotice(scanError, true);
+      paint();
+      return;
+    }
+    draft[key] = incoming;
     if (column === "serial" && draft.serialNumber) {
       const scanned = draft.serialNumber;
       const localHit = localDuplicates().has(serialKey(scanned));
