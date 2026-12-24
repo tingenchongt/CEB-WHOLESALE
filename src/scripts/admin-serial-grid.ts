@@ -23,6 +23,8 @@ type Draft = {
   scannedAt: string;
   scanner: string;
   vendor: string;
+  sku: string;
+  upc: string;
 };
 
 const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
@@ -55,7 +57,7 @@ function dateInput(value: string | null): string {
 }
 
 function emptyDraft(): Draft {
-  return { serialNumber: "", status: "available", model: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "" };
+  return { serialNumber: "", status: "available", model: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "", sku: "", upc: "" };
 }
 
 export function mountSerialGrid(root: HTMLElement | null): () => void {
@@ -99,7 +101,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "cost") return "costUsd";
     if (column === "date") return "scannedAt";
     if (column === "vendor") return "vendor";
-    if (column === "status" || column === "model" || column === "brand" || column === "scanner") return column;
+    if (column === "status" || column === "model" || column === "brand" || column === "scanner" || column === "sku" || column === "upc") return column;
     return null;
   };
 
@@ -125,8 +127,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "date") return draft.scannedAt;
     if (column === "scanner") return draft.scanner;
     if (column === "vendor") return draft.vendor;
+    if (column === "sku") return draft.sku;
+    if (column === "upc") return draft.upc;
     return "";
   };
+
+  const draftReady = (draft: Draft) => Boolean(draft.serialNumber && (draft.model || draft.sku || draft.upc));
 
   const applyFields = () => {
     for (const field of FIELDS) {
@@ -247,7 +253,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
     }
-    const editable = row >= rows.length || !["sku", "upc", "model", "brand", "serial"].includes(column);
+    const editable = true;
     if (!editable) {
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
@@ -318,7 +324,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const current = rows[row];
       if (!current) return;
       const key = fieldName(column);
-      if (!key || column === "serial" || column === "model" || column === "brand") {
+      if (!key) {
         paint();
         return;
       }
@@ -339,7 +345,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({
           csrf,
+          serialNumber: column === "serial" ? nextValue : current.serialNumber,
           status: column === "status" ? nextValue : current.status,
+          ...(column === "model" ? { model: nextValue, brand: current.brand } : {}),
+          ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
+          ...(column === "sku" ? { sku: nextValue } : {}),
+          ...(column === "upc" ? { upc: nextValue } : {}),
           costUsd: column === "cost" ? nextValue : (current.costCents == null ? "" : (current.costCents / 100).toFixed(2)),
           scannedAt: column === "date" ? nextValue : dateInput(current.receivedAt ?? current.createdAt),
           scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
@@ -348,12 +359,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       });
       const payload = await response.json() as { error?: string; record?: SerialRow };
       if (!response.ok || !payload.record) {
-        showNotice(payload.error ?? "That cell could not be saved.", true);
+        showNotice(payload.error ?? "That cell could not be saved to the database.", true);
         paint();
         return;
       }
-      rows[row] = payload.record;
-      paint();
+      showNotice(`Updated serial ${payload.record.serialNumber} in the database.`);
+      await load();
       return;
     }
 
@@ -361,8 +372,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const key = fieldName(column);
     if (!draft || !key) return;
     draft[key] = value.trim();
-    if (!draft.serialNumber || !draft.model) {
+    if (!draftReady(draft)) {
       paint();
+      if (draft.serialNumber) showNotice("Enter a matching model, SKU, or UPC to save this row to the database.", true);
       return;
     }
     const tr = rowElement(row);
@@ -376,6 +388,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         status: draft.status || "available",
         model: draft.model,
         brand: draft.brand,
+        sku: draft.sku,
+        upc: draft.upc,
         costUsd: draft.costUsd,
         scannedAt: draft.scannedAt,
         scanner: draft.scanner,
@@ -384,17 +398,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     });
     const payload = await response.json() as { error?: string; record?: SerialRow };
     if (!response.ok || !payload.record) {
-      showNotice(payload.error ?? "That row could not be saved.", true);
+      showNotice(payload.error ?? "That row could not be saved to the database.", true);
       paint();
       return;
     }
     const draftIndex = row - rows.length;
-    rows.push(payload.record);
     drafts.splice(draftIndex, 1);
     if (drafts.length < EMPTY_ROWS) drafts.push(emptyDraft());
-    showNotice(`Saved serial ${payload.record.serialNumber}.`);
-    paint();
-    void refreshTotals();
+    showNotice(`Saved serial ${payload.record.serialNumber} to the database.`);
+    await load();
   };
 
   const refreshTotals = async () => {
@@ -537,7 +549,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (saving || active) return;
     if (document.hidden) return;
     void load();
-  }, 8000);
+  }, 3000);
 
   void load();
   return () => {

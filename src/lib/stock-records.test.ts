@@ -82,10 +82,43 @@ describe("stock records", () => {
     const connection = await stockConnectionSummary();
     assert.equal(connection.recordedUnits, 1);
     assert.equal(connection.availableUnits, 0);
+
+    const { updateSerialUnit } = await import("./stock-records.ts");
+    const edited = await updateSerialUnit(saved.record.id, {
+      serialNumber: "00PS5TEST02",
+      status: "sold",
+      costUsd: "410.00",
+      scanner: "admin",
+      supplierReference: "Warehouse",
+    }, admin);
+    assert.ok(!("error" in edited), "error" in edited ? edited.error : "");
+    if ("error" in edited) return;
+    assert.equal(edited.record.serialNumber, "00PS5TEST02");
+    assert.equal(edited.record.status, "sold");
+    assert.equal(edited.record.costCents, 41000);
+    const stored = await sql<{ serial_number: string; status: string; cost_cents: number | null }>(
+      "SELECT serial_number, status, cost_cents FROM inventory_units WHERE id = $1",
+      [saved.record.id],
+    );
+    assert.equal(stored[0]?.serial_number, "00PS5TEST02");
+    assert.equal(stored[0]?.status, "sold");
+    assert.equal(Number(stored[0]?.cost_cents), 41000);
   });
 
   it("rejects a serial for a listing that does not exist", async () => {
     const result = await receiveUnit({ productId: "ceb-missing", serialNumber: "ABC123" }, admin);
     assert.equal("error" in result && result.error, "Listing not found.");
+  });
+
+  it("records a serial from an exact SKU and writes it to inventory_units", async () => {
+    const saved = await receiveUnit({ sku: "6523167", serialNumber: "SKU-TEST-01" }, admin);
+    assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
+    if ("error" in saved) return;
+    assert.equal(saved.record.productId, "ceb-1316");
+    const stored = await sql<{ serial_number: string; product_id: string }>(
+      "SELECT serial_number, product_id FROM inventory_units WHERE serial_number = $1",
+      ["SKU-TEST-01"],
+    );
+    assert.equal(stored[0]?.product_id, "ceb-1316");
   });
 });

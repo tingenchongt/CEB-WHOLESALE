@@ -26,7 +26,7 @@ if (!admin) return Astro.redirect("/admin-login/");
           </div>
           <button type="button" id="serial-add">New row</button>
         </header>
-        <p class="serial-note">Serials scanned in StockFlow appear here. Click a cell to select it, type or double-click to edit, use arrow keys to move, Enter to save and move down, and Tab to move across. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>

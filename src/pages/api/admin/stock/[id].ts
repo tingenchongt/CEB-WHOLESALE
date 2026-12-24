@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { getStockRecord, listUnitEvents, updateUnitStatus } from "../../../../lib/stock-records";
+import { getStockRecord, listUnitEvents, updateSerialUnit } from "../../../../lib/stock-records";
 
 export const GET: APIRoute = async ({ cookies, params }) => {
   const headers = privateNoStore();
@@ -29,7 +29,7 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
   if (!tokensMatch(String(body.csrf ?? ""), admin.csrf)) {
     return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers });
   }
-  const result = await updateUnitStatus(id, body, admin);
+  const result = await updateSerialUnit(id, body, admin);
   const status = "error" in result ? (result.error === "Unit not found." ? 404 : 400) : 200;
   return new Response(JSON.stringify(result), { status, headers });
 };

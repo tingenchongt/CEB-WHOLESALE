@@ -446,10 +446,50 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   };
 }
 
+async function resolveListingId(input: {
+  productId?: unknown;
+  model?: unknown;
+  brand?: unknown;
+  sku?: unknown;
+  upc?: unknown;
+}): Promise<{ error: string } | { productId: string }> {
+  const productId = textOrNull(input.productId);
+  if (productId) {
+    const rows = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
+    if (!rows[0]) return { error: "Listing not found." };
+    return { productId: rows[0].id };
+  }
+
+  const sku = textOrNull(input.sku);
+  const upc = textOrNull(input.upc);
+  const model = textOrNull(input.model);
+  const brand = textOrNull(input.brand);
+  const lookups: Array<{ label: string; sql: string; params: unknown[] }> = [];
+  if (sku) lookups.push({ label: "SKU", sql: "SELECT id FROM products WHERE sku = $1 ORDER BY id LIMIT 3", params: [sku] });
+  if (upc) lookups.push({ label: "UPC", sql: "SELECT id FROM products WHERE upc = $1 ORDER BY id LIMIT 3", params: [upc] });
+  if (model) {
+    lookups.push({
+      label: "model",
+      sql: `SELECT id FROM products WHERE model = $1 AND ($2::text IS NULL OR brand = $2) ORDER BY id LIMIT 3`,
+      params: [model, brand],
+    });
+  }
+  if (lookups.length === 0) return { error: "Enter a model, SKU, or UPC that matches one listing." };
+
+  for (const lookup of lookups) {
+    const matches = await sql<{ id: string }>(lookup.sql, lookup.params);
+    if (matches.length === 1 && matches[0]) return { productId: matches[0].id };
+    if (matches.length > 1) return { error: `More than one listing uses that ${lookup.label}. Enter a more specific listing.` };
+  }
+  return { error: "Enter a model, SKU, or UPC that matches one listing." };
+}
+
 export async function receiveUnit(input: {
   productId?: unknown;
   model?: unknown;
   brand?: unknown;
+  sku?: unknown;
+  upc?: unknown;
   serialNumber?: unknown;
   warehouse?: unknown;
   condition?: unknown;
@@ -462,9 +502,6 @@ export async function receiveUnit(input: {
   status?: unknown;
   notes?: unknown;
 }, admin: AdminActor): Promise<{ error: string } | { record: StockRecord }> {
-  let productId = textOrNull(input.productId) ?? "";
-  const model = textOrNull(input.model);
-  const brand = textOrNull(input.brand);
   const serialNumber = textOrNull(input.serialNumber) ?? "";
   const warehouse = textOrNull(input.warehouse);
   const condition = textOrNull(input.condition);
@@ -477,18 +514,9 @@ export async function receiveUnit(input: {
   const notes = textOrNull(input.notes);
   const cost = dollarsToCents(input.costUsd);
   if (cost && typeof cost === "object") return cost;
-  if (!productId && model) {
-    const matches = await sql<{ id: string }>(
-      `SELECT id FROM products
-       WHERE model = $1 AND ($2::text IS NULL OR brand = $2)
-       ORDER BY id
-       LIMIT 3`,
-      [model, brand],
-    );
-    if (matches.length === 1) productId = matches[0]?.id ?? "";
-    else if (matches.length > 1) return { error: "More than one listing uses that model. Choose the listing." };
-  }
-  if (!productId) return { error: "Enter a model that matches one listing, or choose the listing." };
+  const listing = await resolveListingId(input);
+  if ("error" in listing) return listing;
+  const productId = listing.productId;
   if (!serialNumber) return { error: "Enter the serial number." };
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
   if (!isStatus(status)) return { error: "Choose a valid status." };
@@ -536,6 +564,93 @@ export async function receiveUnit(input: {
     if (message === "Listing not found." || message === "That serial number is already recorded.") return { error: message };
     if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };
     return { error: "The unit could not be recorded." };
+  }
+}
+
+export async function updateSerialUnit(unitId: string, input: {
+  serialNumber?: unknown;
+  productId?: unknown;
+  model?: unknown;
+  brand?: unknown;
+  sku?: unknown;
+  upc?: unknown;
+  status?: unknown;
+  salesOrderReference?: unknown;
+  supplierReference?: unknown;
+  costUsd?: unknown;
+  scanner?: unknown;
+  scannedAt?: unknown;
+  notes?: unknown;
+}, admin: AdminActor): Promise<{ error: string } | { record: StockRecord; events: StockEvent[] }> {
+  const current = await getStockRecord(unitId);
+  if (!current) return { error: "Unit not found." };
+
+  const serialNumber = input.serialNumber === undefined ? current.serialNumber : (textOrNull(input.serialNumber) ?? "");
+  if (!serialNumber) return { error: "Enter the serial number." };
+  if (serialNumber.length > 200) return { error: "Serial number is too long." };
+
+  let productId = current.productId;
+  if (input.productId !== undefined || input.model !== undefined || input.sku !== undefined || input.upc !== undefined || input.brand !== undefined) {
+    const listing = await resolveListingId({
+      productId: input.productId,
+      model: input.model ?? current.model,
+      brand: input.brand ?? current.brand,
+      sku: input.sku ?? current.sku,
+      upc: input.upc ?? current.upc,
+    });
+    if ("error" in listing) return listing;
+    productId = listing.productId;
+  }
+
+  const status = input.status === undefined ? current.status : (textOrNull(input.status) ?? "");
+  if (!isStatus(status)) return { error: "Choose a valid status." };
+  const supplierReference = input.supplierReference === undefined ? current.supplierReference : textOrNull(input.supplierReference);
+  const scanner = input.scanner === undefined ? current.scanner : textOrNull(input.scanner);
+  const scannedAt = input.scannedAt === undefined ? current.receivedAt : textOrNull(input.scannedAt);
+  const notes = textOrNull(input.notes);
+  const cost = input.costUsd === undefined ? current.costCents : dollarsToCents(input.costUsd);
+  if (cost && typeof cost === "object") return cost;
+  if ((supplierReference?.length ?? 0) > 120) return { error: "Vendor is too long." };
+  if ((scanner?.length ?? 0) > 80) return { error: "Scanner name is too long." };
+  if ((notes?.length ?? 0) > 500) return { error: "Notes are too long." };
+
+  try {
+    await withTransaction(async (run) => {
+      const duplicate = await run<{ id: string }>(
+        "SELECT id FROM inventory_units WHERE serial_key = upper(trim($1)) AND id <> $2",
+        [serialNumber, unitId],
+      );
+      if (duplicate[0]) throw new Error("That serial number is already recorded.");
+      const now = stamp();
+      const scanned = scannedAt ? scanStamp(scannedAt, now) : null;
+      await run(
+        `UPDATE inventory_units
+         SET product_id = $2,
+             serial_number = $3,
+             status = $4,
+             supplier_reference = $5,
+             cost_cents = $6,
+             scanner = $7,
+             received_at = $8,
+             updated_at = $9
+         WHERE id = $1`,
+        [unitId, productId, serialNumber, status, supplierReference, cost, scanner, scanned, now],
+      );
+      await run(
+        `INSERT INTO inventory_unit_events (
+           id, unit_id, event_type, previous_status, new_status, actor_reference, notes, created_at
+         ) VALUES ($1, $2, 'edit', $3, $4, $5, $6, $7)`,
+        [randomUUID(), unitId, current.status, status, admin.email, notes ?? "Edited in website admin", now],
+      );
+    });
+    const record = await getStockRecord(unitId);
+    if (!record) return { error: "The unit was updated but could not be reloaded." };
+    return { record, events: await listUnitEvents(unitId) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The unit could not be updated.";
+    if (message === "That serial number is already recorded.") return { error: message };
+    if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };
+    return { error: "The unit could not be updated." };
   }
 }
 
