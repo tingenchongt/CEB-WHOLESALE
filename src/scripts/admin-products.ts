@@ -29,6 +29,17 @@ function text(value: string | number | null | undefined): string {
   return value == null || value === "" ? "—" : String(value);
 }
 
+function displayName(product: Product): string {
+  const raw = product.name.trim();
+  const match = raw.match(/bestbuy\.com\/product\/([^/?#]+)/i);
+  if (!match?.[1]) return raw;
+  return match[1]
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.toUpperCase() === part ? part : part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 function formatUsd(value: string): string {
   const amount = Number(value);
   if (!Number.isFinite(amount)) return value;
@@ -123,7 +134,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
   const filtered = () => {
     const query = search.value.trim().toLowerCase();
     let rows = products.filter((product) => {
-      const haystack = [product.name, product.model, product.sku, product.upc].filter(Boolean).join(" ").toLowerCase();
+      const haystack = [product.name, displayName(product), product.model, product.sku, product.upc].filter(Boolean).join(" ").toLowerCase();
       if (query && !haystack.includes(query)) return false;
       if (brand.value && product.brand !== brand.value) return false;
       if (category.value && product.category !== category.value) return false;
@@ -136,7 +147,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
     const direction = sort.value.endsWith("-desc") ? -1 : 1;
     const key = sort.value.replace(/-asc|-desc/, "");
     rows = [...rows].sort((a, b) => {
-      if (key === "name") return a.name.localeCompare(b.name) * direction;
+      if (key === "name") return displayName(a).localeCompare(displayName(b)) * direction;
       if (key === "price") return (sortPrice(a) - sortPrice(b)) * direction;
       if (key === "quantity") return (sortQuantity(a) - sortQuantity(b)) * direction;
       const left = a.inventoryUpdatedAt ?? "";
@@ -155,45 +166,72 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
     body.replaceChildren();
     for (const product of slice) {
       const tr = document.createElement("tr");
-      const cells = [
-        product.name,
-        product.brand,
-        text(product.model),
-        text(product.sku),
-        text(product.upc),
-        priceText(product),
-        stockText(product),
-        `${(product.availableUnits ?? 0).toLocaleString("en-US")} available / ${(product.recordedUnits ?? 0).toLocaleString("en-US")} recorded`,
-      ];
       const thumb = document.createElement("td");
+      thumb.className = "admin-photo";
       const img = document.createElement("img");
       img.src = product.image;
       img.alt = "";
-      img.width = 48;
-      img.height = 48;
+      img.width = 56;
+      img.height = 56;
       thumb.append(img);
       tr.append(thumb);
-      for (const [index, value] of cells.entries()) {
+
+      const nameCell = document.createElement("td");
+      nameCell.className = "admin-product";
+      const name = document.createElement("strong");
+      name.textContent = displayName(product);
+      const id = document.createElement("span");
+      id.textContent = product.id;
+      nameCell.append(name, id);
+      tr.append(nameCell);
+
+      const values: Array<[string, string]> = [
+        ["admin-brand", product.brand],
+        ["admin-model", text(product.model)],
+        ["admin-sku", text(product.sku)],
+        ["admin-upc", text(product.upc)],
+        ["admin-num", priceText(product)],
+        ["admin-num", stockText(product)],
+        ["admin-units", `${(product.availableUnits ?? 0).toLocaleString("en-US")} available`],
+      ];
+      for (const [className, value] of values) {
         const td = document.createElement("td");
-        td.textContent = value;
-        if (index >= cells.length - 3) td.className = "admin-figure";
+        td.className = className;
+        if (className === "admin-units") {
+          const available = document.createElement("strong");
+          available.textContent = value;
+          const recorded = document.createElement("span");
+          recorded.textContent = `${(product.recordedUnits ?? 0).toLocaleString("en-US")} recorded`;
+          td.append(available, recorded);
+        } else {
+          td.textContent = value;
+        }
         tr.append(td);
       }
+
       const updatedCell = document.createElement("td");
+      updatedCell.className = "admin-updated";
       const confirmed = document.createElement("div");
       confirmed.textContent = updated(product.inventoryUpdatedAt);
       updatedCell.append(confirmed);
       if (product.snapshotDate) {
         const snapshot = document.createElement("div");
         snapshot.className = "admin-snapshot";
-        snapshot.textContent = `Snapshot ${product.snapshotDate}`;
+        snapshot.textContent = product.snapshotDate;
         updatedCell.append(snapshot);
       }
       tr.append(updatedCell);
+
       const status = document.createElement("td");
-      status.textContent = product.visibility === "archived" ? "Archived" : "Visible";
+      status.className = "admin-status";
+      const badge = document.createElement("span");
+      badge.dataset.state = product.visibility;
+      badge.textContent = product.visibility === "archived" ? "Archived" : "Visible";
+      status.append(badge);
       tr.append(status);
+
       const actions = document.createElement("td");
+      actions.className = "admin-actions";
       const edit = document.createElement("button");
       edit.type = "button";
       edit.textContent = "Edit";
