@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { getStockRecord, listUnitEvents, updateSerialUnit } from "../../../../lib/stock-records";
+import { deleteSerialUnit, getStockRecord, listUnitEvents, updateSerialUnit } from "../../../../lib/stock-records";
 
 export const GET: APIRoute = async ({ cookies, params }) => {
   const headers = privateNoStore();
@@ -30,6 +30,25 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
     return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers });
   }
   const result = await updateSerialUnit(id, body, admin);
+  const status = "error" in result ? (result.error === "Unit not found." ? 404 : 400) : 200;
+  return new Response(JSON.stringify(result), { status, headers });
+};
+
+export const DELETE: APIRoute = async ({ request, cookies, params }) => {
+  const headers = privateNoStore();
+  const admin = await readSession(cookies);
+  if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+  const id = params.id ?? "";
+  let body: { csrf?: unknown };
+  try {
+    body = await request.json() as typeof body;
+  } catch {
+    return new Response(JSON.stringify({ error: "The unit could not be deleted." }), { status: 400, headers });
+  }
+  if (!tokensMatch(String(body.csrf ?? ""), admin.csrf)) {
+    return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers });
+  }
+  const result = await deleteSerialUnit(id, admin);
   const status = "error" in result ? (result.error === "Unit not found." ? 404 : 400) : 200;
   return new Response(JSON.stringify(result), { status, headers });
 };

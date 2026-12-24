@@ -664,6 +664,24 @@ export async function updateSerialUnit(unitId: string, input: {
   }
 }
 
+export async function deleteSerialUnit(unitId: string, _admin: AdminActor): Promise<{ error: string } | { serialNumber: string }> {
+  const current = await getStockRecord(unitId);
+  if (!current) return { error: "Unit not found." };
+  try {
+    await withTransaction(async (run) => {
+      const rows = await run<{ id: string }>("SELECT id FROM inventory_units WHERE id = $1", [unitId]);
+      if (!rows[0]) throw new Error("Unit not found.");
+      await run("DELETE FROM inventory_unit_events WHERE unit_id = $1", [unitId]);
+      await run("DELETE FROM inventory_units WHERE id = $1", [unitId]);
+    });
+    return { serialNumber: current.serialNumber };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The unit could not be deleted.";
+    if (message === "Unit not found.") return { error: message };
+    return { error: "The unit could not be deleted." };
+  }
+}
+
 export async function updateUnitStatus(unitId: string, input: {
   status?: unknown;
   salesOrderReference?: unknown;

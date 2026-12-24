@@ -14,7 +14,7 @@ process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
+const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -123,5 +123,20 @@ describe("stock records", () => {
       ["SKU-TEST-01"],
     );
     assert.equal(stored[0]?.product_id, "ceb-1316");
+  });
+
+  it("deletes a serial and its history from the database", async () => {
+    const saved = await receiveUnit({ sku: "6523167", serialNumber: "DELETE-TEST-01" }, admin);
+    assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
+    if ("error" in saved) return;
+    const removed = await deleteSerialUnit(saved.record.id, admin);
+    assert.ok(!("error" in removed), "error" in removed ? removed.error : "");
+    if ("error" in removed) return;
+    assert.equal(removed.serialNumber, "DELETE-TEST-01");
+    assert.equal(await findSerialUnit("DELETE-TEST-01"), null);
+    const leftover = await sql<{ id: string }>("SELECT id FROM inventory_unit_events WHERE unit_id = $1", [saved.record.id]);
+    assert.equal(leftover.length, 0);
+    const again = await receiveUnit({ sku: "6523167", serialNumber: "DELETE-TEST-01" }, admin);
+    assert.ok(!("error" in again), "error" in again ? again.error : "");
   });
 });

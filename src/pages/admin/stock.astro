@@ -24,10 +24,18 @@ if (!admin) return Astro.redirect("/admin-login/");
             <p class="serial-kicker">Admin</p>
             <h1>Serial numbers</h1>
           </div>
-          <button type="button" id="serial-add">New row</button>
+          <div class="serial-bar-actions">
+            <button type="button" id="serial-delete" disabled>Delete row</button>
+            <button type="button" id="serial-add">New row</button>
+          </div>
         </header>
-        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Select a row and use Delete row to remove it. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
+        <div id="serial-confirm" hidden>
+          <span id="serial-confirm-text"></span>
+          <button type="button" id="serial-confirm-yes">Delete</button>
+          <button type="button" id="serial-confirm-no">Cancel</button>
+        </div>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
           <label>Status
@@ -113,6 +121,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-main h1 { margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
   .serial-bar, .serial-tools, .serial-foot, .serial-pager { display: flex; align-items: center; gap: 12px; }
   .serial-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+  .serial-bar-actions { display: flex; align-items: center; gap: 8px; }
   .serial-note, #serial-notice, #serial-count, #serial-cost { color: #627071; font-size: 14px; line-height: 1.45; }
   .serial-note { margin: 0 0 14px; max-width: 78ch; }
   #serial-notice[data-tone="bad"] { color: #8a2b2b; }
@@ -123,6 +132,10 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-app :global(input), .serial-app :global(select) { height: 40px; padding: 0 10px; }
   .serial-app :global(button), .serial-fields summary { min-height: 40px; padding: 0 14px; cursor: pointer; }
   #serial-add { background: #0171e2; border-color: #0171e2; color: #fff; }
+  #serial-delete { color: #8a2b2b; }
+  #serial-delete:disabled { color: #8b9490; cursor: default; }
+  #serial-confirm { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #8a2b2b; font-size: 14px; }
+  #serial-confirm-yes { background: #8a2b2b; border-color: #8a2b2b; color: #fff; }
   #serial-search { min-width: 320px; }
   .serial-fields { position: relative; }
   .serial-fields summary { display: flex; align-items: center; list-style: none; }
@@ -134,7 +147,9 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th:last-child), :global(td:last-child) { border-right: 0; }
   :global(th) { position: sticky; top: 0; z-index: 2; height: 42px; padding: 0 12px; background: #f4f6f3; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #5d6a68; }
   :global(.serial-rownum) { position: sticky; left: 0; z-index: 3; width: 44px; min-width: 44px; background: #f4f6f3; color: #8b9490; text-align: center; font-size: 12px; }
-  :global(td.serial-rownum) { background: #f7f8f6; }
+  :global(td.serial-rownum) { background: #f7f8f6; cursor: pointer; }
+  :global(tr.serial-row-selected td) { background: #eef5fc; }
+  :global(tr.serial-row-selected td.serial-rownum) { background: #d7e8f8; color: #0171e2; font-weight: 700; }
   :global(td[data-col]) { cursor: cell; }
   :global(th:nth-child(2)), :global(td[data-col="serial"]) { width: 168px; }
   :global(th[data-field="status"]), :global(td[data-col="status"]) { width: 128px; }
@@ -160,6 +175,8 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(tr.serial-saving td) { opacity: 0.7; }
   :global(tbody tr:hover td) { background: #f8faf7; }
   :global(tbody tr:hover td.serial-duplicate) { background: #ffecec; }
+  :global(tbody tr.serial-row-selected:hover td) { background: #eef5fc; }
+  :global(tbody tr.serial-row-selected:hover td.serial-duplicate) { background: #fff5f5; }
   .serial-foot { justify-content: space-between; margin-top: 14px; }
   .serial-pager { margin-left: auto; }
   :global([hidden]) { display: none !important; }

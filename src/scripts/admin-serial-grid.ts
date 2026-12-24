@@ -76,7 +76,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const prev = root.querySelector<HTMLButtonElement>("#serial-prev");
   const next = root.querySelector<HTMLButtonElement>("#serial-next");
   const notice = root.querySelector<HTMLElement>("#serial-notice");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next) return () => {};
+  const deleteButton = root.querySelector<HTMLButtonElement>("#serial-delete");
+  const confirmBar = root.querySelector<HTMLElement>("#serial-confirm");
+  const confirmText = root.querySelector<HTMLElement>("#serial-confirm-text");
+  const confirmYes = root.querySelector<HTMLButtonElement>("#serial-confirm-yes");
+  const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
+  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo) return () => {};
 
   let brand = "";
   let page = 1;
@@ -88,6 +93,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let saving = false;
   let saveChain = Promise.resolve();
   let active: { row: number; col: number } | null = null;
+  let selectedRow: number | null = null;
+  let pendingDelete: { kind: "saved"; id: string; serialNumber: string } | { kind: "draft"; index: number } | null = null;
   let editing = false;
   let committing = false;
   const pendingSerials = new Map<string, string>();
@@ -98,6 +105,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     notice.textContent = message;
     notice.hidden = false;
     notice.dataset.tone = bad ? "bad" : "ok";
+  };
+
+  const hideConfirm = () => {
+    pendingDelete = null;
+    confirmBar.hidden = true;
+    confirmText.textContent = "";
+  };
+
+  const syncDeleteButton = () => {
+    deleteButton.disabled = selectedRow == null && active == null;
   };
 
   const fieldName = (column: Column): keyof Draft | null => {
@@ -259,6 +276,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const tr = document.createElement("tr");
       tr.dataset.kind = "saved";
       tr.dataset.index = String(rowIndex);
+      if (selectedRow === rowIndex) tr.classList.add("serial-row-selected");
       const num = document.createElement("td");
       num.className = "serial-rownum";
       num.textContent = String((page - 1) * 100 + rowIndex + 1);
@@ -282,6 +300,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       tr.className = "serial-draft";
       tr.dataset.kind = "draft";
       tr.dataset.index = String(draftIndex);
+      if (selectedRow === rows.length + draftIndex) tr.classList.add("serial-row-selected");
       const num = document.createElement("td");
       num.className = "serial-rownum";
       num.textContent = String(rows.length + draftIndex + 1);
@@ -304,6 +323,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     applyFields();
     if (active) focusCell(active.row, active.col, false);
     editing = false;
+    syncDeleteButton();
   };
 
   const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row < rows.length ? row : row - rows.length}"][data-kind="${row < rows.length ? "saved" : "draft"}"]`);
@@ -317,7 +337,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
     td.classList.add("serial-active");
     active = { row, col };
+    selectedRow = row;
     editing = false;
+    syncDeleteButton();
     if (!edit) {
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
@@ -546,6 +568,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const pageSize = payload.pageSize ?? 100;
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
+    if (selectedRow != null && selectedRow >= rows.length + drafts.length) selectedRow = null;
     renderViews(payload.views ?? []);
     await refreshRemoteDuplicates();
     if (requestId !== loadId) return;
@@ -569,12 +592,29 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   body.addEventListener("mousedown", (event) => {
+    const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
+    if (rownum) {
+      const tr = rownum.parentElement as HTMLTableRowElement | null;
+      if (!tr) return;
+      const kind = tr.dataset.kind;
+      const index = Number(tr.dataset.index);
+      const row = kind === "draft" ? rows.length + index : index;
+      event.preventDefault();
+      hideConfirm();
+      active = null;
+      selectedRow = row;
+      body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+      paint();
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      return;
+    }
     const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
     if (!td) return;
     const position = cellPosition(td);
     if (!position) return;
     if (editing && active && active.row === position.row && active.col === position.col) return;
     event.preventDefault();
+    hideConfirm();
     focusCell(position.row, position.col, false);
   });
   body.addEventListener("dblclick", (event) => {
@@ -588,7 +628,20 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const scroll = root.querySelector<HTMLElement>(".serial-scroll");
   if (scroll) scroll.tabIndex = 0;
   scroll?.addEventListener("keydown", (event) => {
-    if (!active || editing) return;
+    if (editing) return;
+    if (!active && selectedRow == null) return;
+    if (!active && selectedRow != null) {
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        askDelete();
+      } else if (event.key === "Escape") {
+        selectedRow = null;
+        hideConfirm();
+        paint();
+      }
+      return;
+    }
+    if (!active) return;
     const lastRow = rows.length + drafts.length - 1;
     const lastCol = visibleColumns().length - 1;
     if (event.key === "ArrowRight") {
@@ -611,7 +664,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       focusCell(active.row, event.shiftKey ? Math.max(active.col - 1, 0) : Math.min(active.col + 1, lastCol), false);
     } else if (event.key === "Escape") {
       active = null;
+      selectedRow = null;
+      hideConfirm();
       body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+      paint();
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      askDelete();
     } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       focusCell(active.row, active.col, true);
@@ -636,16 +695,83 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   sort.addEventListener("change", () => { page = 1; void load(); });
   prev.addEventListener("click", () => { page -= 1; void load(); });
   next.addEventListener("click", () => { page += 1; void load(); });
+  const askDelete = () => {
+    const row = selectedRow ?? active?.row;
+    if (row == null) {
+      showNotice("Select a row to delete.", true);
+      return;
+    }
+    if (row < rows.length) {
+      const current = rows[row];
+      if (!current) return;
+      pendingDelete = { kind: "saved", id: current.id, serialNumber: savedSerial(current) };
+      confirmText.textContent = `Delete serial ${savedSerial(current)} from the database?`;
+    } else {
+      const draft = drafts[row - rows.length];
+      if (!draft) return;
+      if (!draft.serialNumber && !draft.model && !draft.sku && !draft.upc && !draft.brand && !draft.costUsd && !draft.scanner && !draft.vendor && !draft.scannedAt) {
+        showNotice("That row is already empty.");
+        return;
+      }
+      pendingDelete = { kind: "draft", index: row - rows.length };
+      confirmText.textContent = "Clear this unsaved row?";
+    }
+    confirmBar.hidden = false;
+    if (notice) notice.hidden = true;
+  };
+
+  const deleteNow = () => {
+    const run = saveChain.then(async () => {
+      const target = pendingDelete;
+      hideConfirm();
+      if (!target) return;
+      if (target.kind === "draft") {
+        drafts[target.index] = emptyDraft();
+        selectedRow = null;
+        active = null;
+        paint();
+        showNotice("Cleared the unsaved row.");
+        return;
+      }
+      saving = true;
+      try {
+        const response = await fetch(`/api/admin/stock/${encodeURIComponent(target.id)}/`, {
+          method: "DELETE",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ csrf }),
+        });
+        const payload = await response.json() as { error?: string; serialNumber?: string };
+        if (!response.ok) {
+          showNotice(payload.error ?? "That row could not be deleted from the database.", true);
+          return;
+        }
+        pendingSerials.delete(target.id);
+        selectedRow = null;
+        active = null;
+        showNotice(`Deleted serial ${payload.serialNumber ?? target.serialNumber} from the database.`);
+        await load();
+      } finally {
+        saving = false;
+      }
+    });
+    saveChain = run.then(() => undefined, () => undefined);
+    return run;
+  };
+
   root.querySelector("#serial-add")?.addEventListener("click", () => {
+    hideConfirm();
     focusCell(rows.length, 0, true);
     rowElement(rows.length)?.scrollIntoView({ block: "nearest" });
   });
+  deleteButton.addEventListener("click", () => askDelete());
+  confirmYes.addEventListener("click", () => { void deleteNow(); });
+  confirmNo.addEventListener("click", () => hideConfirm());
   root.querySelectorAll<HTMLInputElement>("input[data-field]").forEach((input) => {
     input.addEventListener("change", () => paint());
   });
 
   const refresh = window.setInterval(() => {
-    if (saving || active) return;
+    if (saving || active || selectedRow != null || pendingDelete) return;
     if (document.hidden) return;
     void load();
   }, 3000);
