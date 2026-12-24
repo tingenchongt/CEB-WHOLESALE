@@ -570,7 +570,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const flagDuplicate = (serial: string) => {
     paint();
-    showNotice(`Serial ${serial} is already on this table. Status shows a red circle until the serial is unique.`, true);
+    showNotice(`Serial ${serial} is already recorded. The second scan was not saved.`, true);
   };
 
   const saveCellNow = async (row: number, column: Column, value: string) => {
@@ -679,6 +679,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const key = fieldName(column);
     if (!key) return;
     draft[key] = column === "date" ? scannedAtValue(value) : value.trim();
+    if (column === "serial" && draft.serialNumber) {
+      const scanned = draft.serialNumber;
+      const localHit = localDuplicates().has(serialKey(scanned));
+      const remoteHit = await lookupRemoteSerial(scanned);
+      if (localHit || remoteHit) {
+        draft.serialNumber = "";
+        draft.scannedAt = "";
+        flagDuplicate(scanned);
+        return;
+      }
+    }
     if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
     if ((column === "model" || column === "part" || column === "sku" || column === "upc") && draft[key]) {
       const found = await lookupListing(draft[key]);

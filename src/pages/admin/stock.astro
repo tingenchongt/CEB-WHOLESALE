@@ -29,7 +29,7 @@ if (!admin) return Astro.redirect("/admin-login/");
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
-        <p class="serial-note">This grid is the serial database table. Scanning a serial fills the date and time. Enter a model, part number, or UPC and the brand, cost, SKU, and part number fill from the listing database. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Right-click a row to insert, duplicate, or delete it. Double-click a cell to edit. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">This grid is the serial database table. Scanning a serial fills the date and time. Enter a model, part number, or UPC and the brand, cost, SKU, and part number fill from the listing database. If the same serial is scanned again, the second scan is rejected and not saved. Right-click a row to insert, duplicate, or delete it. Double-click a cell to edit. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div id="serial-confirm" hidden>
           <span id="serial-confirm-text"></span>
