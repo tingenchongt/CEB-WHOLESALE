@@ -2,12 +2,21 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { listSerialGrid, receiveUnit, searchListings } from "../../../../lib/stock-records";
+import { findSerialUnit, listSerialGrid, receiveUnit, searchListings } from "../../../../lib/stock-records";
 
 export const GET: APIRoute = async ({ cookies, url }) => {
   const headers = privateNoStore();
   const admin = await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+  const exactSerial = (url.searchParams.get("exactSerial") ?? "").trim();
+  if (exactSerial) {
+    const match = await findSerialUnit(exactSerial);
+    return new Response(JSON.stringify({
+      exists: Boolean(match),
+      id: match?.id ?? null,
+      serialNumber: match?.serialNumber ?? null,
+    }), { status: 200, headers });
+  }
   const query = url.searchParams.get("q") ?? "";
   const [grid, listings] = await Promise.all([
     listSerialGrid({

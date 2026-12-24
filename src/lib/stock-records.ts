@@ -329,6 +329,16 @@ export type SerialGridQuery = {
   page?: number;
 };
 
+export async function findSerialUnit(serialNumber: string): Promise<{ id: string; serialNumber: string } | null> {
+  const serial = serialNumber.trim();
+  if (!serial) return null;
+  const rows = await sql<{ id: string; serial_number: string }>(
+    "SELECT id, serial_number FROM inventory_units WHERE serial_key = upper(trim($1))",
+    [serial],
+  );
+  return rows[0] ? { id: rows[0].id, serialNumber: rows[0].serial_number } : null;
+}
+
 export async function listSerialGrid(query: SerialGridQuery): Promise<{
   rows: StockRecord[];
   total: number;

@@ -1,3 +1,5 @@
+import { duplicateSerialKeys, serialKey } from "../lib/serial-duplicates";
+
 type SerialRow = {
   id: string;
   productId: string;
@@ -88,6 +90,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let active: { row: number; col: number } | null = null;
   let editing = false;
   let committing = false;
+  const pendingSerials = new Map<string, string>();
+  const remoteTaken = new Map<string, string>();
 
   const showNotice = (message: string, bad = false) => {
     if (!notice) return;
@@ -105,8 +109,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return null;
   };
 
+  const savedSerial = (row: SerialRow) => pendingSerials.get(row.id) ?? row.serialNumber;
+
   const savedValue = (row: SerialRow, column: Column): string => {
-    if (column === "serial") return row.serialNumber;
+    if (column === "serial") return savedSerial(row);
     if (column === "status") return row.status;
     if (column === "model") return text(row.model);
     if (column === "brand") return row.brand;
@@ -133,6 +139,42 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const draftReady = (draft: Draft) => Boolean(draft.serialNumber && (draft.model || draft.sku || draft.upc));
+
+  const visibleSerials = () => [
+    ...rows.map((row) => savedSerial(row)),
+    ...drafts.map((draft) => draft.serialNumber),
+  ];
+
+  const localDuplicates = () => duplicateSerialKeys(visibleSerials());
+
+  const isDuplicateSerial = (value: string, selfId?: string) => {
+    const key = serialKey(value);
+    if (!key) return false;
+    if (localDuplicates().has(key)) return true;
+    const remoteId = remoteTaken.get(key);
+    return Boolean(remoteId && remoteId !== selfId);
+  };
+
+  const lookupRemoteSerial = async (serial: string, excludeId?: string) => {
+    const key = serialKey(serial);
+    if (!key) return false;
+    const response = await fetch(`/api/admin/stock/?exactSerial=${encodeURIComponent(serial.trim())}`, {
+      headers: { accept: "application/json" },
+    });
+    if (!response.ok) return false;
+    const payload = await response.json() as { exists?: boolean; id?: string | null };
+    if (payload.exists && payload.id && payload.id !== excludeId) {
+      remoteTaken.set(key, payload.id);
+      return true;
+    }
+    if (remoteTaken.get(key) && remoteTaken.get(key) !== excludeId) remoteTaken.delete(key);
+    return false;
+  };
+
+  const refreshRemoteDuplicates = async () => {
+    const serials = new Set(visibleSerials().map((value) => value.trim()).filter(Boolean));
+    await Promise.all([...serials].map((serial) => lookupRemoteSerial(serial)));
+  };
 
   const applyFields = () => {
     for (const field of FIELDS) {
@@ -189,6 +231,27 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return input;
   };
 
+  const statusCell = (td: HTMLTableCellElement, serial: string, statusText: string, selfId?: string) => {
+    if (isDuplicateSerial(serial, selfId)) {
+      const mark = document.createElement("span");
+      mark.className = "serial-dup";
+      mark.title = "Duplicate serial number";
+      mark.setAttribute("aria-label", "Duplicate serial number");
+      const dot = document.createElement("i");
+      dot.className = "serial-dup-dot";
+      dot.setAttribute("aria-hidden", "true");
+      const label = document.createElement("em");
+      label.textContent = "Duplicate";
+      mark.append(dot, label);
+      td.classList.add("serial-duplicate");
+      td.append(mark);
+      return;
+    }
+    const span = document.createElement("span");
+    span.textContent = statusText;
+    td.append(span);
+  };
+
   const paint = () => {
     const fragment = document.createDocumentFragment();
     const columns = visibleColumns();
@@ -204,9 +267,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const td = document.createElement("td");
         td.dataset.col = column;
         if (column !== "serial") td.dataset.field = column;
-        const span = document.createElement("span");
-        span.textContent = savedValue(row, column);
-        td.append(span);
+        if (column === "status") statusCell(td, savedSerial(row), row.status, row.id);
+        else {
+          const span = document.createElement("span");
+          span.textContent = savedValue(row, column);
+          td.append(span);
+        }
         tr.append(td);
       }
       fragment.append(tr);
@@ -224,9 +290,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const td = document.createElement("td");
         td.dataset.col = column;
         if (column !== "serial") td.dataset.field = column;
-        const span = document.createElement("span");
-        span.textContent = draftValue(draft, column);
-        td.append(span);
+        if (column === "status") statusCell(td, draft.serialNumber, draftValue(draft, column));
+        else {
+          const span = document.createElement("span");
+          span.textContent = draftValue(draft, column);
+          td.append(span);
+        }
         tr.append(td);
       }
       fragment.append(tr);
@@ -253,15 +322,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
     }
-    const editable = true;
-    if (!editable) {
-      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
-      return;
-    }
     editing = true;
     const draft = drafts[row - rows.length];
     const current = row < rows.length
-      ? savedValue(rows[row]!, column)
+      ? (column === "status" ? rows[row]!.status : savedValue(rows[row]!, column))
       : column === "status" && draft && !draft.serialNumber && !draft.model && !draft.brand
         ? draft.status
         : draftValue(draft!, column);
@@ -319,6 +383,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return run;
   };
 
+  const flagDuplicate = (serial: string) => {
+    paint();
+    showNotice(`Serial ${serial} is already on this table. Status shows a red circle until the serial is unique.`, true);
+  };
+
   const saveCellNow = async (row: number, column: Column, value: string) => {
     if (row < rows.length) {
       const current = rows[row];
@@ -333,9 +402,23 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         ? (current.costCents == null ? "" : (current.costCents / 100).toFixed(2))
         : column === "date"
           ? dateInput(current.receivedAt ?? current.createdAt)
-          : savedValue(current, column);
+          : column === "serial"
+            ? savedSerial(current)
+            : savedValue(current, column);
       if (nextValue === previous || (column === "cost" && nextValue === previous)) {
         paint();
+        return;
+      }
+      if (column === "serial") {
+        pendingSerials.set(current.id, nextValue);
+        const localHit = Boolean(nextValue) && localDuplicates().has(serialKey(nextValue));
+        const remoteHit = nextValue ? await lookupRemoteSerial(nextValue, current.id) : false;
+        if (localHit || remoteHit) {
+          flagDuplicate(nextValue);
+          return;
+        }
+      } else if (isDuplicateSerial(savedSerial(current), current.id)) {
+        flagDuplicate(savedSerial(current));
         return;
       }
       const tr = rowElement(row);
@@ -345,7 +428,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({
           csrf,
-          serialNumber: column === "serial" ? nextValue : current.serialNumber,
+          serialNumber: column === "serial" ? nextValue : savedSerial(current),
           status: column === "status" ? nextValue : current.status,
           ...(column === "model" ? { model: nextValue, brand: current.brand } : {}),
           ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
@@ -359,10 +442,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       });
       const payload = await response.json() as { error?: string; record?: SerialRow };
       if (!response.ok || !payload.record) {
+        if (/already recorded/i.test(payload.error ?? "")) {
+          pendingSerials.set(current.id, column === "serial" ? nextValue : savedSerial(current));
+          await lookupRemoteSerial(savedSerial(current), current.id);
+          flagDuplicate(savedSerial(current));
+          return;
+        }
+        pendingSerials.delete(current.id);
         showNotice(payload.error ?? "That cell could not be saved to the database.", true);
         paint();
         return;
       }
+      pendingSerials.delete(current.id);
       showNotice(`Updated serial ${payload.record.serialNumber} in the database.`);
       await load();
       return;
@@ -372,6 +463,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const key = fieldName(column);
     if (!draft || !key) return;
     draft[key] = value.trim();
+    if (draft.serialNumber) {
+      const localHit = localDuplicates().has(serialKey(draft.serialNumber));
+      const remoteHit = await lookupRemoteSerial(draft.serialNumber);
+      if (localHit || remoteHit) {
+        flagDuplicate(draft.serialNumber);
+        return;
+      }
+    }
     if (!draftReady(draft)) {
       paint();
       if (draft.serialNumber) showNotice("Enter a matching model, SKU, or UPC to save this row to the database.", true);
@@ -398,6 +497,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     });
     const payload = await response.json() as { error?: string; record?: SerialRow };
     if (!response.ok || !payload.record) {
+      if (/already recorded/i.test(payload.error ?? "")) {
+        await lookupRemoteSerial(draft.serialNumber);
+        flagDuplicate(draft.serialNumber);
+        return;
+      }
       showNotice(payload.error ?? "That row could not be saved to the database.", true);
       paint();
       return;
@@ -407,16 +511,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (drafts.length < EMPTY_ROWS) drafts.push(emptyDraft());
     showNotice(`Saved serial ${payload.record.serialNumber} to the database.`);
     await load();
-  };
-
-  const refreshTotals = async () => {
-    const params = new URLSearchParams({ q: search.value.trim(), brand, status: status.value, page: String(page) });
-    const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
-    if (!response.ok) return;
-    const payload = await response.json() as { total?: number; costCents?: number; views?: Array<{ brand: string; count: number }> };
-    renderViews(payload.views ?? []);
-    count.textContent = `${(payload.total ?? 0).toLocaleString("en-US")} devices`;
-    cost.textContent = money(payload.costCents ?? 0);
   };
 
   const load = async () => {
@@ -445,11 +539,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     };
     if (requestId !== loadId) return;
     rows = payload.rows ?? [];
+    for (const id of [...pendingSerials.keys()]) {
+      if (!rows.some((row) => row.id === id)) pendingSerials.delete(id);
+    }
     const total = payload.total ?? 0;
     const pageSize = payload.pageSize ?? 100;
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
     renderViews(payload.views ?? []);
+    await refreshRemoteDuplicates();
+    if (requestId !== loadId) return;
     paint();
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
@@ -479,7 +578,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     focusCell(position.row, position.col, false);
   });
   body.addEventListener("dblclick", (event) => {
-    const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
+    const td = (event.target as HTMLTableCellElement).closest<HTMLTableCellElement>("td[data-col]");
     if (!td) return;
     const position = cellPosition(td);
     if (!position) return;

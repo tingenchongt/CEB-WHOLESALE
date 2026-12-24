@@ -26,7 +26,7 @@ if (!admin) return Astro.redirect("/admin-login/");
           </div>
           <button type="button" id="serial-add">New row</button>
         </header>
-        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
@@ -137,7 +137,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(td.serial-rownum) { background: #f7f8f6; }
   :global(td[data-col]) { cursor: cell; }
   :global(th:nth-child(2)), :global(td[data-col="serial"]) { width: 168px; }
-  :global(th[data-field="status"]), :global(td[data-col="status"]) { width: 100px; }
+  :global(th[data-field="status"]), :global(td[data-col="status"]) { width: 128px; }
   :global(th[data-field="model"]), :global(td[data-col="model"]) { width: 118px; }
   :global(th[data-field="brand"]), :global(td[data-col="brand"]) { width: 100px; }
   :global(th[data-field="cost"]), :global(td[data-col="cost"]) { width: 88px; text-align: right; }
@@ -147,6 +147,10 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th[data-field="sku"]), :global(td[data-col="sku"]) { width: 88px; }
   :global(th[data-field="upc"]), :global(td[data-col="upc"]) { width: 124px; }
   :global(td[data-col] span) { display: block; padding: 10px 12px; min-height: 40px; overflow: hidden; text-overflow: ellipsis; }
+  :global(td.serial-duplicate) { background: #fff5f5; }
+  :global(td[data-col] span.serial-dup) { display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #b42318; font-weight: 700; }
+  :global(.serial-dup-dot) { width: 12px; height: 12px; border-radius: 50%; background: #e11d2e; box-shadow: 0 0 0 3px rgba(225, 29, 46, 0.18); flex: 0 0 auto; }
+  :global(.serial-dup em) { font-style: normal; font-size: 13px; }
   :global(td[data-col="cost"] span) { font-variant-numeric: tabular-nums; font-weight: 650; }
   :global(td.serial-active) { outline: 2px solid #0171e2; outline-offset: -2px; background: #fff; }
   :global(.serial-scroll:focus) { outline: none; }
@@ -155,6 +159,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(tr.serial-draft td.serial-rownum) { background: #f7f8f6; }
   :global(tr.serial-saving td) { opacity: 0.7; }
   :global(tbody tr:hover td) { background: #f8faf7; }
+  :global(tbody tr:hover td.serial-duplicate) { background: #ffecec; }
   .serial-foot { justify-content: space-between; margin-top: 14px; }
   .serial-pager { margin-left: auto; }
   :global([hidden]) { display: none !important; }

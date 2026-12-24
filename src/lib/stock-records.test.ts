@@ -14,7 +14,7 @@ process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
+const { findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -49,6 +49,9 @@ describe("stock records", () => {
 
     const duplicate = await receiveUnit({ productId: "ceb-1316", serialNumber: "00ps5test01" }, admin);
     assert.equal("error" in duplicate && duplicate.error, "That serial number is already recorded.");
+    const existing = await findSerialUnit(" 00ps5test01 ");
+    assert.equal(existing?.id, saved.record.id);
+    assert.equal(await findSerialUnit("missing-serial"), null);
 
     const after = await sql<{ stock_qty: number | null }>("SELECT stock_qty FROM products WHERE id = $1", ["ceb-1316"]);
     assert.equal(after[0]?.stock_qty ?? null, before[0]?.stock_qty ?? null);
