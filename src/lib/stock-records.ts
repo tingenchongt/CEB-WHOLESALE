@@ -77,6 +77,39 @@ function listingStock(confirmed: number | null, sourceStocks: Array<number | str
   return values.length === 1 ? values[0] ?? null : null;
 }
 
+export type StockConnectionSummary = {
+  recordedUnits: number;
+  availableUnits: number;
+  stockFlowReceipts: number;
+  lastUpdatedAt: string | null;
+  lastStockFlowAt: string | null;
+};
+
+export async function stockConnectionSummary(): Promise<StockConnectionSummary> {
+  const totals = await sql<{
+    recorded: number | string;
+    available: number | string;
+    last_updated: string | null;
+  }>(
+    `SELECT COUNT(*) AS recorded,
+            COUNT(*) FILTER (WHERE status = 'available') AS available,
+            MAX(updated_at) AS last_updated
+     FROM inventory_units`,
+  );
+  const stockFlow = await sql<{ receipts: number | string; last_receipt: string | null }>(
+    `SELECT COUNT(*) AS receipts, MAX(created_at) AS last_receipt
+     FROM inventory_unit_events
+     WHERE notes ILIKE '%StockFlow%'`,
+  );
+  return {
+    recordedUnits: Number(totals[0]?.recorded ?? 0),
+    availableUnits: Number(totals[0]?.available ?? 0),
+    stockFlowReceipts: Number(stockFlow[0]?.receipts ?? 0),
+    lastUpdatedAt: totals[0]?.last_updated ?? null,
+    lastStockFlowAt: stockFlow[0]?.last_receipt ?? null,
+  };
+}
+
 export async function recordedCounts(): Promise<Map<string, { recorded: number; available: number }>> {
   const rows = await sql<{ product_id: string; recorded: number | string; available: number | string }>(
     `SELECT product_id,

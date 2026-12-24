@@ -55,10 +55,11 @@ StockFlow’s CEB inventory uses the same `ceb-wholesale` project. The generic S
 This intended workflow is not fully built yet.
 
 - The public website catalog still comes from the website listing archive and `data/inventory/current-stock.json`.
-- The current website admin can record serials against existing website listing IDs.
-- The StockFlow CEB inventory branch can read those website listing IDs and save scanned serials.
+- The website Node server reads the shared `ceb-wholesale` database when `DATABASE_URL` is set.
+- Website admin Serials shows the same `inventory_units` records that StockFlow writes through `ceb_receive_unit`.
+- The StockFlow CEB inventory branch can read website listing IDs and save scanned serials.
 - StockFlow does not yet add new website products or choose the public website highlights.
-- The live website still needs the shared `DATABASE_URL` and a Node server before admin pages and StockFlow records can be read from the same database.
+- Receiving a serial does not change `products.stock_qty` or publish a product.
 
 Until the StockFlow highlight flow is live, keep using [the listing archive workflow](inventory-workflow.md) for the current public catalog. Do not remove that archive process early.
 

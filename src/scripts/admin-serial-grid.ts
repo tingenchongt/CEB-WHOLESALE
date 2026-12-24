@@ -450,6 +450,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     input.addEventListener("change", () => paint());
   });
 
+  const refresh = window.setInterval(() => {
+    if (saving || active) return;
+    if (document.hidden) return;
+    void load();
+  }, 8000);
+
   void load();
-  return () => window.clearTimeout(timer);
+  return () => {
+    window.clearTimeout(timer);
+    window.clearInterval(refresh);
+  };
 }

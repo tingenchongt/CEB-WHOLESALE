@@ -6,10 +6,12 @@ import AdminShell from "../../components/AdminShell.astro";
 import { readSession } from "../../lib/auth";
 import { dashboardSummary } from "../../lib/inventory";
 import { countNewQuotes } from "../../lib/quote-requests";
+import { stockConnectionSummary } from "../../lib/stock-records";
 
 const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 const summary = await dashboardSummary();
+const stock = await stockConnectionSummary();
 const newQuotes = await countNewQuotes();
 const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
 ---
@@ -51,6 +53,16 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
         <p>Snapshot only</p>
         <strong>{summary.needsConfirmation.toLocaleString("en-US")}</strong>
         <span>Products whose current price or stock has not been saved yet. The inventory table still shows the snapshot numbers.</span>
+      </article>
+      <article>
+        <p>Recorded serials</p>
+        <strong>{stock.recordedUnits.toLocaleString("en-US")}</strong>
+        <span>{stock.availableUnits.toLocaleString("en-US")} available. These come from the shared StockFlow database.</span>
+      </article>
+      <article>
+        <p>StockFlow receipts</p>
+        <strong>{stock.stockFlowReceipts.toLocaleString("en-US")}</strong>
+        <span>{stock.lastStockFlowAt ? `Last StockFlow receipt ${when.format(new Date(stock.lastStockFlowAt))}.` : "No StockFlow serial has been received yet."}</span>
       </article>
     </div>
     <section class="dash-recent">

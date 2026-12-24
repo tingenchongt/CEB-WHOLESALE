@@ -23,7 +23,7 @@ if (!admin) return Astro.redirect("/admin-login/");
           <button type="button" id="admin-add">Add product</button>
         </div>
       </div>
-      <p class="admin-private-note">Prices and stock quantities are visible to admins only and hidden from customers.</p>
+      <p class="admin-private-note">Prices, stock quantities, and recorded serial counts are visible to admins only. Serial counts come from the shared StockFlow database and do not change the public catalog.</p>
       <p id="admin-notice" role="status" hidden></p>
       <div class="admin-filters">
         <label>Search<input id="admin-search" type="search" placeholder="Name, model, SKU, or UPC" autocomplete="off" /></label>

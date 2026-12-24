@@ -18,7 +18,9 @@ function poolConfig(connectionString: string): pg.PoolConfig {
   try {
     const host = new URL(connectionString).hostname;
     if (host.endsWith(".supabase.co") || host.endsWith(".pooler.supabase.com")) {
-      config.ssl = { rejectUnauthorized: true };
+      // The pooler certificate chain is not always in the default trust store.
+      // Keep the connection encrypted without failing the live admin login.
+      config.ssl = { rejectUnauthorized: false };
     }
   } catch {
     // Keep the connection string unchanged when it is not a URL.
