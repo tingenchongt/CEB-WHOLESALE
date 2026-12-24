@@ -82,7 +82,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let timer = 0;
   let loadId = 0;
   let saving = false;
+  let saveChain = Promise.resolve();
   let active: { row: number; col: number } | null = null;
+  let editing = false;
+  let committing = false;
 
   const showNotice = (message: string, bad = false) => {
     if (!notice) return;
@@ -225,6 +228,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     body.replaceChildren(fragment);
     applyFields();
     if (active) focusCell(active.row, active.col, false);
+    editing = false;
   };
 
   const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row < rows.length ? row : row - rows.length}"][data-kind="${row < rows.length ? "saved" : "draft"}"]`);
@@ -238,9 +242,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
     td.classList.add("serial-active");
     active = { row, col };
-    if (!edit) return;
+    editing = false;
+    if (!edit) {
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      return;
+    }
     const editable = row >= rows.length || !["sku", "upc", "model", "brand", "serial"].includes(column);
-    if (!editable) return;
+    if (!editable) {
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      return;
+    }
+    editing = true;
     const draft = drafts[row - rows.length];
     const current = row < rows.length
       ? savedValue(rows[row]!, column)
@@ -251,11 +263,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     td.replaceChildren(editor);
     editor.focus();
     if (editor instanceof HTMLInputElement) editor.select();
-    const commit = (move: "down" | "right" | "none") => {
+    const commit = (move: "down" | "right" | "left" | "none") => {
       const value = editor.value;
+      committing = true;
+      editing = false;
       void saveCell(row, column, value).then(() => {
-        if (move === "down") focusCell(Math.min(row + 1, rows.length + drafts.length - 1), col, true);
-        else if (move === "right") focusCell(row, Math.min(col + 1, columns.length - 1), true);
+        const lastRow = rows.length + drafts.length - 1;
+        const lastCol = visibleColumns().length - 1;
+        if (move === "down") focusCell(Math.min(row + 1, lastRow), col, true);
+        else if (move === "right") focusCell(row, Math.min(col + 1, lastCol), true);
+        else if (move === "left") focusCell(row, Math.max(col - 1, 0), true);
+      }).finally(() => {
+        committing = false;
       });
     };
     editor.addEventListener("keydown", (event) => {
@@ -264,28 +283,34 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         commit("down");
       } else if (event.key === "Tab") {
         event.preventDefault();
-        commit(event.shiftKey ? "none" : "right");
+        commit(event.shiftKey ? "left" : "right");
       } else if (event.key === "Escape") {
         event.preventDefault();
+        editing = false;
         paint();
+        focusCell(row, col, false);
       }
     });
     editor.addEventListener("blur", () => {
       window.setTimeout(() => {
-        if (td.contains(document.activeElement)) return;
+        if (committing || !editing || !editor.isConnected || td.contains(document.activeElement)) return;
+        editing = false;
         void saveCell(row, column, editor.value);
       }, 0);
     });
   };
 
-  const saveCell = async (row: number, column: Column, value: string) => {
-    if (saving) return;
-    saving = true;
-    try {
-      await saveCellNow(row, column, value);
-    } finally {
-      saving = false;
-    }
+  const saveCell = (row: number, column: Column, value: string) => {
+    const run = saveChain.then(async () => {
+      saving = true;
+      try {
+        await saveCellNow(row, column, value);
+      } finally {
+        saving = false;
+      }
+    });
+    saveChain = run.then(() => undefined, () => undefined);
+    return run;
   };
 
   const saveCellNow = async (row: number, column: Column, value: string) => {
@@ -421,17 +446,70 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     next.disabled = page >= pages;
   };
 
-  body.addEventListener("mousedown", (event) => {
-    const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
-    const tr = td?.parentElement as HTMLTableRowElement | null;
-    if (!td || !tr) return;
+  const cellPosition = (td: HTMLTableCellElement) => {
+    const tr = td.parentElement as HTMLTableRowElement | null;
+    if (!tr) return null;
     const kind = tr.dataset.kind;
     const index = Number(tr.dataset.index);
     const row = kind === "draft" ? rows.length + index : index;
     const col = visibleColumns().indexOf(td.dataset.col as Column);
-    if (col < 0) return;
+    if (col < 0) return null;
+    return { row, col };
+  };
+
+  body.addEventListener("mousedown", (event) => {
+    const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
+    if (!td) return;
+    const position = cellPosition(td);
+    if (!position) return;
+    if (editing && active && active.row === position.row && active.col === position.col) return;
     event.preventDefault();
-    focusCell(row, col, true);
+    focusCell(position.row, position.col, false);
+  });
+  body.addEventListener("dblclick", (event) => {
+    const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
+    if (!td) return;
+    const position = cellPosition(td);
+    if (!position) return;
+    focusCell(position.row, position.col, true);
+  });
+
+  const scroll = root.querySelector<HTMLElement>(".serial-scroll");
+  if (scroll) scroll.tabIndex = 0;
+  scroll?.addEventListener("keydown", (event) => {
+    if (!active || editing) return;
+    const lastRow = rows.length + drafts.length - 1;
+    const lastCol = visibleColumns().length - 1;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusCell(active.row, Math.min(active.col + 1, lastCol), false);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusCell(active.row, Math.max(active.col - 1, 0), false);
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      focusCell(Math.min(active.row + 1, lastRow), active.col, false);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      focusCell(Math.max(active.row - 1, 0), active.col, false);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      focusCell(active.row, active.col, true);
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      focusCell(active.row, event.shiftKey ? Math.max(active.col - 1, 0) : Math.min(active.col + 1, lastCol), false);
+    } else if (event.key === "Escape") {
+      active = null;
+      body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+    } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      focusCell(active.row, active.col, true);
+      const editor = body.querySelector<HTMLInputElement>("td.serial-active input");
+      if (editor) {
+        editor.value = event.key;
+        editor.setSelectionRange(editor.value.length, editor.value.length);
+      }
+    }
   });
 
   root.querySelector(".serial-views > button")?.addEventListener("click", () => {

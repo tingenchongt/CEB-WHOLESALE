@@ -26,7 +26,7 @@ if (!admin) return Astro.redirect("/admin-login/");
           </div>
           <button type="button" id="serial-add">New row</button>
         </header>
-        <p class="serial-note">Serials scanned in StockFlow appear here from the shared database. Type in an empty row like Excel. Enter saves the cell and moves down. Tab moves across. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">Serials scanned in StockFlow appear here. Click a cell to select it, type or double-click to edit, use arrow keys to move, Enter to save and move down, and Tab to move across. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
@@ -149,6 +149,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(td[data-col] span) { display: block; padding: 10px 12px; min-height: 40px; overflow: hidden; text-overflow: ellipsis; }
   :global(td[data-col="cost"] span) { font-variant-numeric: tabular-nums; font-weight: 650; }
   :global(td.serial-active) { outline: 2px solid #0171e2; outline-offset: -2px; background: #fff; }
+  :global(.serial-scroll:focus) { outline: none; }
   :global(td input), :global(td select) { width: 100%; height: 40px; border: 0; border-radius: 0; padding: 0 12px; background: #fff; }
   :global(tr.serial-draft td) { background: #fcfdfb; }
   :global(tr.serial-draft td.serial-rownum) { background: #f7f8f6; }
