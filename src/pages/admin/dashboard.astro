@@ -4,6 +4,7 @@ export const prerender = false;
 import Base from "../../layouts/Base.astro";
 import AdminShell from "../../components/AdminShell.astro";
 import { readSession } from "../../lib/auth";
+import { dashboardCharts, type ChartRow } from "../../lib/dashboard-charts";
 import { dashboardSummary } from "../../lib/inventory";
 import { countNewQuotes } from "../../lib/quote-requests";
 import { stockConnectionSummary } from "../../lib/stock-records";
@@ -12,8 +13,36 @@ const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
 if (!admin) return Astro.redirect("/admin-login/");
 const summary = await dashboardSummary();
 const stock = await stockConnectionSummary();
+const charts = await dashboardCharts();
 const newQuotes = await countNewQuotes();
 const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
+
+const palette = ["#0171e2", "#1d6b38", "#c47b12", "#8a4baf", "#0f6f78", "#b42318", "#5c6b7c"];
+const total = (rows: ChartRow[]) => rows.reduce((sum, row) => sum + row.value, 0);
+const maxValue = (rows: ChartRow[]) => Math.max(1, ...rows.map((row) => row.value));
+const share = (value: number, whole: number) => (whole <= 0 ? 0 : Math.round((value / whole) * 100));
+
+function donut(rows: ChartRow[], colors: string[]) {
+  const whole = total(rows);
+  const radius = 54;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const arcs = rows.map((row, index) => {
+    const length = whole === 0 ? 0 : (row.value / whole) * circumference;
+    const arc = { ...row, color: colors[index] ?? palette[index % palette.length], length, offset, circumference };
+    offset += length;
+    return arc;
+  });
+  return { whole, arcs };
+}
+
+const catalogDonut = donut(charts.visibility, ["#0171e2", "#c5c0b4"]);
+const confirmDonut = donut(charts.confirmation, ["#1d6b38", "#c47b12"]);
+const quoteMax = maxValue(charts.quotes);
+const serialMax = maxValue(charts.serials);
+const brandMax = maxValue(charts.brands);
+const categoryMax = maxValue(charts.categories);
+const recentMax = Math.max(1, ...summary.recent.map((item) => item.stockQty ?? 0));
 ---
 <Base admin title="Dashboard" description="CEB Wholesale admin dashboard.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
@@ -30,47 +59,191 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
         <a class="dash-link dash-link-quiet" href="/admin/stock/">Serials</a>
       </div>
     </header>
-    <div class="dash-cards">
+
+    <div class="dash-kpis">
       <article>
         <p>New quotes</p>
         <strong>{newQuotes.toLocaleString("en-US")}</strong>
         <span>Requests waiting for a first review.</span>
-      </article>
-      <article>
-        <p>Total products</p>
-        <strong>{summary.totalProducts.toLocaleString("en-US")}</strong>
+        <div class="dash-meter" aria-hidden="true"><i style={`width:${share(newQuotes, Math.max(total(charts.quotes), 1))}%`}></i></div>
       </article>
       <article>
         <p>Active products</p>
         <strong>{summary.activeProducts.toLocaleString("en-US")}</strong>
+        <span>{summary.totalProducts.toLocaleString("en-US")} products in the catalog.</span>
+        <div class="dash-meter" aria-hidden="true"><i style={`width:${share(summary.activeProducts, summary.totalProducts)}%`}></i></div>
       </article>
       <article>
-        <p>Confirmed units in stock</p>
+        <p>Confirmed units</p>
         <strong>{summary.confirmedUnits.toLocaleString("en-US")}</strong>
         <span>Unknown quantities are not included.</span>
-      </article>
-      <article>
-        <p>Snapshot only</p>
-        <strong>{summary.needsConfirmation.toLocaleString("en-US")}</strong>
-        <span>Products whose current price or stock has not been saved yet. The inventory table still shows the snapshot numbers.</span>
+        <div class="dash-meter" aria-hidden="true"><i style={`width:${share(summary.totalProducts - summary.needsConfirmation, summary.totalProducts)}%`}></i></div>
       </article>
       <article>
         <p>Recorded serials</p>
         <strong>{stock.recordedUnits.toLocaleString("en-US")}</strong>
-        <span>{stock.availableUnits.toLocaleString("en-US")} available. These come from the shared StockFlow database.</span>
-      </article>
-      <article>
-        <p>StockFlow receipts</p>
-        <strong>{stock.stockFlowReceipts.toLocaleString("en-US")}</strong>
-        <span>{stock.lastStockFlowAt ? `Last StockFlow receipt ${when.format(new Date(stock.lastStockFlowAt))}.` : "No StockFlow serial has been received yet."}</span>
+        <span>{stock.availableUnits.toLocaleString("en-US")} available from StockFlow.</span>
+        <div class="dash-meter" aria-hidden="true"><i style={`width:${share(stock.availableUnits, Math.max(stock.recordedUnits, 1))}%`}></i></div>
       </article>
     </div>
-    <section class="dash-recent">
-      <h2>Recently updated inventory</h2>
+
+    <div class="dash-graphs">
+      <section class="dash-panel">
+        <header>
+          <h2>Catalog mix</h2>
+          <p>Active listings compared with archived products.</p>
+        </header>
+        <div class="dash-donut-wrap">
+          <svg class="dash-donut" viewBox="0 0 140 140" role="img" aria-label={`Catalog mix: ${catalogDonut.arcs.map((arc) => `${arc.label} ${arc.value}`).join(", ")}`}>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#eef1ec" stroke-width="16"></circle>
+            {catalogDonut.arcs.map((arc) => (
+              <circle
+                cx="70"
+                cy="70"
+                r="54"
+                fill="none"
+                stroke={arc.color}
+                stroke-width="16"
+                stroke-dasharray={`${arc.length} ${arc.circumference - arc.length}`}
+                stroke-dashoffset={-arc.offset}
+                transform="rotate(-90 70 70)"
+              ></circle>
+            ))}
+            <text x="70" y="66" text-anchor="middle">{summary.totalProducts.toLocaleString("en-US")}</text>
+            <text class="dash-donut-caption" x="70" y="84" text-anchor="middle">products</text>
+          </svg>
+          <ul class="dash-legend">
+            {catalogDonut.arcs.map((arc) => (
+              <li>
+                <i style={`background:${arc.color}`}></i>
+                <span>{arc.label}</span>
+                <strong>{arc.value.toLocaleString("en-US")}</strong>
+                <small>{share(arc.value, catalogDonut.whole)}%</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="dash-panel">
+        <header>
+          <h2>Inventory confirmation</h2>
+          <p>Saved price and stock compared with snapshot-only rows.</p>
+        </header>
+        <div class="dash-donut-wrap">
+          <svg class="dash-donut" viewBox="0 0 140 140" role="img" aria-label={`Inventory confirmation: ${confirmDonut.arcs.map((arc) => `${arc.label} ${arc.value}`).join(", ")}`}>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#eef1ec" stroke-width="16"></circle>
+            {confirmDonut.arcs.map((arc) => (
+              <circle
+                cx="70"
+                cy="70"
+                r="54"
+                fill="none"
+                stroke={arc.color}
+                stroke-width="16"
+                stroke-dasharray={`${arc.length} ${arc.circumference - arc.length}`}
+                stroke-dashoffset={-arc.offset}
+                transform="rotate(-90 70 70)"
+              ></circle>
+            ))}
+            <text x="70" y="66" text-anchor="middle">{summary.needsConfirmation.toLocaleString("en-US")}</text>
+            <text class="dash-donut-caption" x="70" y="84" text-anchor="middle">snapshot</text>
+          </svg>
+          <ul class="dash-legend">
+            {confirmDonut.arcs.map((arc) => (
+              <li>
+                <i style={`background:${arc.color}`}></i>
+                <span>{arc.label}</span>
+                <strong>{arc.value.toLocaleString("en-US")}</strong>
+                <small>{share(arc.value, confirmDonut.whole)}%</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="dash-panel">
+        <header>
+          <h2>Quote pipeline</h2>
+          <p>Requests grouped by review status.</p>
+        </header>
+        <ul class="dash-bars">
+          {charts.quotes.map((row, index) => (
+            <li>
+              <span>{row.label}</span>
+              <b><i style={`width:${(row.value / quoteMax) * 100}%; background:${palette[index]}`}></i></b>
+              <strong>{row.value.toLocaleString("en-US")}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="dash-panel">
+        <header>
+          <h2>Serial status</h2>
+          <p>{stock.stockFlowReceipts.toLocaleString("en-US")} StockFlow receipts. {stock.lastStockFlowAt ? `Last receipt ${when.format(new Date(stock.lastStockFlowAt))}.` : "No StockFlow serial has been received yet."}</p>
+        </header>
+        <ul class="dash-bars">
+          {charts.serials.map((row, index) => (
+            <li>
+              <span>{row.label}</span>
+              <b><i style={`width:${(row.value / serialMax) * 100}%; background:${palette[index % palette.length]}`}></i></b>
+              <strong>{row.value.toLocaleString("en-US")}</strong>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="dash-panel">
+        <header>
+          <h2>Active catalog by category</h2>
+          <p>Visible products currently offered for quote.</p>
+        </header>
+        {charts.categories.length === 0 ? (
+          <p class="dash-empty">No active products to chart yet.</p>
+        ) : (
+          <ul class="dash-bars">
+            {charts.categories.map((row, index) => (
+              <li>
+                <span>{row.label}</span>
+                <b><i style={`width:${(row.value / categoryMax) * 100}%; background:${palette[index % palette.length]}`}></i></b>
+                <strong>{row.value.toLocaleString("en-US")}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="dash-panel">
+        <header>
+          <h2>Products by brand</h2>
+          <p>Largest catalog brands, including archived listings.</p>
+        </header>
+        {charts.brands.length === 0 ? (
+          <p class="dash-empty">No brands to chart yet.</p>
+        ) : (
+          <ul class="dash-bars">
+            {charts.brands.map((row, index) => (
+              <li>
+                <span>{row.label}</span>
+                <b><i style={`width:${(row.value / brandMax) * 100}%; background:${palette[index % palette.length]}`}></i></b>
+                <strong>{row.value.toLocaleString("en-US")}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+
+    <section class="dash-panel dash-recent">
+      <header>
+        <h2>Recently updated inventory</h2>
+        <p>Latest confirmed price and stock saves.</p>
+      </header>
       {summary.recent.length === 0 ? (
         <p class="dash-empty">No confirmed inventory updates yet. Snapshot quantities stay unconfirmed until an admin saves them.</p>
       ) : (
-        <ul>
+        <ul class="dash-recent-list">
           {summary.recent.map((item) => (
             <li>
               <span>
@@ -78,6 +251,7 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
                 <small>{item.brand}</small>
               </span>
               <span>{item.priceUsd == null ? "—" : `$${item.priceUsd}`}</span>
+              <b><i style={`width:${((item.stockQty ?? 0) / recentMax) * 100}%`}></i></b>
               <span>{item.stockQty == null ? "—" : item.stockQty.toLocaleString("en-US")}</span>
               <span>
                 {when.format(new Date(item.inventoryUpdatedAt))}
@@ -99,19 +273,54 @@ const when = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", da
   .dash-link:hover { text-decoration: none; background: #005fc3; }
   .dash-link-quiet { background: #fff; color: #182426; border: 1px solid #d5d9d3; }
   .dash-link-quiet:hover { background: #f7f8f6; }
-  .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-  .dash-cards article { padding: 16px; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
-  .dash-cards p { margin: 0; color: #627071; font-size: 13px; }
-  .dash-cards strong { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }
-  .dash-cards span, .dash-empty { display: block; margin-top: 6px; color: #627071; font-size: 12px; }
-  .dash-recent { margin-top: 22px; }
-  .dash-recent h2 { margin: 0 0 10px; font-size: 18px; font-weight: 600; }
-  .dash-recent ul { list-style: none; margin: 0; padding: 0; border: 1px solid #d9ddd6; border-radius: 14px; background: #fff; }
-  .dash-recent li { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #eef1ec; }
-  .dash-recent li:last-child { border-bottom: 0; }
-  .dash-recent small { display: block; color: #627071; font-size: 12px; }
-  @media (max-width: 900px) {
-    .dash-cards, .dash-recent li { grid-template-columns: 1fr 1fr; }
+  .dash-kpis, .dash-graphs { display: grid; gap: 12px; }
+  .dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+  .dash-kpis article, .dash-panel {
+    min-width: 0;
+    border: 1px solid #d9ddd6;
+    border-radius: 14px;
+    background: #fff;
+  }
+  .dash-kpis article { display: flex; flex-direction: column; min-height: 148px; padding: 16px; }
+  .dash-kpis p, .dash-panel header p, .dash-empty { margin: 0; color: #627071; }
+  .dash-kpis p { font-size: 13px; }
+  .dash-kpis strong { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; letter-spacing: -0.04em; }
+  .dash-kpis span { display: block; margin-top: 6px; color: #627071; font-size: 12px; line-height: 1.4; }
+  .dash-meter { margin-top: auto; height: 8px; border-radius: 999px; background: #eef1ec; overflow: hidden; }
+  .dash-meter i { display: block; height: 100%; background: #0171e2; }
+  .dash-panel { display: flex; flex-direction: column; min-height: 292px; padding: 18px; }
+  .dash-panel header { margin-bottom: 14px; }
+  .dash-panel h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+  .dash-panel header p { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+  .dash-donut-wrap { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; align-items: center; flex: 1; }
+  .dash-donut { width: 148px; height: 148px; }
+  .dash-donut text { fill: #182426; font: 600 22px Manrope, Inter, sans-serif; }
+  .dash-donut .dash-donut-caption { fill: #627071; font: 600 11px Manrope, Inter, sans-serif; }
+  .dash-legend, .dash-bars, .dash-recent-list { list-style: none; margin: 0; padding: 0; }
+  .dash-legend { display: grid; gap: 10px; }
+  .dash-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 40px; gap: 8px; align-items: center; }
+  .dash-legend i { width: 10px; height: 10px; border-radius: 999px; }
+  .dash-legend span { color: #182426; font-size: 14px; }
+  .dash-legend strong, .dash-bars strong, .dash-recent-list span { font-variant-numeric: tabular-nums; }
+  .dash-legend small { color: #627071; font-size: 12px; text-align: right; }
+  .dash-bars { display: grid; gap: 10px; align-content: start; flex: 1; }
+  .dash-bars li { display: grid; grid-template-columns: 168px minmax(0, 1fr) 48px; gap: 10px; align-items: center; }
+  .dash-bars span { color: #182426; font-size: 13px; line-height: 1.25; }
+  .dash-bars b, .dash-recent-list b { display: block; height: 10px; border-radius: 999px; background: #eef1ec; overflow: hidden; }
+  .dash-bars i, .dash-recent-list i { display: block; height: 100%; background: #0171e2; }
+  .dash-bars strong { text-align: right; font-size: 13px; }
+  .dash-recent { margin-top: 12px; min-height: 0; }
+  .dash-recent-list { display: grid; }
+  .dash-recent-list li { display: grid; grid-template-columns: minmax(0, 2fr) 88px minmax(80px, 1fr) 56px 1.3fr; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #eef1ec; }
+  .dash-recent-list small { display: block; color: #627071; font-size: 12px; }
+  .dash-empty { font-size: 14px; line-height: 1.45; }
+  @media (max-width: 980px) {
+    .dash-kpis, .dash-graphs { grid-template-columns: 1fr 1fr; }
     .dash-head { align-items: flex-start; flex-direction: column; }
+  }
+  @media (max-width: 720px) {
+    .dash-kpis, .dash-graphs, .dash-donut-wrap, .dash-recent-list li { grid-template-columns: 1fr; }
+    .dash-bars li { grid-template-columns: 118px minmax(0, 1fr) 40px; }
   }
 </style>
