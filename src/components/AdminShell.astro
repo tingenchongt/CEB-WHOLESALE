@@ -21,13 +21,7 @@ const links = [
 <div class="admin-app">
   <header class="admin-header">
     <a class="admin-mark" href="/admin/dashboard/">
-      <span class="admin-mark-plate">
-        <img src="/images/ceb-mark.webp" alt="CEB Wholesale" width="406" height="220" />
-      </span>
-      <span class="admin-mark-copy">
-        <strong>CEB Wholesale</strong>
-        <small>Staff admin</small>
-      </span>
+      <img src="/images/ceb-mark.webp" alt="CEB Wholesale" width="406" height="220" />
     </a>
     <button class="admin-nav-toggle" type="button" aria-expanded="false" aria-controls="admin-nav">Menu</button>
     <nav id="admin-nav" aria-label="Admin">
@@ -64,180 +58,67 @@ const links = [
   });
 </script>
 <style>
-  :global(html:has(.admin-app)),
-  :global(body:has(.admin-app)) {
-    background: #e8eef4;
-  }
   .admin-app {
-    --admin-bg: #e8eef4;
-    --admin-ink: #152033;
-    --admin-muted: #5c6b7c;
-    --admin-line: #d3dde8;
-    --admin-navy: #102844;
-    --admin-blue: #0171e2;
     min-height: 100svh;
-    background: var(--admin-bg);
-    color: var(--admin-ink);
+    background: #f5f3ed;
+    color: #182426;
     font-family: Manrope, Inter, sans-serif;
   }
   .admin-header {
     position: sticky;
     top: 0;
     z-index: 20;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 20px;
-    min-height: 68px;
-    padding: 10px clamp(16px, 2.4vw, 28px);
-    background: var(--admin-navy);
-    color: #fff;
-    box-shadow: inset 0 -3px 0 #1a7ae0;
-  }
-  .admin-mark {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-  }
-  .admin-mark:hover { text-decoration: none; }
-  .admin-mark-plate {
-    display: grid;
-    place-items: center;
-    width: 78px;
-    height: 42px;
-    padding: 4px 6px;
-    border-radius: 10px;
+    gap: 8px;
+    padding: 12px clamp(16px, 3vw, 28px);
+    border-bottom: 1px solid #d9ddd6;
     background: #fff;
   }
-  .admin-mark img { width: 66px; height: auto; }
-  .admin-mark-copy {
-    display: grid;
-    gap: 1px;
-    line-height: 1.15;
-  }
-  .admin-mark-copy strong {
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-  .admin-mark-copy small {
-    color: #9eb4cc;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
+  .admin-mark { display: flex; align-items: center; margin-right: 12px; }
+  .admin-mark img { width: 86px; height: auto; }
   .admin-nav-toggle { display: none; }
-  #admin-nav {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    min-width: 0;
-  }
+  #admin-nav { display: flex; align-items: center; gap: 6px; }
   #admin-nav a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 8px;
-    color: #d5e2f0;
-    font-size: 14px;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  #admin-nav a:hover {
-    background: rgb(255 255 255 / 10%);
-    color: #fff;
-    text-decoration: none;
-  }
-  #admin-nav a[aria-current="page"] {
-    background: #fff;
-    color: var(--admin-navy);
-  }
-  #admin-nav a[aria-current="page"]:hover {
-    background: #fff;
-    color: var(--admin-navy);
-  }
-  .admin-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    margin-left: 6px;
-    padding: 0 5px;
+    padding: 10px 14px;
     border-radius: 999px;
-    background: #1a7ae0;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
+    color: #182426;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
   }
-  #admin-nav a[aria-current="page"] .admin-badge {
-    background: var(--admin-blue);
-  }
+  #admin-nav a[aria-current="page"] { background: #eef5ff; color: #0171e2; }
+  .admin-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: #0171e2; color: #fff; font-size: 11px; }
+  #admin-nav a:hover { text-decoration: none; background: #f7f8f6; }
   #admin-logout {
-    height: 36px;
-    padding: 0 14px;
-    border: 1px solid rgb(255 255 255 / 28%);
-    border-radius: 8px;
-    background: transparent;
-    color: #fff;
-    font: 650 13px/1 Manrope, Inter, sans-serif;
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid #d5d9d3;
+    border-radius: 999px;
+    background: #fff;
+    color: #182426;
+    font: 600 14px/1 Manrope, Inter, sans-serif;
     cursor: pointer;
   }
-  #admin-logout:hover { background: rgb(255 255 255 / 10%); }
-  .admin-main {
-    min-width: 0;
-    padding: 24px clamp(16px, 2.4vw, 32px) 48px;
-  }
-  .admin-app :focus-visible { outline: 3px solid #7eb6f5; outline-offset: 2px; }
-  @media (max-width: 980px) {
-    .admin-header {
-      grid-template-columns: minmax(0, 1fr) auto auto;
-      row-gap: 10px;
-    }
+  .admin-main { min-width: 0; padding: 20px clamp(16px, 3vw, 36px) 48px; }
+  .admin-app :focus-visible { outline: 3px solid #0171e2; outline-offset: 2px; }
+  @media (max-width: 800px) {
+    .admin-header { flex-wrap: wrap; }
     .admin-nav-toggle {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      height: 36px;
+      min-height: 40px;
+      margin-left: auto;
       padding: 0 14px;
-      border: 1px solid rgb(255 255 255 / 28%);
-      border-radius: 8px;
-      background: transparent;
-      color: #fff;
-      font: 650 13px/1 Manrope, Inter, sans-serif;
+      border: 1px solid #d5d9d3;
+      border-radius: 999px;
+      background: #fff;
+      font: 600 14px/1 Manrope, Inter, sans-serif;
       cursor: pointer;
     }
-    #admin-nav {
-      display: none;
-      grid-column: 1 / -1;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 4px;
-      padding: 4px 0 6px;
-    }
+    #admin-logout { margin-left: 0; }
+    #admin-nav { display: none; flex-basis: 100%; flex-direction: column; align-items: stretch; padding-top: 8px; }
     #admin-nav.is-open { display: flex; }
-    #admin-nav a {
-      justify-content: flex-start;
-      height: 42px;
-      padding: 0 12px;
-    }
-    .admin-header:has(#admin-nav.is-open) #admin-logout {
-      grid-column: 1 / -1;
-      width: 100%;
-      height: 42px;
-    }
-  }
-  @media (max-width: 560px) {
-    .admin-mark-copy { display: none; }
-    .admin-header { column-gap: 10px; }
   }
 </style>

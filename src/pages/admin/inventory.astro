@@ -143,32 +143,32 @@ if (!admin) return Astro.redirect("/admin-login/");
   .admin-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
   .admin-bar-actions { display: flex; align-items: center; gap: 10px; }
   .admin-bar-actions a { color: #0171e2; font-size: 14px; font-weight: 700; text-decoration: none; }
-  .admin-private-note { margin: 0 0 14px; max-width: 72ch; color: #5c6b7c; font-size: 14px; line-height: 1.45; }
+  .admin-private-note { margin: 0 0 14px; max-width: 72ch; color: #627071; font-size: 14px; line-height: 1.45; }
   .admin-products :global(button), .admin-products :global(input), .admin-products :global(select) {
-    border: 1px solid #cfd9e4; border-radius: 8px; background: #fff; color: #152033; font: 14px/1.3 Manrope, Inter, sans-serif;
+    border: 1px solid #d5d9d3; border-radius: 8px; background: #fff; color: #182426; font: 14px/1.3 Manrope, Inter, sans-serif;
   }
   .admin-products :global(button) { min-height: 36px; padding: 0 12px; cursor: pointer; }
   #admin-add, #admin-save { background: #0171e2; border-color: #0171e2; color: #fff; }
   .admin-filters { flex-wrap: wrap; align-items: end; margin: 0 0 12px; }
-  .admin-filters label { display: grid; gap: 6px; color: #5c6b7c; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .admin-filters label { display: grid; gap: 6px; color: #627071; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
   .admin-filters input, .admin-filters select { height: 40px; min-width: 148px; padding: 0 10px; }
   #admin-search { min-width: 260px; }
-  #admin-count, #admin-notice { margin: 0 0 10px; color: #5c6b7c; font-size: 14px; }
+  #admin-count, #admin-notice { margin: 0 0 10px; color: #627071; font-size: 14px; }
   #admin-notice[data-tone="bad"] { color: #8a2b2b; }
   #admin-notice[data-tone="ok"] { color: #1f6b3a; }
-  .admin-scroll { overflow: auto; max-height: calc(100svh - 300px); border: 1px solid #c5d1de; border-radius: 12px; background: #fff; }
+  .admin-scroll { overflow: auto; max-height: calc(100svh - 300px); border: 1px solid #cfd6cc; border-radius: 12px; background: #fff; }
   :global(table) { width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-  :global(th), :global(td) { padding: 10px 10px; border-right: 1px solid #d3dde8; border-bottom: 1px solid #d3dde8; text-align: left; vertical-align: middle; font-size: 13px; line-height: 1.35; color: #152033; background: #fff; }
+  :global(th), :global(td) { padding: 10px 10px; border-right: 1px solid #d9ddd6; border-bottom: 1px solid #d9ddd6; text-align: left; vertical-align: middle; font-size: 13px; line-height: 1.35; color: #182426; background: #fff; }
   :global(th:last-child), :global(td:last-child) { border-right: 0; }
-  :global(th) { position: sticky; top: 0; z-index: 2; height: 46px; background: #f3f6fa; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #5c6b7c; white-space: nowrap; }
-  :global(tbody tr:hover td) { background: #f5f8fb; }
+  :global(th) { position: sticky; top: 0; z-index: 2; height: 46px; background: #f4f6f3; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #5d6a68; white-space: nowrap; }
+  :global(tbody tr:hover td) { background: #f8faf7; }
   .admin-hidden-note { display: inline; margin-left: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #8b9490; }
-  :global(.admin-snapshot) { margin-top: 2px; color: #5c6b7c; font-size: 12px; font-weight: 500; }
+  :global(.admin-snapshot) { margin-top: 2px; color: #627071; font-size: 12px; font-weight: 500; }
   :global(th:nth-child(1)), :global(.admin-photo) { width: 72px; text-align: center; }
   :global(.admin-photo img), td img { display: block; width: 52px; height: 52px; margin: 0 auto; object-fit: contain; background: #fff; }
   :global(th:nth-child(2)), :global(.admin-product) { width: 24%; }
   :global(.admin-product strong) { display: -webkit-box; overflow: hidden; font-weight: 650; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  :global(.admin-product span), :global(.admin-units span) { display: block; margin-top: 3px; color: #5c6b7c; font-size: 12px; font-weight: 500; }
+  :global(.admin-product span), :global(.admin-units span) { display: block; margin-top: 3px; color: #627071; font-size: 12px; font-weight: 500; }
   :global(th:nth-child(3)), :global(.admin-brand) { width: 78px; }
   :global(th:nth-child(4)), :global(.admin-model) { width: 108px; }
   :global(th:nth-child(5)), :global(.admin-sku) { width: 86px; }
@@ -186,7 +186,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(.admin-updated) { font-size: 12px; white-space: nowrap; }
   :global(th:nth-child(11)), :global(.admin-status) { width: 92px; }
   :global(.admin-status span) { display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px; border-radius: 999px; background: #eef5ff; color: #015bb8; font-size: 12px; font-weight: 700; }
-  :global(.admin-status span[data-state="archived"]) { background: #eef2f6; color: #4d5b6b; }
+  :global(.admin-status span[data-state="archived"]) { background: #f3f1ea; color: #5d5648; }
   :global(th:nth-child(12)), :global(.admin-actions) { width: 168px; white-space: nowrap; }
   :global(.admin-actions button) { min-height: 32px; padding: 0 10px; }
   :global(.admin-actions button + button) { margin-left: 6px; }
@@ -195,15 +195,15 @@ if (!admin) return Astro.redirect("/admin-login/");
     :global(th:nth-child(5)), :global(.admin-sku), :global(th:nth-child(6)), :global(.admin-upc), :global(th:nth-child(10)), :global(.admin-updated) { display: none; }
   }
   .admin-pager { justify-content: flex-end; margin-top: 14px; }
-  dialog { width: min(760px, calc(100% - 24px)); border: 1px solid #d3dde8; border-radius: 16px; padding: 20px; }
+  dialog { width: min(760px, calc(100% - 24px)); border: 1px solid #d9ddd6; border-radius: 16px; padding: 20px; }
   dialog::backdrop { background: rgba(24, 36, 38, 0.45); }
   dialog h2 { margin: 0 0 12px; font-size: 22px; }
   .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  dialog label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: #5c6b7c; }
+  dialog label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: #627071; }
   dialog input, dialog select, dialog textarea { padding: 8px; }
   dialog input, dialog select { height: 38px; }
   dialog textarea { min-height: 88px; font: 13px/1.4 Manrope, Inter, sans-serif; }
-  .admin-notes { margin-top: 12px; color: #5c6b7c; font-size: 12px; }
+  .admin-notes { margin-top: 12px; color: #627071; font-size: 12px; }
   .admin-notes p { margin: 0 0 4px; }
   #admin-form-error { color: #8a2b2b; }
   .admin-form-actions { justify-content: flex-end; margin-top: 12px; }
