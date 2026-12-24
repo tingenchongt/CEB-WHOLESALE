@@ -289,12 +289,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const scanned = value.trim();
     if (!scanned) return null;
     if (column === "upc") {
-      if (!/^\d{12}$/.test(scanned)) return `UPC must be 12 digits. This entry has ${scanCount(scanned)}.`;
+      if (!/^\d{12}$/.test(scanned)) return `UPC is always 12 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
       return null;
     }
     if (column !== "serial" && column !== "part") return null;
     if (column === "serial" && /^\d{12}$/.test(scanned)) {
-      return `That scan has 12 digits, which is a UPC count. Scan it in the UPC column.`;
+      return "upc-scan";
+    }
+    if (column === "serial" && !/^[A-Za-z0-9-]+$/.test(scanned)) {
+      return "That scan is not a serial number. A serial uses letters, numbers, or hyphens. A part number goes in the Part number column.";
     }
     const found = await lookupListing(scanned);
     if ("error" in found) return column === "part" ? (found.error ?? "That part number could not be looked up.") : null;
@@ -620,6 +623,46 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       }
       const nextValue = column === "date" ? scannedAtValue(value) : value.trim();
       const scanError = await columnScanError(column, nextValue);
+      if (scanError === "upc-scan") {
+        const found = await lookupListing(nextValue);
+        if ("error" in found || !found.match) {
+          showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
+          paint();
+          return;
+        }
+        const tr = rowElement(row);
+        tr?.classList.add("serial-saving");
+        const response = await fetch(`/api/admin/stock/${encodeURIComponent(current.id)}/`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({
+            csrf,
+            serialNumber: savedSerial(current),
+            status: current.status,
+            productId: found.match.id,
+            model: found.match.model ?? "",
+            brand: found.match.brand,
+            sku: found.match.sku ?? "",
+            upc: found.match.upc ?? "",
+            partNumber: found.match.partNumber ?? "",
+            costUsd: current.costCents == null && found.match.costCents != null
+              ? (found.match.costCents / 100).toFixed(2)
+              : (current.costCents == null ? "" : (current.costCents / 100).toFixed(2)),
+            scannedAt: current.receivedAt ?? current.createdAt,
+            scanner: current.scanner ?? "",
+            supplierReference: current.supplierReference ?? "",
+          }),
+        });
+        const payload = await response.json() as { error?: string; record?: SerialRow };
+        if (!response.ok || !payload.record) {
+          showNotice(payload.error ?? "That UPC could not be saved.", true);
+          paint();
+          return;
+        }
+        showNotice(`That 12-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
+        await load();
+        return;
+      }
       if (scanError) {
         showNotice(scanError, true);
         paint();
@@ -720,12 +763,28 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (!key) return;
     const incoming = column === "date" ? scannedAtValue(value) : value.trim();
     const scanError = await columnScanError(column, incoming);
-    if (scanError) {
+    if (scanError === "upc-scan") {
+      draft.upc = incoming;
+      const found = await lookupListing(incoming);
+      if ("error" in found || !found.match) {
+        draft.upc = "";
+        showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
+        paint();
+        return;
+      }
+      applyListing(draft, found.match);
+      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column for ${found.match.brand}.`);
+      if (!draft.serialNumber || !draftReady(draft)) {
+        paint();
+        return;
+      }
+    } else if (scanError) {
       showNotice(scanError, true);
       paint();
       return;
+    } else {
+      draft[key] = incoming;
     }
-    draft[key] = incoming;
     if (column === "serial" && draft.serialNumber) {
       const scanned = draft.serialNumber;
       const localHit = localDuplicates().has(serialKey(scanned));
