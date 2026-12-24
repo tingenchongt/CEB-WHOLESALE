@@ -29,6 +29,10 @@ type Draft = {
   upc: string;
 };
 
+type ViewRow =
+  | { kind: "saved"; row: SerialRow }
+  | { kind: "draft"; draft: Draft };
+
 const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
 type Column = (typeof COLUMNS)[number];
 const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
@@ -62,6 +66,10 @@ function emptyDraft(): Draft {
   return { serialNumber: "", status: "available", model: "", brand: "", costUsd: "", scannedAt: "", scanner: "", vendor: "", sku: "", upc: "" };
 }
 
+function draftFilled(draft: Draft): boolean {
+  return Boolean(draft.serialNumber || draft.model || draft.sku || draft.upc || draft.brand || draft.costUsd || draft.scanner || draft.vendor || draft.scannedAt);
+}
+
 export function mountSerialGrid(root: HTMLElement | null): () => void {
   if (!root) return () => {};
   const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
@@ -82,14 +90,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const confirmYes = root.querySelector<HTMLButtonElement>("#serial-confirm-yes");
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
   const menu = root.querySelector<HTMLElement>("#serial-menu");
-  const menuDelete = root.querySelector<HTMLButtonElement>("#serial-menu-delete");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo || !menu || !menuDelete) return () => {};
+  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo || !menu) return () => {};
 
   let brand = "";
   let page = 1;
   let pages = 1;
   let rows: SerialRow[] = [];
-  let drafts: Draft[] = Array.from({ length: EMPTY_ROWS }, emptyDraft);
+  let view: ViewRow[] = Array.from({ length: EMPTY_ROWS }, () => ({ kind: "draft" as const, draft: emptyDraft() }));
   let timer = 0;
   let loadId = 0;
   let saving = false;
@@ -99,6 +106,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let pendingDelete: { kind: "saved"; id: string; serialNumber: string } | { kind: "draft"; index: number } | null = null;
   let editing = false;
   let committing = false;
+  let placedSerial = "";
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
 
@@ -124,7 +132,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const tr = cell?.parentElement as HTMLTableRowElement | null;
     if (!tr || (tr.dataset.kind !== "saved" && tr.dataset.kind !== "draft")) return null;
     const index = Number(tr.dataset.index);
-    return tr.dataset.kind === "draft" ? rows.length + index : index;
+    return Number.isInteger(index) ? index : null;
   };
 
   const selectRow = (row: number) => {
@@ -140,11 +148,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const openMenu = (row: number, x: number, y: number) => {
     selectRow(row);
     menu.hidden = false;
-    const width = menu.offsetWidth || 148;
-    const height = menu.offsetHeight || 48;
+    const width = menu.offsetWidth || 196;
+    const height = menu.offsetHeight || 180;
     menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - width - 8))}px`;
     menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - height - 8))}px`;
-    menuDelete.focus();
+    menu.querySelector<HTMLButtonElement>("button")?.focus();
   };
 
   const syncDeleteButton = () => {
@@ -177,11 +185,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const draftValue = (draft: Draft, column: Column): string => {
     if (column === "serial") return draft.serialNumber;
-    if (column === "status") return draft.serialNumber || draft.model || draft.brand ? draft.status : "";
+    if (column === "status") return draftFilled(draft) ? draft.status : "";
     if (column === "model") return draft.model;
     if (column === "brand") return draft.brand;
     if (column === "cost") return draft.costUsd;
-    if (column === "date") return draft.scannedAt;
+    if (column === "date") return draft.scannedAt ? scanDate(draft.scannedAt) : "";
     if (column === "scanner") return draft.scanner;
     if (column === "vendor") return draft.vendor;
     if (column === "sku") return draft.sku;
@@ -191,10 +199,20 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const draftReady = (draft: Draft) => Boolean(draft.serialNumber && (draft.model || draft.sku || draft.upc));
 
-  const visibleSerials = () => [
-    ...rows.map((row) => savedSerial(row)),
-    ...drafts.map((draft) => draft.serialNumber),
-  ];
+  const draftFromSaved = (row: SerialRow): Draft => ({
+    serialNumber: savedSerial(row),
+    status: row.status || "available",
+    model: text(row.model),
+    brand: row.brand,
+    costUsd: row.costCents == null ? "" : (row.costCents / 100).toFixed(2),
+    scannedAt: dateInput(row.receivedAt ?? row.createdAt),
+    scanner: text(row.scanner),
+    vendor: text(row.supplierReference),
+    sku: text(row.sku),
+    upc: text(row.upc),
+  });
+
+  const visibleSerials = () => view.map((item) => item.kind === "saved" ? savedSerial(item.row) : item.draft.serialNumber);
 
   const localDuplicates = () => duplicateSerialKeys(visibleSerials());
 
@@ -227,6 +245,43 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     await Promise.all([...serials].map((serial) => lookupRemoteSerial(serial)));
   };
 
+  const ensureEmptyRows = () => {
+    const emptyCount = view.filter((item) => item.kind === "draft" && !draftFilled(item.draft)).length;
+    for (let index = emptyCount; index < EMPTY_ROWS; index += 1) {
+      view.push({ kind: "draft", draft: emptyDraft() });
+    }
+  };
+
+  const syncView = (saved: SerialRow[]) => {
+    const anchors = view.flatMap((item, index) => {
+      if (item.kind !== "draft") return [];
+      const before = view.slice(index + 1).find((next) => next.kind === "saved");
+      const after = [...view.slice(0, index)].reverse().find((prev) => prev.kind === "saved");
+      // Blank rows under the last saved row are grid padding and are rebuilt at the end.
+      if (!draftFilled(item.draft) && !before) return [];
+      return [{
+        draft: item.draft,
+        beforeId: before && before.kind === "saved" ? before.row.id : null,
+        afterId: after && after.kind === "saved" ? after.row.id : null,
+      }];
+    });
+    const next: ViewRow[] = saved.map((row) => ({ kind: "saved", row }));
+    for (const anchor of [...anchors].reverse()) {
+      const draftRow: ViewRow = { kind: "draft", draft: anchor.draft };
+      if (anchor.beforeId) {
+        const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.beforeId);
+        next.splice(at < 0 ? next.length : at, 0, draftRow);
+      } else if (anchor.afterId) {
+        const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.afterId);
+        next.splice(at < 0 ? next.length : at + 1, 0, draftRow);
+      } else {
+        next.push(draftRow);
+      }
+    }
+    view = next;
+    ensureEmptyRows();
+  };
+
   const applyFields = () => {
     for (const field of FIELDS) {
       const shown = root.querySelector<HTMLInputElement>(`input[data-field="${field}"]`)?.checked ?? true;
@@ -244,18 +299,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   });
 
   const renderViews = (views: Array<{ brand: string; count: number }>) => {
-    const signature = views.map((view) => `${view.brand}:${view.count}`).join("|");
+    const signature = views.map((item) => `${item.brand}:${item.count}`).join("|");
     if (viewList.dataset.signature === signature && viewList.dataset.brand === brand) return;
     viewList.dataset.signature = signature;
     viewList.dataset.brand = brand;
     viewList.replaceChildren();
-    for (const view of views) {
+    for (const item of views) {
       const button = document.createElement("button");
       button.type = "button";
-      button.textContent = `${view.brand} (${view.count})`;
-      if (brand === view.brand) button.setAttribute("aria-current", "page");
+      button.textContent = `${item.brand} (${item.count})`;
+      if (brand === item.brand) button.setAttribute("aria-current", "page");
       button.addEventListener("click", () => {
-        brand = view.brand;
+        brand = item.brand;
         page = 1;
         void load();
       });
@@ -306,47 +361,32 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const paint = () => {
     const fragment = document.createDocumentFragment();
     const columns = visibleColumns();
-    rows.forEach((row, rowIndex) => {
+    view.forEach((item, rowIndex) => {
       const tr = document.createElement("tr");
-      tr.dataset.kind = "saved";
+      tr.dataset.kind = item.kind;
       tr.dataset.index = String(rowIndex);
+      if (item.kind === "draft") tr.className = "serial-draft";
       if (selectedRow === rowIndex) tr.classList.add("serial-row-selected");
       const num = document.createElement("td");
       num.className = "serial-rownum";
-      num.textContent = String((page - 1) * 100 + rowIndex + 1);
+      num.textContent = String(rowIndex + 1);
       tr.append(num);
       for (const column of columns) {
         const td = document.createElement("td");
         td.dataset.col = column;
         if (column !== "serial") td.dataset.field = column;
-        if (column === "status") statusCell(td, savedSerial(row), row.status, row.id);
-        else {
+        if (item.kind === "saved") {
+          if (column === "status") statusCell(td, savedSerial(item.row), item.row.status, item.row.id);
+          else {
+            const span = document.createElement("span");
+            span.textContent = savedValue(item.row, column);
+            td.append(span);
+          }
+        } else if (column === "status") {
+          statusCell(td, item.draft.serialNumber, draftValue(item.draft, column));
+        } else {
           const span = document.createElement("span");
-          span.textContent = savedValue(row, column);
-          td.append(span);
-        }
-        tr.append(td);
-      }
-      fragment.append(tr);
-    });
-    drafts.forEach((draft, draftIndex) => {
-      const tr = document.createElement("tr");
-      tr.className = "serial-draft";
-      tr.dataset.kind = "draft";
-      tr.dataset.index = String(draftIndex);
-      if (selectedRow === rows.length + draftIndex) tr.classList.add("serial-row-selected");
-      const num = document.createElement("td");
-      num.className = "serial-rownum";
-      num.textContent = String(rows.length + draftIndex + 1);
-      tr.append(num);
-      for (const column of columns) {
-        const td = document.createElement("td");
-        td.dataset.col = column;
-        if (column !== "serial") td.dataset.field = column;
-        if (column === "status") statusCell(td, draft.serialNumber, draftValue(draft, column));
-        else {
-          const span = document.createElement("span");
-          span.textContent = draftValue(draft, column);
+          span.textContent = draftValue(item.draft, column);
           td.append(span);
         }
         tr.append(td);
@@ -360,14 +400,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     syncDeleteButton();
   };
 
-  const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row < rows.length ? row : row - rows.length}"][data-kind="${row < rows.length ? "saved" : "draft"}"]`);
+  const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row}"]`);
 
   const focusCell = (row: number, col: number, edit: boolean) => {
     const columns = visibleColumns();
     const column = columns[col];
     const tr = rowElement(row);
     const td = column ? tr?.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`) : null;
-    if (!td || !column) return;
+    const item = view[row];
+    if (!td || !column || !item) return;
     body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
     td.classList.add("serial-active");
     active = { row, col };
@@ -379,13 +420,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
     editing = true;
-    const draft = drafts[row - rows.length];
-    const current = row < rows.length
-      ? (column === "status" ? rows[row]!.status : savedValue(rows[row]!, column))
-      : column === "status" && draft && !draft.serialNumber && !draft.model && !draft.brand
-        ? draft.status
-        : draftValue(draft!, column);
-    const editor = cellEditor(column, current);
+    const current = item.kind === "saved"
+      ? (column === "status" ? item.row.status : savedValue(item.row, column))
+      : column === "status" && !draftFilled(item.draft)
+        ? item.draft.status
+        : draftValue(item.draft, column);
+    const editorSeed = column === "date"
+      ? (item.kind === "saved" ? dateInput(item.row.receivedAt ?? item.row.createdAt) : item.draft.scannedAt)
+      : current;
+    const editor = cellEditor(column, editorSeed);
     td.replaceChildren(editor);
     editor.focus();
     if (editor instanceof HTMLInputElement) editor.select();
@@ -394,7 +437,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       committing = true;
       editing = false;
       void saveCell(row, column, value).then(() => {
-        const lastRow = rows.length + drafts.length - 1;
+        if (placedSerial) {
+          const index = view.findIndex((item) => item.kind === "saved" && item.row.serialNumber === placedSerial);
+          placedSerial = "";
+          if (index >= 0) {
+            focusCell(index, col, false);
+            rowElement(index)?.scrollIntoView({ block: "nearest" });
+            return;
+          }
+        }
+        const lastRow = view.length - 1;
         const lastCol = visibleColumns().length - 1;
         if (move === "down") focusCell(Math.min(row + 1, lastRow), col, true);
         else if (move === "right") focusCell(row, Math.min(col + 1, lastCol), true);
@@ -445,9 +497,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const saveCellNow = async (row: number, column: Column, value: string) => {
-    if (row < rows.length) {
-      const current = rows[row];
-      if (!current) return;
+    placedSerial = "";
+    const item = view[row];
+    if (!item) return;
+    if (item.kind === "saved") {
+      const current = item.row;
       const key = fieldName(column);
       if (!key) {
         paint();
@@ -515,9 +569,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
 
-    const draft = drafts[row - rows.length];
+    const draft = item.draft;
     const key = fieldName(column);
-    if (!draft || !key) return;
+    if (!key) return;
     draft[key] = value.trim();
     if (draft.serialNumber) {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
@@ -562,9 +616,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       paint();
       return;
     }
-    const draftIndex = row - rows.length;
-    drafts.splice(draftIndex, 1);
-    if (drafts.length < EMPTY_ROWS) drafts.push(emptyDraft());
+    view.splice(row, 1);
+    ensureEmptyRows();
+    placedSerial = payload.record.serialNumber;
     showNotice(`Saved serial ${payload.record.serialNumber} to the database.`);
     await load();
   };
@@ -598,11 +652,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     for (const id of [...pendingSerials.keys()]) {
       if (!rows.some((row) => row.id === id)) pendingSerials.delete(id);
     }
+    syncView(rows);
     const total = payload.total ?? 0;
     const pageSize = payload.pageSize ?? 100;
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
-    if (selectedRow != null && selectedRow >= rows.length + drafts.length) selectedRow = null;
+    if (selectedRow != null && selectedRow >= view.length) selectedRow = null;
     renderViews(payload.views ?? []);
     await refreshRemoteDuplicates();
     if (requestId !== loadId) return;
@@ -617,12 +672,40 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const cellPosition = (td: HTMLTableCellElement) => {
     const tr = td.parentElement as HTMLTableRowElement | null;
     if (!tr) return null;
-    const kind = tr.dataset.kind;
-    const index = Number(tr.dataset.index);
-    const row = kind === "draft" ? rows.length + index : index;
+    const row = Number(tr.dataset.index);
     const col = visibleColumns().indexOf(td.dataset.col as Column);
-    if (col < 0) return null;
+    if (!Number.isInteger(row) || col < 0) return null;
     return { row, col };
+  };
+
+  const insertDraft = (row: number, where: "above" | "below", draft = emptyDraft()) => {
+    const at = where === "above" ? row : row + 1;
+    view.splice(Math.max(0, Math.min(at, view.length)), 0, { kind: "draft", draft });
+    selectedRow = where === "above" ? row : row + 1;
+    active = null;
+    paint();
+    focusCell(selectedRow, 0, true);
+    rowElement(selectedRow)?.scrollIntoView({ block: "nearest" });
+  };
+
+  const duplicateRow = async () => {
+    const row = selectedRow ?? active?.row;
+    if (row == null) return;
+    const item = view[row];
+    if (!item) return;
+    const draft = item.kind === "saved" ? draftFromSaved(item.row) : { ...item.draft };
+    insertDraft(row, "below", draft);
+    const copyRow = selectedRow;
+    if (!draft.serialNumber) {
+      showNotice("Duplicated the row. Enter a unique serial number before it can save.");
+    } else {
+      const localHit = localDuplicates().has(serialKey(draft.serialNumber));
+      const remoteHit = await lookupRemoteSerial(draft.serialNumber);
+      if (localHit || remoteHit) flagDuplicate(draft.serialNumber);
+      else if (draftReady(draft)) showNotice("Duplicated the row. Change the serial number before it can save.");
+      else showNotice("Duplicated the row.");
+    }
+    if (copyRow != null) focusCell(copyRow, 0, true);
   };
 
   body.addEventListener("mousedown", (event) => {
@@ -706,7 +789,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
     if (!active) return;
-    const lastRow = rows.length + drafts.length - 1;
+    const lastRow = view.length - 1;
     const lastCol = visibleColumns().length - 1;
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -759,25 +842,24 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   sort.addEventListener("change", () => { page = 1; void load(); });
   prev.addEventListener("click", () => { page -= 1; void load(); });
   next.addEventListener("click", () => { page += 1; void load(); });
+
   const askDelete = () => {
     const row = selectedRow ?? active?.row;
     if (row == null) {
       showNotice("Select a row to delete.", true);
       return;
     }
-    if (row < rows.length) {
-      const current = rows[row];
-      if (!current) return;
-      pendingDelete = { kind: "saved", id: current.id, serialNumber: savedSerial(current) };
-      confirmText.textContent = `Delete serial ${savedSerial(current)} from the database?`;
+    const item = view[row];
+    if (!item) return;
+    if (item.kind === "saved") {
+      pendingDelete = { kind: "saved", id: item.row.id, serialNumber: savedSerial(item.row) };
+      confirmText.textContent = `Delete serial ${savedSerial(item.row)} from the database?`;
     } else {
-      const draft = drafts[row - rows.length];
-      if (!draft) return;
-      if (!draft.serialNumber && !draft.model && !draft.sku && !draft.upc && !draft.brand && !draft.costUsd && !draft.scanner && !draft.vendor && !draft.scannedAt) {
+      if (!draftFilled(item.draft)) {
         showNotice("That row is already empty.");
         return;
       }
-      pendingDelete = { kind: "draft", index: row - rows.length };
+      pendingDelete = { kind: "draft", index: row };
       confirmText.textContent = "Clear this unsaved row?";
     }
     confirmBar.hidden = false;
@@ -790,7 +872,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       hideConfirm();
       if (!target) return;
       if (target.kind === "draft") {
-        drafts[target.index] = emptyDraft();
+        view.splice(target.index, 1);
+        ensureEmptyRows();
         selectedRow = null;
         active = null;
         paint();
@@ -824,16 +907,28 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   root.querySelector("#serial-add")?.addEventListener("click", () => {
     hideConfirm();
-    focusCell(rows.length, 0, true);
-    rowElement(rows.length)?.scrollIntoView({ block: "nearest" });
+    hideMenu();
+    const firstEmpty = view.findIndex((item) => item.kind === "draft" && !draftFilled(item.draft));
+    const row = firstEmpty < 0 ? view.length : firstEmpty;
+    if (firstEmpty < 0) view.push({ kind: "draft", draft: emptyDraft() });
+    focusCell(row, 0, true);
+    rowElement(row)?.scrollIntoView({ block: "nearest" });
   });
   deleteButton.addEventListener("click", () => {
     hideMenu();
     askDelete();
   });
-  menuDelete.addEventListener("click", () => {
+  menu.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-menu]");
+    if (!button) return;
+    const action = button.dataset.menu;
+    const row = selectedRow ?? active?.row;
     hideMenu();
-    askDelete();
+    if (row == null) return;
+    if (action === "insert-above") insertDraft(row, "above");
+    else if (action === "insert-below") insertDraft(row, "below");
+    else if (action === "duplicate") void duplicateRow();
+    else if (action === "delete") askDelete();
   });
   confirmYes.addEventListener("click", () => { void deleteNow(); });
   confirmNo.addEventListener("click", () => hideConfirm());
@@ -852,6 +947,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const refresh = window.setInterval(() => {
     if (saving || active || selectedRow != null || pendingDelete) return;
+    if (view.some((item) => item.kind === "draft" && draftFilled(item.draft))) return;
     if (document.hidden) return;
     void load();
   }, 3000);
