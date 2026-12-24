@@ -115,7 +115,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const draftValue = (draft: Draft, column: Column): string => {
     if (column === "serial") return draft.serialNumber;
-    if (column === "status") return draft.status;
+    if (column === "status") return draft.serialNumber || draft.model || draft.brand ? draft.status : "";
     if (column === "model") return draft.model;
     if (column === "brand") return draft.brand;
     if (column === "cost") return draft.costUsd;
@@ -241,7 +241,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (!edit) return;
     const editable = row >= rows.length || !["sku", "upc", "model", "brand", "serial"].includes(column);
     if (!editable) return;
-    const current = row < rows.length ? savedValue(rows[row]!, column) : draftValue(drafts[row - rows.length]!, column);
+    const draft = drafts[row - rows.length];
+    const current = row < rows.length
+      ? savedValue(rows[row]!, column)
+      : column === "status" && draft && !draft.serialNumber && !draft.model && !draft.brand
+        ? draft.status
+        : draftValue(draft!, column);
     const editor = cellEditor(column, current);
     td.replaceChildren(editor);
     editor.focus();
