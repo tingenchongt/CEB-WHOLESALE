@@ -69,6 +69,7 @@ export default defineConfig({
   site: process.env.SITE_URL || "https://cebwholesaleinc.com",
   output: "static",
   adapter: node({ mode: "standalone" }),
+  server: { host: true },
   trailingSlash: "always",
   redirects,
   integrations: [
