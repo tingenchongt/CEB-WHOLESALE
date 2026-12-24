@@ -81,7 +81,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const confirmText = root.querySelector<HTMLElement>("#serial-confirm-text");
   const confirmYes = root.querySelector<HTMLButtonElement>("#serial-confirm-yes");
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo) return () => {};
+  const menu = root.querySelector<HTMLElement>("#serial-menu");
+  const menuDelete = root.querySelector<HTMLButtonElement>("#serial-menu-delete");
+  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo || !menu || !menuDelete) return () => {};
 
   let brand = "";
   let page = 1;
@@ -111,6 +113,38 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     pendingDelete = null;
     confirmBar.hidden = true;
     confirmText.textContent = "";
+  };
+
+  const hideMenu = () => {
+    menu.hidden = true;
+  };
+
+  const rowFromTarget = (target: EventTarget | null) => {
+    const cell = (target as HTMLElement | null)?.closest<HTMLTableCellElement>("td");
+    const tr = cell?.parentElement as HTMLTableRowElement | null;
+    if (!tr || (tr.dataset.kind !== "saved" && tr.dataset.kind !== "draft")) return null;
+    const index = Number(tr.dataset.index);
+    return tr.dataset.kind === "draft" ? rows.length + index : index;
+  };
+
+  const selectRow = (row: number) => {
+    hideConfirm();
+    hideMenu();
+    active = null;
+    selectedRow = row;
+    body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+    paint();
+    root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+  };
+
+  const openMenu = (row: number, x: number, y: number) => {
+    selectRow(row);
+    menu.hidden = false;
+    const width = menu.offsetWidth || 148;
+    const height = menu.offsetHeight || 48;
+    menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - width - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - height - 8))}px`;
+    menuDelete.focus();
   };
 
   const syncDeleteButton = () => {
@@ -592,20 +626,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   body.addEventListener("mousedown", (event) => {
+    if (event.button === 2) return;
+    hideMenu();
     const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
     if (rownum) {
-      const tr = rownum.parentElement as HTMLTableRowElement | null;
-      if (!tr) return;
-      const kind = tr.dataset.kind;
-      const index = Number(tr.dataset.index);
-      const row = kind === "draft" ? rows.length + index : index;
+      const row = rowFromTarget(event.target);
+      if (row == null) return;
       event.preventDefault();
-      hideConfirm();
-      active = null;
-      selectedRow = row;
-      body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
-      paint();
-      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      const now = Date.now();
+      const doubled = lastRowClick.row === row && now - lastRowClick.at < 400;
+      lastRowClick = doubled ? { row: -1, at: 0 } : { row, at: now };
+      selectRow(row);
+      if (doubled) askDelete();
       return;
     }
     const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
@@ -618,11 +650,43 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     focusCell(position.row, position.col, false);
   });
   body.addEventListener("dblclick", (event) => {
+    const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
+    if (rownum) {
+      const row = rowFromTarget(event.target);
+      if (row == null) return;
+      event.preventDefault();
+      selectRow(row);
+      askDelete();
+      return;
+    }
     const td = (event.target as HTMLTableCellElement).closest<HTMLTableCellElement>("td[data-col]");
     if (!td) return;
     const position = cellPosition(td);
     if (!position) return;
     focusCell(position.row, position.col, true);
+  });
+  body.addEventListener("contextmenu", (event) => {
+    const row = rowFromTarget(event.target);
+    if (row == null) return;
+    event.preventDefault();
+    openMenu(row, event.clientX, event.clientY);
+  });
+  let lastRowClick = { row: -1, at: 0 };
+  let lastTap = { row: -1, at: 0 };
+  body.addEventListener("touchend", (event) => {
+    const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
+    if (!rownum) return;
+    const row = rowFromTarget(event.target);
+    if (row == null) return;
+    const now = Date.now();
+    if (lastTap.row === row && now - lastTap.at < 350) {
+      event.preventDefault();
+      selectRow(row);
+      askDelete();
+      lastTap = { row: -1, at: 0 };
+      return;
+    }
+    lastTap = { row, at: now };
   });
 
   const scroll = root.querySelector<HTMLElement>(".serial-scroll");
@@ -763,9 +827,25 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     focusCell(rows.length, 0, true);
     rowElement(rows.length)?.scrollIntoView({ block: "nearest" });
   });
-  deleteButton.addEventListener("click", () => askDelete());
+  deleteButton.addEventListener("click", () => {
+    hideMenu();
+    askDelete();
+  });
+  menuDelete.addEventListener("click", () => {
+    hideMenu();
+    askDelete();
+  });
   confirmYes.addEventListener("click", () => { void deleteNow(); });
   confirmNo.addEventListener("click", () => hideConfirm());
+  document.addEventListener("mousedown", (event) => {
+    if (menu.hidden) return;
+    if (menu.contains(event.target as Node)) return;
+    hideMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideMenu();
+  });
+  root.querySelector(".serial-scroll")?.addEventListener("scroll", () => hideMenu());
   root.querySelectorAll<HTMLInputElement>("input[data-field]").forEach((input) => {
     input.addEventListener("change", () => paint());
   });
@@ -780,5 +860,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   return () => {
     window.clearTimeout(timer);
     window.clearInterval(refresh);
+    hideMenu();
   };
 }

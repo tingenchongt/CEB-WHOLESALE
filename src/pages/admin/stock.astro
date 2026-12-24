@@ -29,12 +29,15 @@ if (!admin) return Astro.redirect("/admin-login/");
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
-        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Select a row and use Delete row to remove it. Serial numbers stay on this admin page.</p>
+        <p class="serial-note">This grid is the serial database table. Adding a row inserts it, and editing a cell updates that record immediately. Enter a serial plus a matching model, SKU, or UPC to save a new row. If the same serial is entered twice, Status shows a red circle and that copy is not saved. Right-click a row, or double-tap its row number, to delete it. Double-click a cell to edit. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div id="serial-confirm" hidden>
           <span id="serial-confirm-text"></span>
           <button type="button" id="serial-confirm-yes">Delete</button>
           <button type="button" id="serial-confirm-no">Cancel</button>
+        </div>
+        <div id="serial-menu" hidden role="menu">
+          <button type="button" id="serial-menu-delete" role="menuitem">Delete row</button>
         </div>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
@@ -136,6 +139,9 @@ if (!admin) return Astro.redirect("/admin-login/");
   #serial-delete:disabled { color: #8b9490; cursor: default; }
   #serial-confirm { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #8a2b2b; font-size: 14px; }
   #serial-confirm-yes { background: #8a2b2b; border-color: #8a2b2b; color: #fff; }
+  #serial-menu { position: fixed; z-index: 20; min-width: 148px; padding: 6px; border: 1px solid #d5d9d3; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(24, 36, 38, 0.12); }
+  #serial-menu-delete { width: 100%; min-height: 36px; border: 0; background: transparent; color: #8a2b2b; text-align: left; font-weight: 650; }
+  #serial-menu-delete:hover, #serial-menu-delete:focus { background: #fff5f5; }
   #serial-search { min-width: 320px; }
   .serial-fields { position: relative; }
   .serial-fields summary { display: flex; align-items: center; list-style: none; }
