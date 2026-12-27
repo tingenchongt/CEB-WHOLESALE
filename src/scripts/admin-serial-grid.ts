@@ -45,11 +45,11 @@ type ViewRow =
   | { kind: "saved"; row: SerialRow }
   | { kind: "draft"; draft: Draft };
 
-const COLUMNS = ["serial", "status", "model", "part", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
 type Column = (typeof COLUMNS)[number];
-const FIELDS = ["status", "model", "part", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
 const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
-const EMPTY_ROWS = 16;
+const EMPTY_ROWS = 28;
 
 function text(value: string | null | undefined): string {
   return value == null ? "" : value;
@@ -219,7 +219,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "cost") return "costUsd";
     if (column === "date") return "scannedAt";
     if (column === "vendor") return "vendor";
-    if (column === "part") return "partNumber";
     if (column === "status" || column === "model" || column === "brand" || column === "scanner" || column === "sku" || column === "upc") return column;
     return null;
   };
@@ -230,7 +229,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "serial") return savedSerial(row);
     if (column === "status") return row.status;
     if (column === "model") return text(row.model);
-    if (column === "part") return text(row.partNumber);
     if (column === "brand") return row.brand;
     if (column === "cost") return money(row.costCents);
     if (column === "date") return scanDate(row.receivedAt ?? row.createdAt);
@@ -244,7 +242,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "serial") return draft.serialNumber;
     if (column === "status") return draftFilled(draft) ? draft.status : "";
     if (column === "model") return draft.model;
-    if (column === "part") return draft.partNumber;
     if (column === "brand") return draft.brand;
     if (column === "cost") return draft.costUsd;
     if (column === "date") return draft.scannedAt ? scanDate(draft.scannedAt) : "";
@@ -292,29 +289,21 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if (!/^\d{12}$/.test(scanned)) return `UPC is always 12 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
       return null;
     }
-    if (column !== "serial" && column !== "part") return null;
-    if (column === "serial" && /^\d{12}$/.test(scanned)) {
+    if (column !== "serial") return null;
+    if (/^\d{12}$/.test(scanned)) {
       return "upc-scan";
     }
-    if (column === "serial" && !/^[A-Za-z0-9-]+$/.test(scanned)) {
-      return "That scan is not a serial number. A serial uses letters, numbers, or hyphens. A part number goes in the Part number column.";
+    if (!/^[A-Za-z0-9-]+$/.test(scanned)) {
+      return "That scan is not a serial number. A serial uses letters, numbers, or hyphens.";
     }
     const found = await lookupListing(scanned);
-    if ("error" in found) return column === "part" ? (found.error ?? "That part number could not be looked up.") : null;
+    if ("error" in found) return null;
     const match = found.match;
-    if (column === "part") {
-      if (!match) return `No part number matches ${scanned}. This entry has ${scanCount(scanned)} characters.`;
-      const key = scanned.toLowerCase();
-      const part = (match.partNumber ?? "").toLowerCase();
-      const model = (match.model ?? "").toLowerCase();
-      if (key !== part && key !== model) return "That value is not a part number. Scan the part number in the Part number column.";
-      return null;
-    }
     if (!match) return null;
     const key = scanned.toLowerCase();
     if ((match.upc ?? "") === scanned) return "That scan is a UPC. Scan it in the UPC column.";
     if ((match.partNumber ?? "").toLowerCase() === key || (match.model ?? "").toLowerCase() === key) {
-      return "That scan is a part number. Scan it in the Part number column.";
+      return "That scan is a part number or model. Enter it in the Model# column.";
     }
     if ((match.sku ?? "").toLowerCase() === key) return "That scan is a SKU. Scan it in the SKU column.";
     return null;
@@ -530,6 +519,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     editing = false;
     syncDeleteButton();
     if (!edit) {
+      placeFillHandle(td);
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
     }
@@ -681,7 +671,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return;
       }
       let listing: ListingMatch | null = null;
-      if (column === "model" || column === "part" || column === "sku" || column === "upc") {
+      if (column === "model" || column === "sku" || column === "upc") {
         const found = await lookupListing(nextValue);
         if ("error" in found) {
           showNotice(found.error ?? "That listing could not be looked up.", true);
@@ -689,7 +679,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           return;
         }
         if (!found.match) {
-          showNotice("No listing matches that model, part number, SKU, or UPC.", true);
+          showNotice("No listing matches that model, SKU, or UPC.", true);
           paint();
           return;
         }
@@ -728,7 +718,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
           ...(column === "sku" && !listing ? { sku: nextValue } : {}),
           ...(column === "upc" && !listing ? { upc: nextValue } : {}),
-          ...(column === "part" && !listing ? { partNumber: nextValue } : {}),
           costUsd: column === "cost"
             ? nextValue
             : listing?.costCents != null && current.costCents == null
@@ -797,7 +786,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       }
     }
     if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
-    if ((column === "model" || column === "part" || column === "sku" || column === "upc") && draft[key]) {
+    if ((column === "model" || column === "sku" || column === "upc") && draft[key]) {
       const found = await lookupListing(draft[key]);
       if ("error" in found) {
         showNotice(found.error ?? "That listing could not be looked up.", true);
@@ -806,7 +795,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       }
       if (!found.match) {
         paint();
-        showNotice("No listing matches that model, part number, SKU, or UPC.", true);
+        showNotice("No listing matches that model, SKU, or UPC.", true);
         return;
       }
       applyListing(draft, found.match);
@@ -821,7 +810,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     if (!draftReady(draft)) {
       paint();
-      if (draft.serialNumber) showNotice("Enter a matching model, part number, SKU, or UPC to save this row to the database.", true);
+      if (draft.serialNumber) showNotice("Enter a matching model, SKU, or UPC to save this row to the database.", true);
       return;
     }
     const tr = rowElement(row);
@@ -908,6 +897,78 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     next.disabled = page >= pages;
   };
 
+  const fillValue = (row: number, column: Column) => {
+    const item = view[row];
+    if (!item) return "";
+    if (item.kind === "saved") {
+      if (column === "cost") return item.row.costCents == null ? "" : (item.row.costCents / 100).toFixed(2);
+      if (column === "date") return item.row.receivedAt ?? item.row.createdAt;
+      if (column === "status") return item.row.status;
+      return savedValue(item.row, column);
+    }
+    if (column === "date") return item.draft.scannedAt;
+    if (column === "cost") return item.draft.costUsd;
+    if (column === "status") return item.draft.status;
+    return draftValue(item.draft, column);
+  };
+
+  const placeFillHandle = (td: HTMLTableCellElement) => {
+    body.querySelectorAll(".serial-fill").forEach((node) => node.remove());
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "serial-fill";
+    handle.setAttribute("aria-label", "Drag to copy this cell");
+    td.append(handle);
+  };
+
+  let fillDrag: { row: number; col: number; value: string } | null = null;
+
+  const markFillRange = (toRow: number, toCol: number) => {
+    body.querySelectorAll(".serial-fill-target").forEach((node) => node.classList.remove("serial-fill-target"));
+    if (!fillDrag) return;
+    const rowStart = Math.min(fillDrag.row, toRow);
+    const rowEnd = Math.max(fillDrag.row, toRow);
+    const colStart = Math.min(fillDrag.col, toCol);
+    const colEnd = Math.max(fillDrag.col, toCol);
+    const columns = visibleColumns();
+    for (let row = rowStart; row <= rowEnd; row += 1) {
+      for (let col = colStart; col <= colEnd; col += 1) {
+        const column = columns[col];
+        rowElement(row)?.querySelector(`td[data-col="${column}"]`)?.classList.add("serial-fill-target");
+      }
+    }
+  };
+
+  const finishFill = async (toRow: number, toCol: number) => {
+    const drag = fillDrag;
+    fillDrag = null;
+    body.querySelectorAll(".serial-fill-target").forEach((node) => node.classList.remove("serial-fill-target"));
+    if (!drag) return;
+    const columns = visibleColumns();
+    const rowStart = Math.min(drag.row, toRow);
+    const rowEnd = Math.max(drag.row, toRow);
+    const colStart = Math.min(drag.col, toCol);
+    const colEnd = Math.max(drag.col, toCol);
+    let copied = 0;
+    for (let row = rowStart; row <= rowEnd; row += 1) {
+      for (let col = colStart; col <= colEnd; col += 1) {
+        if (row === drag.row && col === drag.col) continue;
+        const column = columns[col];
+        if (!column) continue;
+        await saveCell(row, column, drag.value);
+        copied += 1;
+      }
+    }
+    if (copied) showNotice(`Copied ${drag.value || "the blank cell"} to ${copied} ${copied === 1 ? "cell" : "cells"}.`);
+    if (active) focusCell(active.row, active.col, false);
+  };
+
+  const cellUnderPoint = (x: number, y: number) => {
+    const node = document.elementFromPoint(x, y);
+    const td = node instanceof Element ? node.closest<HTMLTableCellElement>("td[data-col]") : null;
+    return td ? cellPosition(td) : null;
+  };
+
   const cellPosition = (td: HTMLTableCellElement) => {
     const tr = td.parentElement as HTMLTableRowElement | null;
     if (!tr) return null;
@@ -949,6 +1010,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   body.addEventListener("mousedown", (event) => {
     if (event.button === 2) return;
+    const handle = (event.target as HTMLElement).closest<HTMLElement>(".serial-fill");
+    if (handle && active) {
+      event.preventDefault();
+      event.stopPropagation();
+      const column = visibleColumns()[active.col];
+      if (!column) return;
+      fillDrag = { row: active.row, col: active.col, value: fillValue(active.row, column) };
+      markFillRange(active.row, active.col);
+      return;
+    }
     hideMenu();
     const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
     if (rownum) {
@@ -1175,6 +1246,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (menu.hidden) return;
     if (menu.contains(event.target as Node)) return;
     hideMenu();
+  });
+  document.addEventListener("mousemove", (event) => {
+    if (!fillDrag) return;
+    const position = cellUnderPoint(event.clientX, event.clientY);
+    if (position) markFillRange(position.row, position.col);
+  });
+  document.addEventListener("mouseup", (event) => {
+    if (!fillDrag) return;
+    const position = cellUnderPoint(event.clientX, event.clientY) ?? { row: fillDrag.row, col: fillDrag.col };
+    void finishFill(position.row, position.col);
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") hideMenu();

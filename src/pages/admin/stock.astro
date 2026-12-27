@@ -29,7 +29,6 @@ if (!admin) return Astro.redirect("/admin-login/");
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
-        <p class="serial-note">This grid is the serial database table. Scanning a serial fills the date and time. A 12-digit scan is a UPC. A serial number is different and stays in the Serial Number column. The part number column only takes a part number from the database. A matching model, part number, or UPC fills the brand, cost, SKU, and part number. If the same serial is scanned again, the second scan is rejected and not saved. Right-click a row to insert, duplicate, or delete it. Double-click a cell to edit. Serial numbers stay on this admin page.</p>
         <p id="serial-notice" role="status" hidden></p>
         <div id="serial-confirm" hidden>
           <span id="serial-confirm-text"></span>
@@ -73,7 +72,6 @@ if (!admin) return Astro.redirect("/admin-login/");
             <summary>Hide fields</summary>
             <label><input type="checkbox" data-field="status" checked /> Status</label>
             <label><input type="checkbox" data-field="model" checked /> Model#</label>
-            <label><input type="checkbox" data-field="part" checked /> Part number</label>
             <label><input type="checkbox" data-field="brand" checked /> Brand name</label>
             <label><input type="checkbox" data-field="cost" checked /> Cost</label>
             <label><input type="checkbox" data-field="date" checked /> Date/scan</label>
@@ -91,7 +89,6 @@ if (!admin) return Astro.redirect("/admin-login/");
                 <th>Serial Number</th>
                 <th data-field="status">Status</th>
                 <th data-field="model">Model#</th>
-                <th data-field="part">Part number</th>
                 <th data-field="brand">Brand name</th>
                 <th data-field="cost">Cost</th>
                 <th data-field="date">Date/scan</th>
@@ -129,10 +126,10 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-views :global(button[aria-current="page"]) { background: #e8f2fc; color: #0171e2; font-weight: 700; }
   .serial-main h1 { margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
   .serial-bar, .serial-tools, .serial-foot, .serial-pager { display: flex; align-items: center; gap: 12px; }
-  .serial-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+  .serial-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
   .serial-bar-actions { display: flex; align-items: center; gap: 8px; }
-  .serial-note, #serial-notice, #serial-count, #serial-cost { color: #627071; font-size: 14px; line-height: 1.45; }
-  .serial-note { margin: 0 0 14px; max-width: 78ch; }
+  #serial-notice, #serial-count, #serial-cost { color: #627071; font-size: 14px; line-height: 1.45; }
+  #serial-notice { margin: 0 0 10px; }
   #serial-notice[data-tone="bad"] { color: #8a2b2b; }
   #serial-notice[data-tone="ok"] { color: #1f6b3a; }
   .serial-tools { flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
@@ -156,7 +153,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-fields summary { display: flex; align-items: center; list-style: none; }
   .serial-fields[open] { padding-bottom: 8px; }
   .serial-fields label { display: flex; align-items: center; gap: 6px; margin-top: 6px; text-transform: none; letter-spacing: 0; font-weight: 500; }
-  .serial-scroll { overflow: auto; max-height: calc(100svh - 280px); border: 1px solid #cfd6cc; border-radius: 12px; background: #fff; }
+  .serial-scroll { overflow: auto; height: calc(100svh - 230px); min-height: 640px; border: 1px solid #cfd6cc; border-radius: 12px; background: #fff; }
   :global(table) { width: 100%; min-width: 1080px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
   :global(th), :global(td) { height: 40px; padding: 0; border-right: 1px solid #d9ddd6; border-bottom: 1px solid #d9ddd6; text-align: left; vertical-align: middle; font-size: 14px; white-space: nowrap; color: #182426; background: #fff; }
   :global(th:last-child), :global(td:last-child) { border-right: 0; }
@@ -169,7 +166,6 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th:nth-child(2)), :global(td[data-col="serial"]) { width: 168px; }
   :global(th[data-field="status"]), :global(td[data-col="status"]) { width: 128px; }
   :global(th[data-field="model"]), :global(td[data-col="model"]) { width: 118px; }
-  :global(th[data-field="part"]), :global(td[data-col="part"]) { width: 128px; }
   :global(th[data-field="brand"]), :global(td[data-col="brand"]) { width: 100px; }
   :global(th[data-field="cost"]), :global(td[data-col="cost"]) { width: 88px; text-align: right; }
   :global(th[data-field="date"]), :global(td[data-col="date"]) { width: 168px; }
@@ -183,7 +179,9 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(.serial-dup-dot) { width: 12px; height: 12px; border-radius: 50%; background: #e11d2e; box-shadow: 0 0 0 3px rgba(225, 29, 46, 0.18); flex: 0 0 auto; }
   :global(.serial-dup em) { font-style: normal; font-size: 13px; }
   :global(td[data-col="cost"] span) { font-variant-numeric: tabular-nums; font-weight: 650; }
-  :global(td.serial-active) { outline: 2px solid #0171e2; outline-offset: -2px; background: #fff; }
+  :global(td.serial-active) { position: relative; overflow: visible; outline: 2px solid #0171e2; outline-offset: -2px; background: #fff; }
+  :global(td.serial-fill-target) { background: #e8f2fc; }
+  .serial-app :global(.serial-fill) { position: absolute; right: 2px; bottom: 2px; z-index: 5; width: 10px; height: 10px; min-width: 10px; min-height: 10px; padding: 0; border: 1px solid #fff; border-radius: 50%; background: #0171e2; cursor: crosshair; }
   :global(.serial-scroll:focus) { outline: none; }
   :global(td input), :global(td select) { width: 100%; height: 40px; border: 0; border-radius: 0; padding: 0 12px; background: #fff; }
   :global(tr.serial-draft td) { background: #fcfdfb; }
