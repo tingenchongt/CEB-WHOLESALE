@@ -1,4 +1,5 @@
 import { duplicateSerialKeys, serialKey } from "../lib/serial-duplicates";
+import { copiedNotice, parseTsv, pasteTargets, rangeSize, toTsv, type GridRange } from "../lib/serial-grid-clipboard";
 
 type SerialRow = {
   id: string;
@@ -139,6 +140,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const prev = root.querySelector<HTMLButtonElement>("#serial-prev");
   const next = root.querySelector<HTMLButtonElement>("#serial-next");
   const notice = root.querySelector<HTMLElement>("#serial-notice");
+  const toast = root.querySelector<HTMLElement>("#serial-toast");
   const deleteButton = root.querySelector<HTMLButtonElement>("#serial-delete");
   const confirmBar = root.querySelector<HTMLElement>("#serial-confirm");
   const confirmText = root.querySelector<HTMLElement>("#serial-confirm-text");
@@ -161,10 +163,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let pendingDelete: { kind: "saved"; id: string; serialNumber: string } | { kind: "draft"; index: number } | null = null;
   let editing = false;
   let committing = false;
+  let commitDepth = 0;
   let placedSerial = "";
   let duplicateAlert: { row: number; serial: string } | null = null;
+  let selection: GridRange | null = null;
+  let copiedRange: GridRange | null = null;
+  let selecting = false;
+  let toastTimer = 0;
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
+  const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
+  const remoteCache = new Map<string, { at: number; exists: boolean; id: string | null }>();
 
   const playDuplicateSound = () => {
     const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -198,6 +207,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     notice.textContent = message;
     notice.hidden = false;
     notice.dataset.tone = bad ? "bad" : "ok";
+  };
+
+  const showToast = (message: string) => {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 2200);
   };
 
   const hideConfirm = () => {
@@ -338,12 +357,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const lookupListing = async (query: string) => {
+    const key = query.trim().toLowerCase();
+    const cached = listingCache.get(key);
+    if (cached && Date.now() - cached.at < 30000) return cached.result;
     const response = await fetch(`/api/admin/stock/?lookup=${encodeURIComponent(query.trim())}`, {
       headers: { accept: "application/json" },
     });
     const payload = await response.json() as { error?: string; match?: ListingMatch | null };
-    if (!response.ok) return { error: payload.error ?? "That listing could not be looked up." };
-    return { match: payload.match ?? null };
+    const result = !response.ok
+      ? { error: payload.error ?? "That listing could not be looked up." }
+      : { match: payload.match ?? null };
+    listingCache.set(key, { at: Date.now(), result });
+    return result;
   };
 
   const applyListing = (draft: Draft, match: ListingMatch) => {
@@ -358,17 +383,42 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const lookupRemoteSerial = async (serial: string, excludeId?: string) => {
     const key = serialKey(serial);
     if (!key) return false;
-    const response = await fetch(`/api/admin/stock/?exactSerial=${encodeURIComponent(serial.trim())}`, {
-      headers: { accept: "application/json" },
-    });
-    if (!response.ok) return false;
-    const payload = await response.json() as { exists?: boolean; id?: string | null };
-    if (payload.exists && payload.id && payload.id !== excludeId) {
-      remoteTaken.set(key, payload.id);
+    const cached = remoteCache.get(key);
+    let exists = false;
+    let id: string | null = null;
+    if (cached && Date.now() - cached.at < 15000) {
+      exists = cached.exists;
+      id = cached.id;
+    } else {
+      const response = await fetch(`/api/admin/stock/?exactSerial=${encodeURIComponent(serial.trim())}`, {
+        headers: { accept: "application/json" },
+      });
+      if (!response.ok) return false;
+      const payload = await response.json() as { exists?: boolean; id?: string | null };
+      exists = Boolean(payload.exists);
+      id = payload.id ?? null;
+      remoteCache.set(key, { at: Date.now(), exists, id });
+    }
+    if (exists && id && id !== excludeId) {
+      remoteTaken.set(key, id);
       return true;
     }
     if (remoteTaken.get(key) && remoteTaken.get(key) !== excludeId) remoteTaken.delete(key);
     return false;
+  };
+
+  const rememberSerial = (serial: string, id: string) => {
+    const key = serialKey(serial);
+    if (!key) return;
+    remoteTaken.set(key, id);
+    remoteCache.set(key, { at: Date.now(), exists: true, id });
+  };
+
+  const forgetSerial = (serial: string) => {
+    const key = serialKey(serial);
+    if (!key) return;
+    remoteTaken.delete(key);
+    remoteCache.delete(key);
   };
 
   const refreshRemoteDuplicates = async () => {
@@ -489,76 +539,162 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     td.append(span);
   };
 
-  const paint = () => {
-    const fragment = document.createDocumentFragment();
-    const columns = visibleColumns();
-    view.forEach((item, rowIndex) => {
-      const tr = document.createElement("tr");
-      tr.dataset.kind = item.kind;
-      tr.dataset.index = String(rowIndex);
-      if (item.kind === "draft") tr.className = "serial-draft";
-      if (selectedRow === rowIndex) tr.classList.add("serial-row-selected");
-      const num = document.createElement("td");
-      num.className = "serial-rownum";
-      const label = document.createElement("span");
-      label.className = "serial-rownum-label";
-      label.textContent = String(rowIndex + 1);
-      const circle = document.createElement("span");
-      circle.className = "serial-row-circle";
-      circle.setAttribute("aria-hidden", "true");
-      num.append(label, circle);
-      tr.append(num);
-      for (const column of columns) {
-        const td = document.createElement("td");
-        td.dataset.col = column;
-        if (column !== "serial") td.dataset.field = column;
-        if (item.kind === "saved") {
-          if (column === "status") statusCell(td, savedSerial(item.row), item.row.status, item.row.id);
-          else {
-            const span = document.createElement("span");
-            span.textContent = savedValue(item.row, column);
-            td.append(span);
-          }
-        } else if (column === "status") {
-          statusCell(td, item.draft.serialNumber, draftValue(item.draft, column));
-        } else {
-          const span = document.createElement("span");
-          span.textContent = draftValue(item.draft, column);
-          td.append(span);
-        }
-        if (column === "serial" && duplicateAlert?.row === rowIndex) {
-          td.classList.add("serial-scan-duplicate");
-          const span = td.querySelector("span");
-          if (span) span.textContent = duplicateAlert.serial;
-        }
-        tr.append(td);
+  const cellText = (item: ViewRow, column: Column) => (
+    item.kind === "saved" ? savedValue(item.row, column) : draftValue(item.draft, column)
+  );
+
+  const fillCell = (td: HTMLTableCellElement, item: ViewRow, column: Column, rowIndex: number) => {
+    td.className = "";
+    td.dataset.col = column;
+    if (column !== "serial") td.dataset.field = column;
+    else delete td.dataset.field;
+    td.replaceChildren();
+    if (item.kind === "saved") {
+      if (column === "status") statusCell(td, savedSerial(item.row), item.row.status, item.row.id);
+      else {
+        const span = document.createElement("span");
+        span.textContent = savedValue(item.row, column);
+        td.append(span);
       }
-      fragment.append(tr);
+    } else if (column === "status") {
+      statusCell(td, item.draft.serialNumber, draftValue(item.draft, column));
+    } else {
+      const span = document.createElement("span");
+      span.textContent = draftValue(item.draft, column);
+      td.append(span);
+    }
+    if (column === "serial" && duplicateAlert?.row === rowIndex) {
+      td.classList.add("serial-scan-duplicate");
+      const span = td.querySelector("span");
+      if (span) span.textContent = duplicateAlert.serial;
+    }
+  };
+
+  const structureKey = () => `${visibleColumns().join(",")}|${view.map((item) => item.kind === "saved" ? item.row.id : "draft").join(",")}`;
+
+  const inRange = (range: GridRange | null, row: number, col: number) => {
+    if (!range) return false;
+    const r1 = Math.min(range.r1, range.r2);
+    const r2 = Math.max(range.r1, range.r2);
+    const c1 = Math.min(range.c1, range.c2);
+    const c2 = Math.max(range.c1, range.c2);
+    return row >= r1 && row <= r2 && col >= c1 && col <= c2;
+  };
+
+  const applySelection = () => {
+    const columns = visibleColumns();
+    body.querySelectorAll<HTMLTableRowElement>("tr").forEach((tr) => {
+      const row = Number(tr.dataset.index);
+      tr.classList.toggle("serial-row-selected", selectedRow === row && !active);
+      columns.forEach((column, col) => {
+        const td = tr.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`);
+        if (!td) return;
+        td.classList.toggle("serial-range", inRange(selection, row, col));
+        td.classList.toggle("serial-copied", inRange(copiedRange, row, col));
+        td.classList.toggle("serial-active", Boolean(active && active.row === row && active.col === col));
+      });
     });
-    body.replaceChildren(fragment);
-    applyFields();
-    if (active) focusCell(active.row, active.col, false);
-    editing = false;
+    if (active && !editing) {
+      const column = columns[active.col];
+      const td = column ? rowElement(active.row)?.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`) : null;
+      if (td) placeFillHandle(td);
+    }
     syncDeleteButton();
+  };
+
+  const paint = () => {
+    const columns = visibleColumns();
+    const key = structureKey();
+    const keepEditor = editing && active
+      ? body.querySelector<HTMLInputElement | HTMLSelectElement>("td.serial-active input, td.serial-active select")
+      : null;
+    const keptValue = keepEditor?.value;
+    const rebuilt = body.dataset.structure !== key || body.children.length !== view.length;
+    if (rebuilt) {
+      const fragment = document.createDocumentFragment();
+      view.forEach((item, rowIndex) => {
+        const tr = document.createElement("tr");
+        tr.dataset.kind = item.kind;
+        tr.dataset.index = String(rowIndex);
+        if (item.kind === "draft") tr.className = "serial-draft";
+        const num = document.createElement("td");
+        num.className = "serial-rownum";
+        const label = document.createElement("span");
+        label.className = "serial-rownum-label";
+        label.textContent = String(rowIndex + 1);
+        const circle = document.createElement("span");
+        circle.className = "serial-row-circle";
+        circle.setAttribute("aria-hidden", "true");
+        num.append(label, circle);
+        tr.append(num);
+        for (const column of columns) {
+          const td = document.createElement("td");
+          fillCell(td, item, column, rowIndex);
+          tr.append(td);
+        }
+        fragment.append(tr);
+      });
+      body.replaceChildren(fragment);
+      body.dataset.structure = key;
+    } else {
+      view.forEach((item, rowIndex) => {
+        const tr = rowElement(rowIndex);
+        if (!tr) return;
+        tr.dataset.kind = item.kind;
+        tr.classList.toggle("serial-draft", item.kind === "draft");
+        const label = tr.querySelector(".serial-rownum-label");
+        if (label) label.textContent = String(rowIndex + 1);
+        for (const column of columns) {
+          const td = tr.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`);
+          if (!td) continue;
+          if (keepEditor && active && active.row === rowIndex && columns[active.col] === column) continue;
+          fillCell(td, item, column, rowIndex);
+        }
+      });
+    }
+    applyFields();
+    if (rebuilt && keepEditor && active && keptValue != null) {
+      const row = active.row;
+      const col = active.col;
+      editing = false;
+      focusCell(row, col, true);
+      const editor = body.querySelector<HTMLInputElement | HTMLSelectElement>("td.serial-active input, td.serial-active select");
+      if (editor) {
+        editor.value = keptValue;
+        if (editor instanceof HTMLInputElement) editor.setSelectionRange(keptValue.length, keptValue.length);
+      }
+      return;
+    }
+    applySelection();
   };
 
   const rowElement = (row: number) => body.querySelector<HTMLTableRowElement>(`tr[data-index="${row}"]`);
 
-  const focusCell = (row: number, col: number, edit: boolean) => {
+  const revealCell = (row: number) => {
+    const tr = rowElement(row);
+    const scroller = root.querySelector<HTMLElement>(".serial-scroll");
+    if (!tr || !scroller) return;
+    const rowBox = tr.getBoundingClientRect();
+    const viewBox = scroller.getBoundingClientRect();
+    if (rowBox.top < viewBox.top + 32 || rowBox.bottom > viewBox.bottom) {
+      tr.scrollIntoView({ block: "nearest" });
+    }
+  };
+
+  const focusCell = (row: number, col: number, edit: boolean, extend = false) => {
     const columns = visibleColumns();
     const column = columns[col];
     const tr = rowElement(row);
     const td = column ? tr?.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`) : null;
     const item = view[row];
     if (!td || !column || !item) return;
-    body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
-    td.classList.add("serial-active");
+    if (!extend || !selection) selection = { r1: row, c1: col, r2: row, c2: col };
+    else selection = { ...selection, r2: row, c2: col };
     active = { row, col };
     selectedRow = row;
     editing = false;
-    syncDeleteButton();
+    applySelection();
     if (!edit) {
-      placeFillHandle(td);
       root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
     }
@@ -579,23 +715,31 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const value = editor.value;
       committing = true;
       editing = false;
-      void saveCell(row, column, value).then(() => {
-        if (placedSerial) {
-          const index = view.findIndex((item) => item.kind === "saved" && item.row.serialNumber === placedSerial);
-          placedSerial = "";
-          if (index >= 0) {
-            focusCell(index, col, false);
-            rowElement(index)?.scrollIntoView({ block: "nearest" });
-            return;
-          }
+      commitDepth += 1;
+      const lastRow = view.length - 1;
+      const lastCol = visibleColumns().length - 1;
+      if (move === "down") {
+        const nextRow = Math.min(row + 1, lastRow);
+        focusCell(nextRow, col, true);
+        revealCell(nextRow);
+      } else if (move === "right") {
+        focusCell(row, Math.min(col + 1, lastCol), true);
+      } else if (move === "left") {
+        focusCell(row, Math.max(col - 1, 0), true);
+      } else {
+        focusCell(row, col, false);
+      }
+      void saveCell(row, column, value).then((result) => {
+        if (result !== "duplicate" && result !== "error") return;
+        const nextEditor = body.querySelector<HTMLInputElement>("td.serial-active input");
+        const nextBusy = Boolean(editing && nextEditor && nextEditor.value.trim());
+        if (!nextBusy) {
+          focusCell(row, col, result !== "duplicate");
+          revealCell(row);
         }
-        const lastRow = view.length - 1;
-        const lastCol = visibleColumns().length - 1;
-        if (move === "down") focusCell(Math.min(row + 1, lastRow), col, true);
-        else if (move === "right") focusCell(row, Math.min(col + 1, lastCol), true);
-        else if (move === "left") focusCell(row, Math.max(col - 1, 0), true);
       }).finally(() => {
-        committing = false;
+        commitDepth = Math.max(0, commitDepth - 1);
+        committing = commitDepth > 0;
       });
     };
     editor.addEventListener("keydown", (event) => {
@@ -621,11 +765,60 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     });
   };
 
+  type SaveResult = "saved" | "duplicate" | "error" | "noop";
+
+  const asSerialRow = (record: SerialRow): SerialRow => ({
+    id: record.id,
+    productId: record.productId,
+    serialNumber: record.serialNumber,
+    status: record.status,
+    costCents: record.costCents,
+    scanner: record.scanner,
+    supplierReference: record.supplierReference,
+    receivedAt: record.receivedAt,
+    createdAt: record.createdAt,
+    brand: record.brand,
+    model: record.model,
+    sku: record.sku,
+    upc: record.upc,
+    partNumber: record.partNumber,
+  });
+
+  const refreshSummary = async () => {
+    const [sortKey, dir] = sort.value.split("-");
+    const params = new URLSearchParams({
+      q: search.value.trim(),
+      brand,
+      status: status.value,
+      sort: sortKey ?? "date",
+      dir: dir ?? "desc",
+      page: String(page),
+    });
+    const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
+    if (!response.ok) return;
+    const payload = await response.json() as {
+      total?: number;
+      costCents?: number;
+      pageSize?: number;
+      views?: Array<{ brand: string; count: number }>;
+    };
+    const total = payload.total ?? 0;
+    const pageSize = payload.pageSize ?? 100;
+    pages = Math.max(1, Math.ceil(total / pageSize));
+    page = Math.min(page, pages);
+    renderViews(payload.views ?? []);
+    count.textContent = `${total.toLocaleString("en-US")} devices`;
+    cost.textContent = money(payload.costCents ?? 0);
+    pageLabel.textContent = `Page ${page} of ${pages}`;
+    prev.disabled = page <= 1;
+    next.disabled = page >= pages;
+  };
+
   const saveCell = (row: number, column: Column, value: string) => {
     const run = saveChain.then(async () => {
       saving = true;
       try {
-        await saveCellNow(row, column, value);
+        return await saveCellNow(row, column, value);
       } finally {
         saving = false;
       }
@@ -634,24 +827,25 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return run;
   };
 
-  const flagDuplicate = (serial: string, row: number) => {
+  const flagDuplicate = (serial: string, row: number): SaveResult => {
     duplicateAlert = { row, serial };
     paint();
     playDuplicateSound();
     showNotice(`Serial ${serial} is already recorded. The second scan was not saved.`, true);
+    return "duplicate";
   };
 
-  const saveCellNow = async (row: number, column: Column, value: string) => {
+  const saveCellNow = async (row: number, column: Column, value: string): Promise<SaveResult> => {
     placedSerial = "";
     const item = view[row];
-    if (!item) return;
+    if (!item) return "noop";
     if (duplicateAlert?.row === row && (column !== "serial" || value.trim() !== duplicateAlert.serial)) duplicateAlert = null;
     if (item.kind === "saved") {
       const current = item.row;
       const key = fieldName(column);
       if (!key) {
         paint();
-        return;
+        return "noop";
       }
       const nextValue = column === "date" ? scannedAtValue(value) : value.trim();
       const scanError = await columnScanError(column, nextValue);
@@ -660,7 +854,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if ("error" in found || !found.match) {
           showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
           paint();
-          return;
+          return "error";
         }
         const tr = rowElement(row);
         tr?.classList.add("serial-saving");
@@ -689,16 +883,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if (!response.ok || !payload.record) {
           showNotice(payload.error ?? "That UPC could not be saved.", true);
           paint();
-          return;
+          return "error";
         }
+        view[row] = { kind: "saved", row: asSerialRow(payload.record) };
         showNotice(`That 12-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
-        await load();
-        return;
+        paint();
+        void refreshSummary();
+        return "saved";
       }
       if (scanError) {
         showNotice(scanError, true);
         paint();
-        return;
+        return "error";
       }
       const previous = column === "cost"
         ? (current.costCents == null ? "" : (current.costCents / 100).toFixed(2))
@@ -710,7 +906,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const sameScan = column === "date" && dateInput(nextValue) === dateInput(previous);
       if (nextValue === previous || sameScan || (column === "cost" && nextValue === previous)) {
         paint();
-        return;
+        return "noop";
       }
       let listing: ListingMatch | null = null;
       if (column === "model" || column === "sku" || column === "upc") {
@@ -718,12 +914,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if ("error" in found) {
           showNotice(found.error ?? "That listing could not be looked up.", true);
           paint();
-          return;
+          return "error";
         }
         if (!found.match) {
           showNotice("No listing matches that model, SKU, or UPC.", true);
           paint();
-          return;
+          return "error";
         }
         listing = found.match;
       }
@@ -732,12 +928,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const localHit = Boolean(nextValue) && localDuplicates().has(serialKey(nextValue));
         const remoteHit = nextValue ? await lookupRemoteSerial(nextValue, current.id) : false;
         if (localHit || remoteHit) {
-          flagDuplicate(nextValue, row);
-          return;
+          return flagDuplicate(nextValue, row);
         }
       } else if (isDuplicateSerial(savedSerial(current), current.id)) {
-        flagDuplicate(savedSerial(current), row);
-        return;
+        return flagDuplicate(savedSerial(current), row);
       }
       const tr = rowElement(row);
       tr?.classList.add("serial-saving");
@@ -775,23 +969,28 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if (/already recorded/i.test(payload.error ?? "")) {
           pendingSerials.set(current.id, column === "serial" ? nextValue : savedSerial(current));
           await lookupRemoteSerial(savedSerial(current), current.id);
-          flagDuplicate(savedSerial(current), row);
-          return;
+          return flagDuplicate(savedSerial(current), row);
         }
         pendingSerials.delete(current.id);
         showNotice(payload.error ?? "That cell could not be saved to the database.", true);
         paint();
-        return;
+        return "error";
       }
       pendingSerials.delete(current.id);
+      if (column === "serial") {
+        forgetSerial(current.serialNumber);
+        rememberSerial(payload.record.serialNumber, payload.record.id);
+      }
+      view[row] = { kind: "saved", row: asSerialRow(payload.record) };
       showNotice(`Updated serial ${payload.record.serialNumber} in the database.`);
-      await load();
-      return;
+      paint();
+      void refreshSummary();
+      return "saved";
     }
 
     const draft = item.draft;
     const key = fieldName(column);
-    if (!key) return;
+    if (!key) return "noop";
     const incoming = column === "date" ? scannedAtValue(value) : value.trim();
     const scanError = await columnScanError(column, incoming);
     if (scanError === "upc-scan") {
@@ -801,18 +1000,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         draft.upc = "";
         showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
         paint();
-        return;
+        return "error";
       }
       applyListing(draft, found.match);
       showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column for ${found.match.brand}.`);
       if (!draft.serialNumber || !draftReady(draft)) {
         paint();
-        return;
+        return "noop";
       }
     } else if (scanError) {
       showNotice(scanError, true);
       paint();
-      return;
+      return "error";
     } else {
       draft[key] = incoming;
     }
@@ -821,8 +1020,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const localHit = localDuplicates().has(serialKey(scanned));
       const remoteHit = await lookupRemoteSerial(scanned);
       if (localHit || remoteHit) {
-        flagDuplicate(scanned, row);
-        return;
+        return flagDuplicate(scanned, row);
       }
     }
     if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
@@ -831,12 +1029,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if ("error" in found) {
         showNotice(found.error ?? "That listing could not be looked up.", true);
         paint();
-        return;
+        return "error";
       }
       if (!found.match) {
         paint();
         showNotice("No listing matches that model, SKU, or UPC.", true);
-        return;
+        return "error";
       }
       applyListing(draft, found.match);
     }
@@ -844,14 +1042,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
       const remoteHit = await lookupRemoteSerial(draft.serialNumber);
       if (localHit || remoteHit) {
-        flagDuplicate(draft.serialNumber, row);
-        return;
+        return flagDuplicate(draft.serialNumber, row);
       }
     }
     if (!draftReady(draft)) {
       paint();
       if (draft.serialNumber) showNotice("Enter a matching model, SKU, or UPC to save this row to the database.", true);
-      return;
+      return "noop";
     }
     const tr = rowElement(row);
     tr?.classList.add("serial-saving");
@@ -877,18 +1074,19 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (!response.ok || !payload.record) {
       if (/already recorded/i.test(payload.error ?? "")) {
         await lookupRemoteSerial(draft.serialNumber);
-        flagDuplicate(draft.serialNumber, row);
-        return;
+        return flagDuplicate(draft.serialNumber, row);
       }
       showNotice(payload.error ?? "That row could not be saved to the database.", true);
       paint();
-      return;
+      return "error";
     }
-    view.splice(row, 1);
+    rememberSerial(payload.record.serialNumber, payload.record.id);
+    view[row] = { kind: "saved", row: asSerialRow(payload.record) };
     ensureEmptyRows();
-    placedSerial = payload.record.serialNumber;
     showNotice(`Saved serial ${payload.record.serialNumber} to the database.`);
-    await load();
+    paint();
+    void refreshSummary();
+    return "saved";
   };
 
   const load = async () => {
@@ -927,9 +1125,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     page = Math.min(page, pages);
     if (selectedRow != null && selectedRow >= view.length) selectedRow = null;
     renderViews(payload.views ?? []);
-    await refreshRemoteDuplicates();
     if (requestId !== loadId) return;
     paint();
+    void refreshRemoteDuplicates().then(() => {
+      if (requestId === loadId) paint();
+    });
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
     pageLabel.textContent = `Page ${page} of ${pages}`;
@@ -995,12 +1195,88 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if (row === drag.row && col === drag.col) continue;
         const column = columns[col];
         if (!column) continue;
-        await saveCell(row, column, drag.value);
-        copied += 1;
+        const result = await saveCell(row, column, drag.value);
+        if (result === "saved" || result === "noop") copied += 1;
+        if (result === "duplicate") break;
       }
     }
-    if (copied) showNotice(`Copied ${drag.value || "the blank cell"} to ${copied} ${copied === 1 ? "cell" : "cells"}.`);
+    if (copied) {
+      selection = { r1: rowStart, c1: colStart, r2: rowEnd, c2: colEnd };
+      showNotice(`Copied ${drag.value || "the blank cell"} to ${copied} ${copied === 1 ? "cell" : "cells"}.`);
+    }
     if (active) focusCell(active.row, active.col, false);
+  };
+
+  const selectionGrid = () => {
+    if (!selection && active) selection = { r1: active.row, c1: active.col, r2: active.row, c2: active.col };
+    if (!selection) return [] as string[][];
+    const r1 = Math.min(selection.r1, selection.r2);
+    const r2 = Math.max(selection.r1, selection.r2);
+    const c1 = Math.min(selection.c1, selection.c2);
+    const c2 = Math.max(selection.c1, selection.c2);
+    const columns = visibleColumns();
+    const grid: string[][] = [];
+    for (let row = r1; row <= r2; row += 1) {
+      const line: string[] = [];
+      for (let col = c1; col <= c2; col += 1) {
+        const column = columns[col];
+        line.push(column ? fillValue(row, column) : "");
+      }
+      grid.push(line);
+    }
+    return grid;
+  };
+
+  const copySelection = () => {
+    const grid = selectionGrid();
+    if (!grid.length || !selection) return "";
+    copiedRange = {
+      r1: Math.min(selection.r1, selection.r2),
+      c1: Math.min(selection.c1, selection.c2),
+      r2: Math.max(selection.r1, selection.r2),
+      c2: Math.max(selection.c1, selection.c2),
+    };
+    applySelection();
+    showToast(copiedNotice(rangeSize(selection).cells));
+    return toTsv(grid);
+  };
+
+  const pasteText = async (text: string) => {
+    if (!active) return;
+    const clipboard = parseTsv(text);
+    const columns = visibleColumns();
+    const targets = pasteTargets(
+      { row: Math.min(selection?.r1 ?? active.row, selection?.r2 ?? active.row), col: Math.min(selection?.c1 ?? active.col, selection?.c2 ?? active.col) },
+      clipboard,
+      selection,
+      view.length - 1,
+      columns.length - 1,
+    );
+    if (!targets.length) return;
+    copiedRange = null;
+    for (const target of targets) {
+      const column = columns[target.col];
+      if (!column) continue;
+      const result = await saveCell(target.row, column, target.value);
+      if (result === "duplicate") break;
+    }
+    const last = targets[targets.length - 1] ?? targets[0];
+    selection = {
+      r1: targets[0].row,
+      c1: targets[0].col,
+      r2: last.row,
+      c2: last.col,
+    };
+    focusCell(targets[0].row, targets[0].col, false);
+    applySelection();
+  };
+
+  const gridClipboardActive = () => {
+    const current = document.activeElement;
+    if (editing) return false;
+    if (!active && !selection) return false;
+    if (current === search || current === status || current === sort) return false;
+    return Boolean(current && (root.contains(current) || current === document.body));
   };
 
   const cellUnderPoint = (x: number, y: number) => {
@@ -1080,6 +1356,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (editing && active && active.row === position.row && active.col === position.col) return;
     event.preventDefault();
     hideConfirm();
+    if (event.shiftKey && selection) {
+      selecting = true;
+      focusCell(position.row, position.col, false, true);
+      return;
+    }
+    selecting = true;
     focusCell(position.row, position.col, false);
   });
   body.addEventListener("dblclick", (event) => {
@@ -1143,16 +1425,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const lastCol = visibleColumns().length - 1;
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      focusCell(active.row, Math.min(active.col + 1, lastCol), false);
+      focusCell(active.row, Math.min(active.col + 1, lastCol), false, event.shiftKey);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      focusCell(active.row, Math.max(active.col - 1, 0), false);
+      focusCell(active.row, Math.max(active.col - 1, 0), false, event.shiftKey);
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
-      focusCell(Math.min(active.row + 1, lastRow), active.col, false);
+      focusCell(Math.min(active.row + 1, lastRow), active.col, false, event.shiftKey);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      focusCell(Math.max(active.row - 1, 0), active.col, false);
+      focusCell(Math.max(active.row - 1, 0), active.col, false, event.shiftKey);
     } else if (event.key === "Enter") {
       event.preventDefault();
       focusCell(active.row, active.col, true);
@@ -1162,6 +1444,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     } else if (event.key === "Escape") {
       active = null;
       selectedRow = null;
+      selection = null;
+      copiedRange = null;
       hideConfirm();
       body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
       paint();
@@ -1288,17 +1572,47 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     hideMenu();
   });
   document.addEventListener("mousemove", (event) => {
-    if (!fillDrag) return;
+    if (fillDrag) {
+      const position = cellUnderPoint(event.clientX, event.clientY);
+      if (position) markFillRange(position.row, position.col);
+      return;
+    }
+    if (!selecting || !selection) return;
     const position = cellUnderPoint(event.clientX, event.clientY);
-    if (position) markFillRange(position.row, position.col);
+    if (!position) return;
+    selection = { ...selection, r2: position.row, c2: position.col };
+    active = { row: position.row, col: position.col };
+    selectedRow = position.row;
+    applySelection();
   });
   document.addEventListener("mouseup", (event) => {
+    selecting = false;
     if (!fillDrag) return;
     const position = cellUnderPoint(event.clientX, event.clientY) ?? { row: fillDrag.row, col: fillDrag.col };
     void finishFill(position.row, position.col);
   });
+  document.addEventListener("copy", (event) => {
+    if (!gridClipboardActive()) return;
+    const text = copySelection();
+    if (!text) return;
+    event.preventDefault();
+    event.clipboardData?.setData("text/plain", text);
+  });
+  document.addEventListener("paste", (event) => {
+    if (!gridClipboardActive()) return;
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    if (!text && text !== "") return;
+    event.preventDefault();
+    void pasteText(text);
+  });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hideMenu();
+    if (event.key === "Escape") {
+      hideMenu();
+      if (copiedRange) {
+        copiedRange = null;
+        applySelection();
+      }
+    }
   });
   root.querySelector(".serial-scroll")?.addEventListener("scroll", () => hideMenu());
   root.querySelectorAll<HTMLInputElement>("input[data-field]").forEach((input) => {
@@ -1315,6 +1629,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   void load();
   return () => {
     window.clearTimeout(timer);
+    window.clearTimeout(toastTimer);
     window.clearInterval(refresh);
     hideMenu();
   };
