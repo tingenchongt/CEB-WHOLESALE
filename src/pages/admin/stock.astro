@@ -33,7 +33,7 @@ if (!admin) return Astro.redirect("/admin-login/");
         </header>
         <div id="serial-confirm" hidden>
           <div class="serial-confirm-backdrop" data-confirm-cancel></div>
-          <div class="serial-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="serial-confirm-title" aria-describedby="serial-confirm-text">
+          <div class="serial-confirm-panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="serial-confirm-title" aria-describedby="serial-confirm-text">
             <h2 id="serial-confirm-title">Delete this row?</h2>
             <p id="serial-confirm-text"></p>
             <div class="serial-confirm-actions">
@@ -152,6 +152,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-panel { pointer-events: auto; }
   #serial-confirm[data-kind="duplicate"] { pointer-events: none; }
   #serial-confirm[data-kind="duplicate"] .serial-confirm-panel { pointer-events: auto; }
+  .serial-confirm-panel:focus { outline: none; }
   .serial-confirm-backdrop { position: absolute; inset: 0; background: rgba(24, 36, 38, 0.5); }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.28); }
   .serial-confirm-panel { position: relative; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 32px 32px 26px; border: 1px solid #e3e6ea; border-radius: 18px; background: #fff; box-shadow: 0 22px 48px rgba(16, 24, 40, 0.28); }

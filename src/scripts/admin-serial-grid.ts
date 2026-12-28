@@ -217,6 +217,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let rejected: Array<{ ref: RowRef; serial: string }> = [];
   let copiedRowText = "";
   let pendingPaste: string | null = null;
+  let pendingReplace: { ref: RowRef; value: string } | null = null;
   let copiedRange: GridRange | null = null;
   let copiedRows: RowRef[] = [];
   let selecting = false;
@@ -277,6 +278,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     pendingDelete = null;
     pendingClear = null;
     pendingPaste = null;
+    pendingReplace = null;
     window.clearTimeout(noticeTimer);
     confirmBar.hidden = true;
     confirmBar.dataset.mode = "";
@@ -312,6 +314,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     pendingDelete = null;
     pendingClear = null;
     pendingPaste = null;
+    pendingReplace = null;
     window.clearTimeout(noticeTimer);
     confirmBar.dataset.mode = "notice";
     confirmBar.dataset.tone = bad ? "bad" : "ok";
@@ -914,7 +917,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     editing = false;
     applySelection();
     if (!edit) {
-      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      if (confirmBar.dataset.mode !== "confirm") root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
       return;
     }
     editing = true;
@@ -941,7 +944,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       commitDepth += 1;
       const lastRow = view.length - 1;
       const lastCol = visibleColumns().length - 1;
-      if (move === "down") {
+      if (replacesSerial(ref, column, value)) {
+        focusCell(row, col, false);
+      } else if (move === "down") {
         const nextRow = Math.min(row + 1, lastRow);
         focusCell(nextRow, col, true);
         revealCell(nextRow);
@@ -1042,8 +1047,38 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     next.disabled = page >= pages;
   };
 
-  const saveCell = (ref: RowRef | null, column: Column, value: string): Promise<SaveResult> => {
+  /** The serial an entry would overwrite. Entries that are refused or read as a UPC never overwrite one. */
+  const replacesSerial = (ref: RowRef, column: Column, value: string): string | null => {
+    const item = view[rowOf(ref)];
+    const wanted = value.trim();
+    if (column !== "serial" || item?.kind !== "saved") return null;
+    if (!/^[A-Za-z0-9-]+$/.test(wanted) || /^\d{12}$/.test(wanted)) return null;
+    const old = savedSerial(item.row);
+    if (!old || serialKey(old) === serialKey(wanted)) return null;
+    const recorded = view.some((other) => other.kind === "saved" && serialKey(savedSerial(other.row)) === serialKey(wanted));
+    return recorded ? null : old;
+  };
+
+  const askReplace = (ref: RowRef, old: string, value: string) => {
+    hideConfirm();
+    paint();
+    pendingReplace = { ref, value };
+    confirmTitle.textContent = "Replace this saved serial?";
+    confirmText.textContent = `${old} will be changed to ${value}.\nTo add a new device instead, press Cancel, then New row, and scan it again.`;
+    confirmYes.textContent = "Replace";
+    showConfirm();
+    // A scanner ends each scan with Enter, which would press a focused button.
+    confirmBar.querySelector<HTMLElement>(".serial-confirm-panel")?.focus();
+    playDuplicateSound();
+  };
+
+  const saveCell = (ref: RowRef | null, column: Column, value: string, confirmed = false): Promise<SaveResult> => {
     if (!ref) return Promise.resolve("noop");
+    const old = bulk || confirmed ? null : replacesSerial(ref, column, value);
+    if (old) {
+      askReplace(ref, old, value.trim());
+      return Promise.resolve("noop");
+    }
     if (ref.kind === "draft") busyDrafts.set(ref.draft, (busyDrafts.get(ref.draft) ?? 0) + 1);
     const run = saveChain.then(async (): Promise<SaveResult> => {
       saving = true;
@@ -1404,7 +1439,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const gridInUse = () => Boolean(
-    saving || editing || active || selection || selectedRow != null || pendingDelete || pendingClear || pendingPaste != null || !menu.hidden
+    saving || editing || active || selection || selectedRow != null || pendingDelete || pendingClear || pendingPaste != null || pendingReplace || !menu.hidden
     || view.some((item) => item.kind === "draft" && draftFilled(item.draft)),
   );
 
@@ -1694,6 +1729,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     if (!confirmed) {
       let replaced = 0;
+      let serials = 0;
       const touched = new Set<number>();
       for (const [row, cells] of groups) {
         if (view[row]?.kind !== "saved") continue;
@@ -1701,14 +1737,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           const old = fillValue(row, column).trim();
           if (!old || old.toLowerCase() === value.trim().toLowerCase()) continue;
           replaced += 1;
+          if (column === "serial" && value.trim()) serials += 1;
           touched.add(row);
         }
       }
-      if (replaced > 1) {
+      if (replaced > 1 || (serials && targets.length > 1)) {
         pendingDelete = null;
         pendingClear = null;
         pendingPaste = text;
-        confirmTitle.textContent = `Replace ${replaced} filled cells?`;
+        pendingReplace = null;
+        confirmTitle.textContent = `Replace ${plural(replaced, "filled cell")}?`;
         confirmText.textContent = `Pasting here changes ${plural(touched.size, "saved row")}. To add new rows instead, click an empty row first.`;
         confirmYes.textContent = "Replace";
         showConfirm();
@@ -2045,6 +2083,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     pendingDelete = null;
     pendingClear = { targets, kept };
+    pendingReplace = null;
     confirmTitle.textContent = targets.length < cells.length
       ? `Clear ${targets.length} of ${cells.length} selected cells?`
       : targets.length === 1 ? "Clear this cell?" : `Clear ${targets.length} cells?`;
@@ -2071,6 +2110,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
     pendingClear = null;
+    pendingReplace = null;
     pendingDelete = targets;
     const saved = targets.filter((target) => target.ref.kind === "saved");
     const drafts = targets.filter((target) => target.ref.kind === "draft");
@@ -2259,6 +2299,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const pasted = pendingPaste;
       hideConfirm();
       void pasteText(pasted, true);
+    } else if (pendingReplace) {
+      const { ref, value } = pendingReplace;
+      hideConfirm();
+      restoreGridFocus();
+      void saveCell(ref, "serial", value, true);
     } else if (pendingClear) clearNow();
     else deleteNow();
   });
@@ -2275,6 +2320,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const noticeMode = confirmBar.dataset.mode === "notice";
     hideConfirm();
     if (noticeMode) restoreGridFocus();
+  });
+  confirmBar.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !pendingReplace || event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    playDuplicateSound();
   });
   document.addEventListener("mousedown", (event) => {
     if (menu.hidden) return;
