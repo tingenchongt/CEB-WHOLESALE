@@ -542,9 +542,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   /** Tells the person why the other columns stayed empty, so a mistyped model is noticed. */
   const unlistedNote = (row: SerialRow, column: Column) => {
-    if (row.productId || !["model", "sku", "upc", "serial"].includes(column)) return "";
+    if (row.productId || row.sku || row.upc || !["model", "sku", "upc", "serial"].includes(column)) return "";
     const known = row.model ? `Model# ${row.model}` : row.sku ? `SKU ${row.sku}` : row.upc ? `UPC ${row.upc}` : "";
-    return known ? ` ${known} is not on the website yet, so the other details were not filled in.` : "";
+    return known ? ` ${known} is not in the StockFlow catalog, so the other details were not filled in.` : "";
   };
 
   const columnScanError = async (column: Column, value: string) => {
@@ -1463,7 +1463,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return "error";
       }
       if (found.match) applyListing(draft, found.match);
-      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not on the website yet, so enter the model"}.`);
+      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
       if (!draft.serialNumber || !draftReady(draft)) {
         paint();
         return "noop";

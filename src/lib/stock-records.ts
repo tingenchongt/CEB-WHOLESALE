@@ -2,6 +2,15 @@ import { randomUUID } from "node:crypto";
 import { manufacturerPartNumber, manufacturerParts } from "./catalog-policy.ts";
 import { sql, withTransaction } from "./db.ts";
 import { AMBIGUOUS_LISTING, pickListing } from "./listing-match.ts";
+import {
+  getStockflowListing,
+  listStockflowCatalog,
+  lookupStockflowCatalog,
+  matchStockflowListing,
+  searchStockflowCatalog,
+  stockflowCatalogEnabled,
+  type StockflowListing,
+} from "./stockflow-catalog.ts";
 
 export const UNIT_STATUSES = ["received", "available", "reserved", "sold", "returned", "damaged", "retired"] as const;
 export type UnitStatus = (typeof UNIT_STATUSES)[number];
@@ -85,8 +94,79 @@ function isStatus(value: string): value is UnitStatus {
 }
 
 function listingPartNumber(productId: string | null, model: string | null): string | null {
-  if (!productId) return null;
+  if (!productId) return model?.trim() || null;
   return manufacturerPartNumber(productId) ?? (model?.trim() || null);
+}
+
+function lookupFromStockflow(listing: StockflowListing, websiteId: string | null): ListingLookup {
+  return {
+    id: websiteId ?? listing.id,
+    brand: listing.brand,
+    model: listing.model,
+    sku: listing.sku,
+    upc: listing.upc,
+    partNumber: listingPartNumber(websiteId, listing.model),
+    costCents: listing.costCents,
+  };
+}
+
+type WebsiteProductKey = { id: string; sku: string | null; upc: string | null; model: string | null; brand: string | null };
+
+function uniqueWebsiteId(rows: WebsiteProductKey[]): string | null {
+  return rows.length === 1 ? rows[0]?.id ?? null : null;
+}
+
+function websiteProductIdFromRows(
+  listing: { sku: string | null; upc: string | null; model: string | null; brand: string | null },
+  rows: WebsiteProductKey[],
+): string | null {
+  if (listing.sku) {
+    const sku = listing.sku.trim().toLowerCase();
+    const match = uniqueWebsiteId(rows.filter((row) => row.sku?.trim().toLowerCase() === sku));
+    if (match) return match;
+  }
+  if (listing.upc) {
+    const match = uniqueWebsiteId(rows.filter((row) => row.upc === listing.upc));
+    if (match) return match;
+  }
+  if (listing.model) {
+    const model = listing.model.trim().toLowerCase();
+    const brand = listing.brand?.trim().toLowerCase() ?? "";
+    const match = uniqueWebsiteId(rows.filter((row) => (
+      row.model?.trim().toLowerCase() === model
+      && (brand === "" || row.brand?.trim().toLowerCase() === brand)
+    )));
+    if (match) return match;
+  }
+  return null;
+}
+
+async function websiteProducts(): Promise<WebsiteProductKey[]> {
+  return sql<WebsiteProductKey>("SELECT id, sku, upc, model, brand FROM products");
+}
+
+async function websiteProductIdFor(listing: { sku: string | null; upc: string | null; model: string | null; brand: string | null }): Promise<string | null> {
+  return websiteProductIdFromRows(listing, await websiteProducts());
+}
+
+async function enrichStockRecords(records: StockRecord[]): Promise<StockRecord[]> {
+  if (!stockflowCatalogEnabled() || records.length === 0) return records;
+  const catalog = await listStockflowCatalog();
+  return records.map((record) => {
+    if (record.productId) return record;
+    const match = matchStockflowListing(catalog, record);
+    if (!match) return record;
+    return {
+      ...record,
+      name: record.name ?? match.name,
+      brand: record.brand ?? match.brand,
+      model: record.model ?? match.model,
+      sku: record.sku ?? match.sku,
+      upc: record.upc ?? match.upc,
+      partNumber: record.partNumber ?? match.model,
+      listingStock: record.listingStock ?? match.quantity,
+    };
+  });
 }
 
 function listingStock(confirmed: number | null, sourceStocks: Array<number | string> | null): number | null {
@@ -143,6 +223,29 @@ export async function recordedCounts(): Promise<Map<string, { recorded: number; 
 export async function searchListings(query: string): Promise<ListingMatch[]> {
   const needle = query.trim();
   if (needle.length < 2) return [];
+  if (stockflowCatalogEnabled()) {
+    const listings = await searchStockflowCatalog(needle);
+    const [counts, website] = await Promise.all([recordedCounts(), websiteProducts()]);
+    return listings.map((listing) => {
+      const websiteId = websiteProductIdFromRows(listing, website);
+      const recorded = websiteId ? counts.get(websiteId) : undefined;
+      return {
+        id: websiteId ?? listing.id,
+        name: listing.name,
+        brand: listing.brand,
+        category: listing.category,
+        model: listing.model,
+        sku: listing.sku,
+        upc: listing.upc,
+        item: null,
+        image: "",
+        stockQty: listing.quantity,
+        visibility: "visible" as const,
+        recordedUnits: recorded?.recorded ?? 0,
+        availableUnits: recorded?.available ?? 0,
+      };
+    });
+  }
   const like = `%${needle.replace(/[%_]/g, "")}%`;
   const rows = await sql<{
     id: string;
@@ -287,7 +390,7 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
      LIMIT 200`,
     [like],
   );
-  return rows.map(stockRecord);
+  return enrichStockRecords(rows.map(stockRecord));
 }
 
 export async function getStockRecord(unitId: string): Promise<StockRecord | null> {
@@ -298,7 +401,9 @@ export async function getStockRecord(unitId: string): Promise<StockRecord | null
      WHERE u.id = $1`,
     [unitId],
   );
-  return rows[0] ? stockRecord(rows[0]) : null;
+  if (!rows[0]) return null;
+  const [record] = await enrichStockRecords([stockRecord(rows[0])]);
+  return record ?? null;
 }
 
 export async function listUnitEvents(unitId: string): Promise<StockEvent[]> {
@@ -428,7 +533,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     ),
   ]);
   return {
-    rows: rows.map(stockRecord),
+    rows: await enrichStockRecords(rows.map(stockRecord)),
     total: Number(totals[0]?.total ?? 0),
     costCents: Number(totals[0]?.cost_cents ?? 0),
     page,
@@ -439,6 +544,13 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
 
 /** Every listing a serial can be matched to, so the grid can fill a row without waiting for a request. */
 export async function listListingLookups(): Promise<Array<ListingLookup & { visibility: string }>> {
+  if (stockflowCatalogEnabled()) {
+    const [listings, website] = await Promise.all([listStockflowCatalog(), websiteProducts()]);
+    return listings.map((listing) => ({
+      ...lookupFromStockflow(listing, websiteProductIdFromRows(listing, website)),
+      visibility: listing.visibility,
+    }));
+  }
   // The cost rule matches listingCostCents: the last recorded cost, otherwise the one source price.
   const rows = await sql<{
     id: string;
@@ -504,6 +616,13 @@ async function listingCostCents(productId: string): Promise<number | null> {
 export async function lookupListing(query: string): Promise<{ error: string } | { match: ListingLookup | null }> {
   const needle = query.trim();
   if (!needle) return { match: null };
+  if (stockflowCatalogEnabled()) {
+    const found = await lookupStockflowCatalog(needle);
+    if ("error" in found) return found;
+    if (found.match) {
+      return { match: lookupFromStockflow(found.match, await websiteProductIdFor(found.match)) };
+    }
+  }
   const partIds = Object.entries(manufacturerParts)
     .filter(([, row]) => row.manufacturerPartNumber.trim().toLowerCase() === needle.toLowerCase())
     .map(([id]) => id);
@@ -552,12 +671,16 @@ async function resolveListingId(input: {
   sku?: unknown;
   upc?: unknown;
   partNumber?: unknown;
-}): Promise<{ error: string } | { productId: string | null }> {
+}): Promise<{ error: string } | { productId: string | null; listing: ListingLookup | null }> {
   const productId = textOrNull(input.productId);
   if (productId) {
     const rows = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
-    if (!rows[0]) return { error: "Listing not found." };
-    return { productId: rows[0].id };
+    if (rows[0]) return { productId: rows[0].id, listing: null };
+    if (stockflowCatalogEnabled()) {
+      const listing = await getStockflowListing(productId);
+      if (listing) return { productId: await websiteProductIdFor(listing), listing: lookupFromStockflow(listing, null) };
+    }
+    return { error: "Listing not found." };
   }
 
   const sku = textOrNull(input.sku);
@@ -571,7 +694,10 @@ async function resolveListingId(input: {
   if (partNumber) {
     const found = await lookupListing(partNumber);
     if ("error" in found) return found;
-    if (found.match) return { productId: found.match.id };
+    if (found.match) {
+      const websiteId = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [found.match.id]);
+      return { productId: websiteId[0]?.id ?? null, listing: found.match };
+    }
   }
   if (model) {
     lookups.push({
@@ -583,16 +709,19 @@ async function resolveListingId(input: {
 
   for (const lookup of lookups) {
     const matches = await sql<{ id: string }>(lookup.sql, lookup.params);
-    if (matches.length === 1 && matches[0]) return { productId: matches[0].id };
+    if (matches.length === 1 && matches[0]) return { productId: matches[0].id, listing: null };
     if (matches.length > 1) return { error: `More than one listing uses that ${lookup.label}. Enter a more specific listing.` };
   }
-  for (const value of [model, sku]) {
+  for (const value of [model, sku, upc]) {
     if (!value) continue;
     const found = await lookupListing(value);
     if ("error" in found) return found;
-    if (found.match && (!brand || found.match.brand.toLowerCase() === brand.toLowerCase())) return { productId: found.match.id };
+    if (found.match && (!brand || found.match.brand.toLowerCase() === brand.toLowerCase())) {
+      const websiteId = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [found.match.id]);
+      return { productId: websiteId[0]?.id ?? null, listing: found.match };
+    }
   }
-  return { productId: null };
+  return { productId: null, listing: null };
 }
 
 const NOT_ON_LISTING = "That does not match this device's product listing. To change the product, enter its model number.";
@@ -643,16 +772,18 @@ export async function receiveUnit(input: {
   const cost = dollarsToCents(input.costUsd);
   if (cost && typeof cost === "object") return cost;
   let productId: string | null = null;
+  let catalog: ListingLookup | null = null;
   if (namesListing(input)) {
     const listing = await resolveListingId(input);
     if ("error" in listing) return listing;
     productId = listing.productId;
+    catalog = listing.listing;
   }
   const entered: EnteredProduct = productId ? NOTHING_ENTERED : {
-    model: textOrNull(input.model) ?? textOrNull(input.partNumber),
-    brand: textOrNull(input.brand),
-    sku: textOrNull(input.sku),
-    upc: textOrNull(input.upc),
+    model: textOrNull(input.model) ?? textOrNull(input.partNumber) ?? catalog?.model ?? null,
+    brand: textOrNull(input.brand) ?? catalog?.brand ?? null,
+    sku: textOrNull(input.sku) ?? catalog?.sku ?? null,
+    upc: textOrNull(input.upc) ?? catalog?.upc ?? null,
   };
   if (enteredTooLong(entered)) return { error: "Model, brand, SKU, or UPC is too long." };
   if (!serialNumber) return { error: "Enter the serial number." };
@@ -749,8 +880,19 @@ export async function updateSerialUnit(unitId: string, input: {
     if ("error" in listing) return listing;
     if (listing.productId) entered = NOTHING_ENTERED;
     else if (productId && !changesModel) return { error: NOT_ON_LISTING };
-    else if (productId) {
-      entered = { model: newModel, brand: textOrNull(input.brand), sku: textOrNull(input.sku), upc: textOrNull(input.upc) };
+    else {
+      const catalog = listing.listing;
+      entered = productId ? {
+        model: newModel ?? catalog?.model ?? null,
+        brand: textOrNull(input.brand) ?? catalog?.brand ?? null,
+        sku: textOrNull(input.sku) ?? catalog?.sku ?? null,
+        upc: textOrNull(input.upc) ?? catalog?.upc ?? null,
+      } : {
+        model: input.model === undefined ? (current.model ?? catalog?.model ?? null) : (newModel ?? catalog?.model ?? null),
+        brand: input.brand === undefined ? (current.brand ?? catalog?.brand ?? null) : (textOrNull(input.brand) ?? catalog?.brand ?? null),
+        sku: input.sku === undefined ? (current.sku ?? catalog?.sku ?? null) : (textOrNull(input.sku) ?? catalog?.sku ?? null),
+        upc: input.upc === undefined ? (current.upc ?? catalog?.upc ?? null) : (textOrNull(input.upc) ?? catalog?.upc ?? null),
+      };
     }
     productId = listing.productId;
   }

@@ -61,7 +61,8 @@ This intended workflow is not fully built yet.
 - StockFlow does not yet add new website products or choose the public website highlights.
 - Receiving a serial does not change `products.stock_qty` or publish a product.
 - A serial can be saved for a product that has no website listing. The typed model, brand, SKU, and UPC stay on the serial in the `entered_` columns until it is matched to a listing. A listing's own values always win.
-- There are two databases today. A trigger on `inventory_units` copies each serial change from `ceb-wholesale` to a separate StockFlow Supabase project through `sync_website_serial`. StockFlow can add serials to `ceb-wholesale` through `receive_stockflow_serial`. Neither copies products, so the website matches models only against its own `products` table.
+- There are two databases today. A trigger on `inventory_units` copies each serial change from `ceb-wholesale` to a separate StockFlow Supabase project through `sync_website_serial`. StockFlow can add serials to `ceb-wholesale` through `receive_stockflow_serial`.
+- The admin Serial numbers page looks up model, SKU, and UPC in the StockFlow catalog when `STOCKFLOW_DATABASE_URL` is set. Serial rows stay in `ceb-wholesale.inventory_units`. If StockFlow has the product and the website listing does not, the serial keeps the StockFlow brand, SKU, and UPC in the `entered_` columns. A website listing still wins when the same SKU, UPC, or model exists there.
 
 Until the StockFlow highlight flow is live, keep using [the listing archive workflow](inventory-workflow.md) for the current public catalog. Do not remove that archive process early.
 

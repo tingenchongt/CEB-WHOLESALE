@@ -13,6 +13,7 @@ process.env.ADMIN_EMAIL = "admin@cebwholesale.test";
 process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
+const { setStockflowQueryForTests } = await import("./stockflow-db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
 const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateSerialUnit, updateUnitStatus } = await import("./stock-records.ts");
 
@@ -24,6 +25,7 @@ describe("stock records", () => {
   });
 
   after(async () => {
+    setStockflowQueryForTests(undefined);
     await rm(directory, { recursive: true, force: true });
   });
 
@@ -264,5 +266,70 @@ describe("stock records", () => {
     assert.equal(leftover.length, 0);
     const again = await receiveUnit({ sku: "6523167", serialNumber: "DELETE-TEST-01" }, admin);
     assert.ok(!("error" in again), "error" in again ? again.error : "");
+  });
+
+  it("fills a model from the StockFlow catalog when the website has no listing", async () => {
+    const edition = "31764d99-e1b8-5f9c-bc4c-0d3bbdd74c75";
+    await sql("CREATE TABLE workspace_catalog_editions (id UUID PRIMARY KEY, published BOOLEAN NOT NULL)");
+    await sql("CREATE TABLE workspace_catalog_items (edition_id UUID NOT NULL, id TEXT PRIMARY KEY, item JSONB NOT NULL)");
+    await sql("CREATE TABLE workspace_catalog_costs (edition_id UUID NOT NULL, item_id TEXT NOT NULL, cost_cents INTEGER)");
+    await sql("INSERT INTO workspace_catalog_editions (id, published) VALUES ($1::uuid, true)", [edition]);
+    await sql(
+      `INSERT INTO workspace_catalog_items (edition_id, id, item) VALUES
+         ($1::uuid, 'cards-ipad', $2::jsonb),
+         ($1::uuid, 'cards-neo', $3::jsonb)`,
+      [
+        edition,
+        JSON.stringify({
+          name: "Apple 13-inch iPad Air M4 Wi-Fi 256GB - Blue",
+          brand: "Apple",
+          category: "APPLE PRODUCT",
+          model: "MH5V4LL/A",
+          sku: "5498340",
+          upc: "195950798968",
+          quantity: 6,
+        }),
+        JSON.stringify({
+          name: "Apple MacBook Neo 256GB - Silver",
+          brand: "Apple",
+          model: "MHFA4LL/A",
+          sku: "6615873",
+          upc: "195950850864",
+          quantity: 1,
+        }),
+      ],
+    );
+    await sql("INSERT INTO workspace_catalog_costs (edition_id, item_id, cost_cents) VALUES ($1::uuid, 'cards-ipad', 89900)", [edition]);
+    setStockflowQueryForTests(sql);
+
+    const byModel = await lookupListing("MH5V4LL/A");
+    assert.ok("match" in byModel && byModel.match, "error" in byModel ? byModel.error : "StockFlow model missed");
+    if (!("match" in byModel) || !byModel.match) return;
+    assert.equal(byModel.match.id, "cards-ipad");
+    assert.equal(byModel.match.brand, "Apple");
+    assert.equal(byModel.match.sku, "5498340");
+    assert.equal(byModel.match.upc, "195950798968");
+    assert.equal(byModel.match.costCents, 89900);
+
+    const saved = await receiveUnit({ model: "MH5V4LL/A", serialNumber: "STOCKFLOW-IPAD-01" }, admin);
+    assert.ok("record" in saved, "error" in saved ? saved.error : "");
+    if (!("record" in saved)) return;
+    assert.equal(saved.record.productId, null);
+    assert.equal(saved.record.brand, "Apple");
+    assert.equal(saved.record.sku, "5498340");
+    assert.equal(saved.record.upc, "195950798968");
+
+    const grid = await listSerialGrid({ q: "STOCKFLOW-IPAD-01" });
+    assert.equal(grid.rows[0]?.sku, "5498340");
+
+    const mapped = await lookupListing("6615873");
+    assert.ok("match" in mapped && mapped.match?.id === "ceb-042");
+    const linked = await receiveUnit({ sku: "6615873", serialNumber: "STOCKFLOW-NEO-01" }, admin);
+    assert.ok("record" in linked, "error" in linked ? linked.error : "");
+    if (!("record" in linked)) return;
+    assert.equal(linked.record.productId, "ceb-042");
+    assert.equal(linked.record.model, "MHFA4LL/A");
+
+    setStockflowQueryForTests(undefined);
   });
 });
