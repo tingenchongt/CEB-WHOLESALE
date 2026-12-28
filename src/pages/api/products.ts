@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 
+export const prerender = false;
+
 import { listPublicProducts, publicProductKeys } from "../../lib/inventory";
 import { listPublicDetails } from "../../lib/product-content";
 import { productHeading } from "../../lib/product-seo";

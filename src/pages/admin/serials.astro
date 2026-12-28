@@ -1,0 +1,9 @@
+---
+export const prerender = false;
+
+import { readSession } from "../../lib/auth";
+
+const admin = Astro.locals.admin ?? await readSession(Astro.cookies);
+if (!admin) return Astro.redirect("/admin-login/");
+return Astro.redirect("/admin/stock/");
+---

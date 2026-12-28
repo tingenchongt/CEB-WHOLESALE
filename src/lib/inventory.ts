@@ -60,6 +60,8 @@ export type AdminProduct = {
   inventoryUpdatedAt: string | null;
   visibility: "visible" | "archived";
   needsConfirmation: boolean;
+  recordedUnits: number;
+  availableUnits: number;
   sources: SourceSnapshot[];
   audit: AuditEntry[];
 };
@@ -349,7 +351,7 @@ async function auditByProduct(): Promise<Map<string, AuditEntry[]>> {
   return map;
 }
 
-function toAdmin(row: ProductRow, sources: SourceSnapshot[], audit: AuditEntry[]): AdminProduct {
+function toAdmin(row: ProductRow, sources: SourceSnapshot[], audit: AuditEntry[], recorded?: { recorded: number; available: number }): AdminProduct {
   const priceUsd = centsToDollars(row.price_cents);
   return {
     id: row.id,
@@ -368,6 +370,8 @@ function toAdmin(row: ProductRow, sources: SourceSnapshot[], audit: AuditEntry[]
     inventoryUpdatedAt: row.inventory_updated_at,
     visibility: row.visibility === "archived" ? "archived" : "visible",
     needsConfirmation: priceUsd == null || row.stock_qty == null,
+    recordedUnits: recorded?.recorded ?? 0,
+    availableUnits: recorded?.available ?? 0,
     sources,
     audit,
   };
@@ -384,12 +388,14 @@ export async function listPublicProducts(): Promise<PublicProduct[]> {
 }
 
 export async function listAdminProducts(): Promise<AdminProduct[]> {
-  const [rows, sources, audit] = await Promise.all([
+  const { recordedCounts } = await import("./stock-records.ts");
+  const [rows, sources, audit, recorded] = await Promise.all([
     sql<ProductRow>(`SELECT ${PRODUCT_COLUMNS} FROM products ORDER BY sort_order, name`),
     sourcesByProduct(),
     auditByProduct(),
+    recordedCounts(),
   ]);
-  return rows.map((row) => toAdmin(row, sources.get(row.id) ?? [], audit.get(row.id) ?? []));
+  return rows.map((row) => toAdmin(row, sources.get(row.id) ?? [], audit.get(row.id) ?? [], recorded.get(row.id)));
 }
 
 export type ProductInput = {

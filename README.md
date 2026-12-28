@@ -2,7 +2,7 @@
 
 Public website for CEB Wholesale Inc. Pages use Astro, the shared header and footer, and the routes already in `src/pages`.
 
-For daily Cards_InStock updates, see the [inventory and listing archive workflow](docs/inventory-workflow.md).
+For the StockFlow and website workflow, see [docs/stockflow-website-workflow.md](docs/stockflow-website-workflow.md). Until that highlight flow is live, daily Cards_InStock updates still follow the [inventory and listing archive workflow](docs/inventory-workflow.md).
 
 ```sh
 npm run dev

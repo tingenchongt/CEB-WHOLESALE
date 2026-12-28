@@ -1,5 +1,7 @@
 # Daily inventory and listing archive
 
+The intended operating workflow is in [stockflow-website-workflow.md](stockflow-website-workflow.md). StockFlow is the main place to add products, scan serials, and choose highlights. The public website shows highlighted products only. Until that flow is live, use this archive process for the current public catalog.
+
 Use the newest complete **Cards_InStock** export to select the live catalog. A product absent from that export is archived by visibility. Preserve its CEB ID, URL, archived general data, descriptions, photos, verified sources, and quote history.
 
 ## Daily update
