@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { catalogImageUrl } from "./catalog-assets.ts";
 import { sql, type Query } from "./db.ts";
 import { listNewestFirst } from "./inventory-snapshot.ts";
 import { isVerifiedUpc } from "./stock-catalog.ts";
@@ -40,7 +41,6 @@ export type PublicDetail = {
   description: string;
   highlights: Spec[];
   features?: Spec[];
-  bestBuyUrl?: string | null;
   specs: Spec[];
   included: string[];
   mixed: boolean;
@@ -89,8 +89,6 @@ export function customerDetail(product: ProductIdentity, content: ContentRow | n
   const included = verified ? parseList(content?.included_items) : [];
   const gallery = verified ? parseGallery(content?.gallery) : [];
   const images = gallery.length ? gallery : [{ src: product.image, alt: product.model ? `${product.name}, model ${product.model}` : product.name }];
-  const bestBuyUrl = verified && /^https:\/\/www\.bestbuy\.com\/(?:product|site)\//i.test(content?.source_url ?? "")
-    ? content?.source_url ?? null : null;
   const storedDescription = published && content?.description?.trim() && !mixed ? content.description.trim() : "";
   return {
     id: product.id,
@@ -102,8 +100,7 @@ export function customerDetail(product: ProductIdentity, content: ContentRow | n
     upc: isVerifiedUpc(product.upc) ? product.upc : null,
     item: product.item,
     bestBuySku: verified ? content?.source_sku?.trim() || null : null,
-    bestBuyUrl,
-    images,
+    images: images.map(image => ({ ...image, src: catalogImageUrl(image.src) })),
     features,
     description: mixed
       ? "This listing covers more than one model. Ask which configuration you need when you request a quote."
