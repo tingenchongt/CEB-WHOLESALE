@@ -2,12 +2,15 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { findSerialUnit, listSerialGrid, lookupListing, receiveUnit, searchListings } from "../../../../lib/stock-records";
+import { findSerialUnit, listListingLookups, listSerialGrid, lookupListing, receiveUnit, searchListings } from "../../../../lib/stock-records";
 
-export const GET: APIRoute = async ({ cookies, url }) => {
+export const GET: APIRoute = async ({ cookies, locals, url }) => {
   const headers = privateNoStore();
-  const admin = await readSession(cookies);
+  const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
+  if (url.searchParams.has("listings")) {
+    return new Response(JSON.stringify({ listings: await listListingLookups() }), { status: 200, headers });
+  }
   const lookup = (url.searchParams.get("lookup") ?? "").trim();
   if (lookup) {
     const result = await lookupListing(lookup);
@@ -38,9 +41,9 @@ export const GET: APIRoute = async ({ cookies, url }) => {
   return new Response(JSON.stringify({ ...grid, listings }), { status: 200, headers });
 };
 
-export const POST: APIRoute = async ({ request, cookies }) => {
+export const POST: APIRoute = async ({ request, cookies, locals }) => {
   const headers = privateNoStore();
-  const admin = await readSession(cookies);
+  const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   let body: { csrf?: unknown };
   try {
