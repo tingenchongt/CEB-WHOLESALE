@@ -162,8 +162,36 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let editing = false;
   let committing = false;
   let placedSerial = "";
+  let duplicateAlert: { row: number; serial: string } | null = null;
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
+
+  const playDuplicateSound = () => {
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    const start = () => {
+      const now = context.currentTime;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(1, now + 0.015);
+      gain.gain.setValueAtTime(1, now + 0.42);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      gain.connect(context.destination);
+      const tones: Array<[number, number, number]> = [[920, 0, 0.16], [620, 0.18, 0.16], [310, 0.36, 0.3]];
+      for (const [frequency, offset, duration] of tones) {
+        const oscillator = context.createOscillator();
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(frequency, now + offset);
+        oscillator.connect(gain);
+        oscillator.start(now + offset);
+        oscillator.stop(now + offset + duration);
+      }
+      window.setTimeout(() => { void context.close(); }, 900);
+    };
+    if (context.state === "suspended") void context.resume().then(start, start);
+    else start();
+  };
 
   const showNotice = (message: string, bad = false) => {
     if (!notice) return;
@@ -472,7 +500,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if (selectedRow === rowIndex) tr.classList.add("serial-row-selected");
       const num = document.createElement("td");
       num.className = "serial-rownum";
-      num.textContent = String(rowIndex + 1);
+      const label = document.createElement("span");
+      label.className = "serial-rownum-label";
+      label.textContent = String(rowIndex + 1);
+      const circle = document.createElement("span");
+      circle.className = "serial-row-circle";
+      circle.setAttribute("aria-hidden", "true");
+      num.append(label, circle);
       tr.append(num);
       for (const column of columns) {
         const td = document.createElement("td");
@@ -491,6 +525,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           const span = document.createElement("span");
           span.textContent = draftValue(item.draft, column);
           td.append(span);
+        }
+        if (column === "serial" && duplicateAlert?.row === rowIndex) {
+          td.classList.add("serial-scan-duplicate");
+          const span = td.querySelector("span");
+          if (span) span.textContent = duplicateAlert.serial;
         }
         tr.append(td);
       }
@@ -595,8 +634,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return run;
   };
 
-  const flagDuplicate = (serial: string) => {
+  const flagDuplicate = (serial: string, row: number) => {
+    duplicateAlert = { row, serial };
     paint();
+    playDuplicateSound();
     showNotice(`Serial ${serial} is already recorded. The second scan was not saved.`, true);
   };
 
@@ -604,6 +645,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     placedSerial = "";
     const item = view[row];
     if (!item) return;
+    if (duplicateAlert?.row === row && (column !== "serial" || value.trim() !== duplicateAlert.serial)) duplicateAlert = null;
     if (item.kind === "saved") {
       const current = item.row;
       const key = fieldName(column);
@@ -690,11 +732,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const localHit = Boolean(nextValue) && localDuplicates().has(serialKey(nextValue));
         const remoteHit = nextValue ? await lookupRemoteSerial(nextValue, current.id) : false;
         if (localHit || remoteHit) {
-          flagDuplicate(nextValue);
+          flagDuplicate(nextValue, row);
           return;
         }
       } else if (isDuplicateSerial(savedSerial(current), current.id)) {
-        flagDuplicate(savedSerial(current));
+        flagDuplicate(savedSerial(current), row);
         return;
       }
       const tr = rowElement(row);
@@ -733,7 +775,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if (/already recorded/i.test(payload.error ?? "")) {
           pendingSerials.set(current.id, column === "serial" ? nextValue : savedSerial(current));
           await lookupRemoteSerial(savedSerial(current), current.id);
-          flagDuplicate(savedSerial(current));
+          flagDuplicate(savedSerial(current), row);
           return;
         }
         pendingSerials.delete(current.id);
@@ -779,9 +821,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const localHit = localDuplicates().has(serialKey(scanned));
       const remoteHit = await lookupRemoteSerial(scanned);
       if (localHit || remoteHit) {
-        draft.serialNumber = "";
-        draft.scannedAt = "";
-        flagDuplicate(scanned);
+        flagDuplicate(scanned, row);
         return;
       }
     }
@@ -804,7 +844,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
       const remoteHit = await lookupRemoteSerial(draft.serialNumber);
       if (localHit || remoteHit) {
-        flagDuplicate(draft.serialNumber);
+        flagDuplicate(draft.serialNumber, row);
         return;
       }
     }
@@ -837,7 +877,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (!response.ok || !payload.record) {
       if (/already recorded/i.test(payload.error ?? "")) {
         await lookupRemoteSerial(draft.serialNumber);
-        flagDuplicate(draft.serialNumber);
+        flagDuplicate(draft.serialNumber, row);
         return;
       }
       showNotice(payload.error ?? "That row could not be saved to the database.", true);
@@ -1001,7 +1041,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     } else {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
       const remoteHit = await lookupRemoteSerial(draft.serialNumber);
-      if (localHit || remoteHit) flagDuplicate(draft.serialNumber);
+      if (localHit || remoteHit) flagDuplicate(draft.serialNumber, copyRow ?? row);
       else if (draftReady(draft)) showNotice("Duplicated the row. Change the serial number before it can save.");
       else showNotice("Duplicated the row.");
     }
