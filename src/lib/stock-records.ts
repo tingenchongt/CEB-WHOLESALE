@@ -229,7 +229,8 @@ type StockRow = {
 const STOCK_COLUMNS = `u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
             u.supplier_reference, u.purchase_order_reference, u.sales_order_reference,
             u.cost_cents, u.scanner, u.received_at, u.created_at, u.updated_at,
-            p.name, p.brand, p.model, p.sku, p.upc, p.stock_qty, p.visibility,
+            p.name, COALESCE(p.brand, u.entered_brand) AS brand, COALESCE(p.model, u.entered_model) AS model,
+            COALESCE(p.sku, u.entered_sku) AS sku, COALESCE(p.upc, u.entered_upc) AS upc, p.stock_qty, p.visibility,
             ARRAY(
               SELECT s.stock FROM product_sources ps
               JOIN source_rows s ON s.id = ps.source_id
@@ -275,13 +276,13 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
         OR u.serial_number ILIKE $1
         OR u.product_id ILIKE $1
         OR p.name ILIKE $1
-        OR COALESCE(p.model, '') ILIKE $1
-        OR COALESCE(p.sku, '') ILIKE $1
-        OR COALESCE(p.upc, '') ILIKE $1
+        OR COALESCE(p.model, u.entered_model, '') ILIKE $1
+        OR COALESCE(p.sku, u.entered_sku, '') ILIKE $1
+        OR COALESCE(p.upc, u.entered_upc, '') ILIKE $1
         OR COALESCE(u.warehouse, '') ILIKE $1
         OR COALESCE(u.scanner, '') ILIKE $1
         OR COALESCE(u.supplier_reference, '') ILIKE $1
-        OR COALESCE(p.brand, '') ILIKE $1
+        OR COALESCE(p.brand, u.entered_brand, '') ILIKE $1
      ORDER BY u.created_at DESC, u.id DESC
      LIMIT 200`,
     [like],
@@ -330,8 +331,8 @@ export async function listUnitEvents(unitId: string): Promise<StockEvent[]> {
 const GRID_SORT: Record<string, string> = {
   serial: "u.serial_number",
   status: "u.status",
-  model: "p.model",
-  brand: "p.brand",
+  model: "COALESCE(p.model, u.entered_model)",
+  brand: "COALESCE(p.brand, u.entered_brand)",
   cost: "u.cost_cents",
   date: "COALESCE(u.received_at, u.created_at)",
   scanner: "u.scanner",
@@ -391,14 +392,14 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
         OR u.serial_number ILIKE $1
         OR u.product_id ILIKE $1
         OR p.name ILIKE $1
-        OR COALESCE(p.model, '') ILIKE $1
-        OR COALESCE(p.sku, '') ILIKE $1
-        OR COALESCE(p.upc, '') ILIKE $1
-        OR COALESCE(p.brand, '') ILIKE $1
+        OR COALESCE(p.model, u.entered_model, '') ILIKE $1
+        OR COALESCE(p.sku, u.entered_sku, '') ILIKE $1
+        OR COALESCE(p.upc, u.entered_upc, '') ILIKE $1
+        OR COALESCE(p.brand, u.entered_brand, '') ILIKE $1
         OR COALESCE(u.scanner, '') ILIKE $1
         OR COALESCE(u.supplier_reference, '') ILIKE $1
         OR COALESCE(u.status, '') ILIKE $1)
-      AND ($2::text IS NULL OR p.brand = $2)
+      AND ($2::text IS NULL OR COALESCE(p.brand, u.entered_brand) = $2)
       AND ($3::text IS NULL OR u.status = $3)`;
   const [totals, rows, views] = await Promise.all([
     sql<{ total: number | string; cost_cents: number | string | null }>(
@@ -418,11 +419,12 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
       [like, brand, status, pageSize, (page - 1) * pageSize],
     ),
     sql<{ brand: string; count: number | string }>(
-      `SELECT p.brand, COUNT(*) AS count
+      `SELECT COALESCE(p.brand, u.entered_brand) AS brand, COUNT(*) AS count
        FROM inventory_units u
-       JOIN products p ON p.id = u.product_id
-       GROUP BY p.brand
-       ORDER BY p.brand`,
+       LEFT JOIN products p ON p.id = u.product_id
+       WHERE COALESCE(p.brand, u.entered_brand) IS NOT NULL
+       GROUP BY 1
+       ORDER BY 1`,
     ),
   ]);
   return {
@@ -550,7 +552,7 @@ async function resolveListingId(input: {
   sku?: unknown;
   upc?: unknown;
   partNumber?: unknown;
-}): Promise<{ error: string } | { productId: string }> {
+}): Promise<{ error: string } | { productId: string | null }> {
   const productId = textOrNull(input.productId);
   if (productId) {
     const rows = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
@@ -578,17 +580,31 @@ async function resolveListingId(input: {
       params: [model, brand],
     });
   }
-  if (lookups.length === 0) return { error: "Enter a model, part number, SKU, or UPC that matches one listing." };
 
   for (const lookup of lookups) {
     const matches = await sql<{ id: string }>(lookup.sql, lookup.params);
     if (matches.length === 1 && matches[0]) return { productId: matches[0].id };
     if (matches.length > 1) return { error: `More than one listing uses that ${lookup.label}. Enter a more specific listing.` };
   }
-  return { error: "Enter a model, part number, SKU, or UPC that matches one listing." };
+  for (const value of [model, sku]) {
+    if (!value) continue;
+    const found = await lookupListing(value);
+    if ("error" in found) return found;
+    if (found.match && (!brand || found.match.brand.toLowerCase() === brand.toLowerCase())) return { productId: found.match.id };
+  }
+  return { productId: null };
 }
 
-const BRAND_NEEDS_MODEL = "Enter the model number first. The brand fills in from it.";
+const NOT_ON_LISTING = "That does not match this device's product listing. To change the product, enter its model number.";
+
+/** What was typed for a product that has no website listing. */
+type EnteredProduct = { model: string | null; brand: string | null; sku: string | null; upc: string | null };
+
+const NOTHING_ENTERED: EnteredProduct = { model: null, brand: null, sku: null, upc: null };
+
+function enteredTooLong(entered: EnteredProduct): boolean {
+  return Object.values(entered).some((value) => (value?.length ?? 0) > 80);
+}
 
 /** A serial can be saved before its listing is known. A brand alone does not identify one. */
 function namesListing(input: { productId?: unknown; model?: unknown; sku?: unknown; upc?: unknown; partNumber?: unknown }): boolean {
@@ -631,9 +647,14 @@ export async function receiveUnit(input: {
     const listing = await resolveListingId(input);
     if ("error" in listing) return listing;
     productId = listing.productId;
-  } else if (textOrNull(input.brand)) {
-    return { error: BRAND_NEEDS_MODEL };
   }
+  const entered: EnteredProduct = productId ? NOTHING_ENTERED : {
+    model: textOrNull(input.model) ?? textOrNull(input.partNumber),
+    brand: textOrNull(input.brand),
+    sku: textOrNull(input.sku),
+    upc: textOrNull(input.upc),
+  };
+  if (enteredTooLong(entered)) return { error: "Model, brand, SKU, or UPC is too long." };
   if (!serialNumber) return { error: "Enter the serial number." };
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
   if (!isStatus(status)) return { error: "Choose a valid status." };
@@ -652,8 +673,9 @@ export async function receiveUnit(input: {
       `WITH added AS (
          INSERT INTO inventory_units (
            id, product_id, serial_number, status, condition, warehouse, bin_location,
-           supplier_reference, purchase_order_reference, cost_cents, scanner, received_at, created_at, updated_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13)
+           supplier_reference, purchase_order_reference, cost_cents, scanner, received_at, created_at, updated_at,
+           entered_model, entered_brand, entered_sku, entered_upc
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13, $17, $18, $19, $20)
          RETURNING *
        ), logged AS (
          INSERT INTO inventory_unit_events (
@@ -667,6 +689,7 @@ export async function receiveUnit(input: {
         randomUUID(), productId, serialNumber, status, condition, warehouse, binLocation, supplierReference,
         purchaseOrderReference, cost, scanner, scanStamp(scannedAt, now), now,
         randomUUID(), admin.email, notes ?? "Received in website admin",
+        entered.model, entered.brand, entered.sku, entered.upc,
       ],
     );
     if (!rows[0]) return { error: "The unit was saved but could not be reloaded." };
@@ -706,8 +729,17 @@ export async function updateSerialUnit(unitId: string, input: {
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
 
   let productId = current.productId;
+  let entered: EnteredProduct = productId ? NOTHING_ENTERED : {
+    model: input.model === undefined ? current.model : textOrNull(input.model),
+    brand: input.brand === undefined ? current.brand : textOrNull(input.brand),
+    sku: input.sku === undefined ? current.sku : textOrNull(input.sku),
+    upc: input.upc === undefined ? current.upc : textOrNull(input.upc),
+  };
   if (namesListing(input)) {
-    const listing = chosenListing ?? await resolveListingId({
+    const newModel = textOrNull(input.model);
+    const changesModel = newModel !== null && newModel.toLowerCase() !== current.model?.toLowerCase();
+    // A new model is a new product, so the old listing's SKU and UPC must not pull the row back to it.
+    const listing = chosenListing ?? await resolveListingId(!productId || changesModel ? input : {
       model: input.model ?? current.model,
       brand: input.brand ?? current.brand,
       sku: input.sku ?? current.sku,
@@ -715,10 +747,14 @@ export async function updateSerialUnit(unitId: string, input: {
       partNumber: input.partNumber ?? current.partNumber,
     });
     if ("error" in listing) return listing;
+    if (listing.productId) entered = NOTHING_ENTERED;
+    else if (productId && !changesModel) return { error: NOT_ON_LISTING };
+    else if (productId) {
+      entered = { model: newModel, brand: textOrNull(input.brand), sku: textOrNull(input.sku), upc: textOrNull(input.upc) };
+    }
     productId = listing.productId;
-  } else if (!productId && textOrNull(input.brand)) {
-    return { error: BRAND_NEEDS_MODEL };
   }
+  if (enteredTooLong(entered)) return { error: "Model, brand, SKU, or UPC is too long." };
 
   const status = input.status === undefined ? current.status : (textOrNull(input.status) ?? "");
   if (!isStatus(status)) return { error: "Choose a valid status." };
@@ -744,7 +780,11 @@ export async function updateSerialUnit(unitId: string, input: {
              cost_cents = $6,
              scanner = $7,
              received_at = $8,
-             updated_at = $9
+             updated_at = $9,
+             entered_model = $14,
+             entered_brand = $15,
+             entered_sku = $16,
+             entered_upc = $17
          WHERE id = $1
          RETURNING *
        ), logged AS (
@@ -759,6 +799,7 @@ export async function updateSerialUnit(unitId: string, input: {
         unitId, productId, serialNumber, status, supplierReference, cost, scanner,
         scannedAt ? scanStamp(scannedAt, now) : null, now,
         randomUUID(), current.status, admin.email, notes ?? "Edited in website admin",
+        entered.model, entered.brand, entered.sku, entered.upc,
       ],
     );
     if (!rows[0]) return { error: "Unit not found." };

@@ -79,6 +79,9 @@ const CLEAR_FIELDS: Partial<Record<Column, string>> = {
   vendor: "supplierReference",
 };
 
+/** These can also be cleared while a device has no website listing. With one, they belong to the listing. */
+const ENTERED_FIELDS: Partial<Record<Column, string>> = { model: "model", brand: "brand", sku: "sku", upc: "upc" };
+
 function text(value: string | null | undefined): string {
   return value == null ? "" : value;
 }
@@ -532,8 +535,17 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const scanCount = (value: string) => value.trim().length;
 
   const noListing = (column: Column, value: string) => (
-    `${COLUMN_LABELS[column]} ${value} is not on any website listing, so there are no details to fill in and it was not saved. Check it for a typo, or add the product on the Inventory page first.`
+    `${COLUMN_LABELS[column]} ${value} does not match this device's product listing, so it was not saved. To change the product, enter its model number.`
   );
+
+  const clearField = (row: SerialRow, column: Column) => CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column]);
+
+  /** Tells the person why the other columns stayed empty, so a mistyped model is noticed. */
+  const unlistedNote = (row: SerialRow, column: Column) => {
+    if (row.productId || !["model", "sku", "upc", "serial"].includes(column)) return "";
+    const known = row.model ? `Model# ${row.model}` : row.sku ? `SKU ${row.sku}` : row.upc ? `UPC ${row.upc}` : "";
+    return known ? ` ${known} is not on the website yet, so the other details were not filled in.` : "";
+  };
 
   const columnScanError = async (column: Column, value: string) => {
     const scanned = value.trim();
@@ -606,12 +618,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return result;
   };
 
+  const listingCost = (id: string | null) => (
+    [...(catalog?.values() ?? [])].flat().find((listing) => listing.id === id)?.costCents ?? null
+  );
+
   /** A blank cost takes the listing's cost. So does one that only came from the listing the row had before. */
   const matchedCost = (cents: number | null, previousId: string | null, match: ListingMatch) => {
     if (cents == null) return match.costCents;
     if (!previousId || previousId === match.id || match.costCents == null) return cents;
-    const previous = [...(catalog?.values() ?? [])].flat().find((listing) => listing.id === previousId);
-    return previous?.costCents === cents ? match.costCents : cents;
+    return listingCost(previousId) === cents ? match.costCents : cents;
   };
 
   const applyListing = (draft: Draft, match: ListingMatch) => {
@@ -622,6 +637,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     draft.sku = text(match.sku);
     draft.upc = text(match.upc);
     if (match.costCents != null) draft.costUsd = (match.costCents / 100).toFixed(2);
+  };
+
+  /** An unsaved row given a model that has no listing must not keep the details of the listing it had before. */
+  const dropListing = (draft: Draft) => {
+    if (dollars(listingCost(draft.productId)) === draft.costUsd) draft.costUsd = "";
+    Object.assign(draft, { productId: "", partNumber: "", brand: "", sku: "", upc: "" });
   };
 
   const lookupRemoteSerial = async (serial: string, excludeId?: string) => {
@@ -1222,7 +1243,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const response = await fetch(`/api/admin/stock/${encodeURIComponent(id)}/`, {
         method: "PATCH",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ csrf, ...Object.fromEntries(columns.map((column) => [CLEAR_FIELDS[column], ""])) }),
+        body: JSON.stringify({ csrf, ...Object.fromEntries(columns.map((column) => [CLEAR_FIELDS[column] ?? ENTERED_FIELDS[column], ""])) }),
       });
       const payload = await response.json() as { error?: string; record?: SerialRow };
       if (!response.ok || !payload.record) return { error: payload.error ?? "The database did not accept the change." };
@@ -1270,8 +1291,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const scanError = await columnScanError(column, nextValue);
       if (scanError === "upc-scan") {
         const found = await lookupListing(nextValue);
+        if (!found.error && !found.match && !current.productId) return await saveCellNow(row, "upc", nextValue);
         if ("error" in found || !found.match) {
-          showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
+          showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : noListing("upc", nextValue), true);
           paint();
           return "error";
         }
@@ -1316,7 +1338,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           paint();
           return "noop";
         }
-        if (LISTING_COLUMNS.includes(column)) {
+        if (!clearField(current, column)) {
           showNotice(`${COLUMN_LABELS[column]} comes from the matched product listing, so it was left in place. To change the product, enter its model, SKU, or UPC.`, true);
           paint();
           return "error";
@@ -1343,6 +1365,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         paint();
         return "noop";
       }
+      if (column === "brand" && current.productId) {
+        showNotice("Brand comes from the matched product listing, so it was left in place. To change the product, enter its model number.", true);
+        paint();
+        return "error";
+      }
       let listing: ListingMatch | null = null;
       if (column === "model" || column === "sku" || column === "upc") {
         const found = await lookupListing(nextValue);
@@ -1351,12 +1378,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           paint();
           return "error";
         }
-        if (!found.match) {
-          showNotice(noListing(column, column === "model" || column === "sku" || column === "upc" ? value.trim() : ""), true);
+        if (!found.match && column !== "model" && current.productId) {
+          showNotice(noListing(column, nextValue), true);
           paint();
           return "error";
         }
-        listing = found.match;
+        listing = found.match ?? null;
       }
       if (column === "serial") {
         pendingSerials.set(current.id, nextValue);
@@ -1383,13 +1410,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
             upc: listing.upc ?? "",
             partNumber: listing.partNumber ?? "",
           } : {}),
-          ...(column === "model" && !listing ? { model: nextValue, brand: text(current.brand) } : {}),
-          ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
+          ...(column === "model" && !listing ? { model: nextValue } : {}),
+          ...(column === "brand" ? { brand: nextValue } : {}),
           ...(column === "sku" && !listing ? { sku: nextValue } : {}),
           ...(column === "upc" && !listing ? { upc: nextValue } : {}),
           costUsd: column === "cost"
             ? nextValue
-            : dollars(listing ? matchedCost(current.costCents, current.productId, listing) : current.costCents),
+            : dollars(listing
+              ? matchedCost(current.costCents, current.productId, listing)
+              : column === "model" && current.productId && listingCost(current.productId) === current.costCents ? null : current.costCents),
           scannedAt: column === "date" ? nextValue : (current.receivedAt ?? ""),
           scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
           supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
@@ -1413,7 +1442,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         rememberSerial(payload.record.serialNumber, payload.record.id);
       }
       placeRecord(item, payload.record);
-      showNotice(`Updated serial ${payload.record.serialNumber} in the database.`);
+      showNotice(`Updated serial ${payload.record.serialNumber} in the database.${unlistedNote(payload.record, column)}`);
       paint();
       refreshSummary();
       return "saved";
@@ -1427,14 +1456,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (scanError === "upc-scan") {
       draft.upc = incoming;
       const found = await lookupListing(incoming);
-      if ("error" in found || !found.match) {
+      if (found.error) {
         draft.upc = "";
-        showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : "No listing matches that 12-digit UPC.", true);
+        showNotice(found.error, true);
         paint();
         return "error";
       }
-      applyListing(draft, found.match);
-      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column for ${found.match.brand}.`);
+      if (found.match) applyListing(draft, found.match);
+      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not on the website yet, so enter the model"}.`);
       if (!draft.serialNumber || !draftReady(draft)) {
         paint();
         return "noop";
@@ -1444,9 +1473,26 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       paint();
       return "error";
     } else {
-      draft[key] = incoming;
-      if (column === "model" || column === "sku" || column === "upc") draft.productId = "";
-      if (column === "model" && !incoming) draft.partNumber = "";
+      if (column === "model" || column === "sku" || column === "upc") {
+        const found = incoming ? await lookupListing(incoming) : { match: null };
+        if (found.error) {
+          showNotice(found.error, true);
+          paint();
+          return "error";
+        }
+        if (incoming && !found.match && draft.productId) {
+          if (column !== "model") {
+            showNotice(noListing(column, incoming), true);
+            paint();
+            return "error";
+          }
+          dropListing(draft);
+        }
+        draft[key] = incoming;
+        draft.productId = "";
+        if (column === "model") draft.partNumber = "";
+        if (found.match) applyListing(draft, found.match);
+      } else draft[key] = incoming;
     }
     if (column === "serial" && draft.serialNumber) {
       const scanned = draft.serialNumber;
@@ -1456,20 +1502,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       }
     }
     if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
-    if ((column === "model" || column === "sku" || column === "upc") && draft[key]) {
-      const found = await lookupListing(draft[key]);
-      if ("error" in found) {
-        showNotice(found.error ?? "That listing could not be looked up.", true);
-        paint();
-        return "error";
-      }
-      if (!found.match) {
-        paint();
-        showNotice(noListing(column, column === "model" || column === "sku" || column === "upc" ? value.trim() : ""), true);
-        return "error";
-      }
-      applyListing(draft, found.match);
-    }
     if (draft.serialNumber) {
       const localHit = localDuplicates().has(serialKey(draft.serialNumber));
       if (localHit) {
@@ -1512,7 +1544,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     rememberSerial(payload.record.serialNumber, payload.record.id);
     placeRecord(item, payload.record);
     ensureEmptyRows();
-    showNotice(`Saved serial ${payload.record.serialNumber} to the database.`);
+    showNotice(`Saved serial ${payload.record.serialNumber} to the database.${unlistedNote(payload.record, column)}`);
     paint();
     refreshSummary();
     return "saved";
@@ -1763,11 +1795,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const query = pasted.get("model") || pasted.get("sku") || pasted.get("upc");
     if (query) {
       const found = await lookupListing(query);
-      if ("error" in found || !found.match) {
-        bulkProblem = "error" in found && found.error ? `${query}: ${found.error}` : `No listing matches ${query}.`;
+      if (found.error) {
+        bulkProblem = `${query}: ${found.error}`;
         return "error";
       }
-      applyListing(draft, found.match);
+      if (found.match) applyListing(draft, found.match);
+      else {
+        draft.productId = "";
+        draft.partNumber = "";
+      }
       if (pasted.get("cost")) draft.costUsd = pasted.get("cost") ?? "";
     }
     const serial = pasted.get("serial") || draft.serialNumber;
@@ -1783,7 +1819,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const hasModel = cells.some((cell) => cell.column === "model" && cell.value.trim());
     let problem = "";
     for (const { column, value } of cells) {
-      if (hasModel && (column === "brand" || column === "sku" || column === "upc")) continue;
+      const row = view[rowOf(ref)];
+      if (hasModel && row?.kind === "saved" && row.row.productId && (column === "brand" || column === "sku" || column === "upc")) continue;
       const wanted = column === "status" ? value.trim().toLowerCase() : value;
       if (column === "status" && !STATUSES.includes(wanted)) {
         if (wanted) {
@@ -1810,6 +1847,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const item = view[rowOf(ref)];
     if (item?.kind !== "saved") return null;
     const values = new Map(cells.map((cell) => [cell.column, cell.value.trim()]));
+    const pasted = new Map(values);
     if (values.get("model")) for (const column of ["brand", "sku", "upc"] as const) values.delete(column);
     if (values.has("serial") || values.has("brand") || [...values.values()].some((value) => !value)) return null;
     if (values.has("upc") && !/^\d{12}$/.test(values.get("upc") ?? "")) return null;
@@ -1831,8 +1869,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const query = values.get(column);
       if (!query) continue;
       const found = await lookupListing(query);
-      if (!found.match) return { results: ["error"], problem: found.error ? `${query}: ${found.error}` : noListing(column, query) };
-      listings.push(found.match);
+      if (found.error) return { results: ["error"], problem: `${query}: ${found.error}` };
+      if (found.match) listings.push(found.match);
+      else if (column !== "model" && item.row.productId) return { results: ["error"], problem: noListing(column, query) };
+      else for (const entered of column === "model" ? ["model", "brand", "sku", "upc"] as const : [column]) {
+        const value = pasted.get(entered);
+        if (entered === "upc" && value && !/^\d{12}$/.test(value)) return { results: ["error"], problem: "UPC is always 12 digits." };
+        if (value) body[entered] = value;
+        if (column === "model" && item.row.productId && listingCost(item.row.productId) === item.row.costCents) body.costUsd ??= "";
+      }
     }
     if (listings.some((listing) => listing.id !== listings[0].id)) return { results: ["error"], problem: "The pasted SKU and UPC belong to different listings." };
     if (listings[0]) {
@@ -2222,7 +2267,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const column = columns[cell.col];
       const item = view[cell.row];
       if (!column || !item || !cellText(item, column)) continue;
-      if (item.kind === "saved" ? !CLEAR_FIELDS[column] : column === "status") kept.add(column);
+      if (item.kind === "saved" ? !clearField(item.row, column) : column === "status") kept.add(column);
       else if (item.kind === "draft" || hasStoredValue(item.row, column)) {
         targets.push({ ref: refOf(item), column, serialNumber: item.kind === "saved" ? item.row.serialNumber : "" });
       } else kept.add(column);

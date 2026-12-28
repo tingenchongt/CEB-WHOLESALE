@@ -153,8 +153,8 @@ async function prepare(): Promise<void> {
   for (const file of files) {
     if (applied.has(file)) continue;
     const script = await readFile(path.join(directory, file), "utf8");
-    const statements = script
-      .split(/;\s*(?:\n|$)/)
+    // A function body between dollar quotes holds semicolons of its own.
+    const statements = (script.match(/(?:\$(\w*)\$[\s\S]*?\$\1\$|;(?!\s*(?:\n|$))|[^;])+/g) ?? [])
       .map((statement) => statement.trim())
       .filter((statement) => statement && !statement.startsWith("--"));
     for (const statement of statements) await query(statement);
