@@ -14,7 +14,7 @@ process.env.ADMIN_PASSWORD = password;
 
 const { sql } = await import("./db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateUnitStatus } = await import("./stock-records.ts");
+const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateSerialUnit, updateUnitStatus } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -135,6 +135,48 @@ describe("stock records", () => {
   it("rejects a serial for a listing that does not exist", async () => {
     const result = await receiveUnit({ productId: "ceb-missing", serialNumber: "ABC123" }, admin);
     assert.equal("error" in result && result.error, "Listing not found.");
+  });
+
+  it("saves a serial with no model, lists it, and links the listing later", async () => {
+    const saved = await receiveUnit({ serialNumber: "NOMODEL-01" }, admin);
+    assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
+    if ("error" in saved) return;
+    assert.equal(saved.record.productId, null);
+    assert.equal(saved.record.model, null);
+    assert.equal(saved.record.brand, null);
+
+    const grid = await listSerialGrid({ q: "NOMODEL-01" });
+    assert.equal(grid.total, 1);
+    assert.equal(grid.rows[0]?.serialNumber, "NOMODEL-01");
+    assert.ok((await listSerialGrid({})).rows.some((row) => row.id === saved.record.id));
+    assert.ok((await listSerialGrid({})).views.every((view) => view.brand));
+
+    const duplicate = await receiveUnit({ serialNumber: "nomodel-01" }, admin);
+    assert.equal("error" in duplicate && duplicate.error, "That serial number is already recorded.");
+
+    const status = await updateSerialUnit(saved.record.id, { status: "reserved", model: "", sku: "" }, admin);
+    assert.ok(!("error" in status), "error" in status ? status.error : "");
+    if ("error" in status) return;
+    assert.equal(status.record.productId, null);
+    assert.equal(status.record.status, "reserved");
+
+    const brandOnly = await updateSerialUnit(saved.record.id, { brand: "Sony" }, admin);
+    assert.match("error" in brandOnly ? brandOnly.error : "", /model number first/);
+    const unknown = await updateSerialUnit(saved.record.id, { model: "NOT-A-MODEL" }, admin);
+    assert.ok("error" in unknown);
+
+    const linked = await updateSerialUnit(saved.record.id, { model: "1000031652" }, admin);
+    assert.ok(!("error" in linked), "error" in linked ? linked.error : "");
+    if ("error" in linked) return;
+    assert.equal(linked.record.productId, "ceb-1316");
+    assert.equal(linked.record.sku, "6523167");
+
+    const kept = await updateSerialUnit(saved.record.id, { model: "", brand: "", sku: "", upc: "" }, admin);
+    assert.ok(!("error" in kept) && kept.record.productId === "ceb-1316");
+
+    await listAdminProducts();
+    const removed = await deleteSerialUnit(saved.record.id, admin);
+    assert.ok(!("error" in removed));
   });
 
   it("records a serial from an exact SKU and writes it to inventory_units", async () => {

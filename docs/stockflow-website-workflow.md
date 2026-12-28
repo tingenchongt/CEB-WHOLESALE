@@ -7,7 +7,7 @@ This is the operating workflow for CEB Wholesale. Cursor, ChatGPT, and any other
 StockFlow is the main place staff work with products.
 
 1. Add and maintain products in StockFlow.
-2. Scan or type serial numbers in StockFlow. Each serial is saved against the matching product.
+2. Scan or type serial numbers in StockFlow. Each serial is saved against the matching product. The website admin Serials page can also save a serial before its model is known; `inventory_units.product_id` stays empty until someone enters the model.
 3. Choose which products are highlighted.
 4. The public CEB Wholesale website shows only the highlighted products.
 5. The website admin page can view the same StockFlow product and serial records.

@@ -3,7 +3,7 @@ import { copiedNotice, parseTsv, pasteTargets, rangeSize, toTsv, type GridRange 
 
 type SerialRow = {
   id: string;
-  productId: string;
+  productId: string | null;
   serialNumber: string;
   status: string;
   costCents: number | null;
@@ -11,7 +11,7 @@ type SerialRow = {
   supplierReference: string | null;
   receivedAt: string | null;
   createdAt: string;
-  brand: string;
+  brand: string | null;
   model: string | null;
   sku: string | null;
   upc: string | null;
@@ -170,6 +170,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let copiedRange: GridRange | null = null;
   let selecting = false;
   let noticeTimer = 0;
+  let confirmShownAt = 0;
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
   const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
@@ -257,6 +258,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmNo.hidden = false;
     confirmOk.hidden = true;
     confirmBar.hidden = false;
+    confirmShownAt = Date.now();
     confirmNo.focus();
   };
 
@@ -336,7 +338,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (column === "serial") return savedSerial(row);
     if (column === "status") return row.status;
     if (column === "model") return text(row.model);
-    if (column === "brand") return row.brand;
+    if (column === "brand") return text(row.brand);
     if (column === "cost") return money(row.costCents);
     if (column === "date") return scanDate(row.receivedAt ?? row.createdAt);
     if (column === "scanner") return text(row.scanner);
@@ -366,7 +368,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     status: row.status || "available",
     model: text(row.model),
     partNumber: text(row.partNumber),
-    brand: row.brand,
+    brand: text(row.brand),
     costUsd: row.costCents == null ? "" : (row.costCents / 100).toFixed(2),
     scannedAt: row.receivedAt ?? row.createdAt,
     scanner: text(row.scanner),
@@ -1025,7 +1027,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
             upc: listing.upc ?? "",
             partNumber: listing.partNumber ?? "",
           } : {}),
-          ...(column === "model" && !listing ? { model: nextValue, brand: current.brand } : {}),
+          ...(column === "model" && !listing ? { model: nextValue, brand: text(current.brand) } : {}),
           ...(column === "brand" ? { brand: nextValue, model: current.model ?? "" } : {}),
           ...(column === "sku" && !listing ? { sku: nextValue } : {}),
           ...(column === "upc" && !listing ? { upc: nextValue } : {}),
@@ -1419,13 +1421,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const row = rowFromTarget(event.target);
       if (row == null) return;
       event.preventDefault();
-      const now = Date.now();
-      const doubled = lastRowClick.row === row && now - lastRowClick.at < 400;
-      lastRowClick = doubled ? { row: -1, at: 0 } : { row, at: now };
-      const circle = (event.target as HTMLElement).closest(".serial-row-circle");
-      if (circle && !doubled) toggleRowCheck(row);
+      if ((event.target as HTMLElement).closest(".serial-row-circle")) toggleRowCheck(row);
       else selectRow(row);
-      if (doubled) askDelete();
       return;
     }
     const td = (event.target as HTMLElement).closest<HTMLTableCellElement>("td[data-col]");
@@ -1444,15 +1441,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     focusCell(position.row, position.col, false);
   });
   body.addEventListener("dblclick", (event) => {
-    const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
-    if (rownum) {
-      const row = rowFromTarget(event.target);
-      if (row == null) return;
-      event.preventDefault();
-      selectRow(row);
-      askDelete();
-      return;
-    }
     const td = (event.target as HTMLTableCellElement).closest<HTMLTableCellElement>("td[data-col]");
     if (!td) return;
     const position = cellPosition(td);
@@ -1465,24 +1453,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     event.preventDefault();
     openMenu(row, event.clientX, event.clientY);
   });
-  let lastRowClick = { row: -1, at: 0 };
-  let lastTap = { row: -1, at: 0 };
-  body.addEventListener("touchend", (event) => {
-    const rownum = (event.target as HTMLElement).closest<HTMLTableCellElement>("td.serial-rownum");
-    if (!rownum) return;
-    const row = rowFromTarget(event.target);
-    if (row == null) return;
-    const now = Date.now();
-    if (lastTap.row === row && now - lastTap.at < 350) {
-      event.preventDefault();
-      selectRow(row);
-      askDelete();
-      lastTap = { row: -1, at: 0 };
-      return;
-    }
-    lastTap = { row, at: now };
-  });
-
   const scroll = root.querySelector<HTMLElement>(".serial-scroll");
   if (scroll) scroll.tabIndex = 0;
   scroll?.addEventListener("keydown", (event) => {
@@ -1656,7 +1626,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     else if (action === "duplicate") void duplicateRow();
     else if (action === "delete") askDelete();
   });
-  confirmYes.addEventListener("click", () => { void deleteNow(); });
+  confirmYes.addEventListener("click", () => {
+    // The panel can open under the pointer, so a fast second click must not confirm it.
+    if (Date.now() - confirmShownAt < 500) return;
+    void deleteNow();
+  });
   confirmNo.addEventListener("click", () => hideConfirm());
   confirmOk.addEventListener("click", () => {
     hideConfirm();

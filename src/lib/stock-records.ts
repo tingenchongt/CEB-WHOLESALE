@@ -23,7 +23,7 @@ export type ListingMatch = {
 
 export type StockRecord = {
   id: string;
-  productId: string;
+  productId: string | null;
   serialNumber: string;
   status: UnitStatus;
   condition: string | null;
@@ -37,14 +37,14 @@ export type StockRecord = {
   receivedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  name: string;
-  brand: string;
+  name: string | null;
+  brand: string | null;
   model: string | null;
   sku: string | null;
   upc: string | null;
   partNumber: string | null;
   listingStock: number | null;
-  visibility: "visible" | "archived";
+  visibility: "visible" | "archived" | null;
 };
 
 export type ListingLookup = {
@@ -83,7 +83,8 @@ function isStatus(value: string): value is UnitStatus {
   return (UNIT_STATUSES as readonly string[]).includes(value);
 }
 
-function listingPartNumber(productId: string, model: string | null): string | null {
+function listingPartNumber(productId: string | null, model: string | null): string | null {
+  if (!productId) return null;
   return manufacturerPartNumber(productId) ?? (model?.trim() || null);
 }
 
@@ -132,6 +133,7 @@ export async function recordedCounts(): Promise<Map<string, { recorded: number; 
             COUNT(*) AS recorded,
             COUNT(*) FILTER (WHERE status = 'available') AS available
      FROM inventory_units
+     WHERE product_id IS NOT NULL
      GROUP BY product_id`,
   );
   return new Map(rows.map((row) => [row.product_id, { recorded: Number(row.recorded), available: Number(row.available) }]));
@@ -202,7 +204,7 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
   const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
   const rows = await sql<{
     id: string;
-    product_id: string;
+    product_id: string | null;
     serial_number: string;
     status: UnitStatus;
     condition: string | null;
@@ -216,13 +218,13 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
     received_at: string | null;
     created_at: string;
     updated_at: string;
-    name: string;
-    brand: string;
+    name: string | null;
+    brand: string | null;
     model: string | null;
     sku: string | null;
     upc: string | null;
     stock_qty: number | null;
-    visibility: "visible" | "archived";
+    visibility: "visible" | "archived" | null;
     source_stocks: Array<number | string> | null;
   }>(
     `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
@@ -235,7 +237,7 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
               WHERE ps.product_id = p.id
             ) AS source_stocks
      FROM inventory_units u
-     JOIN products p ON p.id = u.product_id
+     LEFT JOIN products p ON p.id = u.product_id
      WHERE $1::text IS NULL
         OR u.serial_number ILIKE $1
         OR u.product_id ILIKE $1
@@ -388,13 +390,13 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   const totals = await sql<{ total: number | string; cost_cents: number | string | null }>(
     `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
      FROM inventory_units u
-     JOIN products p ON p.id = u.product_id
+     LEFT JOIN products p ON p.id = u.product_id
      ${where}`,
     [like, brand, status],
   );
   const rows = await sql<{
     id: string;
-    product_id: string;
+    product_id: string | null;
     serial_number: string;
     status: UnitStatus;
     condition: string | null;
@@ -408,13 +410,13 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     received_at: string | null;
     created_at: string;
     updated_at: string;
-    name: string;
-    brand: string;
+    name: string | null;
+    brand: string | null;
     model: string | null;
     sku: string | null;
     upc: string | null;
     stock_qty: number | null;
-    visibility: "visible" | "archived";
+    visibility: "visible" | "archived" | null;
     source_stocks: Array<number | string> | null;
   }>(
     `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
@@ -427,7 +429,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
               WHERE ps.product_id = p.id
             ) AS source_stocks
      FROM inventory_units u
-     JOIN products p ON p.id = u.product_id
+     LEFT JOIN products p ON p.id = u.product_id
      ${where}
      ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
      LIMIT $4 OFFSET $5`,
@@ -583,6 +585,13 @@ async function resolveListingId(input: {
   return { error: "Enter a model, part number, SKU, or UPC that matches one listing." };
 }
 
+const BRAND_NEEDS_MODEL = "Enter the model number first. The brand fills in from it.";
+
+/** A serial can be saved before its listing is known. A brand alone does not identify one. */
+function namesListing(input: { productId?: unknown; model?: unknown; sku?: unknown; upc?: unknown; partNumber?: unknown }): boolean {
+  return [input.productId, input.model, input.sku, input.upc, input.partNumber].some((value) => textOrNull(value) !== null);
+}
+
 export async function receiveUnit(input: {
   productId?: unknown;
   model?: unknown;
@@ -614,9 +623,14 @@ export async function receiveUnit(input: {
   const notes = textOrNull(input.notes);
   const cost = dollarsToCents(input.costUsd);
   if (cost && typeof cost === "object") return cost;
-  const listing = await resolveListingId(input);
-  if ("error" in listing) return listing;
-  const productId = listing.productId;
+  let productId: string | null = null;
+  if (namesListing(input)) {
+    const listing = await resolveListingId(input);
+    if ("error" in listing) return listing;
+    productId = listing.productId;
+  } else if (textOrNull(input.brand)) {
+    return { error: BRAND_NEEDS_MODEL };
+  }
   if (!serialNumber) return { error: "Enter the serial number." };
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
   if (!isStatus(status)) return { error: "Choose a valid status." };
@@ -630,8 +644,10 @@ export async function receiveUnit(input: {
 
   try {
     const unitId = await withTransaction(async (run) => {
-      const products = await run<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
-      if (!products[0]) throw new Error("Listing not found.");
+      if (productId) {
+        const products = await run<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
+        if (!products[0]) throw new Error("Listing not found.");
+      }
       const duplicate = await run<{ id: string }>(
         "SELECT id FROM inventory_units WHERE serial_key = upper(trim($1))",
         [serialNumber],
@@ -691,7 +707,7 @@ export async function updateSerialUnit(unitId: string, input: {
   if (serialNumber.length > 200) return { error: "Serial number is too long." };
 
   let productId = current.productId;
-  if (input.productId !== undefined || input.model !== undefined || input.sku !== undefined || input.upc !== undefined || input.partNumber !== undefined || input.brand !== undefined) {
+  if (namesListing(input)) {
     const listing = await resolveListingId({
       productId: input.productId,
       model: input.model ?? current.model,
@@ -702,6 +718,8 @@ export async function updateSerialUnit(unitId: string, input: {
     });
     if ("error" in listing) return listing;
     productId = listing.productId;
+  } else if (!productId && textOrNull(input.brand)) {
+    return { error: BRAND_NEEDS_MODEL };
   }
 
   const status = input.status === undefined ? current.status : (textOrNull(input.status) ?? "");
