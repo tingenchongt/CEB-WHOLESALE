@@ -25,7 +25,9 @@ if (!admin) return Astro.redirect("/admin-login/");
             <h1>Serial numbers</h1>
           </div>
           <div class="serial-bar-actions">
-            <button type="button" id="serial-delete" disabled>Delete row</button>
+            <span id="serial-selection" hidden></span>
+            <button type="button" id="serial-clear" disabled>Clear cells</button>
+            <button type="button" id="serial-delete" disabled>Delete rows</button>
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
@@ -46,7 +48,8 @@ if (!admin) return Astro.redirect("/admin-login/");
           <button type="button" data-menu="insert-below" role="menuitem">Insert row below</button>
           <button type="button" data-menu="duplicate" role="menuitem">Duplicate row</button>
           <hr />
-          <button type="button" data-menu="delete" role="menuitem" class="serial-menu-delete">Delete row</button>
+          <button type="button" data-menu="clear" role="menuitem">Clear cells</button>
+          <button type="button" data-menu="delete" role="menuitem" class="serial-menu-delete">Delete rows</button>
         </div>
         <div class="serial-tools">
           <label>Search<input id="serial-search" type="search" placeholder="Serial, model, brand, scanner, or vendor" autocomplete="off" /></label>
@@ -141,17 +144,20 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-app :global(input), .serial-app :global(select) { height: 40px; padding: 0 10px; }
   .serial-app :global(button), .serial-fields summary { min-height: 40px; padding: 0 14px; cursor: pointer; }
   #serial-add { background: #0171e2; border-color: #0171e2; color: #fff; }
+  #serial-selection { color: #0171e2; font-size: 14px; font-weight: 700; }
+  #serial-clear:disabled, #serial-delete:disabled { color: #8b9490; cursor: default; }
   #serial-delete { color: #8a2b2b; }
-  #serial-delete:disabled { color: #8b9490; cursor: default; }
   #serial-confirm { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; }
   #serial-confirm[data-mode="notice"][data-tone="ok"] { pointer-events: none; }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-panel { pointer-events: auto; }
+  #serial-confirm:is([data-kind="reminder"], [data-kind="duplicate"]) { pointer-events: none; }
+  #serial-confirm:is([data-kind="reminder"], [data-kind="duplicate"]) .serial-confirm-panel { pointer-events: auto; }
   .serial-confirm-backdrop { position: absolute; inset: 0; background: rgba(24, 36, 38, 0.5); }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.28); }
-  .serial-confirm-panel { position: relative; width: min(560px, calc(100vw - 32px)); padding: 32px 32px 26px; border: 1px solid #e3e6ea; border-radius: 18px; background: #fff; box-shadow: 0 22px 48px rgba(16, 24, 40, 0.28); }
+  .serial-confirm-panel { position: relative; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; padding: 32px 32px 26px; border: 1px solid #e3e6ea; border-radius: 18px; background: #fff; box-shadow: 0 22px 48px rgba(16, 24, 40, 0.28); }
   .serial-confirm-panel h2 { margin: 0 0 12px; color: #182426; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
   #serial-confirm[data-tone="bad"] .serial-confirm-panel h2 { color: #8a2b2b; }
-  #serial-confirm-text { margin: 0 0 24px; color: #1d1f25; font-size: 22px; line-height: 1.45; }
+  #serial-confirm-text { margin: 0 0 24px; color: #1d1f25; font-size: 22px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
   .serial-confirm-actions { display: flex; justify-content: flex-end; gap: 12px; }
   .serial-confirm-actions button { min-height: 52px; min-width: 112px; padding: 0 22px; font-size: 20px; font-weight: 700; }
   #serial-confirm-yes { background: #8a2b2b; border-color: #8a2b2b; color: #fff; }
