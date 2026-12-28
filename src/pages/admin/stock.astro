@@ -29,12 +29,17 @@ if (!admin) return Astro.redirect("/admin-login/");
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
-        <p id="serial-notice" role="status" hidden></p>
-        <p id="serial-toast" role="status" hidden></p>
         <div id="serial-confirm" hidden>
-          <span id="serial-confirm-text"></span>
-          <button type="button" id="serial-confirm-yes">Delete</button>
-          <button type="button" id="serial-confirm-no">Cancel</button>
+          <div class="serial-confirm-backdrop" data-confirm-cancel></div>
+          <div class="serial-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="serial-confirm-title" aria-describedby="serial-confirm-text">
+            <h2 id="serial-confirm-title">Delete this row?</h2>
+            <p id="serial-confirm-text"></p>
+            <div class="serial-confirm-actions">
+              <button type="button" id="serial-confirm-no">Cancel</button>
+              <button type="button" id="serial-confirm-yes">Delete</button>
+              <button type="button" id="serial-confirm-ok" hidden>OK</button>
+            </div>
+          </div>
         </div>
         <div id="serial-menu" hidden role="menu">
           <button type="button" data-menu="insert-above" role="menuitem">Insert row above</button>
@@ -129,11 +134,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-bar, .serial-tools, .serial-foot, .serial-pager { display: flex; align-items: center; gap: 12px; }
   .serial-bar { justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
   .serial-bar-actions { display: flex; align-items: center; gap: 8px; }
-  #serial-notice, #serial-count, #serial-cost { color: #627071; font-size: 14px; line-height: 1.45; }
-  #serial-notice { margin: 0 0 10px; }
-  #serial-notice[data-tone="bad"] { color: #8a2b2b; }
-  #serial-notice[data-tone="ok"] { color: #1f6b3a; }
-  #serial-toast { position: fixed; left: 24px; bottom: 24px; z-index: 30; margin: 0; padding: 10px 14px; border-radius: 8px; background: #1d1f25; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.2; box-shadow: 0 8px 20px rgba(16, 24, 40, 0.18); pointer-events: none; }
+  #serial-count, #serial-cost { color: #627071; font-size: 14px; line-height: 1.45; }
   .serial-tools { flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
   .serial-tools label { display: grid; gap: 6px; color: #627071; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
   .serial-app :global(input), .serial-app :global(select), .serial-app :global(button), .serial-app :global(summary) { border: 1px solid #d5d9d3; border-radius: 8px; background: #fff; color: #182426; font: 14px/1.3 Manrope, Inter, sans-serif; }
@@ -142,8 +143,19 @@ if (!admin) return Astro.redirect("/admin-login/");
   #serial-add { background: #0171e2; border-color: #0171e2; color: #fff; }
   #serial-delete { color: #8a2b2b; }
   #serial-delete:disabled { color: #8b9490; cursor: default; }
-  #serial-confirm { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #8a2b2b; font-size: 14px; }
+  #serial-confirm { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; }
+  #serial-confirm[data-mode="notice"][data-tone="ok"] { pointer-events: none; }
+  #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-panel { pointer-events: auto; }
+  .serial-confirm-backdrop { position: absolute; inset: 0; background: rgba(24, 36, 38, 0.5); }
+  #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.28); }
+  .serial-confirm-panel { position: relative; width: min(560px, calc(100vw - 32px)); padding: 32px 32px 26px; border: 1px solid #e3e6ea; border-radius: 18px; background: #fff; box-shadow: 0 22px 48px rgba(16, 24, 40, 0.28); }
+  .serial-confirm-panel h2 { margin: 0 0 12px; color: #182426; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+  #serial-confirm[data-tone="bad"] .serial-confirm-panel h2 { color: #8a2b2b; }
+  #serial-confirm-text { margin: 0 0 24px; color: #1d1f25; font-size: 22px; line-height: 1.45; }
+  .serial-confirm-actions { display: flex; justify-content: flex-end; gap: 12px; }
+  .serial-confirm-actions button { min-height: 52px; min-width: 112px; padding: 0 22px; font-size: 20px; font-weight: 700; }
   #serial-confirm-yes { background: #8a2b2b; border-color: #8a2b2b; color: #fff; }
+  #serial-confirm-ok { background: #0171e2; border-color: #0171e2; color: #fff; }
   #serial-menu { position: fixed; z-index: 20; min-width: 196px; padding: 6px; border: 1px solid #d5d9d3; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(24, 36, 38, 0.12); }
   #serial-menu button { display: block; width: 100%; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: #182426; text-align: left; font-weight: 550; }
   #serial-menu button:hover, #serial-menu button:focus { background: #eef5fc; }
@@ -162,11 +174,16 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th) { position: sticky; top: 0; z-index: 2; height: 32px; padding: 0 8px; background: #f8f8f9; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #616670; }
   :global(.serial-rownum) { position: sticky; left: 0; z-index: 3; width: 52px; min-width: 52px; background: #fff; color: #8c8c8c; text-align: center; font-size: 12px; font-weight: 500; }
   :global(td.serial-rownum) { background: #fff; cursor: pointer; }
-  :global(.serial-row-circle) { display: none; width: 16px; height: 16px; margin: 0 auto; border: 1.5px solid #c5c7ce; border-radius: 50%; background: #fff; }
-  :global(tbody tr:hover .serial-rownum-label) { display: none; }
-  :global(tbody tr:hover .serial-row-circle) { display: block; }
+  .serial-app :global(button.serial-row-circle) { display: none; width: 16px; height: 16px; min-width: 16px; min-height: 16px; margin: 0 auto; padding: 0; border: 1.5px solid #c5c7ce; border-radius: 50%; background: #fff; cursor: pointer; }
+  .serial-app :global(tbody tr:hover .serial-rownum-label) { display: none; }
+  .serial-app :global(tbody tr:hover button.serial-row-circle) { display: inline-flex; align-items: center; justify-content: center; }
+  .serial-app :global(tr.serial-row-checked .serial-rownum-label) { display: none; }
+  .serial-app :global(tr.serial-row-checked button.serial-row-circle) { display: inline-flex; align-items: center; justify-content: center; border-color: #2d7ff9; background: #2d7ff9; }
+  .serial-app :global(tr.serial-row-checked button.serial-row-circle)::after { content: ""; width: 4px; height: 8px; margin-top: -1px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   :global(tr.serial-row-selected td) { background: #f2f7fd; }
   :global(tr.serial-row-selected td.serial-rownum) { background: #f2f7fd; color: #166ee1; font-weight: 650; }
+  :global(tr.serial-row-checked td) { background: #e8f2fc; }
+  :global(tr.serial-row-checked td.serial-rownum) { background: #e8f2fc; }
   :global(td[data-col]) { cursor: cell; user-select: none; }
   :global(td.serial-range) { background: #e8f2fc; }
   :global(td.serial-copied) { outline: 1px dashed #2d7ff9; outline-offset: -2px; }
@@ -181,15 +198,11 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th[data-field="sku"]), :global(td[data-col="sku"]) { width: 84px; }
   :global(th[data-field="upc"]), :global(td[data-col="upc"]) { width: 120px; }
   :global(td[data-col] span) { display: block; padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; }
-  :global(td.serial-duplicate) { background: #fff5f5; }
-  :global(td[data-col] span.serial-dup) { display: flex; align-items: center; gap: 6px; padding: 0 8px; color: #b42318; font-weight: 700; }
-  :global(.serial-dup-dot) { width: 10px; height: 10px; border-radius: 50%; background: #e11d2e; box-shadow: 0 0 0 3px rgba(225, 29, 46, 0.18); flex: 0 0 auto; }
-  :global(.serial-dup em) { font-style: normal; font-size: 12px; }
   :global(td[data-col="cost"] span) { font-variant-numeric: tabular-nums; font-weight: 650; }
   :global(td.serial-active) { position: relative; overflow: visible; outline: 2px solid #2d7ff9; outline-offset: -2px; background: #fff; }
   :global(td.serial-fill-target) { background: #eaf3fe; box-shadow: inset 0 0 0 1px #2d7ff9; }
-  :global(td.serial-scan-duplicate) { background: #f4c7c3 !important; outline: 2px solid #d92d20; outline-offset: -2px; color: #7a160f; font-weight: 700; }
-  :global(td.serial-scan-duplicate span) { color: #7a160f; font-weight: 700; }
+  :global(td.serial-scan-duplicate) { background: #f4c7c3 !important; outline: 2px solid #d92d20; outline-offset: -2px; }
+  :global(td.serial-scan-duplicate span), :global(td.serial-scan-duplicate span.serial-rejected) { color: #8c8c8c; font-weight: 500; }
   .serial-app :global(.serial-fill) { position: absolute; right: -5px; bottom: -5px; z-index: 6; width: 9px; height: 9px; min-width: 9px; min-height: 9px; padding: 0; border: 1px solid #fff; border-radius: 50%; background: #2d7ff9; box-shadow: 0 0 0 1px #2d7ff9; cursor: crosshair; }
   :global(.serial-scroll:focus) { outline: none; }
   :global(td input), :global(td select) { width: 100%; height: 30px; border: 0; border-radius: 0; padding: 0 8px; background: #fff; font-size: 13px; user-select: text; }
@@ -197,13 +210,13 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(tr.serial-draft td.serial-rownum) { background: #fff; }
   :global(tr.serial-saving td) { opacity: 0.7; }
   :global(tbody tr:hover td) { background: #f7f8fa; }
-  :global(tbody tr:hover td.serial-duplicate) { background: #ffecec; }
   :global(tbody tr:hover td.serial-scan-duplicate) { background: #f4c7c3; }
   :global(tbody tr:hover td.serial-range) { background: #e8f2fc; }
   :global(tbody tr.serial-row-selected:hover td) { background: #f2f7fd; }
-  :global(tbody tr.serial-row-selected:hover td.serial-duplicate) { background: #fff5f5; }
   :global(tbody tr.serial-row-selected:hover td.serial-scan-duplicate) { background: #f4c7c3; }
   :global(tbody tr.serial-row-selected:hover td.serial-range) { background: #e8f2fc; }
+  :global(tbody tr.serial-row-checked:hover td) { background: #e8f2fc; }
+  :global(tbody tr.serial-row-checked:hover td.serial-scan-duplicate) { background: #f4c7c3; }
   .serial-foot { justify-content: space-between; margin-top: 14px; }
   .serial-pager { margin-left: auto; }
   :global([hidden]) { display: none !important; }

@@ -139,15 +139,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const pageLabel = root.querySelector<HTMLElement>("#serial-page");
   const prev = root.querySelector<HTMLButtonElement>("#serial-prev");
   const next = root.querySelector<HTMLButtonElement>("#serial-next");
-  const notice = root.querySelector<HTMLElement>("#serial-notice");
-  const toast = root.querySelector<HTMLElement>("#serial-toast");
   const deleteButton = root.querySelector<HTMLButtonElement>("#serial-delete");
   const confirmBar = root.querySelector<HTMLElement>("#serial-confirm");
+  const confirmTitle = root.querySelector<HTMLElement>("#serial-confirm-title");
   const confirmText = root.querySelector<HTMLElement>("#serial-confirm-text");
   const confirmYes = root.querySelector<HTMLButtonElement>("#serial-confirm-yes");
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
+  const confirmOk = root.querySelector<HTMLButtonElement>("#serial-confirm-ok");
   const menu = root.querySelector<HTMLElement>("#serial-menu");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmText || !confirmYes || !confirmNo || !menu) return () => {};
+  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
 
   let brand = "";
   let page = 1;
@@ -169,7 +169,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   let selection: GridRange | null = null;
   let copiedRange: GridRange | null = null;
   let selecting = false;
-  let toastTimer = 0;
+  let noticeTimer = 0;
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
   const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
@@ -202,27 +202,62 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     else start();
   };
 
+  const hideConfirm = () => {
+    pendingDelete = null;
+    window.clearTimeout(noticeTimer);
+    confirmBar.hidden = true;
+    confirmBar.dataset.mode = "";
+    confirmBar.dataset.tone = "";
+    confirmTitle.textContent = "Delete this row?";
+    confirmText.textContent = "";
+    confirmYes.hidden = false;
+    confirmNo.hidden = false;
+    confirmOk.hidden = true;
+  };
+
+  const restoreGridFocus = () => {
+    editing = false;
+    paint();
+    if (duplicateAlert) {
+      focusCell(duplicateAlert.row, 0, false);
+      revealCell(duplicateAlert.row);
+      return;
+    }
+    root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+  };
+
   const showNotice = (message: string, bad = false) => {
-    if (!notice) return;
-    notice.textContent = message;
-    notice.hidden = false;
-    notice.dataset.tone = bad ? "bad" : "ok";
+    pendingDelete = null;
+    window.clearTimeout(noticeTimer);
+    confirmBar.dataset.mode = "notice";
+    confirmBar.dataset.tone = bad ? "bad" : "ok";
+    confirmTitle.textContent = bad ? "Please check this" : "Done";
+    confirmText.textContent = message;
+    confirmYes.hidden = true;
+    confirmNo.hidden = true;
+    confirmOk.hidden = false;
+    confirmBar.hidden = false;
+    if (bad) confirmOk.focus();
+    else {
+      noticeTimer = window.setTimeout(() => {
+        if (confirmBar.dataset.mode === "notice" && confirmBar.dataset.tone === "ok") hideConfirm();
+      }, 2600);
+    }
   };
 
   const showToast = (message: string) => {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.hidden = false;
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => {
-      toast.hidden = true;
-    }, 2200);
+    showNotice(message);
   };
 
-  const hideConfirm = () => {
-    pendingDelete = null;
-    confirmBar.hidden = true;
-    confirmText.textContent = "";
+  const showConfirm = () => {
+    window.clearTimeout(noticeTimer);
+    confirmBar.dataset.mode = "confirm";
+    confirmBar.dataset.tone = "bad";
+    confirmYes.hidden = false;
+    confirmNo.hidden = false;
+    confirmOk.hidden = true;
+    confirmBar.hidden = false;
+    confirmNo.focus();
   };
 
   const hideMenu = () => {
@@ -237,14 +272,39 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return Number.isInteger(index) ? index : null;
   };
 
+  const rowChecked = (row: number) => selectedRow === row && active == null;
+
+  const clearRowCheck = () => {
+    selectedRow = null;
+    selection = null;
+    copiedRange = null;
+    active = null;
+    body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
+  };
+
   const selectRow = (row: number) => {
     hideConfirm();
     hideMenu();
+    editing = false;
     active = null;
     selectedRow = row;
+    const lastCol = Math.max(0, visibleColumns().length - 1);
+    selection = { r1: row, c1: 0, r2: row, c2: lastCol };
     body.querySelectorAll(".serial-active").forEach((node) => node.classList.remove("serial-active"));
     paint();
     root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+  };
+
+  const toggleRowCheck = (row: number) => {
+    if (rowChecked(row)) {
+      hideConfirm();
+      hideMenu();
+      clearRowCheck();
+      paint();
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+      return;
+    }
+    selectRow(row);
   };
 
   const openMenu = (row: number, x: number, y: number) => {
@@ -518,22 +578,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return input;
   };
 
-  const statusCell = (td: HTMLTableCellElement, serial: string, statusText: string, selfId?: string) => {
-    if (isDuplicateSerial(serial, selfId)) {
-      const mark = document.createElement("span");
-      mark.className = "serial-dup";
-      mark.title = "Duplicate serial number";
-      mark.setAttribute("aria-label", "Duplicate serial number");
-      const dot = document.createElement("i");
-      dot.className = "serial-dup-dot";
-      dot.setAttribute("aria-hidden", "true");
-      const label = document.createElement("em");
-      label.textContent = "Duplicate";
-      mark.append(dot, label);
-      td.classList.add("serial-duplicate");
-      td.append(mark);
-      return;
-    }
+  const statusCell = (td: HTMLTableCellElement, _serial: string, statusText: string, _selfId?: string) => {
     const span = document.createElement("span");
     span.textContent = statusText;
     td.append(span);
@@ -565,8 +610,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     if (column === "serial" && duplicateAlert?.row === rowIndex) {
       td.classList.add("serial-scan-duplicate");
-      const span = td.querySelector("span");
-      if (span) span.textContent = duplicateAlert.serial;
+      let span = td.querySelector("span");
+      if (!span) {
+        span = document.createElement("span");
+        td.replaceChildren(span);
+      }
+      span.classList.add("serial-rejected");
+      span.textContent = duplicateAlert.serial;
     }
   };
 
@@ -585,7 +635,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const columns = visibleColumns();
     body.querySelectorAll<HTMLTableRowElement>("tr").forEach((tr) => {
       const row = Number(tr.dataset.index);
-      tr.classList.toggle("serial-row-selected", selectedRow === row && !active);
+      const checked = selectedRow === row && !active;
+      tr.classList.toggle("serial-row-selected", checked);
+      tr.classList.toggle("serial-row-checked", checked);
+      const circle = tr.querySelector<HTMLButtonElement>(".serial-row-circle");
+      if (circle) {
+        circle.setAttribute("aria-pressed", checked ? "true" : "false");
+        circle.setAttribute("aria-label", checked ? `Unselect row ${row + 1}` : `Select row ${row + 1}`);
+      }
       columns.forEach((column, col) => {
         const td = tr.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`);
         if (!td) return;
@@ -622,9 +679,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const label = document.createElement("span");
         label.className = "serial-rownum-label";
         label.textContent = String(rowIndex + 1);
-        const circle = document.createElement("span");
+        const circle = document.createElement("button");
+        circle.type = "button";
         circle.className = "serial-row-circle";
-        circle.setAttribute("aria-hidden", "true");
+        circle.setAttribute("aria-pressed", "false");
+        circle.setAttribute("aria-label", `Select row ${rowIndex + 1}`);
         num.append(label, circle);
         tr.append(num);
         for (const column of columns) {
@@ -644,6 +703,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         tr.classList.toggle("serial-draft", item.kind === "draft");
         const label = tr.querySelector(".serial-rownum-label");
         if (label) label.textContent = String(rowIndex + 1);
+        const circle = tr.querySelector<HTMLButtonElement>(".serial-row-circle");
+        if (circle) circle.setAttribute("aria-label", `Select row ${rowIndex + 1}`);
         for (const column of columns) {
           const td = tr.querySelector<HTMLTableCellElement>(`td[data-col="${column}"]`);
           if (!td) continue;
@@ -701,9 +762,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     editing = true;
     const current = item.kind === "saved"
       ? (column === "status" ? item.row.status : savedValue(item.row, column))
-      : column === "status" && !draftFilled(item.draft)
-        ? item.draft.status
-        : draftValue(item.draft, column);
+      : column === "serial" && duplicateAlert?.row === row
+        ? ""
+        : column === "status" && !draftFilled(item.draft)
+          ? item.draft.status
+          : draftValue(item.draft, column);
     const editorSeed = column === "date"
       ? (item.kind === "saved" ? dateInput(item.row.receivedAt ?? item.row.createdAt) : item.draft.scannedAt)
       : current;
@@ -734,7 +797,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         const nextEditor = body.querySelector<HTMLInputElement>("td.serial-active input");
         const nextBusy = Boolean(editing && nextEditor && nextEditor.value.trim());
         if (!nextBusy) {
-          focusCell(row, col, result !== "duplicate");
+          editing = false;
+          paint();
+          focusCell(row, col, false);
           revealCell(row);
         }
       }).finally(() => {
@@ -828,6 +893,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const flagDuplicate = (serial: string, row: number): SaveResult => {
+    const item = view[row];
+    if (item?.kind === "draft") {
+      item.draft.serialNumber = "";
+      if (!item.draft.model && !item.draft.partNumber && !item.draft.sku && !item.draft.upc && !item.draft.brand && !item.draft.costUsd && !item.draft.scanner && !item.draft.vendor) {
+        item.draft.scannedAt = "";
+        item.draft.status = "available";
+      }
+    } else if (item?.kind === "saved") {
+      pendingSerials.delete(item.row.id);
+    }
     duplicateAlert = { row, serial };
     paint();
     playDuplicateSound();
@@ -1242,11 +1317,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const pasteText = async (text: string) => {
-    if (!active) return;
+    const originRow = active?.row ?? selectedRow;
+    const originCol = active?.col ?? 0;
+    if (originRow == null) return;
     const clipboard = parseTsv(text);
     const columns = visibleColumns();
     const targets = pasteTargets(
-      { row: Math.min(selection?.r1 ?? active.row, selection?.r2 ?? active.row), col: Math.min(selection?.c1 ?? active.col, selection?.c2 ?? active.col) },
+      { row: Math.min(selection?.r1 ?? originRow, selection?.r2 ?? originRow), col: Math.min(selection?.c1 ?? originCol, selection?.c2 ?? originCol) },
       clipboard,
       selection,
       view.length - 1,
@@ -1274,7 +1351,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const gridClipboardActive = () => {
     const current = document.activeElement;
     if (editing) return false;
-    if (!active && !selection) return false;
+    if (!active && !selection && selectedRow == null) return false;
     if (current === search || current === status || current === sort) return false;
     return Boolean(current && (root.contains(current) || current === document.body));
   };
@@ -1345,7 +1422,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const now = Date.now();
       const doubled = lastRowClick.row === row && now - lastRowClick.at < 400;
       lastRowClick = doubled ? { row: -1, at: 0 } : { row, at: now };
-      selectRow(row);
+      const circle = (event.target as HTMLElement).closest(".serial-row-circle");
+      if (circle && !doubled) toggleRowCheck(row);
+      else selectRow(row);
       if (doubled) askDelete();
       return;
     }
@@ -1407,6 +1486,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const scroll = root.querySelector<HTMLElement>(".serial-scroll");
   if (scroll) scroll.tabIndex = 0;
   scroll?.addEventListener("keydown", (event) => {
+    if (!confirmBar.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideConfirm();
+      }
+      return;
+    }
     if (editing) return;
     if (!active && selectedRow == null) return;
     if (!active && selectedRow != null) {
@@ -1487,17 +1573,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (!item) return;
     if (item.kind === "saved") {
       pendingDelete = { kind: "saved", id: item.row.id, serialNumber: savedSerial(item.row) };
-      confirmText.textContent = `Delete serial ${savedSerial(item.row)} from the database?`;
+      confirmTitle.textContent = "Delete this row?";
+      confirmText.textContent = `Serial ${savedSerial(item.row)} will be removed from the database.`;
     } else {
       if (!draftFilled(item.draft)) {
         showNotice("That row is already empty.");
         return;
       }
       pendingDelete = { kind: "draft", index: row };
-      confirmText.textContent = "Clear this unsaved row?";
+      confirmTitle.textContent = "Clear this row?";
+      confirmText.textContent = "This unsaved row will be cleared from the grid.";
     }
-    confirmBar.hidden = false;
-    if (notice) notice.hidden = true;
+    showConfirm();
   };
 
   const deleteNow = () => {
@@ -1510,6 +1597,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         ensureEmptyRows();
         selectedRow = null;
         active = null;
+        selection = null;
+        copiedRange = null;
         paint();
         showNotice("Cleared the unsaved row.");
         return;
@@ -1529,6 +1618,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         pendingSerials.delete(target.id);
         selectedRow = null;
         active = null;
+        selection = null;
+        copiedRange = null;
+        paint();
         showNotice(`Deleted serial ${payload.serialNumber ?? target.serialNumber} from the database.`);
         await load();
       } finally {
@@ -1566,6 +1658,16 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   });
   confirmYes.addEventListener("click", () => { void deleteNow(); });
   confirmNo.addEventListener("click", () => hideConfirm());
+  confirmOk.addEventListener("click", () => {
+    hideConfirm();
+    restoreGridFocus();
+  });
+  confirmBar.addEventListener("click", (event) => {
+    if (!(event.target as HTMLElement).closest("[data-confirm-cancel]")) return;
+    const noticeMode = confirmBar.dataset.mode === "notice";
+    hideConfirm();
+    if (noticeMode) restoreGridFocus();
+  });
   document.addEventListener("mousedown", (event) => {
     if (menu.hidden) return;
     if (menu.contains(event.target as Node)) return;
@@ -1608,6 +1710,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       hideMenu();
+      if (!confirmBar.hidden) {
+        hideConfirm();
+        return;
+      }
       if (copiedRange) {
         copiedRange = null;
         applySelection();
@@ -1629,7 +1735,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   void load();
   return () => {
     window.clearTimeout(timer);
-    window.clearTimeout(toastTimer);
+    window.clearTimeout(noticeTimer);
     window.clearInterval(refresh);
     hideMenu();
   };
