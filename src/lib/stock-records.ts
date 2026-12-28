@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { manufacturerPartNumber, manufacturerParts } from "./catalog-policy.ts";
 import { sql, withTransaction } from "./db.ts";
+import { AMBIGUOUS_LISTING, pickListing } from "./listing-match.ts";
 
 export const UNIT_STATUSES = ["received", "available", "reserved", "sold", "returned", "damaged", "retired"] as const;
 export type UnitStatus = (typeof UNIT_STATUSES)[number];
@@ -199,35 +200,33 @@ export async function searchListings(query: string): Promise<ListingMatch[]> {
   }));
 }
 
-export async function listStockRecords(query = ""): Promise<StockRecord[]> {
-  const needle = query.trim();
-  const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
-  const rows = await sql<{
-    id: string;
-    product_id: string | null;
-    serial_number: string;
-    status: UnitStatus;
-    condition: string | null;
-    warehouse: string | null;
-    bin_location: string | null;
-    supplier_reference: string | null;
-    purchase_order_reference: string | null;
-    sales_order_reference: string | null;
-    cost_cents: number | null;
-    scanner: string | null;
-    received_at: string | null;
-    created_at: string;
-    updated_at: string;
-    name: string | null;
-    brand: string | null;
-    model: string | null;
-    sku: string | null;
-    upc: string | null;
-    stock_qty: number | null;
-    visibility: "visible" | "archived" | null;
-    source_stocks: Array<number | string> | null;
-  }>(
-    `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
+type StockRow = {
+  id: string;
+  product_id: string | null;
+  serial_number: string;
+  status: UnitStatus;
+  condition: string | null;
+  warehouse: string | null;
+  bin_location: string | null;
+  supplier_reference: string | null;
+  purchase_order_reference: string | null;
+  sales_order_reference: string | null;
+  cost_cents: number | null;
+  scanner: string | null;
+  received_at: string | null;
+  created_at: string;
+  updated_at: string;
+  name: string | null;
+  brand: string | null;
+  model: string | null;
+  sku: string | null;
+  upc: string | null;
+  stock_qty: number | null;
+  visibility: "visible" | "archived" | null;
+  source_stocks: Array<number | string> | null;
+};
+
+const STOCK_COLUMNS = `u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
             u.supplier_reference, u.purchase_order_reference, u.sales_order_reference,
             u.cost_cents, u.scanner, u.received_at, u.created_at, u.updated_at,
             p.name, p.brand, p.model, p.sku, p.upc, p.stock_qty, p.visibility,
@@ -235,25 +234,10 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
               SELECT s.stock FROM product_sources ps
               JOIN source_rows s ON s.id = ps.source_id
               WHERE ps.product_id = p.id
-            ) AS source_stocks
-     FROM inventory_units u
-     LEFT JOIN products p ON p.id = u.product_id
-     WHERE $1::text IS NULL
-        OR u.serial_number ILIKE $1
-        OR u.product_id ILIKE $1
-        OR p.name ILIKE $1
-        OR COALESCE(p.model, '') ILIKE $1
-        OR COALESCE(p.sku, '') ILIKE $1
-        OR COALESCE(p.upc, '') ILIKE $1
-        OR COALESCE(u.warehouse, '') ILIKE $1
-        OR COALESCE(u.scanner, '') ILIKE $1
-        OR COALESCE(u.supplier_reference, '') ILIKE $1
-        OR COALESCE(p.brand, '') ILIKE $1
-     ORDER BY u.created_at DESC, u.id DESC
-     LIMIT 200`,
-    [like],
-  );
-  return rows.map((row) => ({
+            ) AS source_stocks`;
+
+function stockRecord(row: StockRow): StockRecord {
+  return {
     id: row.id,
     productId: row.product_id,
     serialNumber: row.serial_number,
@@ -277,14 +261,43 @@ export async function listStockRecords(query = ""): Promise<StockRecord[]> {
     partNumber: listingPartNumber(row.product_id, row.model),
     listingStock: listingStock(row.stock_qty, row.source_stocks),
     visibility: row.visibility,
-  }));
+  };
+}
+
+export async function listStockRecords(query = ""): Promise<StockRecord[]> {
+  const needle = query.trim();
+  const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
+  const rows = await sql<StockRow>(
+    `SELECT ${STOCK_COLUMNS}
+     FROM inventory_units u
+     LEFT JOIN products p ON p.id = u.product_id
+     WHERE $1::text IS NULL
+        OR u.serial_number ILIKE $1
+        OR u.product_id ILIKE $1
+        OR p.name ILIKE $1
+        OR COALESCE(p.model, '') ILIKE $1
+        OR COALESCE(p.sku, '') ILIKE $1
+        OR COALESCE(p.upc, '') ILIKE $1
+        OR COALESCE(u.warehouse, '') ILIKE $1
+        OR COALESCE(u.scanner, '') ILIKE $1
+        OR COALESCE(u.supplier_reference, '') ILIKE $1
+        OR COALESCE(p.brand, '') ILIKE $1
+     ORDER BY u.created_at DESC, u.id DESC
+     LIMIT 200`,
+    [like],
+  );
+  return rows.map(stockRecord);
 }
 
 export async function getStockRecord(unitId: string): Promise<StockRecord | null> {
-  const rows = await sql<{ serial_number: string }>("SELECT serial_number FROM inventory_units WHERE id = $1", [unitId]);
-  const serial = rows[0]?.serial_number;
-  if (!serial) return null;
-  return (await listStockRecords(serial)).find((row) => row.id === unitId) ?? null;
+  const rows = await sql<StockRow>(
+    `SELECT ${STOCK_COLUMNS}
+     FROM inventory_units u
+     LEFT JOIN products p ON p.id = u.product_id
+     WHERE u.id = $1`,
+    [unitId],
+  );
+  return rows[0] ? stockRecord(rows[0]) : null;
 }
 
 export async function listUnitEvents(unitId: string): Promise<StockEvent[]> {
@@ -387,93 +400,83 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
         OR COALESCE(u.status, '') ILIKE $1)
       AND ($2::text IS NULL OR p.brand = $2)
       AND ($3::text IS NULL OR u.status = $3)`;
-  const totals = await sql<{ total: number | string; cost_cents: number | string | null }>(
-    `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
-     FROM inventory_units u
-     LEFT JOIN products p ON p.id = u.product_id
-     ${where}`,
-    [like, brand, status],
-  );
-  const rows = await sql<{
-    id: string;
-    product_id: string | null;
-    serial_number: string;
-    status: UnitStatus;
-    condition: string | null;
-    warehouse: string | null;
-    bin_location: string | null;
-    supplier_reference: string | null;
-    purchase_order_reference: string | null;
-    sales_order_reference: string | null;
-    cost_cents: number | null;
-    scanner: string | null;
-    received_at: string | null;
-    created_at: string;
-    updated_at: string;
-    name: string | null;
-    brand: string | null;
-    model: string | null;
-    sku: string | null;
-    upc: string | null;
-    stock_qty: number | null;
-    visibility: "visible" | "archived" | null;
-    source_stocks: Array<number | string> | null;
-  }>(
-    `SELECT u.id, u.product_id, u.serial_number, u.status, u.condition, u.warehouse, u.bin_location,
-            u.supplier_reference, u.purchase_order_reference, u.sales_order_reference,
-            u.cost_cents, u.scanner, u.received_at, u.created_at, u.updated_at,
-            p.name, p.brand, p.model, p.sku, p.upc, p.stock_qty, p.visibility,
-            ARRAY(
-              SELECT s.stock FROM product_sources ps
-              JOIN source_rows s ON s.id = ps.source_id
-              WHERE ps.product_id = p.id
-            ) AS source_stocks
-     FROM inventory_units u
-     LEFT JOIN products p ON p.id = u.product_id
-     ${where}
-     ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
-     LIMIT $4 OFFSET $5`,
-    [like, brand, status, pageSize, (page - 1) * pageSize],
-  );
-  const views = await sql<{ brand: string; count: number | string }>(
-    `SELECT p.brand, COUNT(*) AS count
-     FROM inventory_units u
-     JOIN products p ON p.id = u.product_id
-     GROUP BY p.brand
-     ORDER BY p.brand`,
-  );
+  const [totals, rows, views] = await Promise.all([
+    sql<{ total: number | string; cost_cents: number | string | null }>(
+      `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
+       FROM inventory_units u
+       LEFT JOIN products p ON p.id = u.product_id
+       ${where}`,
+      [like, brand, status],
+    ),
+    sql<StockRow>(
+      `SELECT ${STOCK_COLUMNS}
+       FROM inventory_units u
+       LEFT JOIN products p ON p.id = u.product_id
+       ${where}
+       ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
+       LIMIT $4 OFFSET $5`,
+      [like, brand, status, pageSize, (page - 1) * pageSize],
+    ),
+    sql<{ brand: string; count: number | string }>(
+      `SELECT p.brand, COUNT(*) AS count
+       FROM inventory_units u
+       JOIN products p ON p.id = u.product_id
+       GROUP BY p.brand
+       ORDER BY p.brand`,
+    ),
+  ]);
   return {
-    rows: rows.map((row) => ({
-      id: row.id,
-      productId: row.product_id,
-      serialNumber: row.serial_number,
-      status: row.status,
-      condition: row.condition,
-      warehouse: row.warehouse,
-      binLocation: row.bin_location,
-      supplierReference: row.supplier_reference,
-      purchaseOrderReference: row.purchase_order_reference,
-      salesOrderReference: row.sales_order_reference,
-      costCents: row.cost_cents == null ? null : Number(row.cost_cents),
-      scanner: row.scanner,
-      receivedAt: row.received_at,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-      name: row.name,
-      brand: row.brand,
-      model: row.model,
-      sku: row.sku,
-      upc: row.upc,
-      partNumber: listingPartNumber(row.product_id, row.model),
-      listingStock: listingStock(row.stock_qty, row.source_stocks),
-      visibility: row.visibility,
-    })),
+    rows: rows.map(stockRecord),
     total: Number(totals[0]?.total ?? 0),
     costCents: Number(totals[0]?.cost_cents ?? 0),
     page,
     pageSize,
     views: views.map((row) => ({ brand: row.brand, count: Number(row.count) })),
   };
+}
+
+/** Every listing a serial can be matched to, so the grid can fill a row without waiting for a request. */
+export async function listListingLookups(): Promise<Array<ListingLookup & { visibility: string }>> {
+  // The cost rule matches listingCostCents: the last recorded cost, otherwise the one source price.
+  const rows = await sql<{
+    id: string;
+    brand: string;
+    model: string | null;
+    sku: string | null;
+    upc: string | null;
+    visibility: string;
+    cost_cents: number | string | null;
+  }>(
+    `WITH previous AS (
+       SELECT DISTINCT ON (product_id) product_id, cost_cents
+       FROM inventory_units
+       WHERE product_id IS NOT NULL AND cost_cents > 0
+       ORDER BY product_id, updated_at DESC, id DESC
+     ), prices AS (
+       SELECT ps.product_id, MIN(s.price_cents) AS price_cents
+       FROM product_sources ps
+       JOIN source_rows s ON s.id = ps.source_id
+       WHERE s.price_cents > 0
+       GROUP BY ps.product_id
+       HAVING COUNT(DISTINCT s.price_cents) = 1
+     )
+     SELECT p.id, p.brand, p.model, p.sku, p.upc, p.visibility,
+            COALESCE(previous.cost_cents, prices.price_cents) AS cost_cents
+     FROM products p
+     LEFT JOIN previous ON previous.product_id = p.id
+     LEFT JOIN prices ON prices.product_id = p.id
+     ORDER BY p.id`,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    brand: row.brand,
+    model: row.model,
+    sku: row.sku,
+    upc: row.upc,
+    partNumber: listingPartNumber(row.id, row.model),
+    costCents: row.cost_cents == null ? null : Number(row.cost_cents),
+    visibility: row.visibility,
+  }));
 }
 
 async function listingCostCents(productId: string): Promise<number | null> {
@@ -502,8 +505,8 @@ export async function lookupListing(query: string): Promise<{ error: string } | 
   const partIds = Object.entries(manufacturerParts)
     .filter(([, row]) => row.manufacturerPartNumber.trim().toLowerCase() === needle.toLowerCase())
     .map(([id]) => id);
-  const rows = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null }>(
-    `SELECT id, brand, model, sku, upc
+  const rows = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null; visibility: string }>(
+    `SELECT id, brand, model, sku, upc, visibility
      FROM products
      WHERE lower(COALESCE(sku, '')) = lower($1)
         OR COALESCE(upc, '') = $1
@@ -515,8 +518,8 @@ export async function lookupListing(query: string): Promise<{ error: string } | 
   const ids = new Set(rows.map((row) => row.id));
   for (const id of partIds) {
     if (ids.has(id)) continue;
-    const extra = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null }>(
-      "SELECT id, brand, model, sku, upc FROM products WHERE id = $1",
+    const extra = await sql<{ id: string; brand: string; model: string | null; sku: string | null; upc: string | null; visibility: string }>(
+      "SELECT id, brand, model, sku, upc, visibility FROM products WHERE id = $1",
       [id],
     );
     if (extra[0]) {
@@ -525,8 +528,8 @@ export async function lookupListing(query: string): Promise<{ error: string } | 
     }
   }
   if (rows.length === 0) return { match: null };
-  if (rows.length > 1) return { error: "More than one listing matches that model, part number, or UPC." };
-  const row = rows[0]!;
+  const row = pickListing(rows);
+  if (!row) return { error: AMBIGUOUS_LISTING };
   return {
     match: {
       id: row.id,
@@ -643,41 +646,33 @@ export async function receiveUnit(input: {
   if ((notes?.length ?? 0) > 500) return { error: "Notes are too long." };
 
   try {
-    const unitId = await withTransaction(async (run) => {
-      if (productId) {
-        const products = await run<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
-        if (!products[0]) throw new Error("Listing not found.");
-      }
-      const duplicate = await run<{ id: string }>(
-        "SELECT id FROM inventory_units WHERE serial_key = upper(trim($1))",
-        [serialNumber],
-      );
-      if (duplicate[0]) throw new Error("That serial number is already recorded.");
-      const now = stamp();
-      const scanned = scanStamp(scannedAt, now);
-      const id = randomUUID();
-      await run(
-        `INSERT INTO inventory_units (
+    const now = stamp();
+    // One statement saves the unit and its history together, without a trip to the database for each step.
+    const rows = await sql<StockRow>(
+      `WITH added AS (
+         INSERT INTO inventory_units (
            id, product_id, serial_number, status, condition, warehouse, bin_location,
            supplier_reference, purchase_order_reference, cost_cents, scanner, received_at, created_at, updated_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13)`,
-        [id, productId, serialNumber, status, condition, warehouse, binLocation, supplierReference, purchaseOrderReference, cost, scanner, scanned, now],
-      );
-      await run(
-        `INSERT INTO inventory_unit_events (
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $13)
+         RETURNING *
+       ), logged AS (
+         INSERT INTO inventory_unit_events (
            id, unit_id, event_type, previous_status, new_status, actor_reference, notes, created_at
-         ) VALUES ($1, $2, 'receive', NULL, $3, $4, $5, $6)`,
-        [randomUUID(), id, status, admin.email, notes ?? "Received in website admin", now],
-      );
-      return id;
-    });
-    const records = await listStockRecords(serialNumber);
-    const record = records.find((row) => row.id === unitId);
-    if (!record) return { error: "The unit was saved but could not be reloaded." };
-    return { record };
+         ) SELECT $14::text, id, 'receive', NULL, status, $15::text, $16::text, created_at FROM added
+       )
+       SELECT ${STOCK_COLUMNS}
+       FROM added u
+       LEFT JOIN products p ON p.id = u.product_id`,
+      [
+        randomUUID(), productId, serialNumber, status, condition, warehouse, binLocation, supplierReference,
+        purchaseOrderReference, cost, scanner, scanStamp(scannedAt, now), now,
+        randomUUID(), admin.email, notes ?? "Received in website admin",
+      ],
+    );
+    if (!rows[0]) return { error: "The unit was saved but could not be reloaded." };
+    return { record: stockRecord(rows[0]) };
   } catch (error) {
     const message = error instanceof Error ? error.message : "The unit could not be recorded.";
-    if (message === "Listing not found." || message === "That serial number is already recorded.") return { error: message };
     if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };
     return { error: "The unit could not be recorded." };
   }
@@ -698,8 +693,12 @@ export async function updateSerialUnit(unitId: string, input: {
   scanner?: unknown;
   scannedAt?: unknown;
   notes?: unknown;
-}, admin: AdminActor): Promise<{ error: string } | { record: StockRecord; events: StockEvent[] }> {
-  const current = await getStockRecord(unitId);
+}, admin: AdminActor): Promise<{ error: string } | { record: StockRecord }> {
+  const chosen = textOrNull(input.productId);
+  const [current, chosenListing] = await Promise.all([
+    getStockRecord(unitId),
+    chosen ? resolveListingId({ productId: chosen }) : null,
+  ]);
   if (!current) return { error: "Unit not found." };
 
   const serialNumber = input.serialNumber === undefined ? current.serialNumber : (textOrNull(input.serialNumber) ?? "");
@@ -708,8 +707,7 @@ export async function updateSerialUnit(unitId: string, input: {
 
   let productId = current.productId;
   if (namesListing(input)) {
-    const listing = await resolveListingId({
-      productId: input.productId,
+    const listing = chosenListing ?? await resolveListingId({
       model: input.model ?? current.model,
       brand: input.brand ?? current.brand,
       sku: input.sku ?? current.sku,
@@ -735,16 +733,10 @@ export async function updateSerialUnit(unitId: string, input: {
   if ((notes?.length ?? 0) > 500) return { error: "Notes are too long." };
 
   try {
-    await withTransaction(async (run) => {
-      const duplicate = await run<{ id: string }>(
-        "SELECT id FROM inventory_units WHERE serial_key = upper(trim($1)) AND id <> $2",
-        [serialNumber, unitId],
-      );
-      if (duplicate[0]) throw new Error("That serial number is already recorded.");
-      const now = stamp();
-      const scanned = scannedAt ? scanStamp(scannedAt, now) : null;
-      await run(
-        `UPDATE inventory_units
+    const now = stamp();
+    const rows = await sql<StockRow>(
+      `WITH changed AS (
+         UPDATE inventory_units
          SET product_id = $2,
              serial_number = $3,
              status = $4,
@@ -753,41 +745,41 @@ export async function updateSerialUnit(unitId: string, input: {
              scanner = $7,
              received_at = $8,
              updated_at = $9
-         WHERE id = $1`,
-        [unitId, productId, serialNumber, status, supplierReference, cost, scanner, scanned, now],
-      );
-      await run(
-        `INSERT INTO inventory_unit_events (
+         WHERE id = $1
+         RETURNING *
+       ), logged AS (
+         INSERT INTO inventory_unit_events (
            id, unit_id, event_type, previous_status, new_status, actor_reference, notes, created_at
-         ) VALUES ($1, $2, 'edit', $3, $4, $5, $6, $7)`,
-        [randomUUID(), unitId, current.status, status, admin.email, notes ?? "Edited in website admin", now],
-      );
-    });
-    const record = await getStockRecord(unitId);
-    if (!record) return { error: "The unit was updated but could not be reloaded." };
-    return { record, events: await listUnitEvents(unitId) };
+         ) SELECT $10::text, id, 'edit', $11::text, status, $12::text, $13::text, updated_at FROM changed
+       )
+       SELECT ${STOCK_COLUMNS}
+       FROM changed u
+       LEFT JOIN products p ON p.id = u.product_id`,
+      [
+        unitId, productId, serialNumber, status, supplierReference, cost, scanner,
+        scannedAt ? scanStamp(scannedAt, now) : null, now,
+        randomUUID(), current.status, admin.email, notes ?? "Edited in website admin",
+      ],
+    );
+    if (!rows[0]) return { error: "Unit not found." };
+    return { record: stockRecord(rows[0]) };
   } catch (error) {
     const message = error instanceof Error ? error.message : "The unit could not be updated.";
-    if (message === "That serial number is already recorded.") return { error: message };
     if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };
     return { error: "The unit could not be updated." };
   }
 }
 
 export async function deleteSerialUnit(unitId: string, _admin: AdminActor): Promise<{ error: string } | { serialNumber: string }> {
-  const current = await getStockRecord(unitId);
-  if (!current) return { error: "Unit not found." };
   try {
-    await withTransaction(async (run) => {
-      const rows = await run<{ id: string }>("SELECT id FROM inventory_units WHERE id = $1", [unitId]);
-      if (!rows[0]) throw new Error("Unit not found.");
-      await run("DELETE FROM inventory_unit_events WHERE unit_id = $1", [unitId]);
-      await run("DELETE FROM inventory_units WHERE id = $1", [unitId]);
-    });
-    return { serialNumber: current.serialNumber };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "The unit could not be deleted.";
-    if (message === "Unit not found.") return { error: message };
+    const rows = await sql<{ serial_number: string }>(
+      `WITH history AS (DELETE FROM inventory_unit_events WHERE unit_id = $1)
+       DELETE FROM inventory_units WHERE id = $1 RETURNING serial_number`,
+      [unitId],
+    );
+    if (!rows[0]) return { error: "Unit not found." };
+    return { serialNumber: rows[0].serial_number };
+  } catch {
     return { error: "The unit could not be deleted." };
   }
 }

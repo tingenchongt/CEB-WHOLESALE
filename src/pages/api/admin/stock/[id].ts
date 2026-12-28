@@ -4,9 +4,9 @@ export const prerender = false;
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
 import { deleteSerialUnit, getStockRecord, listUnitEvents, updateSerialUnit } from "../../../../lib/stock-records";
 
-export const GET: APIRoute = async ({ cookies, params }) => {
+export const GET: APIRoute = async ({ cookies, locals, params }) => {
   const headers = privateNoStore();
-  const admin = await readSession(cookies);
+  const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   const id = params.id ?? "";
   const record = await getStockRecord(id);
@@ -15,9 +15,9 @@ export const GET: APIRoute = async ({ cookies, params }) => {
   return new Response(JSON.stringify({ record, events }), { status: 200, headers });
 };
 
-export const PATCH: APIRoute = async ({ request, cookies, params }) => {
+export const PATCH: APIRoute = async ({ request, cookies, locals, params }) => {
   const headers = privateNoStore();
-  const admin = await readSession(cookies);
+  const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   const id = params.id ?? "";
   let body: { csrf?: unknown };
@@ -34,9 +34,9 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
   return new Response(JSON.stringify(result), { status, headers });
 };
 
-export const DELETE: APIRoute = async ({ request, cookies, params }) => {
+export const DELETE: APIRoute = async ({ request, cookies, locals, params }) => {
   const headers = privateNoStore();
-  const admin = await readSession(cookies);
+  const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   const id = params.id ?? "";
   let body: { csrf?: unknown };

@@ -12,7 +12,7 @@ if (!admin) return Astro.redirect("/admin-login/");
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <meta slot="head" name="csrf-token" content={admin.csrf} />
   <AdminShell section="stock">
-    <section class="serial-app" data-serial-grid>
+    <section class="serial-app" data-serial-grid data-scanner={admin.email.split("@")[0]}>
       <aside class="serial-views">
         <p class="serial-kicker">Devices</p>
         <button type="button" data-view="" aria-current="page">Grid view</button>
@@ -215,7 +215,6 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(td input), :global(td select) { width: 100%; height: 30px; border: 0; border-radius: 0; padding: 0 8px; background: #fff; font-size: 13px; user-select: text; }
   :global(tr.serial-draft td) { background: #fff; }
   :global(tr.serial-draft td.serial-rownum) { background: #fff; }
-  :global(tr.serial-saving td) { opacity: 0.7; }
   :global(tbody tr:hover td) { background: #f7f8fa; }
   :global(tbody tr:hover td.serial-scan-duplicate) { background: #f4c7c3; }
   :global(tbody tr:hover td.serial-range) { background: #e8f2fc; }

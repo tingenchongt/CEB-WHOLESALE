@@ -65,10 +65,12 @@ function enqueue<T>(task: () => Promise<T>): Promise<T> {
 
 export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
   await ensureReady();
+  // Postgres handles queries side by side. The local database has one connection, so its queries take turns.
+  if (databaseUrl() !== "") return query<T>(text, params);
   return enqueue(() => query<T>(text, params));
 }
 
-/** Run several statements on one connection. Other queries wait until the transaction finishes. */
+/** Run several statements on one connection. Transactions run one at a time. */
 export async function withTransaction<T>(task: (run: Query) => Promise<T>): Promise<T> {
   await ensureReady();
   return enqueue(() => transaction(task));
