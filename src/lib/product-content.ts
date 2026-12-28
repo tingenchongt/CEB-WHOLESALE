@@ -308,21 +308,42 @@ export async function importEnrichment(records: EnrichmentInput[], run: Query = 
   const applied: string[] = [];
   const unchanged: string[] = [];
   const errors: { productId: string; error: string }[] = [];
+  const stored = await loadStored(run);
   for (const record of records) {
-    const result = await upsertContent(record, { trusted, run });
+    const result = await upsertContent(record, { trusted, run, stored });
     if ("error" in result) errors.push({ productId: record.productId, error: result.error });
     else if (result.changed) applied.push(record.productId);
     else unchanged.push(record.productId);
   }
-  const mixed = await markMixedListings(run);
+  const mixed = await markMixedListings(run, stored);
   return { applied: [...applied, ...mixed.applied], unchanged: [...unchanged, ...mixed.unchanged], errors };
 }
 
-async function markMixedListings(run: Query): Promise<{ applied: string[]; unchanged: string[] }> {
-  const rows = await run<{ id: string; name: string }>("SELECT id, name FROM products");
+type StoredContent = { products: Map<string, ProductIdentity>; content: Map<string, ContentRow> };
+
+/** Reads products and their content together. Hundreds of single reads made the first request after a start take over a minute. */
+async function loadStored(run: Query, productId: string | null = null): Promise<StoredContent> {
+  const products = await run<ProductIdentity>(
+    `SELECT id, name, brand, category, model, sku, upc, item, image
+     FROM products WHERE $1::text IS NULL OR id = $1`,
+    [productId],
+  );
+  const content = await run<ContentRow & { product_id: string }>(
+    `SELECT product_id, description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
+            match_status, verified_at, publish_status, updated_at
+     FROM product_content WHERE $1::text IS NULL OR product_id = $1`,
+    [productId],
+  );
+  return {
+    products: new Map(products.map((row) => [row.id, row])),
+    content: new Map(content.map((row) => [row.product_id, row])),
+  };
+}
+
+async function markMixedListings(run: Query, stored: StoredContent): Promise<{ applied: string[]; unchanged: string[] }> {
   const applied: string[] = [];
   const unchanged: string[] = [];
-  for (const row of rows) {
+  for (const row of stored.products.values()) {
     if (!isMixedListing(row.name)) continue;
     const result = await upsertContent({
       productId: row.id,
@@ -337,7 +358,7 @@ async function markMixedListings(run: Query): Promise<{ applied: string[]; uncha
       matchStatus: "mixed",
       verifiedAt: null,
       publishStatus: "draft",
-    }, { trusted: true, run, keepVerified: true });
+    }, { trusted: true, run, keepVerified: true, stored });
     if ("error" in result) continue;
     if (result.changed) applied.push(row.id);
     else unchanged.push(row.id);
@@ -345,18 +366,13 @@ async function markMixedListings(run: Query): Promise<{ applied: string[]; uncha
   return { applied, unchanged };
 }
 
-async function upsertContent(input: EnrichmentInput, options: { trusted: boolean; run?: Query; keepVerified?: boolean }): Promise<{ error: string } | { changed: boolean }> {
+async function upsertContent(input: EnrichmentInput, options: { trusted: boolean; run?: Query; keepVerified?: boolean; stored?: StoredContent }): Promise<{ error: string } | { changed: boolean }> {
   const run = options.run ?? sql;
-  const rows = await run<ProductIdentity>(
-    "SELECT id, name, brand, category, model, sku, upc, item, image FROM products WHERE id = $1",
-    [input.productId],
-  );
-  const product = rows[0];
+  const stored = options.stored ?? await loadStored(run, input.productId);
+  const product = stored.products.get(input.productId);
   if (!product) return { error: "Product not found." };
-  if (options.keepVerified) {
-    const existing = await run<{ match_status: string }>("SELECT match_status FROM product_content WHERE product_id = $1", [product.id]);
-    if (existing[0]?.match_status === "verified") return { changed: false };
-  }
+  const previous = stored.content.get(product.id);
+  if (options.keepVerified && previous?.match_status === "verified") return { changed: false };
   const mixed = isMixedListing(product.name);
   const matchStatus: MatchStatus = mixed ? "mixed" : input.matchStatus;
   if (!MATCHES.has(matchStatus)) return { error: "Choose a valid match status." };
@@ -393,13 +409,6 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
     verifiedAt: matchStatus === "verified" ? input.verifiedAt ?? null : null,
     publishStatus: mixed ? "draft" as const : publishStatus,
   };
-  const current = await run<ContentRow>(
-    `SELECT description, specs, gallery, features, included_items, source_url, source_sku, source_model, source_upc,
-            match_status, verified_at, publish_status, updated_at
-     FROM product_content WHERE product_id = $1`,
-    [product.id],
-  );
-  const previous = current[0];
   if (previous && sameContent(previous, next)) return { changed: false };
   const now = new Date().toISOString();
   await run(
@@ -438,6 +447,21 @@ async function upsertContent(input: EnrichmentInput, options: { trusted: boolean
       now,
     ],
   );
+  stored.content.set(product.id, {
+    description: next.description,
+    specs: next.specs,
+    features: next.features,
+    gallery: next.gallery,
+    included_items: next.included,
+    source_url: next.sourceUrl,
+    source_sku: next.sourceSku,
+    source_model: next.sourceModel,
+    source_upc: next.sourceUpc,
+    match_status: next.matchStatus,
+    verified_at: next.verifiedAt,
+    publish_status: next.publishStatus,
+    updated_at: now,
+  });
   return { changed: true };
 }
 

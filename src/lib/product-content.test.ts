@@ -86,6 +86,25 @@ describe("product content", () => {
     assert.equal((await getPublicProduct("ceb-001"))?.bestBuySku, verified.sourceSku);
   });
 
+  it("checks every stored match with a few queries, and writes only what changed", async () => {
+    const texts: string[] = [];
+    const counted: typeof sql = (text, params) => {
+      texts.push(text);
+      return sql(text, params);
+    };
+    await importEnrichment(records as Parameters<typeof importEnrichment>[0], counted, true);
+    texts.length = 0;
+    const repeat = await importEnrichment(records as Parameters<typeof importEnrichment>[0], counted, true);
+    assert.equal(repeat.applied.length, 0);
+    assert.equal(texts.length, 2);
+
+    await sql("UPDATE product_content SET description = 'Changed' WHERE product_id = $1", ["ceb-001"]);
+    texts.length = 0;
+    const repaired = await importEnrichment(records as Parameters<typeof importEnrichment>[0], counted, true);
+    assert.deepEqual(repaired.applied, ["ceb-001"]);
+    assert.equal(texts.length, 3);
+  });
+
   it("keeps an archived configuration ready for publication when it returns to stock", async () => {
     const id = "ceb-1312";
     assert.equal(await getPublicProduct(id), null);
