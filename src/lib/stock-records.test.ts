@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -161,9 +161,7 @@ describe("stock records", () => {
     assert.equal(status.record.status, "reserved");
 
     const brandOnly = await updateSerialUnit(saved.record.id, { brand: "Sony" }, admin);
-    assert.match("error" in brandOnly ? brandOnly.error : "", /model number first/);
-    const unknown = await updateSerialUnit(saved.record.id, { model: "NOT-A-MODEL" }, admin);
-    assert.ok("error" in unknown);
+    assert.equal("record" in brandOnly && brandOnly.record.brand, "Sony");
 
     const linked = await updateSerialUnit(saved.record.id, { model: "1000031652" }, admin);
     assert.ok(!("error" in linked), "error" in linked ? linked.error : "");
@@ -177,6 +175,68 @@ describe("stock records", () => {
     await listAdminProducts();
     const removed = await deleteSerialUnit(saved.record.id, admin);
     assert.ok(!("error" in removed));
+  });
+
+  it("keeps a model that has no website listing, and moves to the listing when one matches", async () => {
+    const saved = await receiveUnit({ serialNumber: "UNLISTED-01", model: "MH5V4LL/A", brand: "Testbrand", upc: "000000000017" }, admin);
+    assert.ok("record" in saved, "error" in saved ? saved.error : "");
+    const { id } = saved.record;
+    assert.deepEqual([saved.record.productId, saved.record.model, saved.record.brand, saved.record.upc], [null, "MH5V4LL/A", "Testbrand", "000000000017"]);
+
+    const grid = await listSerialGrid({ q: "mh5v4", brand: "Testbrand", sort: "model" });
+    assert.equal(grid.rows[0]?.id, id);
+    assert.ok(grid.views.some((view) => view.brand === "Testbrand" && view.count === 1));
+
+    const edited = await updateSerialUnit(id, { sku: "NEW-SKU", status: "sold" }, admin);
+    assert.ok("record" in edited);
+    assert.deepEqual([edited.record.model, edited.record.sku, edited.record.upc], ["MH5V4LL/A", "NEW-SKU", "000000000017"]);
+    const cleared = await updateSerialUnit(id, { upc: "" }, admin);
+    assert.ok("record" in cleared && cleared.record.upc === null && cleared.record.model === "MH5V4LL/A");
+
+    const linked = await updateSerialUnit(id, { model: "1000031652" }, admin);
+    assert.ok("record" in linked);
+    assert.deepEqual([linked.record.productId, linked.record.brand, linked.record.sku], ["ceb-1316", "Sony", "6523167"]);
+    const refused = await updateSerialUnit(id, { upc: "000000000017" }, admin);
+    assert.ok("record" in refused && refused.record.productId === "ceb-1316" && refused.record.upc !== "000000000017");
+    const moved = await updateSerialUnit(id, { model: "OTHER-MODEL" }, admin);
+    assert.ok("record" in moved);
+    assert.deepEqual([moved.record.productId, moved.record.model, moved.record.brand, moved.record.sku], [null, "OTHER-MODEL", null, null]);
+    await deleteSerialUnit(id, admin);
+  });
+
+  it("sends an unlisted model to StockFlow and accepts one from it", async () => {
+    await sql("CREATE SCHEMA ceb_private");
+    await sql("CREATE SCHEMA net");
+    await sql("CREATE TABLE ceb_private.stockflow_serial_sync (id INT, endpoint TEXT, api_key TEXT, sync_secret TEXT)");
+    await sql("INSERT INTO ceb_private.stockflow_serial_sync VALUES (1, 'http://test', 'key', 'secret')");
+    await sql("CREATE TABLE net.sent (body JSONB)");
+    await sql(`CREATE FUNCTION net.http_post(url TEXT, body JSONB, headers JSONB, timeout_milliseconds INT) RETURNS BIGINT
+      LANGUAGE sql AS 'INSERT INTO net.sent VALUES (body); SELECT 1::bigint'`);
+    const migration = await readFile("migrations/015_serial_unlisted_product.sql", "utf8");
+    await sql(migration.slice(migration.indexOf("DO $stockflow$")));
+    await sql(`CREATE TRIGGER sync AFTER INSERT OR UPDATE OR DELETE ON inventory_units
+      FOR EACH ROW EXECUTE FUNCTION ceb_private.push_website_serial()`);
+
+    await receiveUnit({ serialNumber: "SYNC-01", model: "MH5V4LL/A", brand: "Apple" }, admin);
+    await receiveUnit({ serialNumber: "SYNC-02", productId: "ceb-1316" }, admin);
+    const sent = await sql<{ body: Record<string, unknown> }>("SELECT body FROM net.sent");
+    assert.deepEqual(sent.map(({ body }) => [body.serial_number, body.unit_model, body.unit_brand, body.product_id]), [
+      ["SYNC-01", "MH5V4LL/A", "Apple", null],
+      ["SYNC-02", "1000031652", "Sony", "ceb-1316"],
+    ]);
+
+    const scan = (serial: string, model: string | null) => sql(
+      "SELECT public.receive_stockflow_serial('secret', $1, listing_model => $2)", [serial, model],
+    );
+    await scan("PHONE-01", "MH5V4LL/A");
+    await scan("PHONE-02", "1000031652");
+    await assert.rejects(scan("PHONE-03", null), /Enter a model/);
+    await assert.rejects(scan("phone-01", "MH5V4LL/A"), /already recorded/);
+    const rows = (await listSerialGrid({ q: "PHONE-", sort: "serial", dir: "asc" })).rows;
+    assert.deepEqual(rows.map((row) => [row.serialNumber, row.productId, row.model]), [
+      ["PHONE-01", null, "MH5V4LL/A"],
+      ["PHONE-02", "ceb-1316", "1000031652"],
+    ]);
   });
 
   it("records a serial from an exact SKU and writes it to inventory_units", async () => {
