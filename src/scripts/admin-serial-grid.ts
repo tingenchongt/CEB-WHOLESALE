@@ -1,7 +1,7 @@
 import { AMBIGUOUS_LISTING, pickListing } from "../lib/listing-match";
 import { duplicateSerialKeys, serialKey } from "../lib/serial-duplicates";
 import { copiedNotice, normalizeRange, parseTsv, pasteTargets, rangeSize, toTsv, type GridRange } from "../lib/serial-grid-clipboard";
-import { isSerialCharset, looksLikePartNumber, normalizeScan, stripPartIdentifier } from "../lib/serial-scan";
+import { normalizeScan, stripPartIdentifier } from "../lib/serial-scan";
 
 type SerialRow = {
   id: string;
@@ -294,22 +294,27 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const context = audioContext;
     if (!context || context.state === "closed") return;
     const start = () => {
-      const now = context.currentTime;
+      const now = context.currentTime + 0.01;
       const gain = context.createGain();
+      gain.gain.value = 0.0001;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      gain.gain.linearRampToValueAtTime(0.6, now + 0.015);
+      gain.gain.setValueAtTime(0.6, now + 0.55);
+      gain.gain.linearRampToValueAtTime(0.0001, now + 0.7);
       gain.connect(context.destination);
-      const oscillator = context.createOscillator();
-      oscillator.type = "square";
-      oscillator.frequency.setValueAtTime(740, now);
-      oscillator.connect(gain);
-      oscillator.start(now);
-      oscillator.stop(now + 0.18);
-      oscillator.onended = () => {
-        oscillator.disconnect();
-        gain.disconnect();
-      };
+      const tones: Array<[number, number, number]> = [[920, 0, 0.16], [620, 0.18, 0.16], [310, 0.36, 0.34]];
+      tones.forEach(([frequency, offset, duration], index) => {
+        const oscillator = context.createOscillator();
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(frequency, now + offset);
+        oscillator.connect(gain);
+        oscillator.start(now + offset);
+        oscillator.stop(now + offset + duration);
+        oscillator.onended = () => {
+          oscillator.disconnect();
+          if (index === tones.length - 1) gain.disconnect();
+        };
+      });
     };
     try {
       // The context clock stands still while suspended, so a beep queued now plays as soon as it resumes.
@@ -677,43 +682,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return known ? ` ${known} is not in the StockFlow catalog, so the other details were not filled in.` : "";
   };
 
-  const listingScanError = (scanned: string, match: ListingMatch) => {
-    const key = scanned.toLowerCase();
-    const part = stripPartIdentifier(scanned).toLowerCase();
-    if ((match.upc ?? "") === scanned) return "That scan is a UPC. Scan it in the UPC column.";
-    if ((match.partNumber ?? "").toLowerCase() === key || (match.model ?? "").toLowerCase() === key) {
-      return "That scan is a part number or model. Enter it in the Model# column.";
-    }
-    if ((match.partNumber ?? "").toLowerCase() === part || (match.model ?? "").toLowerCase() === part) {
-      return "That scan is a part number or model. Enter it in the Model# column.";
-    }
-    if ((match.sku ?? "").toLowerCase() === key) return "That scan is a SKU. Scan it in the SKU column.";
-    return null;
-  };
-
-  const columnScanError = async (column: Column, value: string) => {
+  /** Serial numbers take any characters, so only the UPC column is checked. */
+  const columnScanError = (column: Column, value: string) => {
     const scanned = normalizeScan(value);
-    if (!scanned) return null;
-    if (column === "upc") {
-      if (!isUpcValue(scanned)) return `UPC is 11, 12, or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
-      return null;
-    }
-    if (column === "model" || column === "sku") return null;
-    if (column !== "serial") return null;
-    if (isUpcValue(scanned)) {
-      return "upc-scan";
-    }
-    const partQuery = stripPartIdentifier(scanned);
-    const found = await lookupListing(partQuery, isSerialCharset(scanned) && partQuery === scanned);
-    if (!("error" in found) && found.match) {
-      const listed = listingScanError(scanned, found.match);
-      if (listed) return listed;
-    }
-    if (looksLikePartNumber(scanned)) {
-      return "That scan is a part number or model. Enter it in the Model# column.";
-    }
-    if (!isSerialCharset(scanned)) {
-      return "That scan is not a serial number. A serial uses letters, numbers, or hyphens.";
+    if (column === "upc" && scanned && !isUpcValue(scanned)) {
+      return `UPC is 11, 12, or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
     }
     return null;
   };
@@ -742,12 +715,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return match ? { match } : { error: AMBIGUOUS_LISTING };
   };
 
-  const lookupListing = async (query: string, catalogOnly = false): Promise<{ error?: string; match?: ListingMatch | null }> => {
+  const lookupListing = async (query: string): Promise<{ error?: string; match?: ListingMatch | null }> => {
     if (Date.now() - catalogAt > 300000) void loadCatalog();
     const known = catalogMatch(query);
     if (known) return known;
-    // A serial is expected to match no listing, so it is not worth a request. A model may belong to a listing added since.
-    if (catalogOnly) return { match: null };
+    // A model may belong to a listing added since the catalog loaded.
     const key = query.trim().toLowerCase();
     const cached = listingCache.get(key);
     if (cached && Date.now() - cached.at < (bulk ? 600000 : 30000)) return cached.result;
@@ -927,7 +899,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return select;
     }
     const input = document.createElement("input");
-    input.value = column === "date" ? dayOf(value) : value.replace(/^\$/, "").replace(/,/g, "");
+    input.value = column === "date" ? dayOf(value) : column === "cost" ? value.replace(/^\$/, "").replace(/,/g, "") : value;
     input.autocomplete = "off";
     if (column === "date") input.type = "date";
     if (column === "cost") input.inputMode = "decimal";
@@ -951,7 +923,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const wanted = value.trim();
     if (!item || !wanted || bulk) return null;
     const cells: Partial<Record<Column, string>> = {};
-    const matched = column === "model" || column === "sku" || column === "upc" || (column === "serial" && isUpcValue(wanted));
+    const matched = column === "model" || column === "sku" || column === "upc";
     const match = matched ? catalogMatch(wanted)?.match : null;
     if (match) {
       Object.assign(cells, { model: text(match.model), brand: match.brand, sku: text(match.sku), upc: text(match.upc) });
@@ -960,7 +932,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     } else if (column === "cost") {
       cells.cost = item.kind === "saved" && /^\$?[\d,]+(\.\d{1,2})?$/.test(wanted) ? money(Math.round(Number(wanted.replace(/[$,]/g, "")) * 100)) : wanted;
     } else cells[column] = column === "date" ? scanDate(dayOf(wanted)) || wanted : wanted;
-    if (column === "serial" && item.kind === "draft" && !match) {
+    if (column === "serial" && item.kind === "draft") {
       cells.status = item.draft.status;
       cells.date = scanDate(item.draft.scannedAt || new Date().toISOString());
       cells.scanner = item.draft.scanner || scannerName;
@@ -1356,12 +1328,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     next.disabled = page >= pages;
   };
 
-  /** The serial an entry would overwrite. Entries that are refused or read as a UPC never overwrite one. */
+  /** The serial an entry would overwrite. */
   const replacesSerial = (ref: RowRef, column: Column, value: string): string | null => {
     const item = view[rowOf(ref)];
     const wanted = normalizeScan(value);
     if (column !== "serial" || item?.kind !== "saved") return null;
-    if (!isSerialCharset(wanted) || isUpcValue(wanted)) return null;
+    if (!wanted) return null;
     const old = savedSerial(item.row);
     if (!old || serialKey(old) === serialKey(wanted)) return null;
     const recorded = view.some((other) => other.kind === "saved" && serialKey(savedSerial(other.row)) === serialKey(wanted));
@@ -1501,46 +1473,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return "noop";
       }
       const nextValue = column === "date" ? dayOf(value) || value.trim() : normalizeScan(value);
-      const scanError = await columnScanError(column, nextValue);
-      if (scanError === "upc-scan") {
-        const found = await lookupListing(nextValue);
-        if (!found.error && !found.match && !current.productId) return await saveCellNow(row, "upc", nextValue);
-        if ("error" in found || !found.match) {
-          showNotice(found && "error" in found ? (found.error ?? "That UPC could not be looked up.") : noListing("upc", nextValue), true);
-          paint();
-          return "error";
-        }
-        const response = await fetch(`/api/admin/stock/${encodeURIComponent(current.id)}/`, {
-          method: "PATCH",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({
-            csrf,
-            serialNumber: savedSerial(current),
-            status: current.status,
-            productId: found.match.id,
-            model: found.match.model ?? "",
-            brand: found.match.brand,
-            sku: found.match.sku ?? "",
-            upc: found.match.upc ?? "",
-            partNumber: found.match.partNumber ?? "",
-            costUsd: dollars(matchedCost(current.costCents, current.productId, found.match)),
-            scannedAt: current.receivedAt ?? "",
-            scanner: current.scanner ?? "",
-            supplierReference: current.supplierReference ?? "",
-          }),
-        });
-        const payload = await response.json() as { error?: string; record?: SerialRow };
-        if (!response.ok || !payload.record) {
-          showNotice(payload.error ?? "That UPC could not be saved.", true);
-          paint();
-          return "error";
-        }
-        placeRecord(item, payload.record);
-        if (column !== "serial") showNotice(`That ${nextValue.length}-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
-        paint();
-        refreshSummary();
-        return "saved";
-      }
+      const scanError = columnScanError(column, nextValue);
       if (scanError) {
         showNotice(scanError, true);
         paint();
@@ -1669,23 +1602,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const key = fieldName(column);
     if (!key) return "noop";
     const incoming = column === "date" ? dayOf(value) || value.trim() : normalizeScan(value);
-    const scanError = await columnScanError(column, incoming);
-    if (scanError === "upc-scan") {
-      draft.upc = incoming;
-      const found = await lookupListing(incoming);
-      if (found.error) {
-        draft.upc = "";
-        showNotice(found.error, true);
-        paint();
-        return "error";
-      }
-      if (found.match) applyListing(draft, found.match);
-      showNotice(`That ${incoming.length}-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
-      if (!draft.serialNumber || !draftReady(draft)) {
-        paint();
-        return "noop";
-      }
-    } else if (scanError) {
+    const scanError = columnScanError(column, incoming);
+    if (scanError) {
       showNotice(scanError, true);
       paint();
       return "error";
@@ -2039,7 +1957,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         if (day && day !== dayOf(scannedAt)) draft.scannedAt = new Date(Date.parse(`${day}T17:00:00Z`) - index).toISOString();
       } else draft[key] = value;
     }
-    const upcError = await columnScanError("upc", pasted.get("upc") ?? "");
+    const upcError = columnScanError("upc", pasted.get("upc") ?? "");
     if (upcError) {
       bulkProblem = upcError;
       return "error";
@@ -2218,7 +2136,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         cells.filter((cell) => wanted.includes(cell.column) && cell.value.trim()).map((cell) => cell.value.trim())
       )))];
       const lookups = [
-        ...values(["serial"]).map((value) => () => lookupListing(value, true)),
         ...values(["model", "sku", "upc"]).map((value) => () => lookupListing(value)),
       ];
       for (let index = 0; index < lookups.length; index += 8) {
@@ -2475,7 +2392,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const onlySerials = cells.length > 0 && cells.every((cell) => columns[cell.col] === "serial");
       if (onlySerials) askDelete();
       else askClear(false);
-    } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+    } else if ([...event.key].length === 1 && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       focusCell(active.row, active.col, true);
       const editor = body.querySelector<HTMLInputElement>("td.serial-active input");
