@@ -761,7 +761,8 @@ async function countAssignedSerial(record: StockRecord): Promise<void> {
       "SELECT stockflow_counted_item FROM inventory_units WHERE id = $1",
       [record.id],
     );
-    if (current[0]?.stockflow_counted_item) return;
+    const previous = current[0]?.stockflow_counted_item ?? null;
+    if (previous) return;
     const catalog = await stockflowCatalogOrEmpty();
     const match = matchStockflowListing(catalog, record);
     if (!match) return;

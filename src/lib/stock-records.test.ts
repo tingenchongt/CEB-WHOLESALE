@@ -355,6 +355,27 @@ describe("stock records", () => {
     assert.equal(linked.record.model, "MHFA4LL/A");
     assert.equal(await quantityOf("cards-neo"), 2);
 
+    await sql(
+      `INSERT INTO inventory_units (
+         id, product_id, serial_number, status, scanner, received_at, created_at, updated_at,
+         entered_model, entered_brand, entered_sku, entered_upc
+       ) VALUES ($1, NULL, $2, 'available', 'legacy', $3, $3, $3, $4, $5, $6, $7)`,
+      ["legacy-ipad", "STOCKFLOW-EXISTING-01", new Date().toISOString(), "MH5V4LL/A", "Apple", "5498340", "195950798968"],
+    );
+    const migration = await readFile("migrations/016_serial_stockflow_count.sql", "utf8");
+    await sql(migration.slice(migration.indexOf("UPDATE inventory_units")));
+    const existingEdit = await updateSerialUnit("legacy-ipad", { costUsd: "910.00" }, admin);
+    assert.ok("record" in existingEdit, "error" in existingEdit ? existingEdit.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
+    const rematched = await updateSerialUnit(saved.record.id, { model: "MHFA4LL/A" }, admin);
+    assert.ok("record" in rematched, "error" in rematched ? rematched.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+    assert.equal(await quantityOf("cards-neo"), 2);
+    const rematchedBack = await updateSerialUnit(saved.record.id, { model: "MH5V4LL/A" }, admin);
+    assert.ok("record" in rematchedBack, "error" in rematchedBack ? rematchedBack.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
     const cleared = await updateSerialUnit(saved.record.id, { model: "" }, admin);
     assert.ok("record" in cleared, "error" in cleared ? cleared.error : "");
     if (!("record" in cleared)) return;
@@ -370,6 +391,7 @@ describe("stock records", () => {
     const removed = await deleteSerialUnit(saved.record.id, admin);
     assert.ok(!("error" in removed));
     assert.equal(await quantityOf("cards-ipad"), 7);
+    await deleteSerialUnit("legacy-ipad", admin);
 
     setStockflowQueryForTests(undefined);
   });
