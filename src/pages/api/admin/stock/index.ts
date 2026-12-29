@@ -8,37 +8,41 @@ export const GET: APIRoute = async ({ cookies, locals, url }) => {
   const headers = privateNoStore();
   const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
-  if (url.searchParams.has("listings")) {
-    return new Response(JSON.stringify({ listings: await listListingLookups() }), { status: 200, headers });
+  try {
+    if (url.searchParams.has("listings")) {
+      return new Response(JSON.stringify({ listings: await listListingLookups() }), { status: 200, headers });
+    }
+    const lookup = (url.searchParams.get("lookup") ?? "").trim();
+    if (lookup) {
+      const result = await lookupListing(lookup);
+      if ("error" in result) return new Response(JSON.stringify(result), { status: 400, headers });
+      return new Response(JSON.stringify(result), { status: 200, headers });
+    }
+    const exactSerial = (url.searchParams.get("exactSerial") ?? "").trim();
+    if (exactSerial) {
+      const match = await findSerialUnit(exactSerial);
+      return new Response(JSON.stringify({
+        exists: Boolean(match),
+        id: match?.id ?? null,
+        serialNumber: match?.serialNumber ?? null,
+      }), { status: 200, headers });
+    }
+    const query = url.searchParams.get("q") ?? "";
+    const [grid, listings] = await Promise.all([
+      listSerialGrid({
+        q: query,
+        brand: url.searchParams.get("brand") ?? "",
+        status: url.searchParams.get("status") ?? "",
+        sort: url.searchParams.get("sort") ?? "date",
+        dir: url.searchParams.get("dir") ?? "desc",
+        page: Number(url.searchParams.get("page") ?? "1"),
+      }),
+      query.trim().length >= 2 ? searchListings(query) : Promise.resolve([]),
+    ]);
+    return new Response(JSON.stringify({ ...grid, listings }), { status: 200, headers });
+  } catch {
+    return new Response(JSON.stringify({ error: "The serial list could not be loaded." }), { status: 500, headers });
   }
-  const lookup = (url.searchParams.get("lookup") ?? "").trim();
-  if (lookup) {
-    const result = await lookupListing(lookup);
-    if ("error" in result) return new Response(JSON.stringify(result), { status: 400, headers });
-    return new Response(JSON.stringify(result), { status: 200, headers });
-  }
-  const exactSerial = (url.searchParams.get("exactSerial") ?? "").trim();
-  if (exactSerial) {
-    const match = await findSerialUnit(exactSerial);
-    return new Response(JSON.stringify({
-      exists: Boolean(match),
-      id: match?.id ?? null,
-      serialNumber: match?.serialNumber ?? null,
-    }), { status: 200, headers });
-  }
-  const query = url.searchParams.get("q") ?? "";
-  const [grid, listings] = await Promise.all([
-    listSerialGrid({
-      q: query,
-      brand: url.searchParams.get("brand") ?? "",
-      status: url.searchParams.get("status") ?? "",
-      sort: url.searchParams.get("sort") ?? "date",
-      dir: url.searchParams.get("dir") ?? "desc",
-      page: Number(url.searchParams.get("page") ?? "1"),
-    }),
-    query.trim().length >= 2 ? searchListings(query) : Promise.resolve([]),
-  ]);
-  return new Response(JSON.stringify({ ...grid, listings }), { status: 200, headers });
 };
 
 export const POST: APIRoute = async ({ request, cookies, locals }) => {

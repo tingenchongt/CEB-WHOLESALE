@@ -171,8 +171,15 @@ describe("stock records", () => {
     assert.equal(linked.record.productId, "ceb-1316");
     assert.equal(linked.record.sku, "6523167");
 
-    const kept = await updateSerialUnit(saved.record.id, { model: "", brand: "", sku: "", upc: "" }, admin);
-    assert.ok(!("error" in kept) && kept.record.productId === "ceb-1316");
+    const kept = await updateSerialUnit(saved.record.id, { model: "", brand: "", sku: "", upc: "", costUsd: "" }, admin);
+    assert.ok(!("error" in kept), "error" in kept ? kept.error : "");
+    if ("error" in kept) return;
+    assert.equal(kept.record.productId, null);
+    assert.equal(kept.record.model, null);
+    assert.equal(kept.record.brand, null);
+    assert.equal(kept.record.sku, null);
+    assert.equal(kept.record.upc, null);
+    assert.equal(kept.record.costCents, null);
 
     await listAdminProducts();
     const removed = await deleteSerialUnit(saved.record.id, admin);
@@ -322,6 +329,23 @@ describe("stock records", () => {
     const grid = await listSerialGrid({ q: "STOCKFLOW-IPAD-01" });
     assert.equal(grid.rows[0]?.sku, "5498340");
 
+    const quantityOf = async (id: string) => {
+      const rows = await sql<{ quantity: string | null }>(
+        "SELECT item->>'quantity' AS quantity FROM workspace_catalog_items WHERE id = $1",
+        [id],
+      );
+      return Number(rows[0]?.quantity);
+    };
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
+    const edited = await updateSerialUnit(saved.record.id, { status: "reserved", costUsd: "899.00" }, admin);
+    assert.ok("record" in edited, "error" in edited ? edited.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
+    const sold = await updateUnitStatus(saved.record.id, { status: "sold" }, admin);
+    assert.ok(!("error" in sold));
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
     const mapped = await lookupListing("6615873");
     assert.ok("match" in mapped && mapped.match?.id === "ceb-042");
     const linked = await receiveUnit({ sku: "6615873", serialNumber: "STOCKFLOW-NEO-01" }, admin);
@@ -329,7 +353,71 @@ describe("stock records", () => {
     if (!("record" in linked)) return;
     assert.equal(linked.record.productId, "ceb-042");
     assert.equal(linked.record.model, "MHFA4LL/A");
+    assert.equal(await quantityOf("cards-neo"), 2);
+
+    await sql(
+      `INSERT INTO inventory_units (
+         id, product_id, serial_number, status, scanner, received_at, created_at, updated_at,
+         entered_model, entered_brand, entered_sku, entered_upc
+       ) VALUES ($1, NULL, $2, 'available', 'legacy', $3, $3, $3, $4, $5, $6, $7)`,
+      ["legacy-ipad", "STOCKFLOW-EXISTING-01", new Date().toISOString(), "MH5V4LL/A", "Apple", "5498340", "195950798968"],
+    );
+    const migration = await readFile("migrations/016_serial_stockflow_count.sql", "utf8");
+    await sql(migration.slice(migration.indexOf("UPDATE inventory_units")));
+    const existingEdit = await updateSerialUnit("legacy-ipad", { costUsd: "910.00" }, admin);
+    assert.ok("record" in existingEdit, "error" in existingEdit ? existingEdit.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
+    const rematched = await updateSerialUnit(saved.record.id, { model: "MHFA4LL/A" }, admin);
+    assert.ok("record" in rematched, "error" in rematched ? rematched.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+    assert.equal(await quantityOf("cards-neo"), 2);
+    const rematchedBack = await updateSerialUnit(saved.record.id, { model: "MH5V4LL/A" }, admin);
+    assert.ok("record" in rematchedBack, "error" in rematchedBack ? rematchedBack.error : "");
+    assert.equal(await quantityOf("cards-ipad"), 7);
+
+    const cleared = await updateSerialUnit(saved.record.id, { model: "" }, admin);
+    assert.ok("record" in cleared, "error" in cleared ? cleared.error : "");
+    if (!("record" in cleared)) return;
+    assert.equal(cleared.record.productId, null);
+    assert.equal(cleared.record.model, null);
+    assert.equal(cleared.record.brand, null);
+    assert.equal(cleared.record.sku, null);
+    assert.equal(cleared.record.upc, null);
+    const reloaded = await listSerialGrid({ q: "STOCKFLOW-IPAD-01" });
+    assert.equal(reloaded.rows[0]?.model, null);
+    assert.equal(reloaded.rows[0]?.sku, null);
+
+    const removed = await deleteSerialUnit(saved.record.id, admin);
+    assert.ok(!("error" in removed));
+    assert.equal(await quantityOf("cards-ipad"), 7);
+    await deleteSerialUnit("legacy-ipad", admin);
 
     setStockflowQueryForTests(undefined);
+  });
+
+  it("falls back to website listings when the StockFlow link is missing or unusable", async () => {
+    const previous = process.env.STOCKFLOW_DATABASE_URL;
+    process.env.STOCKFLOW_DATABASE_URL = "not-a-postgres-url";
+    setStockflowQueryForTests(undefined);
+    const byModel = await lookupListing("ANV16-I31-70WA");
+    assert.ok("match" in byModel && byModel.match, "error" in byModel ? byModel.error : "website model missed");
+    if (!("match" in byModel) || !byModel.match) return;
+    assert.equal(byModel.match.brand, "Acer");
+    const grid = await listSerialGrid({ q: "00PS5TEST02" });
+    assert.equal(grid.rows[0]?.serialNumber, "00PS5TEST02");
+    if (previous === undefined) delete process.env.STOCKFLOW_DATABASE_URL;
+    else process.env.STOCKFLOW_DATABASE_URL = previous;
+  });
+
+  it("saves a new serial and fills brand, SKU, and UPC when the model matches", async () => {
+    const saved = await receiveUnit({ model: "1000031652", serialNumber: "NEW-SERIAL-01" }, admin);
+    assert.ok("record" in saved, "error" in saved ? saved.error : "");
+    if (!("record" in saved)) return;
+    assert.equal(saved.record.serialNumber, "NEW-SERIAL-01");
+    assert.equal(saved.record.productId, "ceb-1316");
+    assert.equal(saved.record.brand, "Sony");
+    assert.equal(saved.record.sku, "6523167");
+    await deleteSerialUnit(saved.record.id, admin);
   });
 });

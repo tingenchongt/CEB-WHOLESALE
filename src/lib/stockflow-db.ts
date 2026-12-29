@@ -8,6 +8,17 @@ function stockflowDatabaseUrl(): string {
   return process.env.STOCKFLOW_DATABASE_URL?.trim() ?? "";
 }
 
+/** A usable StockFlow link is a postgres URL with a host. Placeholders and typos stay unused. */
+export function stockflowUrlUsable(value = stockflowDatabaseUrl()): boolean {
+  if (!value || /\[YOUR-PASSWORD\]/i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return (url.protocol === "postgres:" || url.protocol === "postgresql:") && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function poolConfig(connectionString: string): pg.PoolConfig {
   const config: pg.PoolConfig = { connectionString, max: 5 };
   try {
@@ -32,12 +43,12 @@ export function setStockflowQueryForTests(query: Query | undefined): void {
 }
 
 export function stockflowCatalogEnabled(): boolean {
-  return Boolean(testQuery) || stockflowDatabaseUrl() !== "";
+  return Boolean(testQuery) || stockflowUrlUsable();
 }
 
 export const stockflowSql: Query = async (text, params = []) => {
   if (testQuery) return testQuery(text, params);
-  if (stockflowDatabaseUrl() === "") {
+  if (!stockflowUrlUsable()) {
     throw new Error("STOCKFLOW_DATABASE_URL is not set.");
   }
   const result = await getPool().query(text, params);
