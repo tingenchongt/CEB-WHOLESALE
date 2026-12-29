@@ -35,9 +35,8 @@ export const GET: APIRoute = async ({ cookies, locals, url }) => {
         brand: url.searchParams.get("brand") ?? "",
         scanner: url.searchParams.get("scanner") ?? "",
         status: url.searchParams.get("status") ?? "",
-        sort: url.searchParams.get("sort") ?? "date",
-        dir: url.searchParams.get("dir") ?? "desc",
-        page: Number(url.searchParams.get("page") ?? "1"),
+        sort: url.searchParams.get("sort") ?? "entry",
+        dir: url.searchParams.get("dir") ?? "asc",
       }),
       query.trim().length >= 2 ? searchListings(query) : Promise.resolve([]),
     ]);
