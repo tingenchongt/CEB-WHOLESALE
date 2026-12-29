@@ -31,7 +31,7 @@ export function keepRowOrder<S extends { id: string }, D>(
   return next;
 }
 
-/** Lays out a newly chosen sort, filter, or page in the server's order, with any unsaved rows below. */
+/** Lays out a newly chosen sort or filter in the server's order, with any unsaved rows below. */
 export function resetRowOrder<S, D>(current: Array<OrderSlot<S, D>>, saved: S[], keep: (draft: D) => boolean): Array<OrderSlot<S, D>> {
   return [
     ...saved.map((row): OrderSlot<S, D> => ({ kind: "saved", row })),
