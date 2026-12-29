@@ -3,7 +3,7 @@ import { privateNoStore, readSession } from "./lib/auth";
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const path = new URL(context.request.url).pathname;
-  if (path.startsWith("/api/admin/login")) return next();
+  if (path.startsWith("/api/admin/login") || path.startsWith("/api/admin/register")) return next();
   const adminPage = path.startsWith("/admin/");
   const adminApi = path.startsWith("/api/admin/");
   if (!adminPage && !adminApi) return next();

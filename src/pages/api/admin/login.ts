@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
 export const prerender = false;
 
-import { authenticate, clientIp, privateNoStore, randomToken, readCsrfCookie, setCsrfCookie, tokensMatch, writeSessionCookie } from "../../../lib/auth";
+import { authenticate, clientIp, invitedPasswordPending, privateNoStore, randomToken, readCsrfCookie, setCsrfCookie, tokensMatch, writeSessionCookie } from "../../../lib/auth";
+import { readLoginClient } from "../../../lib/login-context";
 
 export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   const headers = privateNoStore();
-  let body: { email?: unknown; password?: unknown; csrf?: unknown };
+  let body: { email?: unknown; password?: unknown; csrf?: unknown; check?: unknown };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -18,9 +19,20 @@ export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
   }
   const email = typeof body.email === "string" ? body.email : "";
   const password = typeof body.password === "string" ? body.password : "";
-  const result = await authenticate(email, password, clientIp(request, clientAddress));
+  const ip = clientIp(request, clientAddress);
+  if (body.check === true) {
+    const pending = await invitedPasswordPending(email, ip);
+    if (pending === "blocked") {
+      return new Response(JSON.stringify({ error: "Too many attempts. Try again later." }), { status: 429, headers });
+    }
+    return new Response(JSON.stringify({ register: pending === "register" }), { status: 200, headers });
+  }
+  const result = await authenticate(email, password, ip, readLoginClient(request, ip));
   if (result.status === "blocked") {
     return new Response(JSON.stringify({ error: "Too many attempts. Try again later." }), { status: 429, headers });
+  }
+  if (result.status === "register") {
+    return new Response(JSON.stringify({ register: true, error: "Create a password for this invited account." }), { status: 409, headers });
   }
   if (result.status !== "ok") {
     return new Response(JSON.stringify({ error: "Invalid email or password." }), { status: 401, headers });

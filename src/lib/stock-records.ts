@@ -605,7 +605,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
       AND ($2::text IS NULL OR COALESCE(p.brand, u.entered_brand) = $2)
       AND ($3::text IS NULL OR u.status = $3)
       AND ($4::text IS NULL OR u.scanner = $4)`;
-  const [totals, rows, views, users] = await Promise.all([
+  const [totals, rows, views, users, accounts] = await Promise.all([
     sql<{ total: number | string; cost_cents: number | string | null }>(
       `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
        FROM inventory_units u
@@ -636,6 +636,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
        GROUP BY scanner
        ORDER BY scanner`,
     ),
+    sql<{ email: string }>("SELECT email FROM admins WHERE role = 'admin'"),
   ]);
   const matched = await persistLateStockflowMatches(rows.map(stockRecord));
   const linked = matched.some((row, index) => row.brand !== stockRecord(rows[index]!).brand || row.productId !== rows[index]!.product_id);
@@ -654,8 +655,23 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     total: Number(totals[0]?.total ?? 0),
     costCents: Number(totals[0]?.cost_cents ?? 0),
     views: nextViews.map((row) => ({ brand: row.brand, count: Number(row.count) })),
-    users: users.map((row) => ({ scanner: row.scanner, count: Number(row.count) })),
+    users: mergeSerialUsers(users, accounts),
   };
+}
+
+function mergeSerialUsers(
+  scanners: Array<{ scanner: string; count: number | string }>,
+  accounts: Array<{ email: string }>,
+): Array<{ scanner: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const row of scanners) counts.set(row.scanner, Number(row.count));
+  for (const row of accounts) {
+    const scanner = row.email.split("@")[0] || row.email;
+    if (scanner && !counts.has(scanner)) counts.set(scanner, 0);
+  }
+  return [...counts.entries()]
+    .sort((left, right) => left[0].localeCompare(right[0]))
+    .map(([scanner, count]) => ({ scanner, count }));
 }
 
 /** Every listing a serial can be matched to, so the grid can fill a row without waiting for a request. */

@@ -37,6 +37,35 @@ const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
         <button type="submit">Change password</button>
       </form>
     </section>
+    <section class="acct-card acct-wide">
+      <h2>Users</h2>
+      <p class="acct-help">Add an email to invite another admin. They set their own password the first time they sign in. Login device and approximate location are visible only here.</p>
+      <form id="acct-invite">
+        <label>Email<input name="email" type="email" autocomplete="off" required /></label>
+        <button type="submit">Add access</button>
+      </form>
+      <div class="acct-table-wrap">
+        <table id="acct-users">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Last login</th>
+              <th>Device</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="6">Loading users…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="acct-logins" hidden>
+        <h3>Recent logins</h3>
+        <ul id="acct-login-list"></ul>
+      </div>
+    </section>
   </AdminShell>
 </Base>
 <script>
@@ -47,6 +76,82 @@ const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
     notice.hidden = false;
     notice.textContent = message;
     notice.dataset.tone = bad ? "bad" : "ok";
+  };
+  const formatWhen = (value: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  };
+  type LoginRow = { at: string; device: string; location: string };
+  type UserRow = {
+    id: string;
+    email: string;
+    name: string;
+    status: "invited" | "active";
+    lastLogin: LoginRow | null;
+    logins: LoginRow[];
+  };
+  const usersBody = document.querySelector("#acct-users tbody");
+  const loginBox = document.querySelector<HTMLElement>("#acct-logins");
+  const loginList = document.querySelector<HTMLElement>("#acct-login-list");
+  const renderUsers = (users: UserRow[]) => {
+    if (!usersBody) return;
+    usersBody.replaceChildren();
+    if (!users.length) {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td colspan="6">No admin accounts yet.</td>`;
+      usersBody.append(row);
+      return;
+    }
+    for (const user of users) {
+      const row = document.createElement("tr");
+      row.tabIndex = 0;
+      row.dataset.user = user.id;
+      const last = user.lastLogin;
+      row.innerHTML = `
+        <td></td><td></td><td></td><td></td><td></td><td></td>
+      `;
+      const cells = row.querySelectorAll("td");
+      cells[0]!.textContent = user.name;
+      cells[1]!.textContent = user.email;
+      cells[2]!.textContent = user.status === "invited" ? "Invited" : "Active";
+      cells[3]!.textContent = last ? formatWhen(last.at) : "—";
+      cells[4]!.textContent = last?.device || "—";
+      cells[5]!.textContent = last?.location || "—";
+      const showLogins = () => {
+        if (!loginBox || !loginList) return;
+        loginList.replaceChildren();
+        if (!user.logins.length) {
+          const item = document.createElement("li");
+          item.textContent = user.status === "invited" ? `${user.email} has not signed in yet.` : `${user.email} has no recorded logins yet.`;
+          loginList.append(item);
+        } else {
+          for (const login of user.logins) {
+            const item = document.createElement("li");
+            item.textContent = `${formatWhen(login.at)} · ${login.device} · ${login.location}`;
+            loginList.append(item);
+          }
+        }
+        loginBox.hidden = false;
+      };
+      row.addEventListener("click", showLogins);
+      row.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          showLogins();
+        }
+      });
+      usersBody.append(row);
+    }
+  };
+  const loadUsers = async () => {
+    const response = await fetch("/api/admin/account/users/", { credentials: "same-origin", headers: { Accept: "application/json" } });
+    const body = await response.json() as { users?: UserRow[]; error?: string };
+    if (!response.ok) {
+      show(body.error || "The users list could not be loaded.", true);
+      return;
+    }
+    renderUsers(body.users ?? []);
   };
   document.querySelector("#acct-profile")?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -90,6 +195,27 @@ const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
     if (response.ok) form.reset();
     if (button) button.disabled = false;
   });
+  document.querySelector("#acct-invite")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    const button = form.querySelector("button");
+    if (button) button.disabled = true;
+    const response = await fetch("/api/admin/account/users/", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ csrf, email: data.get("email") }),
+    });
+    const body = await response.json() as { error?: string; users?: UserRow[]; email?: string };
+    show(response.ok ? `Invited ${body.email}. They can set a password at /admin-login.` : (body.error || "The invite could not be saved."), !response.ok);
+    if (response.ok) {
+      form.reset();
+      renderUsers(body.users ?? []);
+    }
+    if (button) button.disabled = false;
+  });
+  void loadUsers();
 </script>
 <style>
   .acct-kicker { margin: 0; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -98,7 +224,10 @@ const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
   #acct-notice[data-tone="ok"] { color: #1f6b3a; }
   #acct-notice[data-tone="bad"] { color: #8a2b2b; }
   .acct-card { max-width: 520px; margin-bottom: 16px; padding: 18px; border: 1px solid #d9ddd6; border-radius: 16px; background: #fff; }
+  .acct-card.acct-wide { max-width: 960px; }
   .acct-card h2 { margin: 0 0 12px; font-size: 18px; }
+  .acct-card h3 { margin: 16px 0 8px; font-size: 15px; }
+  .acct-help { margin: 0 0 12px; color: #627071; font-size: 14px; line-height: 1.45; }
   .acct-card form { display: grid; gap: 12px; }
   .acct-card label { display: grid; gap: 4px; color: #627071; font-size: 12px; font-weight: 700; }
   .acct-card input { height: 40px; padding: 0 10px; border: 1px solid #d5d9d3; border-radius: 8px; font: 15px/1.3 Manrope, Inter, sans-serif; }
@@ -106,4 +235,11 @@ const roleLabel = admin.role === "admin" ? "Admin" : admin.role;
   .acct-card small { font-weight: 500; }
   .acct-card button { justify-self: start; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #0171e2; color: #fff; font: 600 14px/1 Manrope, Inter, sans-serif; cursor: pointer; }
   .acct-card button:disabled { opacity: 0.7; }
+  .acct-table-wrap { overflow: auto; margin-top: 16px; }
+  #acct-users { width: 100%; border-collapse: collapse; }
+  #acct-users th, #acct-users td { padding: 8px 10px; border-bottom: 1px solid #e4e8e2; text-align: left; font-size: 13px; }
+  #acct-users th { color: #627071; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+  #acct-users tbody tr { cursor: pointer; }
+  #acct-users tbody tr:hover, #acct-users tbody tr:focus { background: #f4f8fd; }
+  #acct-login-list { margin: 0; padding-left: 18px; color: #182426; font-size: 13px; line-height: 1.5; }
 </style>
