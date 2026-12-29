@@ -551,20 +551,28 @@ function dollarsToCents(value: unknown): number | null | { error: string } {
 export type SerialGridQuery = {
   q?: string;
   brand?: string;
+  scanner?: string;
   status?: string;
   sort?: string;
   dir?: string;
   page?: number;
 };
 
-export async function findSerialUnit(serialNumber: string): Promise<{ id: string; serialNumber: string } | null> {
+export async function findSerialUnit(serialNumber: string): Promise<{ id: string; serialNumber: string; scanner: string | null } | null> {
   const serial = serialNumber.trim();
   if (!serial) return null;
-  const rows = await sql<{ id: string; serial_number: string }>(
-    "SELECT id, serial_number FROM inventory_units WHERE serial_key = upper(trim($1))",
+  const rows = await sql<{ id: string; serial_number: string; scanner: string | null }>(
+    "SELECT id, serial_number, scanner FROM inventory_units WHERE serial_key = upper(trim($1))",
     [serial],
   );
-  return rows[0] ? { id: rows[0].id, serialNumber: rows[0].serial_number } : null;
+  return rows[0] ? { id: rows[0].id, serialNumber: rows[0].serial_number, scanner: rows[0].scanner } : null;
+}
+
+/** Adds who recorded the existing serial to a duplicate refusal. */
+export async function withDuplicateOwner(result: { error: string }, serialNumber: unknown): Promise<{ error: string; duplicate?: { id: string; scanner: string | null } }> {
+  if (!/already recorded/i.test(result.error) || typeof serialNumber !== "string") return result;
+  const match = await findSerialUnit(serialNumber).catch(() => null);
+  return match ? { ...result, duplicate: { id: match.id, scanner: match.scanner } } : result;
 }
 
 export async function listSerialGrid(query: SerialGridQuery): Promise<{
@@ -574,6 +582,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   page: number;
   pageSize: number;
   views: Array<{ brand: string; count: number }>;
+  users: Array<{ scanner: string; count: number }>;
 }> {
   const pageSize = 100;
   const page = Math.max(1, Number(query.page) || 1);
@@ -581,6 +590,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
   const brand = (query.brand ?? "").trim() || null;
   const status = (query.status ?? "").trim() || null;
+  const scanner = (query.scanner ?? "").trim() || null;
   const sortKey = GRID_SORT[query.sort ?? ""] ? (query.sort as string) : "date";
   const direction = query.dir === "asc" ? "ASC" : "DESC";
   const where = `WHERE ($1::text IS NULL
@@ -595,14 +605,15 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
         OR COALESCE(u.supplier_reference, '') ILIKE $1
         OR COALESCE(u.status, '') ILIKE $1)
       AND ($2::text IS NULL OR COALESCE(p.brand, u.entered_brand) = $2)
-      AND ($3::text IS NULL OR u.status = $3)`;
-  const [totals, rows, views] = await Promise.all([
+      AND ($3::text IS NULL OR u.status = $3)
+      AND ($4::text IS NULL OR u.scanner = $4)`;
+  const [totals, rows, views, users] = await Promise.all([
     sql<{ total: number | string; cost_cents: number | string | null }>(
       `SELECT COUNT(*) AS total, COALESCE(SUM(u.cost_cents), 0) AS cost_cents
        FROM inventory_units u
        LEFT JOIN products p ON p.id = u.product_id
        ${where}`,
-      [like, brand, status],
+      [like, brand, status, scanner],
     ),
     sql<StockRow>(
       `SELECT ${STOCK_COLUMNS}
@@ -610,8 +621,8 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
        LEFT JOIN products p ON p.id = u.product_id
        ${where}
        ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
-       LIMIT $4 OFFSET $5`,
-      [like, brand, status, pageSize, (page - 1) * pageSize],
+       LIMIT $5 OFFSET $6`,
+      [like, brand, status, scanner, pageSize, (page - 1) * pageSize],
     ),
     sql<{ brand: string; count: number | string }>(
       `SELECT COALESCE(p.brand, u.entered_brand) AS brand, COUNT(*) AS count
@@ -620,6 +631,13 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
        WHERE COALESCE(p.brand, u.entered_brand) IS NOT NULL
        GROUP BY 1
        ORDER BY 1`,
+    ),
+    sql<{ scanner: string; count: number | string }>(
+      `SELECT scanner, COUNT(*) AS count
+       FROM inventory_units
+       WHERE scanner IS NOT NULL AND scanner <> ''
+       GROUP BY scanner
+       ORDER BY scanner`,
     ),
   ]);
   const matched = await persistLateStockflowMatches(rows.map(stockRecord));
@@ -641,6 +659,7 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     page,
     pageSize,
     views: nextViews.map((row) => ({ brand: row.brand, count: Number(row.count) })),
+    users: users.map((row) => ({ scanner: row.scanner, count: Number(row.count) })),
   };
 }
 
