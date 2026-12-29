@@ -124,6 +124,24 @@ export async function lookupStockflowCatalog(query: string): Promise<{ error: st
   return { match };
 }
 
+/** Add one to the published StockFlow catalog count for this product. */
+export async function incrementStockflowQuantity(itemId: string): Promise<boolean> {
+  if (!stockflowCatalogEnabled() || !itemId.trim()) return false;
+  const rows = await stockflowSql<{ id: string }>(
+    `UPDATE workspace_catalog_items
+        SET item = jsonb_set(
+          item,
+          '{quantity}',
+          to_jsonb(COALESCE(NULLIF(item->>'quantity', '')::integer, 0) + 1)
+        )
+      WHERE id = $1
+        AND edition_id IN (SELECT id FROM workspace_catalog_editions WHERE published)
+      RETURNING id`,
+    [itemId],
+  );
+  return Boolean(rows[0]);
+}
+
 export function matchStockflowListing(
   catalog: StockflowListing[],
   input: { model?: string | null; sku?: string | null; upc?: string | null },

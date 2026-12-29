@@ -4,6 +4,7 @@ import { sql, withTransaction } from "./db.ts";
 import { AMBIGUOUS_LISTING, pickListing } from "./listing-match.ts";
 import {
   getStockflowListing,
+  incrementStockflowQuantity,
   listStockflowCatalog,
   lookupStockflowCatalog,
   matchStockflowListing,
@@ -149,9 +150,19 @@ async function websiteProductIdFor(listing: { sku: string | null; upc: string | 
   return websiteProductIdFromRows(listing, await websiteProducts());
 }
 
+async function stockflowCatalogOrEmpty(): Promise<StockflowListing[]> {
+  if (!stockflowCatalogEnabled()) return [];
+  try {
+    return await listStockflowCatalog();
+  } catch {
+    return [];
+  }
+}
+
 async function enrichStockRecords(records: StockRecord[]): Promise<StockRecord[]> {
   if (!stockflowCatalogEnabled() || records.length === 0) return records;
-  const catalog = await listStockflowCatalog();
+  const catalog = await stockflowCatalogOrEmpty();
+  if (catalog.length === 0) return records;
   return records.map((record) => {
     if (record.productId) return record;
     const match = matchStockflowListing(catalog, record);
@@ -224,27 +235,31 @@ export async function searchListings(query: string): Promise<ListingMatch[]> {
   const needle = query.trim();
   if (needle.length < 2) return [];
   if (stockflowCatalogEnabled()) {
-    const listings = await searchStockflowCatalog(needle);
-    const [counts, website] = await Promise.all([recordedCounts(), websiteProducts()]);
-    return listings.map((listing) => {
-      const websiteId = websiteProductIdFromRows(listing, website);
-      const recorded = websiteId ? counts.get(websiteId) : undefined;
-      return {
-        id: websiteId ?? listing.id,
-        name: listing.name,
-        brand: listing.brand,
-        category: listing.category,
-        model: listing.model,
-        sku: listing.sku,
-        upc: listing.upc,
-        item: null,
-        image: "",
-        stockQty: listing.quantity,
-        visibility: "visible" as const,
-        recordedUnits: recorded?.recorded ?? 0,
-        availableUnits: recorded?.available ?? 0,
-      };
-    });
+    try {
+      const listings = await searchStockflowCatalog(needle);
+      const [counts, website] = await Promise.all([recordedCounts(), websiteProducts()]);
+      return listings.map((listing) => {
+        const websiteId = websiteProductIdFromRows(listing, website);
+        const recorded = websiteId ? counts.get(websiteId) : undefined;
+        return {
+          id: websiteId ?? listing.id,
+          name: listing.name,
+          brand: listing.brand,
+          category: listing.category,
+          model: listing.model,
+          sku: listing.sku,
+          upc: listing.upc,
+          item: null,
+          image: "",
+          stockQty: listing.quantity,
+          visibility: "visible" as const,
+          recordedUnits: recorded?.recorded ?? 0,
+          availableUnits: recorded?.available ?? 0,
+        };
+      });
+    } catch {
+      // Fall through to website listings when StockFlow cannot be reached.
+    }
   }
   const like = `%${needle.replace(/[%_]/g, "")}%`;
   const rows = await sql<{
@@ -545,11 +560,17 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
 /** Every listing a serial can be matched to, so the grid can fill a row without waiting for a request. */
 export async function listListingLookups(): Promise<Array<ListingLookup & { visibility: string }>> {
   if (stockflowCatalogEnabled()) {
-    const [listings, website] = await Promise.all([listStockflowCatalog(), websiteProducts()]);
-    return listings.map((listing) => ({
-      ...lookupFromStockflow(listing, websiteProductIdFromRows(listing, website)),
-      visibility: listing.visibility,
-    }));
+    try {
+      const [listings, website] = await Promise.all([listStockflowCatalog(), websiteProducts()]);
+      if (listings.length) {
+        return listings.map((listing) => ({
+          ...lookupFromStockflow(listing, websiteProductIdFromRows(listing, website)),
+          visibility: listing.visibility,
+        }));
+      }
+    } catch {
+      // Use website listings when StockFlow cannot be reached.
+    }
   }
   // The cost rule matches listingCostCents: the last recorded cost, otherwise the one source price.
   const rows = await sql<{
@@ -617,10 +638,14 @@ export async function lookupListing(query: string): Promise<{ error: string } | 
   const needle = query.trim();
   if (!needle) return { match: null };
   if (stockflowCatalogEnabled()) {
-    const found = await lookupStockflowCatalog(needle);
-    if ("error" in found) return found;
-    if (found.match) {
-      return { match: lookupFromStockflow(found.match, await websiteProductIdFor(found.match)) };
+    try {
+      const found = await lookupStockflowCatalog(needle);
+      if ("error" in found) return found;
+      if (found.match) {
+        return { match: lookupFromStockflow(found.match, await websiteProductIdFor(found.match)) };
+      }
+    } catch {
+      // Fall through to website listings when StockFlow cannot be reached.
     }
   }
   const partIds = Object.entries(manufacturerParts)
@@ -677,8 +702,12 @@ async function resolveListingId(input: {
     const rows = await sql<{ id: string }>("SELECT id FROM products WHERE id = $1", [productId]);
     if (rows[0]) return { productId: rows[0].id, listing: null };
     if (stockflowCatalogEnabled()) {
-      const listing = await getStockflowListing(productId);
-      if (listing) return { productId: await websiteProductIdFor(listing), listing: lookupFromStockflow(listing, null) };
+      try {
+        const listing = await getStockflowListing(productId);
+        if (listing) return { productId: await websiteProductIdFor(listing), listing: lookupFromStockflow(listing, null) };
+      } catch {
+        return { error: "Listing not found." };
+      }
     }
     return { error: "Listing not found." };
   }
@@ -722,6 +751,45 @@ async function resolveListingId(input: {
     }
   }
   return { productId: null, listing: null };
+}
+
+/** Count a newly assigned serial once. Edits and re-saves keep the same count. */
+async function countAssignedSerial(record: StockRecord): Promise<void> {
+  if (!stockflowCatalogEnabled()) return;
+  try {
+    const current = await sql<{ stockflow_counted_item: string | null }>(
+      "SELECT stockflow_counted_item FROM inventory_units WHERE id = $1",
+      [record.id],
+    );
+    if (current[0]?.stockflow_counted_item) return;
+    const catalog = await stockflowCatalogOrEmpty();
+    const match = matchStockflowListing(catalog, record);
+    if (!match) return;
+    const claimed = await sql<{ id: string }>(
+      `UPDATE inventory_units
+          SET stockflow_counted_item = $2
+        WHERE id = $1 AND stockflow_counted_item IS NULL
+        RETURNING id`,
+      [record.id, match.id],
+    );
+    if (!claimed[0]) return;
+    try {
+      const updated = await incrementStockflowQuantity(match.id);
+      if (!updated) {
+        await sql(
+          "UPDATE inventory_units SET stockflow_counted_item = NULL WHERE id = $1 AND stockflow_counted_item = $2",
+          [record.id, match.id],
+        );
+      }
+    } catch {
+      await sql(
+        "UPDATE inventory_units SET stockflow_counted_item = NULL WHERE id = $1 AND stockflow_counted_item = $2",
+        [record.id, match.id],
+      ).catch(() => undefined);
+    }
+  } catch {
+    // The serial is already saved. A later save can count it if StockFlow was unreachable.
+  }
 }
 
 const NOT_ON_LISTING = "That does not match this device's product listing. To change the product, enter its model number.";
@@ -824,7 +892,9 @@ export async function receiveUnit(input: {
       ],
     );
     if (!rows[0]) return { error: "The unit was saved but could not be reloaded." };
-    return { record: stockRecord(rows[0]) };
+    const record = stockRecord(rows[0]);
+    await countAssignedSerial(record);
+    return { record };
   } catch (error) {
     const message = error instanceof Error ? error.message : "The unit could not be recorded.";
     if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };
@@ -866,7 +936,11 @@ export async function updateSerialUnit(unitId: string, input: {
     sku: input.sku === undefined ? current.sku : textOrNull(input.sku),
     upc: input.upc === undefined ? current.upc : textOrNull(input.upc),
   };
-  if (namesListing(input)) {
+  const clearingModel = input.model !== undefined && textOrNull(input.model) === null && textOrNull(input.productId) === null;
+  if (clearingModel) {
+    productId = null;
+    entered = NOTHING_ENTERED;
+  } else if (namesListing(input)) {
     const newModel = textOrNull(input.model);
     const changesModel = newModel !== null && newModel.toLowerCase() !== current.model?.toLowerCase();
     // A new model is a new product, so the old listing's SKU and UPC must not pull the row back to it.
@@ -904,7 +978,9 @@ export async function updateSerialUnit(unitId: string, input: {
   const scanner = input.scanner === undefined ? current.scanner : textOrNull(input.scanner);
   const scannedAt = input.scannedAt === undefined ? current.receivedAt : textOrNull(input.scannedAt);
   const notes = textOrNull(input.notes);
-  const cost = input.costUsd === undefined ? current.costCents : dollarsToCents(input.costUsd);
+  const cost = clearingModel && (input.costUsd === undefined || String(input.costUsd).trim() === "")
+    ? null
+    : input.costUsd === undefined ? current.costCents : dollarsToCents(input.costUsd);
   if (cost && typeof cost === "object") return cost;
   if ((supplierReference?.length ?? 0) > 120) return { error: "Vendor is too long." };
   if ((scanner?.length ?? 0) > 80) return { error: "Scanner name is too long." };
@@ -945,7 +1021,9 @@ export async function updateSerialUnit(unitId: string, input: {
       ],
     );
     if (!rows[0]) return { error: "Unit not found." };
-    return { record: stockRecord(rows[0]) };
+    const record = stockRecord(rows[0]);
+    await countAssignedSerial(record);
+    return { record };
   } catch (error) {
     const message = error instanceof Error ? error.message : "The unit could not be updated.";
     if (/unique|duplicate/i.test(message)) return { error: "That serial number is already recorded." };

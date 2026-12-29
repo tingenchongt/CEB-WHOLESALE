@@ -81,6 +81,7 @@ const CLEAR_FIELDS: Partial<Record<Column, string>> = {
 
 /** These can also be cleared while a device has no website listing. With one, they belong to the listing. */
 const ENTERED_FIELDS: Partial<Record<Column, string>> = { model: "model", brand: "brand", sku: "sku", upc: "upc" };
+const MATCH_FIELDS: readonly Column[] = ["model", "brand", "sku", "upc", "cost"];
 
 function text(value: string | null | undefined): string {
   return value == null ? "" : value;
@@ -538,7 +539,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     `${COLUMN_LABELS[column]} ${value} does not match this device's product listing, so it was not saved. To change the product, enter its model number.`
   );
 
-  const clearField = (row: SerialRow, column: Column) => CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column]);
+  const clearField = (row: SerialRow, column: Column) => (
+    column === "model" ? "model" : CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column])
+  );
 
   /** Tells the person why the other columns stayed empty, so a mistyped model is noticed. */
   const unlistedNote = (row: SerialRow, column: Column) => {
@@ -1239,18 +1242,22 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const clearSavedCells = async (id: string, columns: Column[]): Promise<{ error: string } | { record: SerialRow }> => {
     try {
-      // Only the cleared fields are sent, so the server keeps every other value on the row.
+      // Clearing Model # also drops the matched product details so they do not return on reload.
+      const cleared = columns.includes("model") ? [...new Set([...columns, ...MATCH_FIELDS])] : columns;
+      const body = Object.fromEntries(cleared.map((column) => [CLEAR_FIELDS[column] ?? ENTERED_FIELDS[column] ?? column, ""]));
       const response = await fetch(`/api/admin/stock/${encodeURIComponent(id)}/`, {
         method: "PATCH",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ csrf, ...Object.fromEntries(columns.map((column) => [CLEAR_FIELDS[column] ?? ENTERED_FIELDS[column], ""])) }),
+        body: JSON.stringify({ csrf, ...body }),
       });
       const payload = await response.json() as { error?: string; record?: SerialRow };
       if (!response.ok || !payload.record) return { error: payload.error ?? "The database did not accept the change." };
       const record = payload.record;
       const at = rowOf({ kind: "saved", id });
       if (at >= 0) view[at] = { kind: "saved", row: asSerialRow(record) };
-      if (columns.some((column) => hasStoredValue(record, column))) return { error: "The database kept the old value." };
+      if (cleared.some((column) => hasStoredValue(record, column)) || (columns.includes("model") && record.productId)) {
+        return { error: "The database kept the old value." };
+      }
       return { record };
     } catch {
       return { error: "The server could not be reached." };
@@ -1349,7 +1356,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           showNotice(`${COLUMN_LABELS[column]} on serial ${current.serialNumber} was not cleared. ${result.error}`, true);
           return "error";
         }
-        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
+        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${column === "model" ? " Brand, SKU, UPC, cost, and the product match were cleared too." : ""}${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
         refreshSummary();
         return "saved";
       }
@@ -2277,6 +2284,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
     const lines = ["Only these cells are cleared. The rows stay in the grid."];
+    if (targets.some((target) => target.column === "model")) {
+      lines.push("Clearing Model # also clears brand, SKU, UPC, cost, and the product match.");
+    }
     if (targets.some((target) => target.ref.kind === "saved" && target.column === "date")) {
       lines.push("Date/scan will show the date the row was added.");
     }
@@ -2359,7 +2369,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           for (const column of columns) {
             const key = fieldName(column);
             if (key) draft[key] = "";
-            if (column === "model") draft.partNumber = "";
+            if (column === "model") {
+              draft.partNumber = "";
+              draft.brand = "";
+              draft.sku = "";
+              draft.upc = "";
+              draft.costUsd = "";
+              draft.productId = "";
+            }
             if (LISTING_COLUMNS.includes(column)) draft.productId = "";
             cleared += 1;
           }
