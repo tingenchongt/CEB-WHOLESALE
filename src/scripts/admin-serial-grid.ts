@@ -262,27 +262,44 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   );
 
-  let audioUnlocked = false;
+  let soundWaiting = 0;
+  let resumeAskedAt = 0;
+
+  const playWaitingSound = () => {
+    if (audioContext?.state !== "running") return;
+    resumeAskedAt = 0;
+    if (!soundWaiting) return;
+    const recent = Date.now() - soundWaiting < 3000;
+    soundWaiting = 0;
+    if (recent) playDuplicateSound();
+  };
 
   const unlockAudio = () => {
     const AudioContextClass = audioContextClass();
     if (!AudioContextClass) return;
     try {
+      const stuck = audioContext && audioContext.state !== "running" && resumeAskedAt && Date.now() - resumeAskedAt > 1500;
+      if (stuck) {
+        void audioContext?.close().catch(() => undefined);
+        audioContext = null;
+      }
       if (!audioContext || audioContext.state === "closed") {
         audioContext = new AudioContextClass();
-        audioUnlocked = false;
+        audioContext.addEventListener("statechange", playWaitingSound);
+        resumeAskedAt = 0;
       }
       const context = audioContext;
-      if (context.state !== "running") void context.resume().catch(() => undefined);
-      if (audioUnlocked) return;
+      if (context.state === "running") {
+        resumeAskedAt = 0;
+        return;
+      }
+      resumeAskedAt ||= Date.now();
+      void context.resume().then(playWaitingSound, () => undefined);
       // Safari needs a sound started inside the user gesture before later beeps can play.
       const source = context.createBufferSource();
       source.buffer = context.createBuffer(1, 1, context.sampleRate || 22050);
       source.connect(context.destination);
-      source.onended = () => {
-        if (context.state === "running") audioUnlocked = true;
-        source.disconnect();
-      };
+      source.onended = () => source.disconnect();
       source.start(0);
     } catch {
       // Audio is optional; scanning must keep working without it.
@@ -293,6 +310,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     unlockAudio();
     const context = audioContext;
     if (!context || context.state === "closed") return;
+    if (context.state !== "running") {
+      // Safari drops tones started on a suspended context, so play once it is running.
+      soundWaiting = Date.now();
+      return;
+    }
     const start = () => {
       const now = context.currentTime + 0.01;
       const gain = context.createGain();
@@ -317,7 +339,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       });
     };
     try {
-      // The context clock stands still while suspended, so a beep queued now plays as soon as it resumes.
       start();
     } catch {
       // Audio is optional; scanning must keep working without it.
@@ -2826,7 +2847,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
   document.addEventListener("visibilitychange", refreshCatalog);
   window.addEventListener("focus", refreshCatalog);
-  const audioGestures = ["pointerdown", "keydown", "click", "touchend"] as const;
+  const audioGestures = ["pointerdown", "mousedown", "keydown", "keyup", "click", "touchend"] as const;
   for (const gesture of audioGestures) document.addEventListener(gesture, unlockAudio, true);
 
   void loadCatalog();
