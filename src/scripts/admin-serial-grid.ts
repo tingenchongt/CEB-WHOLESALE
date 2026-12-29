@@ -87,9 +87,9 @@ function text(value: string | null | undefined): string {
   return value == null ? "" : value;
 }
 
-/** UPC-A is 12 digits and EAN-13 is 13. Keep the value as a string so leading zeros stay. */
+/** StockFlow can store an 11-digit UPC. UPC-A is 12 digits and EAN-13 is 13. Keep the value as a string so leading zeros stay. */
 function isUpcValue(value: string): boolean {
-  return /^\d{12,13}$/.test(value.trim());
+  return /^\d{11,13}$/.test(value.trim());
 }
 
 function clearsMatchedProduct(column: Column): boolean {
@@ -615,7 +615,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const scanned = value.trim();
     if (!scanned) return null;
     if (column === "upc") {
-      if (!isUpcValue(scanned)) return `UPC is 12 or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
+      if (!isUpcValue(scanned)) return `UPC is 11, 12, or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
       return null;
     }
     if (column !== "serial") return null;
@@ -2016,7 +2016,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       else if (column !== "model" && item.row.productId) return { results: ["error"], problem: noListing(column, query) };
       else for (const entered of column === "model" ? ["model", "brand", "sku", "upc"] as const : [column]) {
         const value = pasted.get(entered);
-        if (entered === "upc" && value && !isUpcValue(value)) return { results: ["error"], problem: "UPC is 12 or 13 digits." };
+        if (entered === "upc" && value && !isUpcValue(value)) return { results: ["error"], problem: "UPC is 11, 12, or 13 digits." };
         if (value) body[entered] = value;
         if (column === "model" && item.row.productId && listingCost(item.row.productId) === item.row.costCents) body.costUsd ??= "";
       }
