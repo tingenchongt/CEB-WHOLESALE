@@ -3,6 +3,7 @@ import { duplicateSerialKeys, serialKey } from "../lib/serial-duplicates";
 import { copiedNotice, normalizeRange, parseTsv, pasteTargets, rangeSize, toTsv, type GridRange } from "../lib/serial-grid-clipboard";
 import { keepRowOrder, resetRowOrder } from "../lib/serial-grid-order";
 import { normalizeScan, stripPartIdentifier } from "../lib/serial-scan";
+import { createDuplicateAlert } from "./duplicate-alert";
 
 type SerialRow = {
   id: string;
@@ -240,7 +241,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
   const remoteCache = new Map<string, { at: number; exists: boolean; id: string | null }>();
   const inflightSerials = new Map<string, RowRef>();
-  let audioContext: AudioContext | null = null;
 
   const refOf = (item: ViewRow): RowRef => (
     item.kind === "saved" ? { kind: "saved", id: item.row.id } : { kind: "draft", draft: item.draft }
@@ -263,92 +263,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const isRejected = (item: ViewRow) => Boolean(duplicateMarker(item));
 
-  const audioContextClass = () => (
-    window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
-  );
-
-  let soundWaiting = 0;
-  let resumeAskedAt = 0;
-
-  const playWaitingSound = () => {
-    if (audioContext?.state !== "running") return;
-    resumeAskedAt = 0;
-    if (!soundWaiting) return;
-    const recent = Date.now() - soundWaiting < 3000;
-    soundWaiting = 0;
-    if (recent) playDuplicateSound();
-  };
-
-  const unlockAudio = () => {
-    const AudioContextClass = audioContextClass();
-    if (!AudioContextClass) return;
-    try {
-      const stuck = audioContext && audioContext.state !== "running" && resumeAskedAt && Date.now() - resumeAskedAt > 1500;
-      if (stuck) {
-        void audioContext?.close().catch(() => undefined);
-        audioContext = null;
-      }
-      if (!audioContext || audioContext.state === "closed") {
-        audioContext = new AudioContextClass();
-        audioContext.addEventListener("statechange", playWaitingSound);
-        resumeAskedAt = 0;
-      }
-      const context = audioContext;
-      if (context.state === "running") {
-        resumeAskedAt = 0;
-        return;
-      }
-      resumeAskedAt ||= Date.now();
-      void context.resume().then(playWaitingSound, () => undefined);
-      // Safari needs a sound started inside the user gesture before later beeps can play.
-      const source = context.createBufferSource();
-      source.buffer = context.createBuffer(1, 1, context.sampleRate || 22050);
-      source.connect(context.destination);
-      source.onended = () => source.disconnect();
-      source.start(0);
-    } catch {
-      // Audio is optional; scanning must keep working without it.
-    }
-  };
-
-  const playDuplicateSound = () => {
-    unlockAudio();
-    const context = audioContext;
-    if (!context || context.state === "closed") return;
-    if (context.state !== "running") {
-      // Safari drops tones started on a suspended context, so play once it is running.
-      soundWaiting = Date.now();
-      return;
-    }
-    const start = () => {
-      const now = context.currentTime + 0.01;
-      const gain = context.createGain();
-      gain.gain.value = 0.0001;
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.6, now + 0.015);
-      gain.gain.setValueAtTime(0.6, now + 0.55);
-      gain.gain.linearRampToValueAtTime(0.0001, now + 0.7);
-      gain.connect(context.destination);
-      const tones: Array<[number, number, number]> = [[920, 0, 0.16], [620, 0.18, 0.16], [310, 0.36, 0.34]];
-      tones.forEach(([frequency, offset, duration], index) => {
-        const oscillator = context.createOscillator();
-        oscillator.type = "square";
-        oscillator.frequency.setValueAtTime(frequency, now + offset);
-        oscillator.connect(gain);
-        oscillator.start(now + offset);
-        oscillator.stop(now + offset + duration);
-        oscillator.onended = () => {
-          oscillator.disconnect();
-          if (index === tones.length - 1) gain.disconnect();
-        };
-      });
-    };
-    try {
-      start();
-    } catch {
-      // Audio is optional; scanning must keep working without it.
-    }
-  };
+  const alertSound = createDuplicateAlert();
+  const unlockAudio = alertSound.unlock;
+  const playDuplicateSound = alertSound.play;
 
   /** Serials the database refused as duplicates. Their marker stays until a fresh lookup says they are free. */
   const refusedByServer = new Set<string>();
@@ -2931,7 +2848,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     document.removeEventListener("visibilitychange", refreshCatalog);
     window.removeEventListener("focus", refreshCatalog);
     for (const gesture of audioGestures) document.removeEventListener(gesture, unlockAudio, true);
-    void audioContext?.close();
+    alertSound.close();
     hideMenu();
   };
 }
