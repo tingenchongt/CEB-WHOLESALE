@@ -15,7 +15,7 @@ process.env.ADMIN_PASSWORD = password;
 const { sql } = await import("./db.ts");
 const { setStockflowQueryForTests } = await import("./stockflow-db.ts");
 const { listAdminProducts } = await import("./inventory.ts");
-const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateSerialUnit, updateUnitStatus } = await import("./stock-records.ts");
+const { deleteSerialUnit, findSerialUnit, listSerialGrid, listStockRecords, listUnitEvents, lookupListing, receiveUnit, searchListings, stockConnectionSummary, updateSerialUnit, updateUnitStatus, withDuplicateOwner } = await import("./stock-records.ts");
 
 const admin = { id: "admin-test", email: "admin@cebwholesale.test" };
 
@@ -708,6 +708,21 @@ describe("stock records", () => {
     assert.equal(saved.record.productId, "ceb-1316");
     assert.equal(saved.record.brand, "Sony");
     assert.equal(saved.record.sku, "6523167");
+    await deleteSerialUnit(saved.record.id, admin);
+  });
+
+  it("lists each user's serials and names who scanned a duplicate", async () => {
+    const other = { id: "other-test", email: "maria@cebwholesale.test" };
+    const saved = await receiveUnit({ serialNumber: "USERVIEW-01" }, other);
+    assert.ok(!("error" in saved));
+    if ("error" in saved) return;
+    const grid = await listSerialGrid({ scanner: "maria" });
+    assert.deepEqual(grid.rows.map((row) => row.serialNumber), ["USERVIEW-01"]);
+    assert.ok(grid.users.some((user) => user.scanner === "maria" && user.count === 1));
+    const duplicate = await receiveUnit({ serialNumber: "userview-01" }, admin);
+    assert.ok("error" in duplicate);
+    if (!("error" in duplicate)) return;
+    assert.equal((await withDuplicateOwner(duplicate, "userview-01")).duplicate?.scanner, "maria");
     await deleteSerialUnit(saved.record.id, admin);
   });
 });

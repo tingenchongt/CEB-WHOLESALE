@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { privateNoStore, readSession, tokensMatch } from "../../../../lib/auth";
-import { deleteSerialUnit, getStockRecord, listUnitEvents, updateSerialUnit } from "../../../../lib/stock-records";
+import { deleteSerialUnit, getStockRecord, listUnitEvents, updateSerialUnit, withDuplicateOwner } from "../../../../lib/stock-records";
 
 export const GET: APIRoute = async ({ cookies, locals, params }) => {
   const headers = privateNoStore();
@@ -20,7 +20,7 @@ export const PATCH: APIRoute = async ({ request, cookies, locals, params }) => {
   const admin = locals.admin ?? await readSession(cookies);
   if (!admin) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers });
   const id = params.id ?? "";
-  let body: { csrf?: unknown };
+  let body: { csrf?: unknown; serialNumber?: unknown };
   try {
     body = await request.json() as typeof body;
   } catch {
@@ -31,7 +31,8 @@ export const PATCH: APIRoute = async ({ request, cookies, locals, params }) => {
   }
   const result = await updateSerialUnit(id, body, admin);
   const status = "error" in result ? (result.error === "Unit not found." ? 404 : 400) : 200;
-  return new Response(JSON.stringify(result), { status, headers });
+  const payload = "error" in result ? await withDuplicateOwner(result, body.serialNumber) : result;
+  return new Response(JSON.stringify(payload), { status, headers });
 };
 
 export const DELETE: APIRoute = async ({ request, cookies, locals, params }) => {

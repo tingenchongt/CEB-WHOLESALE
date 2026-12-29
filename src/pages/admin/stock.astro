@@ -15,8 +15,10 @@ if (!admin) return Astro.redirect("/admin-login/");
     <section class="serial-app" data-serial-grid data-scanner={admin.email.split("@")[0]}>
       <aside class="serial-views">
         <p class="serial-kicker">Devices</p>
-        <button type="button" data-view="" aria-current="page">Grid view</button>
+        <button type="button" data-view="">Grid view</button>
         <div id="serial-view-list"></div>
+        <p class="serial-kicker serial-users-kicker">Users</p>
+        <div id="serial-user-list"></div>
       </aside>
       <div class="serial-main">
         <header class="serial-bar">
@@ -28,6 +30,7 @@ if (!admin) return Astro.redirect("/admin-login/");
             <span id="serial-selection" hidden></span>
             <button type="button" id="serial-clear" disabled>Clear cells</button>
             <button type="button" id="serial-delete" disabled>Delete rows</button>
+            <button type="button" id="serial-jump" title="Go to the empty cell after the last serial">Jump to empty</button>
             <button type="button" id="serial-add">New row</button>
           </div>
         </header>
@@ -132,6 +135,8 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-kicker { margin: 0 0 8px; color: #0171e2; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
   .serial-views { border-right: 1px solid #e4e8e2; padding-right: 12px; }
   .serial-views :global(button) { display: block; width: 100%; margin: 0 0 4px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: #182426; text-align: left; font: 14px/1.3 Manrope, Inter, sans-serif; cursor: pointer; }
+  .serial-users-kicker { margin-top: 20px; }
+  #serial-user-list :global(button) { overflow-wrap: anywhere; }
   .serial-views :global(button[aria-current="page"]) { background: #e8f2fc; color: #0171e2; font-weight: 700; }
   .serial-main h1 { margin: 0; font-size: 32px; font-weight: 500; letter-spacing: -0.04em; }
   .serial-bar, .serial-tools, .serial-foot, .serial-pager { display: flex; align-items: center; gap: 12px; }
@@ -244,6 +249,7 @@ if (!admin) return Astro.redirect("/admin-login/");
     .serial-views { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e4e8e2; padding: 0 0 10px; }
     .serial-views .serial-kicker { display: none; }
     #serial-view-list { display: flex; flex-wrap: nowrap; gap: 8px; }
+    .serial-users-kicker { margin-top: 0; }
     .serial-views :global(button) { width: auto; flex: 0 0 auto; margin: 0; white-space: nowrap; }
     .serial-main h1 { font-size: 26px; }
     .serial-tools label { flex: 1 1 140px; }

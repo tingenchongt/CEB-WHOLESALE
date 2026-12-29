@@ -59,7 +59,7 @@ const COLUMNS = ["serial", "status", "model", "upc", "brand", "cost", "date", "s
 type Column = (typeof COLUMNS)[number];
 const FIELDS = ["status", "model", "upc", "brand", "cost", "date", "scanner", "vendor", "sku"] as const;
 const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
-const EMPTY_ROWS = 28;
+const EMPTY_ROWS = 60;
 const LISTED_SERIALS = 10;
 const LISTING_COLUMNS: readonly Column[] = ["model", "brand", "sku", "upc"];
 const COLUMN_LABELS: Record<Column, string> = {
@@ -165,6 +165,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   if (!root) return () => {};
   const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? "";
   const viewList = root.querySelector<HTMLElement>("#serial-view-list");
+  const userList = root.querySelector<HTMLElement>("#serial-user-list");
   const search = root.querySelector<HTMLInputElement>("#serial-search");
   const status = root.querySelector<HTMLSelectElement>("#serial-status");
   const sort = root.querySelector<HTMLSelectElement>("#serial-sort");
@@ -184,9 +185,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
   const confirmOk = root.querySelector<HTMLButtonElement>("#serial-confirm-ok");
   const menu = root.querySelector<HTMLElement>("#serial-menu");
-  if (!viewList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !clearButton || !selectionLabel || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
+  if (!viewList || !userList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !clearButton || !selectionLabel || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
 
   let brand = "";
+  // Each account opens on its own scans so people scanning at the same time do not overlap.
+  let user = root.dataset.scanner ?? "";
   let page = 1;
   let pages = 1;
   let rows: SerialRow[] = [];
@@ -233,6 +236,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const savedDrafts = new WeakMap<Draft, string>();
   const pendingSerials = new Map<string, string>();
   const remoteTaken = new Map<string, string>();
+  const scannedBy = new Map<string, string>();
   const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
   const remoteCache = new Map<string, { at: number; exists: boolean; id: string | null }>();
   const inflightSerials = new Map<string, RowRef>();
@@ -349,8 +353,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   /** Serials the database refused as duplicates. Their marker stays until a fresh lookup says they are free. */
   const refusedByServer = new Set<string>();
 
-  const confirmServerDuplicate = (serial: string, excludeId?: string) => {
+  const confirmServerDuplicate = (serial: string, owner?: { id: string; scanner: string | null }, excludeId?: string) => {
     const key = serialKey(serial);
+    if (owner && owner.id !== excludeId) {
+      remoteTaken.set(key, owner.id);
+      remoteCache.set(key, { at: Date.now(), exists: true, id: owner.id });
+      if (owner.scanner) scannedBy.set(key, owner.scanner);
+      return;
+    }
     refusedByServer.add(key);
     remoteCache.delete(key);
     void lookupRemoteSerial(serial, excludeId).then((exists) => {
@@ -799,7 +809,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         headers: { accept: "application/json" },
       });
       if (!response.ok) return false;
-      const payload = await response.json() as { exists?: boolean; id?: string | null };
+      const payload = await response.json() as { exists?: boolean; id?: string | null; scanner?: string | null };
+      if (payload.scanner) scannedBy.set(key, payload.scanner);
       exists = Boolean(payload.exists);
       id = payload.id ?? null;
       remoteCache.set(key, { at: Date.now(), exists, id });
@@ -825,6 +836,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     remoteTaken.delete(key);
     remoteCache.delete(key);
     refusedByServer.delete(key);
+    scannedBy.delete(key);
   };
 
   const refreshRemoteDuplicates = async () => {
@@ -832,9 +844,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     await Promise.all([...serials].map((serial) => lookupRemoteSerial(serial)));
   };
 
+  const rowInUse = (item: ViewRow) => item.kind === "saved" || draftFilled(item.draft) || isRejected(item);
+
+  /** Keeps plenty of empty rows below the last used row. */
   const ensureEmptyRows = () => {
-    const emptyCount = view.filter((item) => item.kind === "draft" && !draftFilled(item.draft)).length;
-    for (let index = emptyCount; index < EMPTY_ROWS; index += 1) {
+    const tail = view.length - 1 - view.findLastIndex(rowInUse);
+    for (let index = tail; index < EMPTY_ROWS; index += 1) {
       view.push({ kind: "draft", draft: emptyDraft() });
     }
   };
@@ -867,9 +882,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const renderViews = (views: Array<{ brand: string; count: number }>) => {
     const signature = views.map((item) => `${item.brand}:${item.count}`).join("|");
-    if (viewList.dataset.signature === signature && viewList.dataset.brand === brand) return;
+    const chosen = `${brand}|${user}`;
+    if (viewList.dataset.signature === signature && viewList.dataset.brand === chosen) return;
     viewList.dataset.signature = signature;
-    viewList.dataset.brand = brand;
+    viewList.dataset.brand = chosen;
     viewList.replaceChildren();
     for (const item of views) {
       const button = document.createElement("button");
@@ -878,6 +894,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if (brand === item.brand) button.setAttribute("aria-current", "page");
       button.addEventListener("click", () => {
         brand = item.brand;
+        user = "";
         page = 1;
         changeView();
       });
@@ -885,8 +902,33 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
     const all = root.querySelector<HTMLButtonElement>(".serial-views > button");
     if (all) {
-      if (brand === "") all.setAttribute("aria-current", "page");
+      if (brand === "" && user === "") all.setAttribute("aria-current", "page");
       else all.removeAttribute("aria-current");
+    }
+  };
+
+  const renderUsers = (users: Array<{ scanner: string; count: number }>) => {
+    const listed = users.some((item) => item.scanner === scannerName) || !scannerName
+      ? users
+      : [{ scanner: scannerName, count: 0 }, ...users];
+    const ordered = [...listed].sort((a, b) => Number(b.scanner === scannerName) - Number(a.scanner === scannerName));
+    const signature = JSON.stringify([user, ordered]);
+    if (userList.dataset.signature === signature) return;
+    userList.dataset.signature = signature;
+    userList.replaceChildren();
+    for (const item of ordered) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.user = item.scanner;
+      button.textContent = `${item.scanner}${item.scanner === scannerName ? " (you)" : ""} (${item.count})`;
+      if (user === item.scanner) button.setAttribute("aria-current", "page");
+      button.addEventListener("click", () => {
+        user = item.scanner;
+        brand = "";
+        page = 1;
+        changeView();
+      });
+      userList.append(button);
     }
   };
 
@@ -1301,6 +1343,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const params = new URLSearchParams({
       q: search.value.trim(),
       brand,
+      scanner: user,
       status: status.value,
       sort: sortKey ?? "date",
       dir: dir ?? "desc",
@@ -1313,12 +1356,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       costCents?: number;
       pageSize?: number;
       views?: Array<{ brand: string; count: number }>;
+      users?: Array<{ scanner: string; count: number }>;
     };
     const total = payload.total ?? 0;
     const pageSize = payload.pageSize ?? 100;
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
     renderViews(payload.views ?? []);
+    renderUsers(payload.users ?? []);
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
     pageLabel.textContent = `Page ${page} of ${pages}`;
@@ -1394,6 +1439,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const listing = catalogMatch(text(record.sku) || text(record.model))?.match;
       if (listing && listing.id === record.productId) listing.costCents = record.costCents;
     }
+    if (record.scanner) scannedBy.set(serialKey(record.serialNumber), record.scanner);
     if (at >= 0) view[at] = { kind: "saved", row: asSerialRow(record) };
   };
 
@@ -1421,7 +1467,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ csrf, ...body }),
       });
-      const payload = await response.json() as { error?: string; record?: SerialRow };
+      const payload = await response.json() as { error?: string; record?: SerialRow; duplicate?: { id: string; scanner: string | null } };
       if (!response.ok || !payload.record) return { error: payload.error ?? "The database did not accept the change." };
       const record = payload.record;
       const at = rowOf({ kind: "saved", id });
@@ -1435,6 +1481,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
   };
 
+  const ownerOf = (serial: string, self: RowRef) => {
+    const key = serialKey(serial);
+    const shown = view.find((other) => other.kind === "saved" && !isRef(self, other) && serialKey(other.row.serialNumber) === key);
+    if (shown?.kind === "saved" && shown.row.scanner) return shown.row.scanner;
+    return scannedBy.get(key) ?? "";
+  };
+
   const flagDuplicate = (serial: string, item: ViewRow): SaveResult => {
     if (item.kind === "draft") {
       item.draft.serialNumber = "";
@@ -1446,7 +1499,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     duplicateAlert = { ref: refOf(item), serial };
     paint();
     playDuplicateSound();
-    showNotice(`Serial ${serial} is already recorded. The second scan was not saved.`, true, "duplicate");
+    const owner = ownerOf(serial, refOf(item));
+    showNotice(owner
+      ? `Serial ${serial} was already scanned by ${owner}. The second scan was not saved.`
+      : `Serial ${serial} is already recorded. The second scan was not saved.`, true, "duplicate");
     const at = rowOf(duplicateAlert.ref);
     if (at >= 0 && !(editing && body.querySelector<HTMLInputElement>("td.serial-active input")?.value.trim())) {
       focusCell(at, 0, true);
@@ -1572,11 +1628,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
         }),
       });
-      const payload = await response.json() as { error?: string; record?: SerialRow };
+      const payload = await response.json() as { error?: string; record?: SerialRow; duplicate?: { id: string; scanner: string | null } };
       if (!response.ok || !payload.record) {
         if (/already recorded/i.test(payload.error ?? "")) {
           pendingSerials.set(current.id, column === "serial" ? nextValue : savedSerial(current));
-          confirmServerDuplicate(savedSerial(current), current.id);
+          confirmServerDuplicate(savedSerial(current), payload.duplicate, current.id);
           return flagDuplicate(savedSerial(current), item);
         }
         pendingSerials.delete(current.id);
@@ -1667,10 +1723,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         supplierReference: draft.vendor,
       }),
     });
-    const payload = await response.json() as { error?: string; record?: SerialRow };
+    const payload = await response.json() as { error?: string; record?: SerialRow; duplicate?: { id: string; scanner: string | null } };
     if (!response.ok || !payload.record) {
       if (/already recorded/i.test(payload.error ?? "")) {
-        confirmServerDuplicate(draft.serialNumber);
+        confirmServerDuplicate(draft.serialNumber, payload.duplicate);
         return flagDuplicate(draft.serialNumber, item);
       }
       showNotice(payload.error ?? "That row could not be saved to the database.", true);
@@ -1680,6 +1736,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     rememberSerial(payload.record.serialNumber, payload.record.id);
     placeRecord(item, payload.record);
     ensureEmptyRows();
+    if (user && payload.record.scanner && payload.record.scanner !== user && !bulk) {
+      // A scan made while looking at someone else's list belongs in the scanner's own list.
+      user = payload.record.scanner;
+      page = 1;
+      void load();
+    }
     if (column !== "serial") showNotice(`Saved serial ${payload.record.serialNumber} to the database.${unlistedNote(payload.record, column)}`);
     paint();
     refreshSummary();
@@ -1716,6 +1778,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const params = new URLSearchParams({
       q: search.value.trim(),
       brand,
+      scanner: user,
       status: status.value,
       sort: sortKey ?? "date",
       dir: dir ?? "desc",
@@ -1733,9 +1796,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       costCents?: number;
       pageSize?: number;
       views?: Array<{ brand: string; count: number }>;
+      users?: Array<{ scanner: string; count: number }>;
     };
     if (requestId !== loadId || (auto && (gridBusy() || saveStamp !== startedSave))) return;
     rows = payload.rows ?? [];
+    for (const row of rows) if (row.scanner) scannedBy.set(serialKey(row.serialNumber), row.scanner);
     for (const id of [...pendingSerials.keys()]) {
       if (!rows.some((row) => row.id === id)) pendingSerials.delete(id);
     }
@@ -1783,6 +1848,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     pages = Math.max(1, Math.ceil(total / pageSize));
     page = Math.min(page, pages);
     renderViews(payload.views ?? []);
+    renderUsers(payload.users ?? []);
     if (requestId !== loadId) return;
     paint();
     if (held && restoreRow >= 0 && !editing && confirmBar.dataset.mode !== "confirm") {
@@ -2057,7 +2123,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ csrf, ...body }),
     });
-    const payload = await response.json() as { error?: string; record?: SerialRow };
+    const payload = await response.json() as { error?: string; record?: SerialRow; duplicate?: { id: string; scanner: string | null } };
     if (!response.ok || !payload.record) return { results: ["error"], problem: payload.error ?? "This row could not be saved." };
     placeRecord(item, payload.record);
     return { results: ["saved"], problem: "" };
@@ -2195,7 +2261,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const lines = [saved ? `Saved ${plural(saved, "row")} to the database.` : "No rows were changed in the database."];
     if (duplicates.length) {
       playDuplicateSound();
-      lines.push(`${duplicates.length === 1 ? "1 serial is" : `${duplicates.length} serials are`} already recorded and not saved again: ${serialList(duplicates)}`);
+      lines.push(`${duplicates.length === 1 ? "1 serial is" : `${duplicates.length} serials are`} already recorded and not saved again: ${serialList(duplicates.map((serial) => {
+        const owner = scannedBy.get(serialKey(serial));
+        return owner ? `${serial} (scanned by ${owner})` : serial;
+      }))}`);
       if (rejected.length) lines.push("Enter a new serial in each red cell.");
     }
     if (waiting) lines.push(`${plural(waiting, "row")} will save after you enter a serial number.`);
@@ -2241,6 +2310,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const item = view[row];
     if (!item) return;
     const draft = item.kind === "saved" ? draftFromSaved(item.row) : { ...item.draft };
+    draft.scanner = "";
     insertDraft(row, "below", draft);
     const copyRow = selectedRow;
     if (!draft.serialNumber) {
@@ -2403,6 +2473,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   root.querySelector(".serial-views > button")?.addEventListener("click", () => {
     brand = "";
+    user = "";
     page = 1;
     changeView();
   });
@@ -2664,6 +2735,29 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     saveChain = run.then(() => undefined, () => undefined);
   };
 
+  root.querySelector("#serial-jump")?.addEventListener("click", async () => {
+    hideConfirm();
+    hideMenu();
+    leaveEditor();
+    // Oldest first puts the latest scans on the last page.
+    if (sort.value === "date-asc" && page < pages) {
+      page = pages;
+      clearSelection();
+      await load();
+    }
+    ensureEmptyRows();
+    const row = view.findLastIndex(rowInUse) + 1;
+    paint();
+    focusCell(row, 0, true);
+    const tr = rowElement(row);
+    const scroller = root.querySelector<HTMLElement>(".serial-scroll");
+    if (tr && scroller) {
+      // Leave the last serial in sight above the empty cell.
+      const offset = tr.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      scroller.scrollTop += offset - 32 - tr.offsetHeight * 2;
+      scroller.scrollLeft = 0;
+    }
+  });
   root.querySelector("#serial-add")?.addEventListener("click", () => {
     hideConfirm();
     hideMenu();
