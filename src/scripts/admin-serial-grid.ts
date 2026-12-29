@@ -765,24 +765,21 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const syncView = (saved: SerialRow[]) => {
-    const editingItem = editing && active ? view[active.row] : null;
-    const inUse = (item: ViewRow & { kind: "draft" }) => (
-      busyDrafts.has(item.draft) || item === editingItem || isRef(duplicateAlert?.ref, item) || isRejected(item)
-    );
     const anchors = view.flatMap((item, index) => {
       if (item.kind !== "draft") return [];
       const before = view.slice(index + 1).find((next) => next.kind === "saved");
       const after = [...view.slice(0, index)].reverse().find((prev) => prev.kind === "saved");
-      // Blank rows under the last saved row are grid padding and are rebuilt at the end.
-      if (!draftFilled(item.draft) && !before && !inUse(item)) return [];
+      // Blank rows under the last saved row stay in place so a clicked cell remains on that row.
+      const padding = !draftFilled(item.draft) && !before;
       return [{
         draft: item.draft,
+        padding,
         beforeId: before && before.kind === "saved" ? before.row.id : null,
         afterId: after && after.kind === "saved" ? after.row.id : null,
       }];
     });
     const next: ViewRow[] = saved.map((row) => ({ kind: "saved", row }));
-    for (const anchor of [...anchors].reverse()) {
+    for (const anchor of [...anchors.filter((item) => !item.padding)].reverse()) {
       const draftRow: ViewRow = { kind: "draft", draft: anchor.draft };
       if (anchor.beforeId) {
         const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.beforeId);
@@ -793,6 +790,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       } else {
         next.push(draftRow);
       }
+    }
+    for (const anchor of anchors.filter((item) => item.padding)) {
+      next.push({ kind: "draft", draft: anchor.draft });
     }
     view = next;
     ensureEmptyRows();
@@ -1734,13 +1734,21 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if (!rows.some((row) => row.id === id)) pendingSerials.delete(id);
     }
     const typing = editing && active ? { ref: refAt(active.row), col: active.col } : null;
+    const heldItem = auto && !typing && active ? view[active.row] : null;
     const held = auto && !typing && active ? {
       ref: refAt(active.row),
+      row: active.row,
       col: active.col,
+      blank: heldItem?.kind === "draft" && !draftFilled(heldItem.draft),
+      range: selection,
     } : null;
     syncView(rows);
     const typingRow = typing ? rowOf(typing.ref) : -1;
     const heldRow = held ? rowOf(held.ref) : -1;
+    const heldBlankRow = held?.blank && heldRow < 0 && view[held.row]?.kind === "draft" && !draftFilled(view[held.row].draft)
+      ? held.row
+      : -1;
+    const restoreRow = heldRow >= 0 ? heldRow : heldBlankRow;
     if (typing && typingRow >= 0) {
       // The row can move without changing the structure key, so rebuild to carry the open editor along.
       body.dataset.structure = "";
@@ -1748,10 +1756,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       selectedRow = typingRow;
       selection = { r1: typingRow, c1: typing.col, r2: typingRow, c2: typing.col };
       copiedRange = null;
-    } else if (held && heldRow >= 0) {
-      active = { row: heldRow, col: held.col };
-      selectedRow = heldRow;
-      selection = { r1: heldRow, c1: held.col, r2: heldRow, c2: held.col };
+    } else if (held && restoreRow >= 0) {
+      const shift = restoreRow - held.row;
+      active = { row: restoreRow, col: held.col };
+      selectedRow = restoreRow;
+      selection = held.range
+        ? {
+          r1: held.range.r1 + shift,
+          c1: held.range.c1,
+          r2: held.range.r2 + shift,
+          c2: held.range.c2,
+        }
+        : { r1: restoreRow, c1: held.col, r2: restoreRow, c2: held.col };
     } else {
       clearSelection();
     }
@@ -1762,6 +1778,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     renderViews(payload.views ?? []);
     if (requestId !== loadId) return;
     paint();
+    if (held && restoreRow >= 0 && !editing && confirmBar.dataset.mode !== "confirm") {
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+    }
     void refreshRemoteDuplicates().then(() => {
       if (requestId === loadId) paint();
     });
