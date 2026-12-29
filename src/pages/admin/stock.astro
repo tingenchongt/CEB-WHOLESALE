@@ -151,9 +151,12 @@ if (!admin) return Astro.redirect("/admin-login/");
   #serial-confirm { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 24px; }
   #serial-confirm[data-mode="notice"][data-tone="ok"]:not([data-kind="progress"]) { pointer-events: none; }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-panel { pointer-events: auto; }
-  #serial-confirm[data-kind="duplicate"] { pointer-events: none; }
-  #serial-confirm[data-kind="duplicate"] .serial-confirm-panel { pointer-events: none; }
-  #serial-confirm[data-kind="duplicate"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.18); }
+  #serial-confirm[data-kind="duplicate"] { inset: auto 16px auto auto; top: 16px; width: min(420px, calc(100vw - 32px)); padding: 0; pointer-events: none; }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-backdrop { display: none; }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-panel { width: 100%; padding: 16px 18px 14px; pointer-events: none; box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18); }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-panel h2 { margin-bottom: 6px; font-size: 18px; }
+  #serial-confirm[data-kind="duplicate"] #serial-confirm-text { margin: 0; font-size: 16px; }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-actions { display: none; }
   .serial-confirm-panel:focus { outline: none; }
   .serial-confirm-backdrop { position: absolute; inset: 0; background: rgba(24, 36, 38, 0.5); }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.28); }

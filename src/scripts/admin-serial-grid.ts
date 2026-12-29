@@ -292,6 +292,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmYes.textContent = "Delete";
     confirmNo.hidden = false;
     confirmOk.hidden = true;
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    panel?.setAttribute("role", "dialog");
+    panel?.setAttribute("aria-modal", "true");
   };
 
   const restoreGridFocus = () => {
@@ -325,12 +328,24 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmText.textContent = message;
     confirmYes.hidden = true;
     confirmNo.hidden = true;
-    confirmOk.hidden = false;
+    confirmOk.hidden = kind === "duplicate";
     confirmBar.hidden = false;
-    if (bad) {
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    if (kind === "duplicate") {
+      // A duplicate must not cover the grid or wait for OK. The next scan stays in the serial cell.
+      panel?.setAttribute("role", "status");
+      panel?.removeAttribute("aria-modal");
+      noticeTimer = window.setTimeout(() => {
+        if (confirmBar.dataset.kind === "duplicate") hideConfirm();
+      }, 4000);
+    } else if (bad) {
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       // Taking focus from an open cell would swallow the rest of a barcode scan.
-      if (!kind && !editing) confirmOk.focus();
+      if (!editing) confirmOk.focus();
     } else {
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       noticeTimer = window.setTimeout(() => {
         if (confirmBar.dataset.mode === "notice" && confirmBar.dataset.tone === "ok") hideConfirm();
       }, 2600);
@@ -350,6 +365,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmNo.hidden = false;
     confirmOk.hidden = true;
     confirmBar.hidden = false;
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    panel?.setAttribute("role", "dialog");
+    panel?.setAttribute("aria-modal", "true");
     confirmShownAt = Date.now();
     confirmNo.focus();
   };
@@ -1158,9 +1176,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     editor.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
+        event.stopPropagation();
         commit("down");
       } else if (event.key === "Tab") {
         event.preventDefault();
+        event.stopPropagation();
         commit(event.shiftKey ? "left" : "right");
       } else if (event.key === "Escape") {
         event.preventDefault();
@@ -2261,7 +2281,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       event.preventDefault();
       return;
     }
-    if (!confirmBar.hidden) {
+    if (!confirmBar.hidden && confirmBar.dataset.kind !== "duplicate") {
       if (event.key === "Escape") {
         event.preventDefault();
         hideConfirm();
@@ -2274,7 +2294,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         hideConfirm();
         restoreGridFocus();
         return;
-      } else if (confirmBar.dataset.kind !== "duplicate") {
+      } else {
         return;
       }
     }
