@@ -1,6 +1,7 @@
 import { AMBIGUOUS_LISTING, pickListing } from "../lib/listing-match";
 import { duplicateSerialKeys, serialKey } from "../lib/serial-duplicates";
 import { copiedNotice, normalizeRange, parseTsv, pasteTargets, rangeSize, toTsv, type GridRange } from "../lib/serial-grid-clipboard";
+import { keepRowOrder, resetRowOrder } from "../lib/serial-grid-order";
 import { normalizeScan, stripPartIdentifier } from "../lib/serial-scan";
 
 type SerialRow = {
@@ -838,37 +839,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     }
   };
 
-  const syncView = (saved: SerialRow[]) => {
-    const anchors = view.flatMap((item, index) => {
-      if (item.kind !== "draft") return [];
-      const before = view.slice(index + 1).find((next) => next.kind === "saved");
-      const after = [...view.slice(0, index)].reverse().find((prev) => prev.kind === "saved");
-      // Blank rows under the last saved row stay in place so a clicked cell remains on that row.
-      const padding = !draftFilled(item.draft) && !before;
-      return [{
-        draft: item.draft,
-        padding,
-        beforeId: before && before.kind === "saved" ? before.row.id : null,
-        afterId: after && after.kind === "saved" ? after.row.id : null,
-      }];
-    });
-    const next: ViewRow[] = saved.map((row) => ({ kind: "saved", row }));
-    for (const anchor of [...anchors.filter((item) => !item.padding)].reverse()) {
-      const draftRow: ViewRow = { kind: "draft", draft: anchor.draft };
-      if (anchor.beforeId) {
-        const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.beforeId);
-        next.splice(at < 0 ? next.length : at, 0, draftRow);
-      } else if (anchor.afterId) {
-        const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.afterId);
-        next.splice(at < 0 ? next.length : at + 1, 0, draftRow);
-      } else {
-        next.push(draftRow);
-      }
-    }
-    for (const anchor of anchors.filter((item) => item.padding)) {
-      next.push({ kind: "draft", draft: anchor.draft });
-    }
-    view = next;
+  let shownQuery: string | null = null;
+
+  const syncView = (saved: SerialRow[], query: string) => {
+    view = query === shownQuery
+      ? keepRowOrder(view, saved)
+      : resetRowOrder(view, saved, (draft) => draftFilled(draft) || isRejected({ kind: "draft", draft }));
+    shownQuery = query;
     ensureEmptyRows();
   };
 
@@ -1771,7 +1748,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       blank: heldItem?.kind === "draft" && !draftFilled(heldItem.draft),
       range: selection,
     } : null;
-    syncView(rows);
+    syncView(rows, params.toString());
     pruneDuplicateMarkers();
     const typingRow = typing ? rowOf(typing.ref) : -1;
     const heldRow = held ? rowOf(held.ref) : -1;
