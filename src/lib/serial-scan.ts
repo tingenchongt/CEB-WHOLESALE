@@ -1,7 +1,7 @@
 /** USB scanners often wrap a barcode with control characters or an AIM prefix such as ]C1. */
 export function normalizeScan(value: string): string {
-  const stripped = value.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").replace(/^\][A-Za-z][0-9A-Za-z]/, "");
-  return stripped.trim();
+  const stripped = value.replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g, "").trim();
+  return stripped.replace(/^\][A-Za-z][0-9A-Za-z]/, "").trim();
 }
 
 export function isSerialCharset(value: string): boolean {

@@ -13,6 +13,7 @@ describe("serial scans", () => {
     assert.equal(normalizeScan("SL9W460FP6V\u001d"), "SL9W460FP6V");
     assert.equal(normalizeScan("]C1SL9W460FP6V"), "SL9W460FP6V");
     assert.equal(normalizeScan("\u0002]C1L9W460FP6V\u0003"), "L9W460FP6V");
+    assert.equal(normalizeScan(" ]C0SL9W460FP6V\u200B"), "SL9W460FP6V");
   });
 
   it("treats the Apple 1P part barcode as a part number and leaves the slash in place", () => {
