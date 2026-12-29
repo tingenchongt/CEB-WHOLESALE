@@ -125,6 +125,8 @@ describe("stock records", () => {
 
     const byUpc = await lookupListing("195133178556");
     assert.ok(!("error" in byUpc) && byUpc.match?.id === byModel.match.id);
+    assert.equal(typeof byUpc.match?.upc, "string");
+    assert.equal(byUpc.match?.upc, "195133178556");
 
     const saved = await receiveUnit({ partNumber: "NH.U5EAA.005", serialNumber: "PART-TEST-01", scannedAt: "2026-12-24T19:31:00.000Z" }, admin);
     assert.ok(!("error" in saved), "error" in saved ? saved.error : "");
@@ -428,10 +430,154 @@ describe("stock records", () => {
     assert.ok("match" in byModel && byModel.match, "error" in byModel ? byModel.error : "website model missed");
     if (!("match" in byModel) || !byModel.match) return;
     assert.equal(byModel.match.brand, "Acer");
+    const byUpc = await lookupListing("195133178556");
+    assert.ok("match" in byUpc && byUpc.match, "error" in byUpc ? byUpc.error : "website UPC missed");
+    if (!("match" in byUpc) || !byUpc.match) return;
+    assert.equal(byUpc.match.brand, "Acer");
+    assert.equal(byUpc.match.upc, "195133178556");
+    const leadingZero = await lookupListing("045496886707");
+    assert.ok("match" in leadingZero && leadingZero.match, "error" in leadingZero ? leadingZero.error : "leading-zero website UPC missed");
+    if (!("match" in leadingZero) || !leadingZero.match) return;
+    assert.equal(leadingZero.match.upc, "045496886707");
     const grid = await listSerialGrid({ q: "00PS5TEST02" });
     assert.equal(grid.rows[0]?.serialNumber, "00PS5TEST02");
     if (previous === undefined) delete process.env.STOCKFLOW_DATABASE_URL;
     else process.env.STOCKFLOW_DATABASE_URL = previous;
+  });
+
+  it("fills Model #, brand, SKU, and cost from a UPC, keeps leading zeros, and counts once", async () => {
+    const edition = "31764d99-e1b8-5f9c-bc4c-0d3bbdd74c75";
+    await sql("CREATE TABLE IF NOT EXISTS workspace_catalog_editions (id UUID PRIMARY KEY, published BOOLEAN NOT NULL)");
+    await sql("CREATE TABLE IF NOT EXISTS workspace_catalog_items (edition_id UUID NOT NULL, id TEXT PRIMARY KEY, item JSONB NOT NULL)");
+    await sql("CREATE TABLE IF NOT EXISTS workspace_catalog_costs (edition_id UUID NOT NULL, item_id TEXT NOT NULL, cost_cents INTEGER)");
+    await sql("INSERT INTO workspace_catalog_editions (id, published) VALUES ($1::uuid, true) ON CONFLICT (id) DO NOTHING", [edition]);
+    await sql(
+      `INSERT INTO workspace_catalog_items (edition_id, id, item) VALUES
+         ($1::uuid, 'upc-zero', $2::jsonb),
+         ($1::uuid, 'upc-twelve', $3::jsonb),
+         ($1::uuid, 'upc-thirteen', $4::jsonb)
+       ON CONFLICT (id) DO UPDATE SET item = EXCLUDED.item`,
+      [
+        edition,
+        JSON.stringify({ name: "Leading zero camera", brand: "Zerobrands", model: "ZERO-MODEL-01", sku: "ZERO-SKU-01", upc: "012345678905", quantity: 2 }),
+        JSON.stringify({ name: "Twelve digit speaker", brand: "Twelvebrand", model: "TWELVE-MODEL-01", sku: "TWELVE-SKU-01", upc: "123456789012", quantity: 5 }),
+        JSON.stringify({ name: "Thirteen digit tablet", brand: "Thirteenbrand", model: "THIRTEEN-MODEL-01", sku: "THIRTEEN-SKU-01", upc: "0123456789012", quantity: 1 }),
+      ],
+    );
+    await sql("DELETE FROM workspace_catalog_costs WHERE item_id IN ('upc-zero', 'upc-twelve', 'upc-thirteen', 'upc-late')");
+    await sql(
+      `INSERT INTO workspace_catalog_costs (edition_id, item_id, cost_cents) VALUES
+         ($1::uuid, 'upc-zero', 3100),
+         ($1::uuid, 'upc-twelve', 4200),
+         ($1::uuid, 'upc-thirteen', 5300)`,
+      [edition],
+    );
+    setStockflowQueryForTests(sql);
+
+    const byZero = await lookupListing("012345678905");
+    assert.ok("match" in byZero && byZero.match, "error" in byZero ? byZero.error : "leading-zero UPC missed");
+    if (!("match" in byZero) || !byZero.match) return;
+    assert.equal(byZero.match.model, "ZERO-MODEL-01");
+    assert.equal(byZero.match.brand, "Zerobrands");
+    assert.equal(byZero.match.sku, "ZERO-SKU-01");
+    assert.equal(byZero.match.upc, "012345678905");
+    assert.equal(byZero.match.costCents, 3100);
+    const stripped = await lookupListing("12345678905");
+    assert.ok("match" in stripped && stripped.match == null);
+
+    const byTwelve = await lookupListing("123456789012");
+    assert.ok("match" in byTwelve && byTwelve.match?.model === "TWELVE-MODEL-01");
+    const byThirteen = await lookupListing("0123456789012");
+    assert.ok("match" in byThirteen && byThirteen.match, "error" in byThirteen ? byThirteen.error : "13-digit UPC missed");
+    if (!("match" in byThirteen) || !byThirteen.match) return;
+    assert.equal(byThirteen.match.upc, "0123456789012");
+    assert.equal(byThirteen.match.model, "THIRTEEN-MODEL-01");
+    assert.equal(typeof byThirteen.match.upc, "string");
+
+    const saved = await receiveUnit({ upc: "012345678905", serialNumber: "UPC-ZERO-01", costUsd: "31.00" }, admin);
+    assert.ok("record" in saved, "error" in saved ? saved.error : "");
+    if (!("record" in saved)) return;
+    assert.equal(saved.record.model, "ZERO-MODEL-01");
+    assert.equal(saved.record.brand, "Zerobrands");
+    assert.equal(saved.record.sku, "ZERO-SKU-01");
+    assert.equal(saved.record.upc, "012345678905");
+    assert.equal(saved.record.costCents, 3100);
+
+    const quantityOf = async (id: string) => {
+      const rows = await sql<{ quantity: string | null }>(
+        "SELECT item->>'quantity' AS quantity FROM workspace_catalog_items WHERE id = $1",
+        [id],
+      );
+      return Number(rows[0]?.quantity);
+    };
+    assert.equal(await quantityOf("upc-zero"), 3);
+    const edited = await updateSerialUnit(saved.record.id, { status: "reserved", costUsd: "31.00" }, admin);
+    assert.ok("record" in edited, "error" in edited ? edited.error : "");
+    assert.equal(await quantityOf("upc-zero"), 3);
+
+    const thirteen = await receiveUnit({ upc: "0123456789012", serialNumber: "UPC-THIRTEEN-01" }, admin);
+    assert.ok("record" in thirteen, "error" in thirteen ? thirteen.error : "");
+    if (!("record" in thirteen)) return;
+    assert.equal(thirteen.record.model, "THIRTEEN-MODEL-01");
+    assert.equal(thirteen.record.upc, "0123456789012");
+    assert.equal(await quantityOf("upc-thirteen"), 2);
+
+    const waiting = await receiveUnit({ upc: "099999999999", serialNumber: "UPC-LATE-01" }, admin);
+    assert.ok("record" in waiting, "error" in waiting ? waiting.error : "");
+    if (!("record" in waiting)) return;
+    assert.equal(waiting.record.brand, null);
+    assert.equal(waiting.record.upc, "099999999999");
+    await sql(
+      `INSERT INTO workspace_catalog_items (edition_id, id, item) VALUES ($1::uuid, 'upc-late', $2::jsonb)`,
+      [edition, JSON.stringify({ name: "Late UPC add", brand: "Lateupc", model: "LATE-UPC-01", sku: "LATEUPC", upc: "099999999999", quantity: 8 })],
+    );
+    await sql("INSERT INTO workspace_catalog_costs (edition_id, item_id, cost_cents) VALUES ($1::uuid, 'upc-late', 6400)", [edition]);
+    const late = await listSerialGrid({ q: "UPC-LATE-01" });
+    assert.equal(late.rows[0]?.brand, "Lateupc");
+    assert.equal(late.rows[0]?.model, "LATE-UPC-01");
+    assert.equal(late.rows[0]?.sku, "LATEUPC");
+    assert.equal(late.rows[0]?.upc, "099999999999");
+    assert.equal(late.rows[0]?.costCents, 6400);
+    assert.equal(await quantityOf("upc-late"), 9);
+    await listSerialGrid({ q: "UPC-LATE-01" });
+    assert.equal(await quantityOf("upc-late"), 9);
+
+    const websiteListing = await lookupListing("195133178556");
+    assert.ok("match" in websiteListing && websiteListing.match, "error" in websiteListing ? websiteListing.error : "website UPC missed");
+    if (!("match" in websiteListing) || !websiteListing.match) return;
+    const website = await receiveUnit({ upc: "195133178556", serialNumber: "UPC-WEBSITE-01" }, admin);
+    assert.ok("record" in website, "error" in website ? website.error : "");
+    if (!("record" in website)) return;
+    assert.equal(website.record.productId, websiteListing.match.id);
+    assert.equal(website.record.brand, "Acer");
+    assert.equal(website.record.model, websiteListing.match.model);
+    assert.equal(website.record.upc, "195133178556");
+    const clearedWebsite = await updateSerialUnit(website.record.id, { upc: "" }, admin);
+    assert.ok("record" in clearedWebsite, "error" in clearedWebsite ? clearedWebsite.error : "");
+    if (!("record" in clearedWebsite)) return;
+    assert.equal(clearedWebsite.record.productId, null);
+    assert.equal(clearedWebsite.record.model, null);
+    assert.equal(clearedWebsite.record.brand, null);
+    assert.equal(clearedWebsite.record.sku, null);
+    assert.equal(clearedWebsite.record.upc, null);
+    assert.equal(clearedWebsite.record.costCents, null);
+
+    const clearedStockflow = await updateSerialUnit(saved.record.id, { model: "", brand: "", sku: "", upc: "", costUsd: "" }, admin);
+    assert.ok("record" in clearedStockflow, "error" in clearedStockflow ? clearedStockflow.error : "");
+    if (!("record" in clearedStockflow)) return;
+    assert.equal(clearedStockflow.record.model, null);
+    assert.equal(clearedStockflow.record.brand, null);
+    assert.equal(clearedStockflow.record.sku, null);
+    assert.equal(clearedStockflow.record.upc, null);
+    assert.equal(await quantityOf("upc-zero"), 3);
+
+    const removed = await deleteSerialUnit(saved.record.id, admin);
+    assert.ok(!("error" in removed));
+    assert.equal(await quantityOf("upc-zero"), 3);
+    await deleteSerialUnit(thirteen.record.id, admin);
+    await deleteSerialUnit(waiting.record.id, admin);
+    await deleteSerialUnit(website.record.id, admin);
+    setStockflowQueryForTests(undefined);
   });
 
   it("saves a new serial and fills brand, SKU, and UPC when the model matches", async () => {

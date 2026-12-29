@@ -61,7 +61,8 @@ This intended workflow is not fully built yet.
 - StockFlow does not yet add new website products or choose the public website highlights.
 - Receiving a serial does not change website `products.stock_qty` or publish a product.
 - Saving a new serial that matches a StockFlow catalog product adds 1 to that product's StockFlow catalog quantity once. Editing or re-saving the same serial does not add again. Serials that were already matched before this count stay uncounted. Marking a serial sold or deleting it does not change that StockFlow count.
-- Clearing Model # on a matched serial row unlinks the product and clears brand, SKU, UPC, and cost.
+- Entering or scanning a UPC on the Serial numbers page matches the StockFlow product the same way Model # does, and fills Model #, brand, SKU, cost, and the other listing fields. UPC and serial values stay strings, including leading zeros. A 12-digit or 13-digit UPC is matched exactly.
+- Clearing Model # or a matched UPC on a serial row unlinks the product and clears brand, SKU, UPC, Model #, and cost.
 - A serial can be saved for a product that has no website listing. The typed model, brand, SKU, and UPC stay on the serial in the `entered_` columns until it is matched to a listing. A listing's own values always win.
 - There are two databases today. A trigger on `inventory_units` copies each serial change from `ceb-wholesale` to a separate StockFlow Supabase project through `sync_website_serial`. StockFlow can add serials to `ceb-wholesale` through `receive_stockflow_serial`.
 - The admin Serial numbers page looks up model, SKU, and UPC in the StockFlow catalog when `STOCKFLOW_DATABASE_URL` is set. Serial rows stay in `ceb-wholesale.inventory_units`. If StockFlow has the product and the website listing does not, the serial keeps the StockFlow brand, SKU, and UPC in the `entered_` columns. A website listing still wins when the same SKU, UPC, or model exists there.

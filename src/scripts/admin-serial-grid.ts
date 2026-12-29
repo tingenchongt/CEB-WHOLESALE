@@ -53,9 +53,9 @@ type PastedCell = { column: Column; value: string };
 
 type RowRef = { kind: "saved"; id: string } | { kind: "draft"; draft: Draft };
 
-const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const COLUMNS = ["serial", "status", "model", "upc", "brand", "cost", "date", "scanner", "vendor", "sku"] as const;
 type Column = (typeof COLUMNS)[number];
-const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const FIELDS = ["status", "model", "upc", "brand", "cost", "date", "scanner", "vendor", "sku"] as const;
 const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
 const EMPTY_ROWS = 28;
 const LISTED_SERIALS = 10;
@@ -85,6 +85,15 @@ const MATCH_FIELDS: readonly Column[] = ["model", "brand", "sku", "upc", "cost"]
 
 function text(value: string | null | undefined): string {
   return value == null ? "" : value;
+}
+
+/** UPC-A is 12 digits and EAN-13 is 13. Keep the value as a string so leading zeros stay. */
+function isUpcValue(value: string): boolean {
+  return /^\d{12,13}$/.test(value.trim());
+}
+
+function clearsMatchedProduct(column: Column): boolean {
+  return column === "model" || column === "upc";
 }
 
 function money(cents: number | null): string {
@@ -223,6 +232,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const remoteTaken = new Map<string, string>();
   const listingCache = new Map<string, { at: number; result: { error?: string; match?: ListingMatch | null } }>();
   const remoteCache = new Map<string, { at: number; exists: boolean; id: string | null }>();
+  const inflightSerials = new Map<string, RowRef>();
+  let audioContext: AudioContext | null = null;
 
   const refOf = (item: ViewRow): RowRef => (
     item.kind === "saved" ? { kind: "saved", id: item.row.id } : { kind: "draft", draft: item.draft }
@@ -240,28 +251,34 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const isRejected = (item: ViewRow) => rejected.some((entry) => isRef(entry.ref, item));
 
-  const playDuplicateSound = () => {
-    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const audioContextClass = () => (
+    window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  );
+
+  const unlockAudio = () => {
+    const AudioContextClass = audioContextClass();
     if (!AudioContextClass) return;
-    const context = new AudioContextClass();
+    audioContext ??= new AudioContextClass();
+    if (audioContext.state === "suspended") void audioContext.resume();
+  };
+
+  const playDuplicateSound = () => {
+    unlockAudio();
+    const context = audioContext;
+    if (!context) return;
     const start = () => {
       const now = context.currentTime;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(1, now + 0.015);
-      gain.gain.setValueAtTime(1, now + 0.42);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
       gain.connect(context.destination);
-      const tones: Array<[number, number, number]> = [[920, 0, 0.16], [620, 0.18, 0.16], [310, 0.36, 0.3]];
-      for (const [frequency, offset, duration] of tones) {
-        const oscillator = context.createOscillator();
-        oscillator.type = "square";
-        oscillator.frequency.setValueAtTime(frequency, now + offset);
-        oscillator.connect(gain);
-        oscillator.start(now + offset);
-        oscillator.stop(now + offset + duration);
-      }
-      window.setTimeout(() => { void context.close(); }, 900);
+      const oscillator = context.createOscillator();
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(740, now);
+      oscillator.connect(gain);
+      oscillator.start(now);
+      oscillator.stop(now + 0.16);
     };
     if (context.state === "suspended") void context.resume().then(start, start);
     else start();
@@ -284,6 +301,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmYes.textContent = "Delete";
     confirmNo.hidden = false;
     confirmOk.hidden = true;
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    panel?.setAttribute("role", "dialog");
+    panel?.setAttribute("aria-modal", "true");
   };
 
   const restoreGridFocus = () => {
@@ -291,7 +311,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     paint();
     const alertRow = duplicateAlert ? rowOf(duplicateAlert.ref) : -1;
     if (alertRow >= 0) {
-      focusCell(alertRow, 0, false);
+      focusCell(alertRow, 0, true);
       revealCell(alertRow);
       return;
     }
@@ -317,12 +337,24 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmText.textContent = message;
     confirmYes.hidden = true;
     confirmNo.hidden = true;
-    confirmOk.hidden = false;
+    confirmOk.hidden = kind === "duplicate";
     confirmBar.hidden = false;
-    if (bad) {
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    if (kind === "duplicate") {
+      // A duplicate must not cover the grid or wait for OK. The next scan stays in the serial cell.
+      panel?.setAttribute("role", "status");
+      panel?.removeAttribute("aria-modal");
+      noticeTimer = window.setTimeout(() => {
+        if (confirmBar.dataset.kind === "duplicate") hideConfirm();
+      }, 4000);
+    } else if (bad) {
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       // Taking focus from an open cell would swallow the rest of a barcode scan.
-      if (!kind && !editing) confirmOk.focus();
+      if (!editing) confirmOk.focus();
     } else {
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       noticeTimer = window.setTimeout(() => {
         if (confirmBar.dataset.mode === "notice" && confirmBar.dataset.tone === "ok") hideConfirm();
       }, 2600);
@@ -342,6 +374,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     confirmNo.hidden = false;
     confirmOk.hidden = true;
     confirmBar.hidden = false;
+    const panel = confirmBar.querySelector<HTMLElement>(".serial-confirm-panel");
+    panel?.setAttribute("role", "dialog");
+    panel?.setAttribute("aria-modal", "true");
     confirmShownAt = Date.now();
     confirmNo.focus();
   };
@@ -526,6 +561,29 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const localDuplicates = () => duplicateSerialKeys(visibleSerials());
 
+  const serialTaken = (value: string, self?: RowRef | null) => {
+    const key = serialKey(value);
+    if (!key) return false;
+    const claimed = inflightSerials.get(key);
+    if (claimed && !(self && (
+      (self.kind === "saved" && claimed.kind === "saved" && self.id === claimed.id)
+      || (self.kind === "draft" && claimed.kind === "draft" && self.draft === claimed.draft)
+    ))) return true;
+    for (const item of view) {
+      if (self && isRef(self, item)) continue;
+      const serial = item.kind === "saved" ? savedSerial(item.row) : item.draft.serialNumber;
+      if (serialKey(serial) === key) return true;
+    }
+    for (const preview of previews) {
+      if (self && ((self.kind === "saved" && preview.ref.kind === "saved" && self.id === preview.ref.id)
+        || (self.kind === "draft" && preview.ref.kind === "draft" && self.draft === preview.ref.draft))) continue;
+      if (preview.cells.serial && serialKey(preview.cells.serial) === key) return true;
+    }
+    const remoteId = remoteTaken.get(key);
+    const selfId = self?.kind === "saved" ? self.id : self?.kind === "draft" ? savedDrafts.get(self.draft) : undefined;
+    return Boolean(remoteId && remoteId !== selfId);
+  };
+
   const isDuplicateSerial = (value: string, selfId?: string) => {
     const key = serialKey(value);
     if (!key) return false;
@@ -541,12 +599,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   );
 
   const clearField = (row: SerialRow, column: Column) => (
-    column === "model" ? "model" : CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column])
+    clearsMatchedProduct(column) ? column : CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column])
   );
+
+  const rowHasPulledMatch = (row: SerialRow) => Boolean(row.productId || (row.brand && row.sku));
 
   /** Tells the person why the other columns stayed empty, so a mistyped model is noticed. */
   const unlistedNote = (row: SerialRow, column: Column) => {
-    if (row.productId || row.sku || row.upc || !["model", "sku", "upc", "serial"].includes(column)) return "";
+    if (row.productId || row.brand || !["model", "sku", "upc", "serial"].includes(column)) return "";
     const known = row.model ? `Model# ${row.model}` : row.sku ? `SKU ${row.sku}` : row.upc ? `UPC ${row.upc}` : "";
     return known ? ` ${known} is not in the StockFlow catalog, so the other details were not filled in.` : "";
   };
@@ -555,11 +615,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const scanned = value.trim();
     if (!scanned) return null;
     if (column === "upc") {
-      if (!/^\d{12}$/.test(scanned)) return `UPC is always 12 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
+      if (!isUpcValue(scanned)) return `UPC is 12 or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
       return null;
     }
     if (column !== "serial") return null;
-    if (/^\d{12}$/.test(scanned)) {
+    if (isUpcValue(scanned)) {
       return "upc-scan";
     }
     if (!/^[A-Za-z0-9-]+$/.test(scanned)) {
@@ -607,7 +667,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const known = catalogMatch(query);
     if (known) return known;
     // A serial is expected to match no listing, so it is not worth a request. A model may belong to a listing added since.
-    if (catalogOnly && catalog) return { match: null };
+    if (catalogOnly) return { match: null };
     const key = query.trim().toLowerCase();
     const cached = listingCache.get(key);
     if (cached && Date.now() - cached.at < (bulk ? 600000 : 30000)) return cached.result;
@@ -790,6 +850,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     input.autocomplete = "off";
     if (column === "date") input.type = "date";
     if (column === "cost") input.inputMode = "decimal";
+    if (column === "upc" || column === "serial") input.inputMode = "text";
     return input;
   };
 
@@ -809,7 +870,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const wanted = value.trim();
     if (!item || !wanted || bulk) return null;
     const cells: Partial<Record<Column, string>> = {};
-    const matched = column === "model" || column === "sku" || column === "upc" || (column === "serial" && /^\d{12}$/.test(wanted));
+    const matched = column === "model" || column === "sku" || column === "upc" || (column === "serial" && isUpcValue(wanted));
     const match = matched ? catalogMatch(wanted)?.match : null;
     if (match) {
       Object.assign(cells, { model: text(match.model), brand: match.brand, sku: text(match.sku), upc: text(match.upc) });
@@ -834,6 +895,27 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (left.length === previews.length) return;
     previews = left;
     paint();
+  };
+
+  const showClearPreview = (ref: RowRef, columns: Column[]) => {
+    const item = view[rowOf(ref)];
+    if (!item || bulk || !columns.length) return null;
+    const cells: Partial<Record<Column, string>> = {};
+    for (const column of columns) {
+      cells[column] = "";
+      const pulled = item.kind === "saved" ? rowHasPulledMatch(item.row) : Boolean(item.draft.productId || (item.draft.brand && item.draft.sku));
+      if (column === "model" || (column === "upc" && pulled)) {
+        cells.model = "";
+        cells.brand = "";
+        cells.sku = "";
+        cells.upc = "";
+        cells.cost = "";
+      }
+    }
+    const entry = { ref, cells };
+    previews.push(entry);
+    paint();
+    return entry;
   };
 
   const fillCell = (td: HTMLTableCellElement, item: ViewRow, column: Column, rowIndex: number) => {
@@ -1009,11 +1091,12 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const unmatchedListingCell = (ref: RowRef | null, column: Column, value: string) => {
     if (!ref || (column !== "model" && column !== "sku" && column !== "upc") || !value.trim()) return false;
     const item = view[rowOf(ref)];
-    return item?.kind === "saved" && !item.row.productId && !item.row.brand && !item.row.sku && !item.row.upc;
+    return item?.kind === "saved" && !item.row.productId && !item.row.brand;
   };
 
   const focusCell = (row: number, col: number, edit: boolean, extend = false) => {
     leaveEditor();
+    if (confirmBar.dataset.mode === "notice" && confirmBar.dataset.tone === "ok") hideConfirm();
     if (confirmBar.dataset.mode === "confirm") edit = false;
     const columns = visibleColumns();
     const column = columns[col];
@@ -1057,6 +1140,18 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       editing = false;
       commitDepth += 1;
       const asks = Boolean(replacesSerial(ref, column, value));
+      const scanned = value.trim();
+      const serialScan = column === "serial" && Boolean(scanned) && !asks;
+      if (serialScan && serialTaken(scanned, ref)) {
+        const item = view[rowOf(ref)];
+        if (item) flagDuplicate(scanned, item);
+        focusCell(row, col, true);
+        revealCell(row);
+        commitDepth = Math.max(0, commitDepth - 1);
+        committing = commitDepth > 0;
+        return;
+      }
+      if (serialScan) inflightSerials.set(serialKey(scanned), ref);
       // An untouched cell may have been filled by a match since it opened, so its old value must not be sent.
       // An unmatched model, SKU, or UPC is looked up again, because the product may have been added since.
       const retryUnmatched = unmatchedListingCell(ref, column, value);
@@ -1077,15 +1172,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         focusCell(row, Math.max(col - 1, 0), true);
       }
       void saved.then((result) => {
+        if (serialScan && inflightSerials.get(serialKey(scanned)) === ref) inflightSerials.delete(serialKey(scanned));
         if (result !== "duplicate" && result !== "error") return;
         const at = rowOf(ref);
         if (at < 0) return;
         const nextEditor = body.querySelector<HTMLInputElement>("td.serial-active input");
         const nextBusy = Boolean(editing && nextEditor && nextEditor.value.trim());
         if (!nextBusy) {
-          editing = false;
-          paint();
-          focusCell(at, col, false);
+          focusCell(at, col, true);
           revealCell(at);
         }
       }).finally(() => {
@@ -1096,9 +1190,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     editor.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
+        event.stopPropagation();
         commit("down");
       } else if (event.key === "Tab") {
         event.preventDefault();
+        event.stopPropagation();
         commit(event.shiftKey ? "left" : "right");
       } else if (event.key === "Escape") {
         event.preventDefault();
@@ -1175,7 +1271,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const item = view[rowOf(ref)];
     const wanted = value.trim();
     if (column !== "serial" || item?.kind !== "saved") return null;
-    if (!/^[A-Za-z0-9-]+$/.test(wanted) || /^\d{12}$/.test(wanted)) return null;
+    if (!/^[A-Za-z0-9-]+$/.test(wanted) || isUpcValue(wanted)) return null;
     const old = savedSerial(item.row);
     if (!old || serialKey(old) === serialKey(wanted)) return null;
     const recorded = view.some((other) => other.kind === "saved" && serialKey(savedSerial(other.row)) === serialKey(wanted));
@@ -1192,7 +1288,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     showConfirm();
     // A scanner ends each scan with Enter, which would press a focused button.
     confirmBar.querySelector<HTMLElement>(".serial-confirm-panel")?.focus();
-    playDuplicateSound();
   };
 
   const saveCell = (ref: RowRef | null, column: Column, value: string, confirmed = false): Promise<SaveResult> => {
@@ -1256,8 +1351,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const clearSavedCells = async (id: string, columns: Column[]): Promise<{ error: string } | { record: SerialRow }> => {
     try {
-      // Clearing Model # also drops the matched product details so they do not return on reload.
-      const cleared = columns.includes("model") ? [...new Set([...columns, ...MATCH_FIELDS])] : columns;
+      const current = view.find((item) => item.kind === "saved" && item.row.id === id);
+      const matchedUpc = columns.includes("upc") && current?.kind === "saved" && rowHasPulledMatch(current.row);
+      // Clearing Model # or a matched UPC also drops the matched product details so they do not return on reload.
+      const cleared = columns.includes("model") || matchedUpc ? [...new Set([...columns, ...MATCH_FIELDS])] : columns;
       const body = Object.fromEntries(cleared.map((column) => [CLEAR_FIELDS[column] ?? ENTERED_FIELDS[column] ?? column, ""]));
       const response = await fetch(`/api/admin/stock/${encodeURIComponent(id)}/`, {
         method: "PATCH",
@@ -1269,7 +1366,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const record = payload.record;
       const at = rowOf({ kind: "saved", id });
       if (at >= 0) view[at] = { kind: "saved", row: asSerialRow(record) };
-      if (cleared.some((column) => hasStoredValue(record, column)) || (columns.includes("model") && record.productId)) {
+      if (cleared.some((column) => hasStoredValue(record, column)) || ((columns.includes("model") || matchedUpc) && record.productId)) {
         return { error: "The database kept the old value." };
       }
       return { record };
@@ -1290,6 +1387,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     paint();
     playDuplicateSound();
     showNotice(`Serial ${serial} is already recorded. The second scan was not saved.`, true, "duplicate");
+    const at = rowOf(duplicateAlert.ref);
+    if (at >= 0 && !(editing && body.querySelector<HTMLInputElement>("td.serial-active input")?.value.trim())) {
+      focusCell(at, 0, true);
+      revealCell(at);
+    }
     return "duplicate";
   };
 
@@ -1344,7 +1446,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           return "error";
         }
         placeRecord(item, payload.record);
-        showNotice(`That 12-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
+        if (column !== "serial") showNotice(`That ${nextValue.length}-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
         paint();
         refreshSummary();
         return "saved";
@@ -1370,7 +1472,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           showNotice(`${COLUMN_LABELS[column]} on serial ${current.serialNumber} was not cleared. ${result.error}`, true);
           return "error";
         }
-        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${column === "model" ? " Brand, SKU, UPC, cost, and the product match were cleared too." : ""}${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
+        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${clearsMatchedProduct(column) && (column === "model" || rowHasPulledMatch(current)) ? " Model #, brand, SKU, UPC, cost, and the product match were cleared too." : ""}${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
         refreshSummary();
         return "saved";
       }
@@ -1385,9 +1487,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const unmatchedListing = (column === "model" || column === "sku" || column === "upc")
         && Boolean(nextValue)
         && !current.productId
-        && !current.brand
-        && !current.sku
-        && !current.upc;
+        && !current.brand;
       if ((nextValue === previous || sameScan || (column === "cost" && nextValue === previous)) && !unmatchedListing) {
         paint();
         return "noop";
@@ -1414,7 +1514,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       }
       if (column === "serial") {
         pendingSerials.set(current.id, nextValue);
-        const localHit = Boolean(nextValue) && localDuplicates().has(serialKey(nextValue));
+        const localHit = Boolean(nextValue) && (serialTaken(nextValue, refOf(item)) || localDuplicates().has(serialKey(nextValue)));
         // The database refuses a serial recorded on another page, so no separate check is needed.
         if (localHit) {
           return flagDuplicate(nextValue, item);
@@ -1445,7 +1545,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
             ? nextValue
             : dollars(listing
               ? matchedCost(current.costCents, current.productId, listing)
-              : column === "model" && current.productId && listingCost(current.productId) === current.costCents ? null : current.costCents),
+              : clearsMatchedProduct(column) && current.productId && listingCost(current.productId) === current.costCents ? null : current.costCents),
           scannedAt: column === "date" ? nextValue : (current.receivedAt ?? ""),
           scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
           supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
@@ -1469,7 +1569,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         rememberSerial(payload.record.serialNumber, payload.record.id);
       }
       placeRecord(item, payload.record);
-      showNotice(`Updated serial ${payload.record.serialNumber} in the database.${unlistedNote(payload.record, column)}`);
+      if (column !== "serial") showNotice(`Updated serial ${payload.record.serialNumber} in the database.${unlistedNote(payload.record, column)}`);
       paint();
       refreshSummary();
       return "saved";
@@ -1490,7 +1590,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return "error";
       }
       if (found.match) applyListing(draft, found.match);
-      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
+      showNotice(`That ${incoming.length}-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
       if (!draft.serialNumber || !draftReady(draft)) {
         paint();
         return "noop";
@@ -1518,22 +1618,25 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         draft[key] = incoming;
         draft.productId = "";
         if (column === "model") draft.partNumber = "";
+        if (!incoming && clearsMatchedProduct(column) && (draft.productId || (draft.brand && draft.sku))) {
+          dropListing(draft);
+          draft.model = "";
+          draft.upc = "";
+          draft.sku = "";
+          draft.brand = "";
+        }
         if (found.match) applyListing(draft, found.match);
       } else draft[key] = incoming;
     }
     if (column === "serial" && draft.serialNumber) {
       const scanned = draft.serialNumber;
-      const localHit = localDuplicates().has(serialKey(scanned));
-      if (localHit) {
+      if (serialTaken(scanned, refOf(item)) || localDuplicates().has(serialKey(scanned))) {
         return flagDuplicate(scanned, item);
       }
     }
     if (column === "serial" && draft.serialNumber && !draft.scannedAt) draft.scannedAt = new Date().toISOString();
-    if (draft.serialNumber) {
-      const localHit = localDuplicates().has(serialKey(draft.serialNumber));
-      if (localHit) {
-        return flagDuplicate(draft.serialNumber, item);
-      }
+    if (draft.serialNumber && (serialTaken(draft.serialNumber, refOf(item)) || localDuplicates().has(serialKey(draft.serialNumber)))) {
+      return flagDuplicate(draft.serialNumber, item);
     }
     if (!draftReady(draft)) {
       paint();
@@ -1571,7 +1674,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     rememberSerial(payload.record.serialNumber, payload.record.id);
     placeRecord(item, payload.record);
     ensureEmptyRows();
-    showNotice(`Saved serial ${payload.record.serialNumber} to the database.${unlistedNote(payload.record, column)}`);
+    if (column !== "serial") showNotice(`Saved serial ${payload.record.serialNumber} to the database.${unlistedNote(payload.record, column)}`);
     paint();
     refreshSummary();
     return "saved";
@@ -1889,7 +1992,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const pasted = new Map(values);
     if (values.get("model")) for (const column of ["brand", "sku", "upc"] as const) values.delete(column);
     if (values.has("serial") || values.has("brand") || [...values.values()].some((value) => !value)) return null;
-    if (values.has("upc") && !/^\d{12}$/.test(values.get("upc") ?? "")) return null;
+    if (values.has("upc") && !isUpcValue(values.get("upc") ?? "")) return null;
     const same = (column: Column, value: string) => (
       column === "date" ? dayOf(value) === dayOf(fillValue(rowOf(ref), column)) : fillValue(rowOf(ref), column).toLowerCase() === value.toLowerCase()
     );
@@ -1913,7 +2016,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       else if (column !== "model" && item.row.productId) return { results: ["error"], problem: noListing(column, query) };
       else for (const entered of column === "model" ? ["model", "brand", "sku", "upc"] as const : [column]) {
         const value = pasted.get(entered);
-        if (entered === "upc" && value && !/^\d{12}$/.test(value)) return { results: ["error"], problem: "UPC is always 12 digits." };
+        if (entered === "upc" && value && !isUpcValue(value)) return { results: ["error"], problem: "UPC is 12 or 13 digits." };
         if (value) body[entered] = value;
         if (column === "model" && item.row.productId && listingCost(item.row.productId) === item.row.costCents) body.costUsd ??= "";
       }
@@ -2199,17 +2302,20 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       event.preventDefault();
       return;
     }
-    if (!confirmBar.hidden) {
+    if (!confirmBar.hidden && confirmBar.dataset.kind !== "duplicate") {
       if (event.key === "Escape") {
         event.preventDefault();
         hideConfirm();
         return;
       }
       if (confirmBar.dataset.mode === "confirm") return;
-      if (event.key === "Enter" && confirmBar.dataset.tone === "bad") {
+      if (confirmBar.dataset.mode === "notice" && confirmBar.dataset.tone === "ok") hideConfirm();
+      else if (event.key === "Enter" && confirmBar.dataset.tone === "bad") {
         event.preventDefault();
         hideConfirm();
         restoreGridFocus();
+        return;
+      } else {
         return;
       }
     }
@@ -2252,7 +2358,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       paint();
     } else if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
-      askClear();
+      const columns = visibleColumns();
+      const cells = selectedCells();
+      const onlySerials = cells.length > 0 && cells.every((cell) => columns[cell.col] === "serial");
+      if (onlySerials) askDelete();
+      else askClear(false);
     } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault();
       focusCell(active.row, active.col, true);
@@ -2293,7 +2403,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     return parts;
   };
 
-  const askClear = () => {
+  const askClear = (confirm = true) => {
     const cells = selectedCells();
     if (!cells.length) {
       showNotice("Select a cell to clear.", true);
@@ -2307,17 +2417,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const item = view[cell.row];
       if (!column || !item || !cellText(item, column)) continue;
       if (item.kind === "saved" ? !clearField(item.row, column) : column === "status") kept.add(column);
-      else if (item.kind === "draft" || hasStoredValue(item.row, column)) {
-        targets.push({ ref: refOf(item), column, serialNumber: item.kind === "saved" ? item.row.serialNumber : "" });
-      } else kept.add(column);
+      else targets.push({ ref: refOf(item), column, serialNumber: item.kind === "saved" ? item.row.serialNumber : "" });
     }
     if (!targets.length) {
       showNotice(["Nothing was cleared.", ...(kept.size ? keptText(kept) : ["The selected cells have nothing to clear."])].join("\n"), true);
       return;
     }
     const lines = ["Only these cells are cleared. The rows stay in the grid."];
-    if (targets.some((target) => target.column === "model")) {
-      lines.push("Clearing Model # also clears brand, SKU, UPC, cost, and the product match.");
+    if (targets.some((target) => clearsMatchedProduct(target.column))) {
+      lines.push("Clearing Model # or a matched UPC also clears Model #, brand, SKU, UPC, cost, and the product match.");
     }
     if (targets.some((target) => target.ref.kind === "saved" && target.column === "date")) {
       lines.push("Date/scan will show the date the row was added.");
@@ -2325,6 +2433,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     pendingDelete = null;
     pendingClear = { targets, kept };
     pendingReplace = null;
+    if (!confirm) {
+      clearNow();
+      return;
+    }
     confirmTitle.textContent = targets.length < cells.length
       ? `Clear ${targets.length} of ${cells.length} selected cells?`
       : targets.length === 1 ? "Clear this cell?" : `Clear ${targets.length} cells?`;
@@ -2375,6 +2487,21 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const request = pendingClear;
     hideConfirm();
     if (!request) return;
+    const drafts = new Map<Draft, Column[]>();
+    const saved = new Map<string, { serialNumber: string; columns: Column[] }>();
+    for (const { ref, column, serialNumber } of request.targets) {
+      if (ref.kind === "saved") {
+        const entry = saved.get(ref.id) ?? { serialNumber, columns: [] };
+        entry.columns.push(column);
+        saved.set(ref.id, entry);
+      } else {
+        drafts.set(ref.draft, [...(drafts.get(ref.draft) ?? []), column]);
+      }
+    }
+    const clearPreviews = [
+      ...[...drafts.entries()].map(([draft, columns]) => showClearPreview({ kind: "draft", draft }, columns)),
+      ...[...saved.entries()].map(([id, { columns }]) => showClearPreview({ kind: "saved", id }, columns)),
+    ];
     const run = saveChain.then(async () => {
       saving = true;
       try {
@@ -2382,17 +2509,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         let changed = 0;
         let dated = false;
         const failures: string[] = [];
-        const drafts = new Map<Draft, Column[]>();
-        const saved = new Map<string, { serialNumber: string; columns: Column[] }>();
-        for (const { ref, column, serialNumber } of request.targets) {
-          if (ref.kind === "saved") {
-            const entry = saved.get(ref.id) ?? { serialNumber, columns: [] };
-            entry.columns.push(column);
-            saved.set(ref.id, entry);
-          } else {
-            drafts.set(ref.draft, [...(drafts.get(ref.draft) ?? []), column]);
-          }
-        }
         for (const [draft, columns] of drafts) {
           if (view[rowOf({ kind: "draft", draft })]?.kind !== "draft") {
             changed += columns.length;
@@ -2401,8 +2517,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           for (const column of columns) {
             const key = fieldName(column);
             if (key) draft[key] = "";
-            if (column === "model") {
+            if (clearsMatchedProduct(column) && (column === "model" || draft.productId || (draft.brand && draft.sku))) {
               draft.partNumber = "";
+              draft.model = "";
               draft.brand = "";
               draft.sku = "";
               draft.upc = "";
@@ -2436,6 +2553,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         showNotice(lines.join("\n"), Boolean(failures.length || changed || request.kept.size));
       } finally {
         saving = false;
+        dropPreviews(clearPreviews);
       }
     });
     saveChain = run.then(() => undefined, () => undefined);
@@ -2474,6 +2592,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           pendingSerials.delete(ref.id);
           forgetSerial(serialNumber);
           deleted.push(result.serialNumber ?? serialNumber);
+          const at = rowOf(ref);
+          if (at >= 0) view.splice(at, 1);
         }
         let removed = 0;
         let changed = 0;
@@ -2491,7 +2611,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         ensureEmptyRows();
         clearSelection();
         paint();
-        if (deleted.length || failure) await load().catch(() => undefined);
+        refreshSummary();
+        if (deleted.length || failure) void load().catch(() => undefined);
         const lines: string[] = [];
         if (failure) {
           const untouched = targets.length - deleted.length - 1;
@@ -2665,6 +2786,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
   document.addEventListener("visibilitychange", refreshCatalog);
   window.addEventListener("focus", refreshCatalog);
+  root.addEventListener("pointerdown", unlockAudio);
+  root.addEventListener("keydown", unlockAudio);
 
   void loadCatalog();
   void load();
@@ -2675,6 +2798,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     window.clearInterval(refresh);
     document.removeEventListener("visibilitychange", refreshCatalog);
     window.removeEventListener("focus", refreshCatalog);
+    root.removeEventListener("pointerdown", unlockAudio);
+    root.removeEventListener("keydown", unlockAudio);
+    void audioContext?.close();
     hideMenu();
   };
 }
