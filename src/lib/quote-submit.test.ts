@@ -29,7 +29,7 @@ const contact = {
   idempotencyKey: "22222222-2222-4222-8222-222222222222",
   items: [
     { productId: "ceb-004", quantity: 2 },
-    { productId: "ceb-005", quantity: 5 },
+    { productId: "ceb-006", quantity: 5 },
   ],
 };
 
@@ -99,6 +99,17 @@ describe("quote requests", () => {
       items: [{ productId: "missing-product", quantity: 1 }],
     });
     assert.deepEqual(rejected, { error: "unavailable", unavailable: ["missing-product"] });
+    assert.equal((await listQuotes()).length, before);
+  });
+
+  it("does not save a request for a product hidden from the public catalog", async () => {
+    const before = (await listQuotes()).length;
+    const rejected = await submitQuoteRequest({
+      ...contact,
+      idempotencyKey: "66666666-6666-4666-8666-666666666666",
+      items: [{ productId: "ceb-005", quantity: 1 }],
+    });
+    assert.deepEqual(rejected, { error: "unavailable", unavailable: ["ceb-005"] });
     assert.equal((await listQuotes()).length, before);
   });
 
