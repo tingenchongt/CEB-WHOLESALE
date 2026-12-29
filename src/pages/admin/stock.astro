@@ -81,13 +81,13 @@ if (!admin) return Astro.redirect("/admin-login/");
             <summary>Hide fields</summary>
             <label><input type="checkbox" data-field="status" checked /> Status</label>
             <label><input type="checkbox" data-field="model" checked /> Model#</label>
+            <label><input type="checkbox" data-field="upc" checked /> UPC</label>
             <label><input type="checkbox" data-field="brand" checked /> Brand name</label>
             <label><input type="checkbox" data-field="cost" checked /> Cost</label>
             <label><input type="checkbox" data-field="date" checked /> Date/scan</label>
             <label><input type="checkbox" data-field="scanner" checked /> Scanner</label>
             <label><input type="checkbox" data-field="vendor" checked /> Vendor</label>
             <label><input type="checkbox" data-field="sku" checked /> SKU</label>
-            <label><input type="checkbox" data-field="upc" checked /> UPC</label>
           </details>
         </div>
         <div class="serial-scroll">
@@ -98,13 +98,13 @@ if (!admin) return Astro.redirect("/admin-login/");
                 <th>Serial Number</th>
                 <th data-field="status">Status</th>
                 <th data-field="model">Model#</th>
+                <th data-field="upc">UPC</th>
                 <th data-field="brand">Brand name</th>
                 <th data-field="cost">Cost</th>
                 <th data-field="date">Date/scan</th>
                 <th data-field="scanner">Scanner</th>
                 <th data-field="vendor">Vendor</th>
                 <th data-field="sku">SKU</th>
-                <th data-field="upc">UPC</th>
               </tr>
             </thead>
             <tbody id="serial-rows"></tbody>

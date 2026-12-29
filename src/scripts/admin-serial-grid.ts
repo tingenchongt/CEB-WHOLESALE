@@ -53,9 +53,9 @@ type PastedCell = { column: Column; value: string };
 
 type RowRef = { kind: "saved"; id: string } | { kind: "draft"; draft: Draft };
 
-const COLUMNS = ["serial", "status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const COLUMNS = ["serial", "status", "model", "upc", "brand", "cost", "date", "scanner", "vendor", "sku"] as const;
 type Column = (typeof COLUMNS)[number];
-const FIELDS = ["status", "model", "brand", "cost", "date", "scanner", "vendor", "sku", "upc"] as const;
+const FIELDS = ["status", "model", "upc", "brand", "cost", "date", "scanner", "vendor", "sku"] as const;
 const STATUSES = ["available", "received", "reserved", "sold", "returned", "damaged", "retired"];
 const EMPTY_ROWS = 28;
 const LISTED_SERIALS = 10;
