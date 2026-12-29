@@ -152,7 +152,8 @@ if (!admin) return Astro.redirect("/admin-login/");
   #serial-confirm[data-mode="notice"][data-tone="ok"]:not([data-kind="progress"]) { pointer-events: none; }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-panel { pointer-events: auto; }
   #serial-confirm[data-kind="duplicate"] { pointer-events: none; }
-  #serial-confirm[data-kind="duplicate"] .serial-confirm-panel { pointer-events: auto; }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-panel { pointer-events: none; }
+  #serial-confirm[data-kind="duplicate"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.18); }
   .serial-confirm-panel:focus { outline: none; }
   .serial-confirm-backdrop { position: absolute; inset: 0; background: rgba(24, 36, 38, 0.5); }
   #serial-confirm[data-mode="notice"][data-tone="ok"] .serial-confirm-backdrop { background: rgba(24, 36, 38, 0.28); }

@@ -26,6 +26,8 @@ function poolConfig(connectionString: string): pg.PoolConfig {
     if (host.endsWith(".supabase.co") || host.endsWith(".pooler.supabase.com")) {
       config.ssl = { rejectUnauthorized: false };
     }
+    // A local Postgres socket used for testing often accepts one client at a time.
+    if (host === "127.0.0.1" || host === "localhost") config.max = 1;
   } catch {
     // Keep the connection string unchanged when it is not a URL.
   }
