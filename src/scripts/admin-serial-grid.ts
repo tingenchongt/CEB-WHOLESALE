@@ -765,40 +765,21 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   };
 
   const syncView = (saved: SerialRow[]) => {
-    const editingItem = editing && active ? view[active.row] : null;
-    const selectedDrafts = new Set(
-      view.flatMap((item, index) => {
-        if (item.kind !== "draft") return [];
-        const onActive = Boolean(active && active.row === index);
-        const inSelection = Boolean(
-          selection
-          && index >= Math.min(selection.r1, selection.r2)
-          && index <= Math.max(selection.r1, selection.r2),
-        );
-        return onActive || inSelection ? [item.draft] : [];
-      }),
-    );
-    const inUse = (item: ViewRow & { kind: "draft" }) => (
-      busyDrafts.has(item.draft)
-      || item === editingItem
-      || selectedDrafts.has(item.draft)
-      || isRef(duplicateAlert?.ref, item)
-      || isRejected(item)
-    );
     const anchors = view.flatMap((item, index) => {
       if (item.kind !== "draft") return [];
       const before = view.slice(index + 1).find((next) => next.kind === "saved");
       const after = [...view.slice(0, index)].reverse().find((prev) => prev.kind === "saved");
-      // Blank rows under the last saved row are grid padding and are rebuilt at the end.
-      if (!draftFilled(item.draft) && !before && !inUse(item)) return [];
+      // Blank rows under the last saved row stay in place so a clicked cell remains on that row.
+      const padding = !draftFilled(item.draft) && !before;
       return [{
         draft: item.draft,
+        padding,
         beforeId: before && before.kind === "saved" ? before.row.id : null,
         afterId: after && after.kind === "saved" ? after.row.id : null,
       }];
     });
     const next: ViewRow[] = saved.map((row) => ({ kind: "saved", row }));
-    for (const anchor of [...anchors].reverse()) {
+    for (const anchor of [...anchors.filter((item) => !item.padding)].reverse()) {
       const draftRow: ViewRow = { kind: "draft", draft: anchor.draft };
       if (anchor.beforeId) {
         const at = next.findIndex((item) => item.kind === "saved" && item.row.id === anchor.beforeId);
@@ -809,6 +790,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       } else {
         next.push(draftRow);
       }
+    }
+    for (const anchor of anchors.filter((item) => item.padding)) {
+      next.push({ kind: "draft", draft: anchor.draft });
     }
     view = next;
     ensureEmptyRows();
@@ -1794,6 +1778,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     renderViews(payload.views ?? []);
     if (requestId !== loadId) return;
     paint();
+    if (held && restoreRow >= 0 && !editing && confirmBar.dataset.mode !== "confirm") {
+      root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });
+    }
     void refreshRemoteDuplicates().then(() => {
       if (requestId === loadId) paint();
     });
