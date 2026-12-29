@@ -87,6 +87,15 @@ function text(value: string | null | undefined): string {
   return value == null ? "" : value;
 }
 
+/** UPC-A is 12 digits and EAN-13 is 13. Keep the value as a string so leading zeros stay. */
+function isUpcValue(value: string): boolean {
+  return /^\d{12,13}$/.test(value.trim());
+}
+
+function clearsMatchedProduct(column: Column): boolean {
+  return column === "model" || column === "upc";
+}
+
 function money(cents: number | null): string {
   if (cents == null) return "";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
@@ -590,12 +599,14 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   );
 
   const clearField = (row: SerialRow, column: Column) => (
-    column === "model" ? "model" : CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column])
+    clearsMatchedProduct(column) ? column : CLEAR_FIELDS[column] ?? (row.productId ? undefined : ENTERED_FIELDS[column])
   );
+
+  const rowHasPulledMatch = (row: SerialRow) => Boolean(row.productId || (row.brand && row.sku));
 
   /** Tells the person why the other columns stayed empty, so a mistyped model is noticed. */
   const unlistedNote = (row: SerialRow, column: Column) => {
-    if (row.productId || row.sku || row.upc || !["model", "sku", "upc", "serial"].includes(column)) return "";
+    if (row.productId || row.brand || !["model", "sku", "upc", "serial"].includes(column)) return "";
     const known = row.model ? `Model# ${row.model}` : row.sku ? `SKU ${row.sku}` : row.upc ? `UPC ${row.upc}` : "";
     return known ? ` ${known} is not in the StockFlow catalog, so the other details were not filled in.` : "";
   };
@@ -604,11 +615,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const scanned = value.trim();
     if (!scanned) return null;
     if (column === "upc") {
-      if (!/^\d{12}$/.test(scanned)) return `UPC is always 12 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
+      if (!isUpcValue(scanned)) return `UPC is 12 or 13 digits. This entry has ${scanCount(scanned)}. A serial number goes in the Serial Number column.`;
       return null;
     }
     if (column !== "serial") return null;
-    if (/^\d{12}$/.test(scanned)) {
+    if (isUpcValue(scanned)) {
       return "upc-scan";
     }
     if (!/^[A-Za-z0-9-]+$/.test(scanned)) {
@@ -839,6 +850,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     input.autocomplete = "off";
     if (column === "date") input.type = "date";
     if (column === "cost") input.inputMode = "decimal";
+    if (column === "upc" || column === "serial") input.inputMode = "text";
     return input;
   };
 
@@ -858,7 +870,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const wanted = value.trim();
     if (!item || !wanted || bulk) return null;
     const cells: Partial<Record<Column, string>> = {};
-    const matched = column === "model" || column === "sku" || column === "upc" || (column === "serial" && /^\d{12}$/.test(wanted));
+    const matched = column === "model" || column === "sku" || column === "upc" || (column === "serial" && isUpcValue(wanted));
     const match = matched ? catalogMatch(wanted)?.match : null;
     if (match) {
       Object.assign(cells, { model: text(match.model), brand: match.brand, sku: text(match.sku), upc: text(match.upc) });
@@ -891,7 +903,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const cells: Partial<Record<Column, string>> = {};
     for (const column of columns) {
       cells[column] = "";
-      if (column === "model") {
+      const pulled = item.kind === "saved" ? rowHasPulledMatch(item.row) : Boolean(item.draft.productId || (item.draft.brand && item.draft.sku));
+      if (column === "model" || (column === "upc" && pulled)) {
+        cells.model = "";
         cells.brand = "";
         cells.sku = "";
         cells.upc = "";
@@ -1077,7 +1091,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const unmatchedListingCell = (ref: RowRef | null, column: Column, value: string) => {
     if (!ref || (column !== "model" && column !== "sku" && column !== "upc") || !value.trim()) return false;
     const item = view[rowOf(ref)];
-    return item?.kind === "saved" && !item.row.productId && !item.row.brand && !item.row.sku && !item.row.upc;
+    return item?.kind === "saved" && !item.row.productId && !item.row.brand;
   };
 
   const focusCell = (row: number, col: number, edit: boolean, extend = false) => {
@@ -1257,7 +1271,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const item = view[rowOf(ref)];
     const wanted = value.trim();
     if (column !== "serial" || item?.kind !== "saved") return null;
-    if (!/^[A-Za-z0-9-]+$/.test(wanted) || /^\d{12}$/.test(wanted)) return null;
+    if (!/^[A-Za-z0-9-]+$/.test(wanted) || isUpcValue(wanted)) return null;
     const old = savedSerial(item.row);
     if (!old || serialKey(old) === serialKey(wanted)) return null;
     const recorded = view.some((other) => other.kind === "saved" && serialKey(savedSerial(other.row)) === serialKey(wanted));
@@ -1337,8 +1351,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
 
   const clearSavedCells = async (id: string, columns: Column[]): Promise<{ error: string } | { record: SerialRow }> => {
     try {
-      // Clearing Model # also drops the matched product details so they do not return on reload.
-      const cleared = columns.includes("model") ? [...new Set([...columns, ...MATCH_FIELDS])] : columns;
+      const current = view.find((item) => item.kind === "saved" && item.row.id === id);
+      const matchedUpc = columns.includes("upc") && current?.kind === "saved" && rowHasPulledMatch(current.row);
+      // Clearing Model # or a matched UPC also drops the matched product details so they do not return on reload.
+      const cleared = columns.includes("model") || matchedUpc ? [...new Set([...columns, ...MATCH_FIELDS])] : columns;
       const body = Object.fromEntries(cleared.map((column) => [CLEAR_FIELDS[column] ?? ENTERED_FIELDS[column] ?? column, ""]));
       const response = await fetch(`/api/admin/stock/${encodeURIComponent(id)}/`, {
         method: "PATCH",
@@ -1350,7 +1366,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const record = payload.record;
       const at = rowOf({ kind: "saved", id });
       if (at >= 0) view[at] = { kind: "saved", row: asSerialRow(record) };
-      if (cleared.some((column) => hasStoredValue(record, column)) || (columns.includes("model") && record.productId)) {
+      if (cleared.some((column) => hasStoredValue(record, column)) || ((columns.includes("model") || matchedUpc) && record.productId)) {
         return { error: "The database kept the old value." };
       }
       return { record };
@@ -1430,7 +1446,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           return "error";
         }
         placeRecord(item, payload.record);
-        if (column !== "serial") showNotice(`That 12-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
+        if (column !== "serial") showNotice(`That ${nextValue.length}-digit scan is a UPC. Serial ${payload.record.serialNumber} was updated from the listing.`);
         paint();
         refreshSummary();
         return "saved";
@@ -1456,7 +1472,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           showNotice(`${COLUMN_LABELS[column]} on serial ${current.serialNumber} was not cleared. ${result.error}`, true);
           return "error";
         }
-        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${column === "model" ? " Brand, SKU, UPC, cost, and the product match were cleared too." : ""}${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
+        showNotice(`Cleared ${COLUMN_LABELS[column]} on serial ${current.serialNumber}.${clearsMatchedProduct(column) && (column === "model" || rowHasPulledMatch(current)) ? " Model #, brand, SKU, UPC, cost, and the product match were cleared too." : ""}${column === "date" ? " Date/scan now shows the date the row was added." : ""}`);
         refreshSummary();
         return "saved";
       }
@@ -1471,9 +1487,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       const unmatchedListing = (column === "model" || column === "sku" || column === "upc")
         && Boolean(nextValue)
         && !current.productId
-        && !current.brand
-        && !current.sku
-        && !current.upc;
+        && !current.brand;
       if ((nextValue === previous || sameScan || (column === "cost" && nextValue === previous)) && !unmatchedListing) {
         paint();
         return "noop";
@@ -1531,7 +1545,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
             ? nextValue
             : dollars(listing
               ? matchedCost(current.costCents, current.productId, listing)
-              : column === "model" && current.productId && listingCost(current.productId) === current.costCents ? null : current.costCents),
+              : clearsMatchedProduct(column) && current.productId && listingCost(current.productId) === current.costCents ? null : current.costCents),
           scannedAt: column === "date" ? nextValue : (current.receivedAt ?? ""),
           scanner: column === "scanner" ? nextValue : (current.scanner ?? ""),
           supplierReference: column === "vendor" ? nextValue : (current.supplierReference ?? ""),
@@ -1576,7 +1590,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         return "error";
       }
       if (found.match) applyListing(draft, found.match);
-      showNotice(`That 12-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
+      showNotice(`That ${incoming.length}-digit scan is a UPC. It was placed in the UPC column${found.match ? ` for ${found.match.brand}` : ". It is not in the StockFlow catalog, so enter the model"}.`);
       if (!draft.serialNumber || !draftReady(draft)) {
         paint();
         return "noop";
@@ -1604,6 +1618,13 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
         draft[key] = incoming;
         draft.productId = "";
         if (column === "model") draft.partNumber = "";
+        if (!incoming && clearsMatchedProduct(column) && (draft.productId || (draft.brand && draft.sku))) {
+          dropListing(draft);
+          draft.model = "";
+          draft.upc = "";
+          draft.sku = "";
+          draft.brand = "";
+        }
         if (found.match) applyListing(draft, found.match);
       } else draft[key] = incoming;
     }
@@ -1971,7 +1992,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     const pasted = new Map(values);
     if (values.get("model")) for (const column of ["brand", "sku", "upc"] as const) values.delete(column);
     if (values.has("serial") || values.has("brand") || [...values.values()].some((value) => !value)) return null;
-    if (values.has("upc") && !/^\d{12}$/.test(values.get("upc") ?? "")) return null;
+    if (values.has("upc") && !isUpcValue(values.get("upc") ?? "")) return null;
     const same = (column: Column, value: string) => (
       column === "date" ? dayOf(value) === dayOf(fillValue(rowOf(ref), column)) : fillValue(rowOf(ref), column).toLowerCase() === value.toLowerCase()
     );
@@ -1995,7 +2016,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       else if (column !== "model" && item.row.productId) return { results: ["error"], problem: noListing(column, query) };
       else for (const entered of column === "model" ? ["model", "brand", "sku", "upc"] as const : [column]) {
         const value = pasted.get(entered);
-        if (entered === "upc" && value && !/^\d{12}$/.test(value)) return { results: ["error"], problem: "UPC is always 12 digits." };
+        if (entered === "upc" && value && !isUpcValue(value)) return { results: ["error"], problem: "UPC is 12 or 13 digits." };
         if (value) body[entered] = value;
         if (column === "model" && item.row.productId && listingCost(item.row.productId) === item.row.costCents) body.costUsd ??= "";
       }
@@ -2403,8 +2424,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       return;
     }
     const lines = ["Only these cells are cleared. The rows stay in the grid."];
-    if (targets.some((target) => target.column === "model")) {
-      lines.push("Clearing Model # also clears brand, SKU, UPC, cost, and the product match.");
+    if (targets.some((target) => clearsMatchedProduct(target.column))) {
+      lines.push("Clearing Model # or a matched UPC also clears Model #, brand, SKU, UPC, cost, and the product match.");
     }
     if (targets.some((target) => target.ref.kind === "saved" && target.column === "date")) {
       lines.push("Date/scan will show the date the row was added.");
@@ -2496,8 +2517,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
           for (const column of columns) {
             const key = fieldName(column);
             if (key) draft[key] = "";
-            if (column === "model") {
+            if (clearsMatchedProduct(column) && (column === "model" || draft.productId || (draft.brand && draft.sku))) {
               draft.partNumber = "";
+              draft.model = "";
               draft.brand = "";
               draft.sku = "";
               draft.upc = "";

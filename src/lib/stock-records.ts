@@ -193,7 +193,7 @@ async function persistLateStockflowMatches(records: StockRecord[]): Promise<Stoc
   const website = await websiteProducts();
   const next: StockRecord[] = [];
   for (const record of records) {
-    const unmatched = !record.productId && !record.brand && !record.sku && !record.upc && Boolean(record.model || record.sku || record.upc);
+    const unmatched = !record.productId && !record.brand && Boolean(record.model || record.sku || record.upc);
     if (!unmatched) {
       next.push(record);
       continue;
@@ -219,8 +219,6 @@ async function persistLateStockflowMatches(records: StockRecord[]): Promise<Stoc
             WHERE id = $1
               AND product_id IS NULL
               AND COALESCE(BTRIM(entered_brand), '') = ''
-              AND COALESCE(BTRIM(entered_sku), '') = ''
-              AND COALESCE(BTRIM(entered_upc), '') = ''
             RETURNING *
          )
          SELECT ${STOCK_COLUMNS}
@@ -1027,7 +1025,10 @@ export async function updateSerialUnit(unitId: string, input: {
     upc: input.upc === undefined ? current.upc : textOrNull(input.upc),
   };
   const clearingModel = input.model !== undefined && textOrNull(input.model) === null && textOrNull(input.productId) === null;
-  if (clearingModel) {
+  const clearingUpc = input.upc !== undefined && textOrNull(input.upc) === null && textOrNull(input.productId) === null
+    && Boolean(current.productId);
+  const clearingMatch = clearingModel || clearingUpc;
+  if (clearingMatch) {
     productId = null;
     entered = NOTHING_ENTERED;
   } else if (namesListing(input)) {
@@ -1068,7 +1069,7 @@ export async function updateSerialUnit(unitId: string, input: {
   const scanner = input.scanner === undefined ? current.scanner : textOrNull(input.scanner);
   const scannedAt = input.scannedAt === undefined ? current.receivedAt : textOrNull(input.scannedAt);
   const notes = textOrNull(input.notes);
-  const cost = clearingModel && (input.costUsd === undefined || String(input.costUsd).trim() === "")
+  const cost = clearingMatch && (input.costUsd === undefined || String(input.costUsd).trim() === "")
     ? null
     : input.costUsd === undefined ? current.costCents : dollarsToCents(input.costUsd);
   if (cost && typeof cost === "object") return cost;
