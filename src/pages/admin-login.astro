@@ -13,22 +13,27 @@ setCsrfCookie(Astro.cookies, csrf);
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <section class="admin-login">
     <form id="admin-login-form" class="admin-login-card" novalidate>
-      <h1>Admin sign in</h1>
-      <p>For CEB Wholesale staff. Customer accounts are not created here.</p>
+      <h1 id="admin-login-title">Admin sign in</h1>
+      <p id="admin-login-copy">For CEB Wholesale staff. Invited emails set a password the first time they sign in.</p>
       <input type="hidden" name="csrf" value={csrf} />
       <label>
         Email
         <input name="email" type="email" autocomplete="username" required />
       </label>
-      <label>
+      <label id="admin-password-label" hidden>
         Password
         <span class="admin-password">
-          <input name="password" type="password" autocomplete="current-password" required />
+          <input name="password" type="password" autocomplete="current-password" />
           <button type="button" id="admin-password-toggle">Show</button>
         </span>
       </label>
+      <label id="admin-confirm-label" hidden>
+        Confirm password
+        <input name="confirmPassword" type="password" autocomplete="new-password" />
+      </label>
       <p id="admin-login-error" role="alert" hidden></p>
-      <button type="submit" id="admin-login-submit">Sign in</button>
+      <button type="submit" id="admin-login-submit">Continue</button>
+      <button type="button" id="admin-login-back" hidden>Back to sign in</button>
     </form>
   </section>
 </Base>
@@ -37,22 +42,95 @@ setCsrfCookie(Astro.cookies, csrf);
   const error = document.querySelector<HTMLElement>("#admin-login-error");
   const submit = document.querySelector<HTMLButtonElement>("#admin-login-submit");
   const toggle = document.querySelector<HTMLButtonElement>("#admin-password-toggle");
+  const back = document.querySelector<HTMLButtonElement>("#admin-login-back");
+  const title = document.querySelector<HTMLElement>("#admin-login-title");
+  const copy = document.querySelector<HTMLElement>("#admin-login-copy");
+  const confirmLabel = document.querySelector<HTMLElement>("#admin-confirm-label");
+  const passwordLabel = document.querySelector<HTMLElement>("#admin-password-label");
   const password = form?.querySelector<HTMLInputElement>('input[name="password"]');
+  const confirmPassword = form?.querySelector<HTMLInputElement>('input[name="confirmPassword"]');
+  const email = form?.querySelector<HTMLInputElement>('input[name="email"]');
+  let registering = false;
+  let passwordStep = false;
+
+  const setMode = (next: "email" | "signin" | "register") => {
+    registering = next === "register";
+    passwordStep = next !== "email";
+    if (title) title.textContent = registering ? "Create your password" : "Admin sign in";
+    if (copy) copy.textContent = registering
+      ? "This invited email can set a password once, then sign in as an admin."
+      : "For CEB Wholesale staff. Invited emails set a password the first time they sign in.";
+    if (passwordLabel) passwordLabel.hidden = !passwordStep;
+    if (password) {
+      password.required = passwordStep;
+      password.autocomplete = registering ? "new-password" : "current-password";
+      if (!passwordStep) password.value = "";
+    }
+    if (confirmLabel) confirmLabel.hidden = !registering;
+    if (confirmPassword) {
+      confirmPassword.required = registering;
+      if (!registering) confirmPassword.value = "";
+    }
+    if (submit) submit.textContent = registering ? "Save password and sign in" : passwordStep ? "Sign in" : "Continue";
+    if (back) back.hidden = !passwordStep;
+    if (email) email.readOnly = passwordStep;
+  };
+
   toggle?.addEventListener("click", () => {
     if (!password || !toggle) return;
     const show = password.type === "password";
     password.type = show ? "text" : "password";
+    if (confirmPassword) confirmPassword.type = password.type;
     toggle.textContent = show ? "Hide" : "Show";
+  });
+  back?.addEventListener("click", () => {
+    setMode("email");
+    if (error) error.hidden = true;
   });
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form || !submit || !error) return;
     error.hidden = true;
-    submit.disabled = true;
-    submit.textContent = "Signing in…";
     const data = new FormData(form);
+    if (!passwordStep) {
+      submit.disabled = true;
+      submit.textContent = "Checking…";
+      try {
+        const response = await fetch("/api/admin/login/", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email: data.get("email"), csrf: data.get("csrf"), check: true }),
+        });
+        const body = await response.json() as { error?: string; csrf?: string; register?: boolean };
+        if (body.csrf) {
+          const field = form.querySelector<HTMLInputElement>('input[name="csrf"]');
+          if (field) field.value = body.csrf;
+        }
+        if (!response.ok) {
+          error.textContent = body.error || "Invalid email or password.";
+          error.hidden = false;
+        } else {
+          setMode(body.register ? "register" : "signin");
+          password?.focus();
+        }
+      } catch {
+        error.textContent = "Invalid email or password.";
+        error.hidden = false;
+      }
+      submit.disabled = false;
+      submit.textContent = registering ? "Save password and sign in" : passwordStep ? "Sign in" : "Continue";
+      return;
+    }
+    if (registering && data.get("password") !== data.get("confirmPassword")) {
+      error.textContent = "The passwords do not match.";
+      error.hidden = false;
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = registering ? "Saving…" : "Signing in…";
     try {
-      const response = await fetch("/api/admin/login/", {
+      const response = await fetch(registering ? "/api/admin/register/" : "/api/admin/login/", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -62,7 +140,7 @@ setCsrfCookie(Astro.cookies, csrf);
           csrf: data.get("csrf"),
         }),
       });
-      const body = await response.json() as { error?: string; csrf?: string };
+      const body = await response.json() as { error?: string; csrf?: string; register?: boolean };
       if (response.ok) {
         window.location.assign("/admin/dashboard/");
         return;
@@ -71,14 +149,21 @@ setCsrfCookie(Astro.cookies, csrf);
         const field = form.querySelector<HTMLInputElement>('input[name="csrf"]');
         if (field) field.value = body.csrf;
       }
-      error.textContent = body.error || "Invalid email or password.";
-      error.hidden = false;
+      if (body.register) {
+        setMode("register");
+        error.textContent = "Create a password of at least 12 characters.";
+        error.hidden = false;
+        password?.focus();
+      } else {
+        error.textContent = body.error || (registering ? "The password could not be saved." : "Invalid email or password.");
+        error.hidden = false;
+      }
     } catch {
-      error.textContent = "Invalid email or password.";
+      error.textContent = registering ? "The password could not be saved." : "Invalid email or password.";
       error.hidden = false;
     }
     submit.disabled = false;
-    submit.textContent = "Sign in";
+    submit.textContent = registering ? "Save password and sign in" : "Sign in";
   });
 </script>
 <style>
@@ -111,8 +196,9 @@ setCsrfCookie(Astro.cookies, csrf);
     padding: 0 12px;
     font: 16px/1.3 Manrope, Inter, sans-serif;
   }
+  .admin-login input[readonly] { background: #f7f8f6; color: #627071; }
   .admin-password { display: flex; gap: 8px; }
-  .admin-password button, #admin-login-submit {
+  .admin-password button, #admin-login-submit, #admin-login-back {
     border: 0;
     border-radius: 999px;
     background: #0171e2;
@@ -121,8 +207,10 @@ setCsrfCookie(Astro.cookies, csrf);
     cursor: pointer;
   }
   .admin-password button { padding: 0 14px; background: #eef5ff; color: #0171e2; }
-  #admin-login-submit { height: 44px; }
+  #admin-login-submit, #admin-login-back { height: 44px; }
+  #admin-login-back { background: #eef5ff; color: #0171e2; }
   #admin-login-submit:disabled { opacity: 0.7; cursor: wait; }
   #admin-login-error { color: #8a2b2b; }
   .admin-login :focus-visible { outline: 3px solid #0171e2; outline-offset: 3px; }
+  .admin-login [hidden] { display: none !important; }
 </style>

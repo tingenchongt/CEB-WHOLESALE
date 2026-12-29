@@ -2,6 +2,7 @@ import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { promisify } from "node:util";
 import type { AstroCookies } from "astro";
 import { sql } from "./db.ts";
+import type { LoginClient } from "./login-context.ts";
 
 const scryptAsync = promisify(scrypt);
 const SESSION_COOKIE = "ceb_session";
@@ -101,28 +102,54 @@ async function recordAttempt(email: string, ip: string, success: boolean): Promi
   );
 }
 
+const PENDING_PASSWORD = "pending";
+
+function passwordIsReady(admin: { password_hash: string; password_ready?: number | string | null }): boolean {
+  if (Number(admin.password_ready ?? 1) === 0) return false;
+  return admin.password_hash.startsWith("scrypt$");
+}
+
+export async function invitedPasswordPending(email: string, ip: string): Promise<"register" | "signin" | "blocked"> {
+  const normalized = email.trim().toLowerCase();
+  if (await loginBlocked(normalized, ip)) return "blocked";
+  const rows = await sql<{ password_hash: string; password_ready: number | string | null; role: string }>(
+    "SELECT password_hash, password_ready, role FROM admins WHERE email = $1",
+    [normalized],
+  );
+  const admin = rows[0];
+  if (admin && admin.role === "admin" && !passwordIsReady(admin)) return "register";
+  return "signin";
+}
+
 export async function authenticate(
   email: string,
   password: string,
   ip: string,
-): Promise<{ status: "ok"; admin: AdminSession } | { status: "invalid" } | { status: "blocked" }> {
+  client?: LoginClient,
+): Promise<{ status: "ok"; admin: AdminSession } | { status: "invalid" } | { status: "blocked" } | { status: "register" }> {
   const normalized = email.trim().toLowerCase();
   if (await loginBlocked(normalized, ip)) {
     await verifyPassword(password, await dummyPasswordHash());
     return { status: "blocked" };
   }
-  const rows = await sql<{ id: string; email: string; display_name: string | null; password_hash: string; role: string }>(
-    "SELECT id, email, display_name, password_hash, role FROM admins WHERE email = $1",
+  const rows = await sql<{ id: string; email: string; display_name: string | null; password_hash: string; password_ready: number | string | null; role: string }>(
+    "SELECT id, email, display_name, password_hash, password_ready, role FROM admins WHERE email = $1",
     [normalized],
   );
   const admin = rows[0];
+  if (admin && admin.role === "admin" && !passwordIsReady(admin)) {
+    await verifyPassword(password, await dummyPasswordHash());
+    return { status: "register" };
+  }
   const valid = await verifyPassword(password, admin?.password_hash ?? (await dummyPasswordHash()));
   if (!admin || !valid || admin.role !== "admin") {
     await recordAttempt(normalized, ip, false);
     return { status: "invalid" };
   }
   await recordAttempt(normalized, ip, true);
-  return { status: "ok", admin: await createSession(admin) };
+  const session = await createSession(admin);
+  await recordLoginEvent(admin.id, client ?? { ip, userAgent: "", device: "Unknown device", location: "Unknown" });
+  return { status: "ok", admin: session };
 }
 
 async function createSession(admin: { id: string; email: string; display_name?: string | null; role: string }): Promise<AdminSession> {
@@ -213,6 +240,129 @@ export async function changeAdminPassword(
   }
   await sql("UPDATE admins SET password_hash = $2 WHERE id = $1", [adminId, await hashPassword(nextPassword)]);
   return { ok: true };
+}
+
+async function recordLoginEvent(adminId: string, client: LoginClient): Promise<void> {
+  try {
+    await sql(
+      `INSERT INTO admin_login_events (id, admin_id, ip, user_agent, device, location, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        crypto.randomUUID(),
+        adminId,
+        client.ip.slice(0, 80),
+        client.userAgent.slice(0, 400),
+        client.device.slice(0, 80),
+        client.location.slice(0, 160),
+        new Date().toISOString(),
+      ],
+    );
+  } catch {
+    // A missing login record must not keep a valid admin out.
+  }
+}
+
+export async function inviteAdmin(emailInput: unknown): Promise<{ error: string; status: number } | { email: string; name: string }> {
+  const email = typeof emailInput === "string" ? emailInput.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+    return { error: "Enter a valid email.", status: 400 };
+  }
+  const existing = await sql<{ id: string }>("SELECT id FROM admins WHERE email = $1", [email]);
+  if (existing.length) return { error: "That email already has an account.", status: 400 };
+  const name = email.split("@")[0] || email;
+  await sql(
+    `INSERT INTO admins (id, email, display_name, password_hash, password_ready, role, created_at)
+     VALUES ($1, $2, $3, $4, 0, 'admin', $5)`,
+    [crypto.randomUUID(), email, name, PENDING_PASSWORD, new Date().toISOString()],
+  );
+  return { email, name };
+}
+
+export async function registerInvitedAdmin(
+  emailInput: string,
+  password: string,
+  ip: string,
+  client?: LoginClient,
+): Promise<{ status: "ok"; admin: AdminSession } | { status: "invalid"; error: string } | { status: "blocked" }> {
+  const email = emailInput.trim().toLowerCase();
+  if (await loginBlocked(email, ip)) {
+    await hashPassword(password || randomToken());
+    return { status: "blocked" };
+  }
+  if (password.length < 12) {
+    return { status: "invalid", error: "Use a password of at least 12 characters." };
+  }
+  const rows = await sql<{ id: string; email: string; display_name: string | null; password_hash: string; password_ready: number | string | null; role: string }>(
+    "SELECT id, email, display_name, password_hash, password_ready, role FROM admins WHERE email = $1",
+    [email],
+  );
+  const admin = rows[0];
+  if (!admin || admin.role !== "admin") {
+    await recordAttempt(email, ip, false);
+    return { status: "invalid", error: "This email cannot register." };
+  }
+  if (passwordIsReady(admin)) {
+    await recordAttempt(email, ip, false);
+    return { status: "invalid", error: "This account already has a password. Sign in instead." };
+  }
+  const passwordHash = await hashPassword(password);
+  const updated = await sql<{ id: string }>(
+    `UPDATE admins SET password_hash = $2, password_ready = 1
+     WHERE id = $1 AND password_ready = 0
+     RETURNING id`,
+    [admin.id, passwordHash],
+  );
+  if (!updated.length) {
+    await recordAttempt(email, ip, false);
+    return { status: "invalid", error: "This account already has a password. Sign in instead." };
+  }
+  await recordAttempt(email, ip, true);
+  const session = await createSession({ ...admin, password_hash: passwordHash });
+  await recordLoginEvent(admin.id, client ?? { ip, userAgent: "", device: "Unknown device", location: "Unknown" });
+  return { status: "ok", admin: session };
+}
+
+export type AdminAccountRow = {
+  id: string;
+  email: string;
+  name: string;
+  status: "invited" | "active";
+  createdAt: string;
+  lastLogin: { at: string; device: string; location: string } | null;
+  logins: Array<{ at: string; device: string; location: string }>;
+};
+
+export async function listAdminAccounts(): Promise<AdminAccountRow[]> {
+  const admins = await sql<{
+    id: string;
+    email: string;
+    display_name: string | null;
+    password_ready: number | string | null;
+    created_at: string;
+  }>("SELECT id, email, display_name, password_ready, created_at FROM admins WHERE role = 'admin' ORDER BY created_at, email");
+  const events = await sql<{ admin_id: string; device: string; location: string; created_at: string }>(
+    `SELECT admin_id, device, location, created_at
+     FROM admin_login_events
+     ORDER BY created_at DESC`,
+  );
+  const byAdmin = new Map<string, Array<{ at: string; device: string; location: string }>>();
+  for (const event of events) {
+    const list = byAdmin.get(event.admin_id) ?? [];
+    if (list.length < 8) list.push({ at: event.created_at, device: event.device, location: event.location });
+    byAdmin.set(event.admin_id, list);
+  }
+  return admins.map((admin) => {
+    const logins = byAdmin.get(admin.id) ?? [];
+    return {
+      id: admin.id,
+      email: admin.email,
+      name: adminDisplayName(admin.email, admin.display_name),
+      status: Number(admin.password_ready ?? 1) === 0 ? "invited" : "active",
+      createdAt: admin.created_at,
+      lastLogin: logins[0] ?? null,
+      logins,
+    };
+  });
 }
 
 export async function destroySession(cookies: AstroCookies): Promise<void> {

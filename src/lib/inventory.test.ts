@@ -15,7 +15,8 @@ process.env.ADMIN_PASSWORD = password;
 const { sql } = await import("./db.ts");
 const { loadInventorySnapshot, activeHighlightExpiries, listNewestFirst } = await import("./inventory-snapshot.ts");
 const { listPublicProducts, listAdminProducts, updateProduct, publicProductKeys, dashboardSummary } = await import("./inventory.ts");
-const { authenticate, changeAdminPassword, updateAdminProfile } = await import("./auth.ts");
+const { authenticate, changeAdminPassword, inviteAdmin, listAdminAccounts, registerInvitedAdmin, updateAdminProfile } = await import("./auth.ts");
+const { listSerialGrid } = await import("./stock-records.ts");
 
 describe("admin inventory", () => {
   before(async () => {
@@ -113,6 +114,48 @@ describe("admin inventory", () => {
     assert.equal(missing.status, "invalid");
     const ok = await authenticate("admin@cebwholesale.test", password, "127.0.0.1");
     assert.equal(ok.status, "ok");
+  });
+
+  it("lets an invited email set a password once and keeps existing passwords hashed", async () => {
+    const invited = await inviteAdmin("maria@cebwholesale.test");
+    assert.equal("email" in invited && invited.email, "maria@cebwholesale.test");
+    const pending = await authenticate("maria@cebwholesale.test", "anything-at-all", "127.0.0.1");
+    assert.equal(pending.status, "register");
+    const short = await registerInvitedAdmin("maria@cebwholesale.test", "short", "127.0.0.1");
+    assert.equal(short.status, "invalid");
+    const created = await registerInvitedAdmin(
+      "maria@cebwholesale.test",
+      "maria-password-1",
+      "127.0.0.1",
+      { ip: "127.0.0.1", userAgent: "Mozilla/5.0", device: "Chrome on macOS", location: "Local network" },
+    );
+    assert.equal(created.status, "ok");
+    const stored = await sql<{ password_hash: string; password_ready: number | string }>(
+      "SELECT password_hash, password_ready FROM admins WHERE email = $1",
+      ["maria@cebwholesale.test"],
+    );
+    assert.match(stored[0]?.password_hash ?? "", /^scrypt\$/);
+    assert.equal(Number(stored[0]?.password_ready), 1);
+    const overwrite = await registerInvitedAdmin("maria@cebwholesale.test", "another-password", "127.0.0.1");
+    assert.equal(overwrite.status, "invalid");
+    const still = await authenticate("maria@cebwholesale.test", "maria-password-1", "203.0.113.8", {
+      ip: "203.0.113.8",
+      userAgent: "Mozilla/5.0",
+      device: "Firefox on Windows",
+      location: "Queens, NY, US",
+    });
+    assert.equal(still.status, "ok");
+    const stranger = await registerInvitedAdmin("nobody@cebwholesale.test", "nobody-password", "127.0.0.1");
+    assert.equal(stranger.status, "invalid");
+    const accounts = await listAdminAccounts();
+    const maria = accounts.find((row) => row.email === "maria@cebwholesale.test");
+    assert.equal(maria?.status, "active");
+    assert.equal(maria?.lastLogin?.device, "Firefox on Windows");
+    assert.equal(maria?.lastLogin?.location, "Queens, NY, US");
+    const grid = await listSerialGrid({});
+    assert.ok(grid.users.some((user) => user.scanner === "maria"));
+    const original = await sql<{ password_hash: string }>("SELECT password_hash FROM admins WHERE email = $1", ["admin@cebwholesale.test"]);
+    assert.match(original[0]?.password_hash ?? "", /^scrypt\$/);
   });
 
   it("counts confirmed stock separately and refuses role changes", async () => {
