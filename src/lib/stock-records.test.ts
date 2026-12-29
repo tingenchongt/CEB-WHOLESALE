@@ -336,6 +336,30 @@ describe("stock records", () => {
       );
       return Number(rows[0]?.quantity);
     };
+
+    const waiting = await receiveUnit({ model: "LATE-ADD-01", serialNumber: "STOCKFLOW-LATE-01" }, admin);
+    assert.ok("record" in waiting, "error" in waiting ? waiting.error : "");
+    if (!("record" in waiting)) return;
+    assert.equal(waiting.record.brand, null);
+    await sql(
+      `INSERT INTO workspace_catalog_items (edition_id, id, item) VALUES ($1::uuid, 'cards-late', $2::jsonb)`,
+      [edition, JSON.stringify({ name: "Late catalog add", brand: "Latebrand", model: "LATE-ADD-01", sku: "LATE01", upc: "195950798999", quantity: 3 })],
+    );
+    await sql("INSERT INTO workspace_catalog_costs (edition_id, item_id, cost_cents) VALUES ($1::uuid, 'cards-late', 12500)", [edition]);
+    const late = await listSerialGrid({ q: "STOCKFLOW-LATE-01" });
+    assert.equal(late.rows[0]?.brand, "Latebrand");
+    assert.equal(late.rows[0]?.sku, "LATE01");
+    assert.equal(late.rows[0]?.upc, "195950798999");
+    assert.equal(late.rows[0]?.costCents, 12500);
+    const stored = await sql<{ entered_brand: string | null; stockflow_counted_item: string | null }>(
+      "SELECT entered_brand, stockflow_counted_item FROM inventory_units WHERE serial_number = $1",
+      ["STOCKFLOW-LATE-01"],
+    );
+    assert.equal(stored[0]?.entered_brand, "Latebrand");
+    assert.equal(stored[0]?.stockflow_counted_item, "cards-late");
+    assert.equal(await quantityOf("cards-late"), 4);
+    await listSerialGrid({ q: "STOCKFLOW-LATE-01" });
+    assert.equal(await quantityOf("cards-late"), 4);
     assert.equal(await quantityOf("cards-ipad"), 7);
 
     const edited = await updateSerialUnit(saved.record.id, { status: "reserved", costUsd: "899.00" }, admin);

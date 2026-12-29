@@ -180,6 +180,83 @@ async function enrichStockRecords(records: StockRecord[]): Promise<StockRecord[]
   });
 }
 
+/** Save a StockFlow match that arrived after the serial was stored with only a model. */
+async function persistLateStockflowMatches(records: StockRecord[]): Promise<StockRecord[]> {
+  if (!stockflowCatalogEnabled() || records.length === 0) return records;
+  let catalog: StockflowListing[] = [];
+  try {
+    catalog = await listStockflowCatalog();
+  } catch {
+    return enrichStockRecords(records);
+  }
+  if (catalog.length === 0) return enrichStockRecords(records);
+  const website = await websiteProducts();
+  const next: StockRecord[] = [];
+  for (const record of records) {
+    const unmatched = !record.productId && !record.brand && !record.sku && !record.upc && Boolean(record.model || record.sku || record.upc);
+    if (!unmatched) {
+      next.push(record);
+      continue;
+    }
+    const match = matchStockflowListing(catalog, record);
+    if (!match) {
+      next.push(record);
+      continue;
+    }
+    const productId = websiteProductIdFromRows(match, website);
+    const cost = record.costCents ?? match.costCents;
+    try {
+      const rows = await sql<StockRow>(
+        `WITH changed AS (
+           UPDATE inventory_units
+              SET product_id = $2,
+                  entered_model = $3,
+                  entered_brand = $4,
+                  entered_sku = $5,
+                  entered_upc = $6,
+                  cost_cents = COALESCE(cost_cents, $7),
+                  updated_at = $8
+            WHERE id = $1
+              AND product_id IS NULL
+              AND COALESCE(BTRIM(entered_brand), '') = ''
+              AND COALESCE(BTRIM(entered_sku), '') = ''
+              AND COALESCE(BTRIM(entered_upc), '') = ''
+            RETURNING *
+         )
+         SELECT ${STOCK_COLUMNS}
+           FROM changed u
+           LEFT JOIN products p ON p.id = u.product_id`,
+        [
+          record.id,
+          productId,
+          productId ? null : (match.model ?? record.model),
+          productId ? null : match.brand,
+          productId ? null : match.sku,
+          productId ? null : match.upc,
+          cost,
+          new Date().toISOString(),
+        ],
+      );
+      const saved = rows[0] ? stockRecord(rows[0]) : record;
+      await countAssignedSerial(saved);
+      next.push(saved);
+    } catch {
+      next.push({
+        ...record,
+        name: record.name ?? match.name,
+        brand: match.brand,
+        model: record.model ?? match.model,
+        sku: match.sku,
+        upc: match.upc,
+        partNumber: record.partNumber ?? match.model,
+        listingStock: match.quantity,
+        costCents: cost,
+      });
+    }
+  }
+  return next;
+}
+
 function listingStock(confirmed: number | null, sourceStocks: Array<number | string> | null): number | null {
   if (confirmed != null) return Number(confirmed);
   const values = [...new Set((sourceStocks ?? []).map((value) => Number(value)).filter((value) => Number.isFinite(value)))];
@@ -547,13 +624,25 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
        ORDER BY 1`,
     ),
   ]);
+  const matched = await persistLateStockflowMatches(rows.map(stockRecord));
+  const linked = matched.some((row, index) => row.brand !== stockRecord(rows[index]!).brand || row.productId !== rows[index]!.product_id);
+  const nextViews = linked
+    ? await sql<{ brand: string; count: number | string }>(
+      `SELECT COALESCE(p.brand, u.entered_brand) AS brand, COUNT(*) AS count
+       FROM inventory_units u
+       LEFT JOIN products p ON p.id = u.product_id
+       WHERE COALESCE(p.brand, u.entered_brand) IS NOT NULL
+       GROUP BY 1
+       ORDER BY 1`,
+    )
+    : views;
   return {
-    rows: await enrichStockRecords(rows.map(stockRecord)),
+    rows: matched,
     total: Number(totals[0]?.total ?? 0),
     costCents: Number(totals[0]?.cost_cents ?? 0),
     page,
     pageSize,
-    views: views.map((row) => ({ brand: row.brand, count: Number(row.count) })),
+    views: nextViews.map((row) => ({ brand: row.brand, count: Number(row.count) })),
   };
 }
 
