@@ -1033,19 +1033,40 @@ export async function updateSerialUnit(unitId: string, input: {
     entered = NOTHING_ENTERED;
   } else if (namesListing(input)) {
     const newModel = textOrNull(input.model);
+    const newUpc = textOrNull(input.upc);
     const changesModel = newModel !== null && newModel.toLowerCase() !== current.model?.toLowerCase();
-    // A new model is a new product, so the old listing's SKU and UPC must not pull the row back to it.
-    const listing = chosenListing ?? await resolveListingId(!productId || changesModel ? input : {
-      model: input.model ?? current.model,
-      brand: input.brand ?? current.brand,
-      sku: input.sku ?? current.sku,
-      upc: input.upc ?? current.upc,
-      partNumber: input.partNumber ?? current.partNumber,
-    });
+    const changesUpc = newUpc !== null && newUpc !== current.upc;
+    // A new model or UPC is a new product, so the old listing's SKU, model, and UPC must not pull the row back to it.
+    const listing = chosenListing ?? await resolveListingId(
+      changesUpc && !changesModel
+        ? { productId: input.productId, sku: input.sku, upc: input.upc, partNumber: input.partNumber, brand: input.brand }
+        : !productId || changesModel || changesUpc ? input : {
+          model: input.model ?? current.model,
+          brand: input.brand ?? current.brand,
+          sku: input.sku ?? current.sku,
+          upc: input.upc ?? current.upc,
+          partNumber: input.partNumber ?? current.partNumber,
+        },
+    );
     if ("error" in listing) return listing;
-    if (listing.productId) entered = NOTHING_ENTERED;
-    else if (productId && !changesModel) return { error: NOT_ON_LISTING };
-    else {
+    if (listing.productId) {
+      entered = NOTHING_ENTERED;
+      productId = listing.productId;
+    } else if (listing.listing) {
+      const catalog = listing.listing;
+      entered = {
+        model: catalog.model,
+        brand: catalog.brand,
+        sku: catalog.sku,
+        upc: catalog.upc,
+      };
+      productId = null;
+    } else if (productId && changesUpc && !changesModel) {
+      // An unmatched UPC does not replace a listing that is already on the row.
+      entered = NOTHING_ENTERED;
+    } else if (productId && !changesModel) {
+      return { error: NOT_ON_LISTING };
+    } else {
       const catalog = listing.listing;
       entered = productId ? {
         model: newModel ?? catalog?.model ?? null,
@@ -1058,8 +1079,8 @@ export async function updateSerialUnit(unitId: string, input: {
         sku: input.sku === undefined ? (current.sku ?? catalog?.sku ?? null) : (textOrNull(input.sku) ?? catalog?.sku ?? null),
         upc: input.upc === undefined ? (current.upc ?? catalog?.upc ?? null) : (textOrNull(input.upc) ?? catalog?.upc ?? null),
       };
+      productId = listing.productId;
     }
-    productId = listing.productId;
   }
   if (enteredTooLong(entered)) return { error: "Model, brand, SKU, or UPC is too long." };
 
