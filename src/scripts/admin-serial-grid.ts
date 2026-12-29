@@ -170,12 +170,10 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const search = root.querySelector<HTMLInputElement>("#serial-search");
   const status = root.querySelector<HTMLSelectElement>("#serial-status");
   const sort = root.querySelector<HTMLSelectElement>("#serial-sort");
+  const dateSort = root.querySelector<HTMLButtonElement>("#serial-date-sort");
   const body = root.querySelector<HTMLTableSectionElement>("#serial-rows");
   const count = root.querySelector<HTMLElement>("#serial-count");
   const cost = root.querySelector<HTMLElement>("#serial-cost");
-  const pageLabel = root.querySelector<HTMLElement>("#serial-page");
-  const prev = root.querySelector<HTMLButtonElement>("#serial-prev");
-  const next = root.querySelector<HTMLButtonElement>("#serial-next");
   const deleteButton = root.querySelector<HTMLButtonElement>("#serial-delete");
   const clearButton = root.querySelector<HTMLButtonElement>("#serial-clear");
   const selectionLabel = root.querySelector<HTMLElement>("#serial-selection");
@@ -186,13 +184,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
   const confirmOk = root.querySelector<HTMLButtonElement>("#serial-confirm-ok");
   const menu = root.querySelector<HTMLElement>("#serial-menu");
-  if (!viewList || !userList || !search || !status || !sort || !body || !count || !cost || !pageLabel || !prev || !next || !deleteButton || !clearButton || !selectionLabel || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
+  if (!viewList || !userList || !search || !status || !sort || !dateSort || !body || !count || !cost || !deleteButton || !clearButton || !selectionLabel || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
 
   let brand = "";
   // Each account opens on its own scans so people scanning at the same time do not overlap.
   let user = root.dataset.scanner ?? "";
-  let page = 1;
-  let pages = 1;
   let rows: SerialRow[] = [];
   let view: ViewRow[] = Array.from({ length: EMPTY_ROWS }, () => ({ kind: "draft" as const, draft: emptyDraft() }));
   let timer = 0;
@@ -812,7 +808,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       button.addEventListener("click", () => {
         brand = item.brand;
         user = "";
-        page = 1;
         changeView();
       });
       viewList.append(button);
@@ -842,7 +837,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       button.addEventListener("click", () => {
         user = item.scanner;
         brand = "";
-        page = 1;
         changeView();
       });
       userList.append(button);
@@ -1255,37 +1249,45 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     summaryTimer = window.setTimeout(() => { void loadSummary().catch(() => undefined); }, 700);
   };
 
-  const loadSummary = async () => {
-    const [sortKey, dir] = sort.value.split("-");
-    const params = new URLSearchParams({
+  const gridSort = () => {
+    if (sort.value === "entry" || sort.value === "") return { sort: "entry", dir: "asc" };
+    const split = sort.value.lastIndexOf("-");
+    if (split < 0) return { sort: sort.value, dir: "asc" };
+    return { sort: sort.value.slice(0, split), dir: sort.value.slice(split + 1) };
+  };
+
+  const paintDateSort = () => {
+    dateSort.setAttribute("aria-sort", sort.value === "date-desc" ? "descending" : sort.value === "date-asc" ? "ascending" : "none");
+  };
+
+  const gridParams = () => {
+    const chosen = gridSort();
+    return new URLSearchParams({
       q: search.value.trim(),
       brand,
       scanner: user,
       status: status.value,
-      sort: sortKey ?? "date",
-      dir: dir ?? "desc",
-      page: String(page),
+      sort: chosen.sort,
+      dir: chosen.dir,
     });
+  };
+
+  const loadSummary = async () => {
+    const params = gridParams();
     const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
     if (!response.ok) return;
     const payload = await response.json() as {
       total?: number;
       costCents?: number;
-      pageSize?: number;
       views?: Array<{ brand: string; count: number }>;
       users?: Array<{ scanner: string; count: number }>;
     };
     const total = payload.total ?? 0;
-    const pageSize = payload.pageSize ?? 100;
-    pages = Math.max(1, Math.ceil(total / pageSize));
-    page = Math.min(page, pages);
     renderViews(payload.views ?? []);
     renderUsers(payload.users ?? []);
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
-    pageLabel.textContent = `Page ${page} of ${pages}`;
-    prev.disabled = page <= 1;
-    next.disabled = page >= pages;
+    paintDateSort();
   };
 
   /** The serial an entry would overwrite. */
@@ -1327,7 +1329,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       try {
         const row = rowOf(ref);
         if (row < 0) {
-          showNotice(`That row is no longer on this page, so ${value.trim() ? `"${value.trim()}"` : "the change"} was not saved.`, true);
+          showNotice(`That row is no longer on this grid, so ${value.trim() ? `"${value.trim()}"` : "the change"} was not saved.`, true);
           return "error";
         }
         return await saveCellNow(row, column, value);
@@ -1509,7 +1511,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       if (column === "serial") {
         pendingSerials.set(current.id, nextValue);
         const localHit = Boolean(nextValue) && (serialTaken(nextValue, refOf(item)) || localDuplicates().has(serialKey(nextValue)));
-        // The database refuses a serial recorded on another page, so no separate check is needed.
+        // The database refuses a serial that is already recorded, so no separate check is needed.
         if (localHit) {
           return flagDuplicate(nextValue, item);
         }
@@ -1656,7 +1658,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     if (user && payload.record.scanner && payload.record.scanner !== user && !bulk) {
       // A scan made while looking at someone else's list belongs in the scanner's own list.
       user = payload.record.scanner;
-      page = 1;
       void load();
     }
     if (column !== "serial") showNotice(`Saved serial ${payload.record.serialNumber} to the database.${unlistedNote(payload.record, column)}`);
@@ -1691,16 +1692,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const loadRows = async (auto: boolean) => {
     const requestId = ++loadId;
     const startedSave = saveStamp;
-    const [sortKey, dir] = sort.value.split("-");
-    const params = new URLSearchParams({
-      q: search.value.trim(),
-      brand,
-      scanner: user,
-      status: status.value,
-      sort: sortKey ?? "date",
-      dir: dir ?? "desc",
-      page: String(page),
-    });
+    const params = gridParams();
     const response = await fetch(`/api/admin/stock/?${params}`, { headers: { accept: "application/json" } });
     if (requestId !== loadId || (auto && (gridBusy() || saveStamp !== startedSave))) return;
     if (!response.ok) {
@@ -1711,7 +1703,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       rows?: SerialRow[];
       total?: number;
       costCents?: number;
-      pageSize?: number;
       views?: Array<{ brand: string; count: number }>;
       users?: Array<{ scanner: string; count: number }>;
     };
@@ -1761,9 +1752,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
       clearSelection();
     }
     const total = payload.total ?? 0;
-    const pageSize = payload.pageSize ?? 100;
-    pages = Math.max(1, Math.ceil(total / pageSize));
-    page = Math.min(page, pages);
     renderViews(payload.views ?? []);
     renderUsers(payload.users ?? []);
     if (requestId !== loadId) return;
@@ -1776,9 +1764,7 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     });
     count.textContent = `${total.toLocaleString("en-US")} devices`;
     cost.textContent = money(payload.costCents ?? 0);
-    pageLabel.textContent = `Page ${page} of ${pages}`;
-    prev.disabled = page <= 1;
-    next.disabled = page >= pages;
+    paintDateSort();
   };
 
   const fillValue = (row: number, column: Column) => {
@@ -2391,7 +2377,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   root.querySelector(".serial-views > button")?.addEventListener("click", () => {
     brand = "";
     user = "";
-    page = 1;
     changeView();
   });
   search.addEventListener("input", () => {
@@ -2399,12 +2384,15 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     hideMenu();
     clearSelection();
     paint();
-    timer = window.setTimeout(() => { page = 1; void load(); }, 220);
+    timer = window.setTimeout(() => { void load(); }, 220);
   });
-  status.addEventListener("change", () => { page = 1; changeView(); });
-  sort.addEventListener("change", () => { page = 1; changeView(); });
-  prev.addEventListener("click", () => { page -= 1; changeView(); });
-  next.addEventListener("click", () => { page += 1; changeView(); });
+  status.addEventListener("change", () => { changeView(); });
+  sort.addEventListener("change", () => { paintDateSort(); changeView(); });
+  dateSort.addEventListener("click", () => {
+    sort.value = sort.value === "date-desc" ? "date-asc" : sort.value === "date-asc" ? "entry" : "date-desc";
+    paintDateSort();
+    changeView();
+  });
 
   const keptText = (kept: Set<Column>) => {
     const parts: string[] = [];
@@ -2656,12 +2644,6 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     hideConfirm();
     hideMenu();
     leaveEditor();
-    // Oldest first puts the latest scans on the last page.
-    if (sort.value === "date-asc" && page < pages) {
-      page = pages;
-      clearSelection();
-      await load();
-    }
     ensureEmptyRows();
     const row = view.findLastIndex(rowInUse) + 1;
     paint();

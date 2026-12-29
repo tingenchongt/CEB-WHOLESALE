@@ -524,6 +524,7 @@ export async function listUnitEvents(unitId: string): Promise<StockEvent[]> {
 }
 
 const GRID_SORT: Record<string, string> = {
+  entry: "u.created_at",
   serial: "u.serial_number",
   status: "u.status",
   model: "COALESCE(p.model, u.entered_model)",
@@ -555,7 +556,6 @@ export type SerialGridQuery = {
   status?: string;
   sort?: string;
   dir?: string;
-  page?: number;
 };
 
 export async function findSerialUnit(serialNumber: string): Promise<{ id: string; serialNumber: string; scanner: string | null } | null> {
@@ -579,20 +579,18 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
   rows: StockRecord[];
   total: number;
   costCents: number;
-  page: number;
-  pageSize: number;
   views: Array<{ brand: string; count: number }>;
   users: Array<{ scanner: string; count: number }>;
 }> {
-  const pageSize = 100;
-  const page = Math.max(1, Number(query.page) || 1);
   const needle = (query.q ?? "").trim();
   const like = needle === "" ? null : `%${needle.replace(/[%_]/g, "")}%`;
   const brand = (query.brand ?? "").trim() || null;
   const status = (query.status ?? "").trim() || null;
   const scanner = (query.scanner ?? "").trim() || null;
-  const sortKey = GRID_SORT[query.sort ?? ""] ? (query.sort as string) : "date";
-  const direction = query.dir === "asc" ? "ASC" : "DESC";
+  const requested = (query.sort ?? "").trim();
+  const sortKey = GRID_SORT[requested] ? requested : "entry";
+  const direction = sortKey === "entry" ? "ASC" : query.dir === "asc" ? "ASC" : "DESC";
+  const tieBreak = sortKey === "entry" ? "ASC" : "DESC";
   const where = `WHERE ($1::text IS NULL
         OR u.serial_number ILIKE $1
         OR u.product_id ILIKE $1
@@ -620,9 +618,8 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
        FROM inventory_units u
        LEFT JOIN products p ON p.id = u.product_id
        ${where}
-       ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id DESC
-       LIMIT $5 OFFSET $6`,
-      [like, brand, status, scanner, pageSize, (page - 1) * pageSize],
+       ORDER BY ${GRID_SORT[sortKey]} ${direction}, u.id ${tieBreak}`,
+      [like, brand, status, scanner],
     ),
     sql<{ brand: string; count: number | string }>(
       `SELECT COALESCE(p.brand, u.entered_brand) AS brand, COUNT(*) AS count
@@ -656,8 +653,6 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     rows: matched,
     total: Number(totals[0]?.total ?? 0),
     costCents: Number(totals[0]?.cost_cents ?? 0),
-    page,
-    pageSize,
     views: nextViews.map((row) => ({ brand: row.brand, count: Number(row.count) })),
     users: users.map((row) => ({ scanner: row.scanner, count: Number(row.count) })),
   };

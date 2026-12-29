@@ -725,4 +725,40 @@ describe("stock records", () => {
     assert.equal((await withDuplicateOwner(duplicate, "userview-01")).duplicate?.scanner, "maria");
     await deleteSerialUnit(saved.record.id, admin);
   });
+
+  it("lists every serial in one grid and keeps entry order until Date/scan sorting is chosen", async () => {
+    const inserted: string[] = [];
+    try {
+      for (let index = 1; index <= 112; index += 1) {
+        const id = `grid-row-${String(index).padStart(3, "0")}`;
+        const serial = `GRIDROW-${String(index).padStart(3, "0")}`;
+        const created = new Date(Date.UTC(2026, 0, 1, 0, 0, index)).toISOString();
+        const received = new Date(Date.UTC(2026, 5, 1, 0, 0, 113 - index)).toISOString();
+        await sql(
+          `INSERT INTO inventory_units (id, product_id, serial_number, status, received_at, created_at, updated_at, scanner)
+           VALUES ($1, NULL, $2, 'available', $3, $4, $4, 'grid-test')`,
+          [id, serial, received, created],
+        );
+        inserted.push(id);
+      }
+      const entry = await listSerialGrid({ q: "GRIDROW-" });
+      assert.equal(entry.total, 112);
+      assert.equal(entry.rows.length, 112);
+      assert.equal(entry.rows[0]?.serialNumber, "GRIDROW-001");
+      assert.equal(entry.rows[99]?.serialNumber, "GRIDROW-100");
+      assert.equal(entry.rows[100]?.serialNumber, "GRIDROW-101");
+      assert.equal(entry.rows[111]?.serialNumber, "GRIDROW-112");
+
+      const newest = await listSerialGrid({ q: "GRIDROW-", sort: "date", dir: "desc" });
+      assert.equal(newest.rows.length, 112);
+      assert.equal(newest.rows[0]?.serialNumber, "GRIDROW-001");
+      assert.equal(newest.rows[111]?.serialNumber, "GRIDROW-112");
+
+      const oldest = await listSerialGrid({ q: "GRIDROW-", sort: "date", dir: "asc" });
+      assert.equal(oldest.rows[0]?.serialNumber, "GRIDROW-112");
+      assert.equal(oldest.rows[111]?.serialNumber, "GRIDROW-001");
+    } finally {
+      for (const id of inserted) await sql("DELETE FROM inventory_units WHERE id = $1", [id]);
+    }
+  });
 });
