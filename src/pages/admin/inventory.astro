@@ -24,6 +24,7 @@ if (!admin) return Astro.redirect("/admin-login/");
         </div>
       </div>
       <p class="admin-private-note">Prices, stock quantities, and recorded serial counts are visible to admins only. Serial counts come from the shared StockFlow database and do not change the public catalog.</p>
+      <p class="admin-private-note">Click a product value to edit it. Press Enter or ✓ to apply the change.</p>
       <p id="admin-notice" role="status" hidden></p>
       <div class="admin-filters">
         <label>Search<input id="admin-search" type="search" placeholder="Name, model, SKU, or UPC" autocomplete="off" /></label>
@@ -190,9 +191,24 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(th:nth-child(12)), :global(.admin-actions) { width: 168px; white-space: nowrap; }
   :global(.admin-actions button) { min-height: 32px; padding: 0 10px; }
   :global(.admin-actions button + button) { margin-left: 6px; }
+  .admin-products :global(button.inventory-cell-edit) {
+    display: block; width: 100%; min-height: 28px; padding: 3px 0; border: 0; border-radius: 4px;
+    background: transparent; color: inherit; font: inherit; text-align: inherit; overflow-wrap: anywhere;
+  }
+  .admin-products :global(button.inventory-cell-edit[hidden]) { display: none; }
+  .admin-products :global(button.inventory-cell-edit:hover) { background: #eaf3fd; }
+  .admin-products :global(.inventory-inline-editor) {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px; min-width: 0; text-align: left;
+  }
+  .admin-products :global(.inventory-inline-editor input), .admin-products :global(.inventory-inline-editor select) {
+    grid-column: 1 / -1; width: 100%; min-width: 0; height: 30px; padding: 0 4px;
+  }
+  .admin-products :global(.inventory-inline-editor button) { min-width: 0; min-height: 25px; padding: 0; }
+  .admin-products :global(.inventory-inline-editor button[type="submit"]) { background: #0171e2; border-color: #0171e2; color: #fff; }
+  .admin-products :global(.inventory-inline-error) { grid-column: 1 / -1; color: #8a2b2b; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .admin-products :global(.inventory-inline-error:empty) { display: none; }
   @media (max-width: 900px) {
-    :global(table) { min-width: 760px; }
-    :global(th:nth-child(5)), :global(.admin-sku), :global(th:nth-child(6)), :global(.admin-upc), :global(th:nth-child(10)), :global(.admin-updated) { display: none; }
+    :global(table) { min-width: 1230px; }
   }
   .admin-pager { justify-content: flex-end; margin-top: 14px; }
   dialog { width: min(760px, calc(100% - 24px)); border: 1px solid #d9ddd6; border-radius: 16px; padding: 20px; }

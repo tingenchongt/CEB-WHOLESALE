@@ -23,6 +23,20 @@ type Product = {
   audit: Audit[];
 };
 
+const inlineFields = {
+  image: "Photo path",
+  name: "Product name",
+  brand: "Brand",
+  model: "Model",
+  sku: "SKU",
+  upc: "UPC",
+  priceUsd: "Price",
+  stockQty: "Stock",
+  visibility: "Status",
+} as const;
+
+type InlineField = keyof typeof inlineFields;
+
 const PAGE = 20;
 
 function text(value: string | number | null | undefined): string {
@@ -108,6 +122,8 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
   let products: Product[] = [];
   let page = 1;
   let editing: Product | null = null;
+  let closeInline: (() => void) | undefined;
+  let inlineSaving = false;
 
   const field = (name: string) => form.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`);
 
@@ -157,15 +173,125 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
     return rows;
   };
 
+  const makeEditable = (cell: HTMLTableCellElement, product: Product, key: InlineField) => {
+    const label = inlineFields[key];
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "inventory-cell-edit";
+    trigger.dataset.field = key;
+    trigger.title = `Edit ${label.toLowerCase()}`;
+    const currentText = cell.textContent?.trim();
+    trigger.setAttribute("aria-label", currentText
+      ? `Edit ${label.toLowerCase()}: ${currentText}`
+      : `Edit ${label.toLowerCase()} for ${displayName(product)}`);
+    trigger.append(...cell.childNodes);
+    cell.append(trigger);
+
+    trigger.addEventListener("click", () => {
+      if (inlineSaving) return;
+      closeInline?.();
+
+      const editor = document.createElement("form");
+      editor.className = "inventory-inline-editor";
+      const input = key === "visibility"
+        ? document.createElement("select")
+        : document.createElement("input");
+      if (input instanceof HTMLSelectElement) {
+        input.append(new Option("Visible", "visible"), new Option("Archived", "archived"));
+      } else {
+        input.type = "text";
+        input.autocomplete = "off";
+        if (key === "priceUsd") input.inputMode = "decimal";
+        if (key === "stockQty") input.inputMode = "numeric";
+      }
+      const initial = String(product[key] ?? "");
+      input.value = initial;
+      if (input instanceof HTMLInputElement && !initial && (key === "priceUsd" || key === "stockQty") && currentText) {
+        input.placeholder = currentText;
+      }
+      input.setAttribute("aria-label", label);
+      const feedback = document.createElement("span");
+      feedback.className = "inventory-inline-error";
+      feedback.setAttribute("role", "alert");
+      input.addEventListener("input", () => { feedback.textContent = ""; });
+
+      const apply = document.createElement("button");
+      apply.type = "submit";
+      apply.textContent = "✓";
+      apply.title = apply.ariaLabel = `Apply ${label.toLowerCase()}`;
+
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = "×";
+      cancel.title = cancel.ariaLabel = "Cancel edit";
+
+      const dismiss = () => {
+        editor.remove();
+        trigger.hidden = false;
+        closeInline = undefined;
+      };
+      const cancelEdit = () => {
+        dismiss();
+        trigger.focus({ preventScroll: true });
+      };
+      closeInline = dismiss;
+      cancel.addEventListener("click", cancelEdit);
+      editor.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || inlineSaving) return;
+        event.preventDefault();
+        cancelEdit();
+      });
+
+      editor.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (inlineSaving) return;
+        const value = input.value.trim();
+        if (value === initial) {
+          cancelEdit();
+          return;
+        }
+        if (key === "visibility" && value === "archived" && !window.confirm("Archive this product? You can restore it later.")) return;
+        inlineSaving = true;
+        for (const control of [input, apply, cancel]) control.disabled = true;
+        try {
+          await persist(product, { [key]: value });
+          fillFilters();
+          showNotice(`${label} saved.`);
+          const restoreFocus = editor.isConnected;
+          render();
+          if (restoreFocus) {
+            body.querySelector<HTMLButtonElement>(`[data-product-id="${CSS.escape(product.id)}"] [data-field="${key}"]`)?.focus({ preventScroll: true });
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "The product could not be saved.";
+          showNotice(message, true);
+          feedback.textContent = message;
+        } finally {
+          inlineSaving = false;
+          for (const control of [input, apply, cancel]) control.disabled = false;
+          if (editor.isConnected) input.focus({ preventScroll: true });
+        }
+      });
+
+      editor.append(input, apply, cancel, feedback);
+      trigger.hidden = true;
+      cell.append(editor);
+      input.focus({ preventScroll: true });
+      if (input instanceof HTMLInputElement) input.select();
+    });
+  };
+
   const render = () => {
     const rows = filtered();
     const pages = Math.max(1, Math.ceil(rows.length / PAGE));
     page = Math.min(page, pages);
     const start = (page - 1) * PAGE;
     const slice = rows.slice(start, start + PAGE);
+    closeInline?.();
     body.replaceChildren();
     for (const product of slice) {
       const tr = document.createElement("tr");
+      tr.dataset.productId = product.id;
       const thumb = document.createElement("td");
       thumb.className = "admin-photo";
       const img = document.createElement("img");
@@ -174,6 +300,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       img.width = 56;
       img.height = 56;
       thumb.append(img);
+      makeEditable(thumb, product, "image");
       tr.append(thumb);
 
       const nameCell = document.createElement("td");
@@ -182,32 +309,35 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       name.textContent = displayName(product);
       const id = document.createElement("span");
       id.textContent = product.id;
-      nameCell.append(name, id);
+      nameCell.append(name);
+      makeEditable(nameCell, product, "name");
+      nameCell.append(id);
       tr.append(nameCell);
 
-      const values: Array<[string, string]> = [
-        ["admin-brand", product.brand],
-        ["admin-model", text(product.model)],
-        ["admin-sku", text(product.sku)],
-        ["admin-upc", text(product.upc)],
-        ["admin-num", priceText(product)],
-        ["admin-num", stockText(product)],
-        ["admin-units", `${(product.availableUnits ?? 0).toLocaleString("en-US")} available`],
+      const values: Array<[string, string, InlineField]> = [
+        ["admin-brand", product.brand, "brand"],
+        ["admin-model", text(product.model), "model"],
+        ["admin-sku", text(product.sku), "sku"],
+        ["admin-upc", text(product.upc), "upc"],
+        ["admin-num", priceText(product), "priceUsd"],
+        ["admin-num", stockText(product), "stockQty"],
       ];
-      for (const [className, value] of values) {
+      for (const [className, value, key] of values) {
         const td = document.createElement("td");
         td.className = className;
-        if (className === "admin-units") {
-          const available = document.createElement("strong");
-          available.textContent = value;
-          const recorded = document.createElement("span");
-          recorded.textContent = `${(product.recordedUnits ?? 0).toLocaleString("en-US")} recorded`;
-          td.append(available, recorded);
-        } else {
-          td.textContent = value;
-        }
+        td.textContent = value;
+        makeEditable(td, product, key);
         tr.append(td);
       }
+
+      const units = document.createElement("td");
+      units.className = "admin-units";
+      const available = document.createElement("strong");
+      available.textContent = `${(product.availableUnits ?? 0).toLocaleString("en-US")} available`;
+      const recorded = document.createElement("span");
+      recorded.textContent = `${(product.recordedUnits ?? 0).toLocaleString("en-US")} recorded`;
+      units.append(available, recorded);
+      tr.append(units);
 
       const updatedCell = document.createElement("td");
       updatedCell.className = "admin-updated";
@@ -228,6 +358,7 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
       badge.dataset.state = product.visibility;
       badge.textContent = product.visibility === "archived" ? "Archived" : "Visible";
       status.append(badge);
+      makeEditable(status, product, "visibility");
       tr.append(status);
 
       const actions = document.createElement("td");
@@ -254,6 +385,8 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
   };
 
   const openEditor = (product: Product | null) => {
+    if (inlineSaving) return;
+    closeInline?.();
     editing = product;
     form.reset();
     const title = form.querySelector("h2");
@@ -352,10 +485,11 @@ export function mountAdminProducts(root: HTMLElement | null): () => void {
   };
 
   const toggleArchive = async (product: Product) => {
+    if (inlineSaving) return;
     const nextVisibility = product.visibility === "archived" ? "visible" : "archived";
     if (nextVisibility === "archived" && !window.confirm("Archive this product? You can restore it later.")) return;
     try {
-      await persist(product, { ...product, priceUsd: product.priceUsd, stockQty: product.stockQty, visibility: nextVisibility });
+      await persist(product, { visibility: nextVisibility });
       showNotice(nextVisibility === "archived" ? "Product archived." : "Product restored.");
       render();
     } catch (error) {
