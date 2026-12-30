@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Query } from "./db.ts";
-import { sql } from "./db.ts";
+import { sql, withTransaction } from "./db.ts";
 import { hashPassword } from "./auth.ts";
 import { isRetiredProduct } from "./catalog-policy.ts";
 import { listNewestFirst, loadInventorySnapshot } from "./inventory-snapshot.ts";
@@ -465,9 +465,9 @@ function isSafeImage(value: string): boolean {
     || /^\/product-images\/[A-Za-z0-9.-]+\.(?:jpg|jpeg|png|webp)$/.test(value);
 }
 
-async function writeAudit(productId: string, adminId: string, email: string, field: string, previousValue: string | null, newValue: string | null): Promise<void> {
+async function writeAudit(productId: string, adminId: string, email: string, field: string, previousValue: string | null, newValue: string | null, run: Query = sql): Promise<void> {
   if (previousValue === newValue) return;
-  await sql(
+  await run(
     `INSERT INTO inventory_audit (id, product_id, admin_id, admin_email, field, previous_value, new_value, created_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [crypto.randomUUID(), productId, adminId, email, field, previousValue, newValue, new Date().toISOString()],
@@ -516,39 +516,54 @@ export async function createProduct(input: ProductInput, admin: { id: string; em
 }
 
 export async function updateProduct(id: string, input: ProductInput, admin: { id: string; email: string }): Promise<{ error: string } | { product: AdminProduct }> {
-  const currentRows = await sql<ProductRow>(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = $1`, [id]);
-  const current = currentRows[0];
-  if (!current) return { error: "Product not found." };
-  const parsed = validateProduct(input);
-  if ("error" in parsed) return parsed;
-  const value = parsed.value;
-  const now = new Date().toISOString();
-  const priceChanged = value.priceCents !== current.price_cents;
-  const stockChanged = value.stockQty !== current.stock_qty;
-  const inventoryUpdatedAt = priceChanged || stockChanged ? now : current.inventory_updated_at;
-  await sql(
-    `UPDATE products SET name=$2, brand=$3, category=$4, model=$5, sku=$6, upc=$7, item=$8, image=$9,
-      price_cents=$10, stock_qty=$11, inventory_updated_at=$12, visibility=$13, updated_at=$14
-     WHERE id=$1`,
-    [
-      id,
-      value.name,
-      value.brand,
-      value.category,
-      value.model,
-      value.sku,
-      value.upc,
-      value.item,
-      value.image,
-      value.priceCents,
-      value.stockQty,
-      inventoryUpdatedAt,
-      value.visibility,
-      now,
-    ],
-  );
-  if (priceChanged) await writeAudit(id, admin.id, admin.email, "price", centsToDollars(current.price_cents), centsToDollars(value.priceCents));
-  if (stockChanged) await writeAudit(id, admin.id, admin.email, "stock", current.stock_qty == null ? null : String(current.stock_qty), value.stockQty == null ? null : String(value.stockQty));
+  const failure = await withTransaction(async (run) => {
+    const [current] = await run<ProductRow>(`SELECT ${PRODUCT_COLUMNS} FROM products WHERE id = $1 FOR UPDATE`, [id]);
+    if (!current) return { error: "Product not found." };
+    const parsed = validateProduct({
+      name: current.name,
+      brand: current.brand,
+      category: current.category,
+      model: current.model,
+      sku: current.sku,
+      upc: current.upc,
+      item: current.item,
+      image: current.image,
+      priceUsd: centsToDollars(current.price_cents),
+      stockQty: current.stock_qty,
+      visibility: current.visibility,
+      ...input,
+    });
+    if ("error" in parsed) return parsed;
+    const value = parsed.value;
+    const now = new Date().toISOString();
+    const priceChanged = value.priceCents !== current.price_cents;
+    const stockChanged = value.stockQty !== current.stock_qty;
+    const inventoryUpdatedAt = priceChanged || stockChanged ? now : current.inventory_updated_at;
+    await run(
+      `UPDATE products SET name=$2, brand=$3, category=$4, model=$5, sku=$6, upc=$7, item=$8, image=$9,
+        price_cents=$10, stock_qty=$11, inventory_updated_at=$12, visibility=$13, updated_at=$14
+       WHERE id=$1`,
+      [
+        id,
+        value.name,
+        value.brand,
+        value.category,
+        value.model,
+        value.sku,
+        value.upc,
+        value.item,
+        value.image,
+        value.priceCents,
+        value.stockQty,
+        inventoryUpdatedAt,
+        value.visibility,
+        now,
+      ],
+    );
+    if (priceChanged) await writeAudit(id, admin.id, admin.email, "price", centsToDollars(current.price_cents), centsToDollars(value.priceCents), run);
+    if (stockChanged) await writeAudit(id, admin.id, admin.email, "stock", current.stock_qty == null ? null : String(current.stock_qty), value.stockQty == null ? null : String(value.stockQty), run);
+  });
+  if (failure) return failure;
   const product = (await listAdminProducts()).find((item) => item.id === id);
   if (!product) return { error: "The product could not be saved." };
   return { product };

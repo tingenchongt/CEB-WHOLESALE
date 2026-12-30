@@ -11,7 +11,9 @@ export const PATCH: APIRoute = async ({ request, cookies, params }) => {
   const id = params.id ?? "";
   let body: { csrf?: unknown };
   try {
-    body = await request.json() as typeof body;
+    const payload: unknown = await request.json();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid product data.");
+    body = payload as typeof body;
   } catch {
     return new Response(JSON.stringify({ error: "The product could not be saved." }), { status: 400, headers });
   }
