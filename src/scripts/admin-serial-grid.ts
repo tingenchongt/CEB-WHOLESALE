@@ -184,6 +184,8 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   const confirmNo = root.querySelector<HTMLButtonElement>("#serial-confirm-no");
   const confirmOk = root.querySelector<HTMLButtonElement>("#serial-confirm-ok");
   const menu = root.querySelector<HTMLElement>("#serial-menu");
+  const exportButton = root.querySelector<HTMLButtonElement>("#serial-export");
+  const exportMenu = root.querySelector<HTMLElement>("#serial-export-menu");
   if (!viewList || !userList || !search || !status || !sort || !dateSort || !body || !count || !cost || !deleteButton || !clearButton || !selectionLabel || !confirmBar || !confirmTitle || !confirmText || !confirmYes || !confirmNo || !confirmOk || !menu) return () => {};
 
   let brand = "";
@@ -2674,6 +2676,46 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     hideMenu();
     askClear();
   });
+  const hideExportMenu = () => {
+    if (!exportMenu || !exportButton) return;
+    exportMenu.hidden = true;
+    exportButton.setAttribute("aria-expanded", "false");
+  };
+  const downloadExport = async (format: "pdf" | "xlsx") => {
+    hideExportMenu();
+    hideMenu();
+    const params = gridParams();
+    params.set("format", format);
+    try {
+      const response = await fetch(`/api/admin/stock/export/?${params}`, { credentials: "same-origin" });
+      if (!response.ok) {
+        showNotice("The serial export could not be created.", true);
+        return;
+      }
+      const blob = await response.blob();
+      const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = match?.[1] ?? (format === "pdf" ? "ceb-serials.pdf" : "ceb-serials.xlsx");
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch {
+      showNotice("The serial export could not be created.", true);
+    }
+  };
+  exportButton?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    hideMenu();
+    if (!exportMenu) return;
+    const open = exportMenu.hidden;
+    exportMenu.hidden = !open;
+    exportButton.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  exportMenu?.addEventListener("click", (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-export]");
+    const format = button?.dataset.export;
+    if (format === "pdf" || format === "xlsx") void downloadExport(format);
+  });
   menu.addEventListener("click", (event) => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-menu]");
     if (!button) return;
@@ -2722,6 +2764,9 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
     playDuplicateSound();
   });
   document.addEventListener("mousedown", (event) => {
+    if (exportMenu && !exportMenu.hidden && !exportMenu.contains(event.target as Node) && event.target !== exportButton) {
+      hideExportMenu();
+    }
     if (menu.hidden) return;
     if (menu.contains(event.target as Node)) return;
     hideMenu();
@@ -2780,6 +2825,11 @@ export function mountSerialGrid(root: HTMLElement | null): () => void {
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (exportMenu && !exportMenu.hidden) {
+        hideExportMenu();
+        exportButton?.focus();
+        return;
+      }
       if (!menu.hidden) {
         hideMenu();
         root.querySelector<HTMLElement>(".serial-scroll")?.focus({ preventScroll: true });

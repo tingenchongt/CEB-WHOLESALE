@@ -575,7 +575,7 @@ export async function withDuplicateOwner(result: { error: string }, serialNumber
   return match ? { ...result, duplicate: { id: match.id, scanner: match.scanner } } : result;
 }
 
-export async function listSerialGrid(query: SerialGridQuery): Promise<{
+export async function listSerialGrid(query: SerialGridQuery, options: { persistMatches?: boolean } = {}): Promise<{
   rows: StockRecord[];
   total: number;
   costCents: number;
@@ -638,8 +638,11 @@ export async function listSerialGrid(query: SerialGridQuery): Promise<{
     ),
     sql<{ email: string }>("SELECT email FROM admins WHERE role = 'admin'"),
   ]);
-  const matched = await persistLateStockflowMatches(rows.map(stockRecord));
-  const linked = matched.some((row, index) => row.brand !== stockRecord(rows[index]!).brand || row.productId !== rows[index]!.product_id);
+  const persistMatches = options.persistMatches !== false;
+  const matched = persistMatches
+    ? await persistLateStockflowMatches(rows.map(stockRecord))
+    : await enrichStockRecords(rows.map(stockRecord));
+  const linked = persistMatches && matched.some((row, index) => row.brand !== stockRecord(rows[index]!).brand || row.productId !== rows[index]!.product_id);
   const nextViews = linked
     ? await sql<{ brand: string; count: number | string }>(
       `SELECT COALESCE(p.brand, u.entered_brand) AS brand, COUNT(*) AS count
