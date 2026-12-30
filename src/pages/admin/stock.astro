@@ -249,11 +249,13 @@ if (!admin) return Astro.redirect("/admin-login/");
   :global(table) { width: 100%; min-width: 1040px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
   :global(th), :global(td) { box-sizing: border-box; height: 32px; padding: 0; border-right: 1px solid #e6e8eb; border-bottom: 1px solid #e6e8eb; text-align: left; vertical-align: middle; font-size: 13px; line-height: 18px; white-space: nowrap; color: #1d1f25; background: #fff; }
   :global(th:last-child), :global(td:last-child) { border-right: 0; }
-  :global(th) { position: sticky; top: 0; z-index: 2; height: 32px; padding: 0 8px; background: #f8f8f9; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #616670; }
+  .serial-scroll thead { position: sticky; top: 0; z-index: 8; }
+  :global(th) { height: 32px; padding: 0 8px; background: #f8f8f9; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #616670; }
   .serial-app :global(button.serial-date-sort) { display: block; width: 100%; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
   .serial-app :global(button.serial-date-sort[aria-sort="descending"])::after { content: " ↓"; }
   .serial-app :global(button.serial-date-sort[aria-sort="ascending"])::after { content: " ↑"; }
   :global(.serial-rownum) { position: sticky; left: 0; z-index: 3; width: 52px; min-width: 52px; background: #fff; color: #8c8c8c; text-align: center; font-size: 12px; font-weight: 500; }
+  th.serial-rownum { background: #f8f8f9; }
   :global(td.serial-rownum) { background: #fff; cursor: pointer; }
   .serial-app :global(button.serial-row-circle) { display: none; width: 16px; height: 16px; min-width: 16px; min-height: 16px; margin: 0 auto; padding: 0; border: 1.5px solid #c5c7ce; border-radius: 50%; background: #fff; cursor: pointer; }
   .serial-app :global(tbody tr:hover .serial-rownum-label) { display: none; }
