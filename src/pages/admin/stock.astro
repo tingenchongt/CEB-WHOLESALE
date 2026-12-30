@@ -28,6 +28,13 @@ if (!admin) return Astro.redirect("/admin-login/");
           </div>
           <div class="serial-bar-actions">
             <span id="serial-selection" hidden></span>
+            <div class="serial-export">
+              <button type="button" id="serial-export" aria-haspopup="menu" aria-expanded="false" aria-controls="serial-export-menu">Download</button>
+              <div id="serial-export-menu" hidden role="menu" aria-label="Download serial numbers">
+                <button type="button" data-export="pdf" role="menuitem">PDF</button>
+                <button type="button" data-export="xlsx" role="menuitem">Excel</button>
+              </div>
+            </div>
             <button type="button" id="serial-clear" disabled>Clear cells</button>
             <button type="button" id="serial-delete" disabled>Delete rows</button>
             <button type="button" id="serial-jump" title="Go to the empty cell after the last serial">Jump to empty</button>
@@ -148,6 +155,11 @@ if (!admin) return Astro.redirect("/admin-login/");
   .serial-app :global(input), .serial-app :global(select) { height: 40px; padding: 0 10px; }
   .serial-app :global(button), .serial-fields summary { min-height: 40px; padding: 0 14px; cursor: pointer; }
   #serial-add { background: #0171e2; border-color: #0171e2; color: #fff; }
+  .serial-export { position: relative; }
+  #serial-export { background: #fff; }
+  #serial-export-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 12; min-width: 148px; padding: 6px; border: 1px solid #d5d9d3; border-radius: 10px; background: #fff; box-shadow: 0 10px 24px rgba(24, 36, 38, 0.12); }
+  #serial-export-menu button { display: block; width: 100%; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: #182426; text-align: left; font-weight: 550; }
+  #serial-export-menu button:hover, #serial-export-menu button:focus { background: #eef5fc; }
   #serial-selection { color: #0171e2; font-size: 14px; font-weight: 700; }
   #serial-clear:disabled, #serial-delete:disabled { color: #8b9490; cursor: default; }
   #serial-delete { color: #8a2b2b; }
